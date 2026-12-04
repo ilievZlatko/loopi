@@ -48,7 +48,9 @@ Loopi lets a rider find a route from A to B, see which ticket is the cheapest fo
 ## 2. Brand
 
 - **Name:** Loopi, from "loop", as in a transit line.
-- **Logo idea:** a route line that loops into the double "o", with a stop dot at the end.
+- **Logo ("Ring stop", chosen 4 Dec 2026):** a thick open ring with a stop dot in its gap, like a bus hopping on. It also reads as the "o" in loopi. The wordmark is "loopi" in Inter Extra Bold, and its i-dot is the same stop dot.
+  - Light backgrounds: ink ring, lavender dot. Dark backgrounds and the app icon: lavender ring, lime dot, on ink.
+  - Figma: components `Logo/Mark`, `Logo/Lockup` (Light and Dark) and `Logo/App icon` in "Loopi components". The other directions are in the "Logo concepts" section on the Core screens page.
 - **Voice:** short, warm and direct. "You're covered." "Next stop is yours." No slang that will age badly.
 
 > The name had a quick web search for clashing transit apps and none showed up. That is not a trademark or domain check. Do one before any public release.
@@ -275,12 +277,16 @@ The palette is pastel on purpose: soft fills, never bright, with ink text on eve
 - The active ticket looks like a paper ticket: white, notches on both sides, a dashed tear line, the QR on top and the details below.
 - Line badges use pastel versions of the timetable feed colours with ink text; route lines on the map use a slightly deeper shade so they stand out.
 - Designs: the Figma file "Loopi mobile app" holds the core screens, the colour variables (light and dark), text styles and components. Its patterns are based on one reference app, Transit.
+- All designs live on the one "Core screens" page.
+- iPhone Duo (the "iPhone Duo" row on Core screens):
+  - Open, the inner screen is 951 × 669 pt, held landscape. Screens split at the fold, with content or a list on the left and the map or details on the right. Nothing you can tap sits on the fold. The ticket uses the fold as its tear line: QR on the left, details on the right.
+  - Closed, the outer screen is 466 × 678 pt. The phone layouts reflow to fit, with less map and the same parts.
 
 ### 7.3 Motion
 
 | Moment | Animation | Length |
 |---|---|---|
-| Splash | Logo loop draws itself | up to 1.2 s |
+| Splash | Logo ring draws itself, then the stop dot drops into the gap | up to 1.2 s |
 | Tap feedback | Small scale and haptic | 100–150 ms |
 | Screen changes | Shared element from card to detail | 250–350 ms |
 | Route appears | Line draws along the map | up to 600 ms |
