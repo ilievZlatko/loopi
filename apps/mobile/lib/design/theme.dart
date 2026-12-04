@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
@@ -34,6 +35,9 @@ ThemeData loopiTheme(Brightness brightness) {
         onError: isDark ? LoopiColors.ink : Colors.white,
         surface: surface,
         onSurface: onSurface,
+        onSurfaceVariant: isDark
+            ? LoopiColors.cloudMuted
+            : LoopiColors.inkMuted,
         surfaceContainer: isDark ? LoopiColors.nightRaised : Colors.white,
         outline: line,
         outlineVariant: line,
@@ -43,7 +47,7 @@ ThemeData loopiTheme(Brightness brightness) {
     borderRadius: BorderRadius.all(Radius.circular(LoopiRadius.control)),
   );
   const controlSize = Size.fromHeight(LoopiSizes.control);
-  const labelStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
+  const labelStyle = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
 
   OutlineInputBorder border(Color color, [double width = 1]) =>
       OutlineInputBorder(
@@ -53,8 +57,32 @@ ThemeData loopiTheme(Brightness brightness) {
         borderSide: BorderSide(color: color, width: width),
       );
 
+  // The designs set type without tracking; Material 3 adds some to most
+  // styles.
+  final typography = Typography.material2021(platform: defaultTargetPlatform);
+  final baseText = isDark ? typography.white : typography.black;
+  TextStyle? untracked(TextStyle? style) => style?.copyWith(letterSpacing: 0);
+  final textTheme = TextTheme(
+    displayLarge: untracked(baseText.displayLarge),
+    displayMedium: untracked(baseText.displayMedium),
+    displaySmall: untracked(baseText.displaySmall),
+    headlineLarge: untracked(baseText.headlineLarge),
+    headlineMedium: untracked(baseText.headlineMedium),
+    headlineSmall: untracked(baseText.headlineSmall),
+    titleLarge: untracked(baseText.titleLarge),
+    titleMedium: untracked(baseText.titleMedium),
+    titleSmall: untracked(baseText.titleSmall),
+    bodyLarge: untracked(baseText.bodyLarge),
+    bodyMedium: untracked(baseText.bodyMedium),
+    bodySmall: untracked(baseText.bodySmall),
+    labelLarge: untracked(baseText.labelLarge),
+    labelMedium: untracked(baseText.labelMedium),
+    labelSmall: untracked(baseText.labelSmall),
+  ).apply(bodyColor: onSurface, displayColor: onSurface);
+
   return ThemeData(
     colorScheme: scheme,
+    textTheme: textTheme,
     scaffoldBackgroundColor: surface,
     appBarTheme: AppBarTheme(
       backgroundColor: surface,

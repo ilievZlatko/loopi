@@ -36,11 +36,17 @@ class AuthController extends AsyncNotifier<AuthState> {
   Future<CodeSent> requestCode(String email, String locale) =>
       ref.read(authApiProvider).requestCode(email, locale);
 
-  /// Signs in with a code. Throws ApiException.
-  Future<Session> verifyCode(String email, String code, String locale) async {
+  /// Signs in with a code, creating the account with [displayName] if it is
+  /// new. Throws ApiException.
+  Future<Session> verifyCode(
+    String email,
+    String code,
+    String locale, {
+    String? displayName,
+  }) async {
     final session = await ref
         .read(authApiProvider)
-        .verifyCode(email, code, locale);
+        .verifyCode(email, code, locale, displayName: displayName);
     await ref.read(sessionManagerProvider).save(session);
     return session;
   }

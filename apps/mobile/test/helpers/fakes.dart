@@ -58,11 +58,20 @@ class FakeAuthApi implements AuthApi {
     );
   }
 
+  /// The name sent with each verified code (null when none was sent).
+  final verifiedNames = <String?>[];
+
   @override
-  Future<Session> verifyCode(String email, String code, String locale) async {
+  Future<Session> verifyCode(
+    String email,
+    String code,
+    String locale, {
+    String? displayName,
+  }) async {
     if (code != validCode) {
       throw const ApiException('code_invalid', status: 401);
     }
+    verifiedNames.add(displayName);
     return testSession(isNewUser: isNewUser);
   }
 

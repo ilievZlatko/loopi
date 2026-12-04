@@ -32,6 +32,10 @@ abstract final class LoopiColors {
   /// Light theme background, and text on dark surfaces.
   static const cloud = Color(0xFFF8F6FB);
 
+  /// Secondary text: subtitles, hints, captions.
+  static const inkMuted = Color(0xFF6B6780);
+  static const cloudMuted = Color(0xFFB4AFC4);
+
   /// Field and outline borders.
   static const lineLight = Color(0xFFE7E3F0);
   static const lineDark = Color(0xFF363244);
