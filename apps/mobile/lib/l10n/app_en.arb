@@ -1,5 +1,68 @@
 {
   "@@locale": "en",
   "tagline": "Hop on. Loop in.",
-  "demoNotice": "Demo app. Tickets are not valid on real vehicles."
+  "demoNotice": "Demo app. Tickets are not valid on real vehicles.",
+  "signInTitle": "Sign in or create an account",
+  "signInSubtitle": "We'll email you a 6-digit code. No password needed.",
+  "emailLabel": "Email",
+  "emailHint": "you@example.com",
+  "emailInvalid": "Enter a valid email address.",
+  "continueButton": "Continue",
+  "orDivider": "or",
+  "continueWithApple": "Continue with Apple",
+  "continueWithGoogle": "Continue with Google",
+  "continueAsGuest": "Continue as guest",
+  "guestNote": "As a guest you can explore lines and plan trips. Sign in to buy tickets.",
+  "codeTitle": "Check your email",
+  "codeSentTo": "We sent a 6-digit code to {email}.",
+  "@codeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeFieldLabel": "6-digit code",
+  "codeWrong": "That code isn't right. Check it and try again.",
+  "codeExpired": "This code has expired. Send a new one.",
+  "codeTooManyAttempts": "Too many wrong tries. Send a new code.",
+  "resendIn": "Send a new code in {time}",
+  "@resendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resendCode": "Send a new code",
+  "codeResent": "We sent a new code.",
+  "useDifferentEmail": "Use a different email",
+  "devMailHint": "Development: codes arrive in Mailpit at localhost:8025.",
+  "errorRateLimited": "Too many tries. Wait {seconds} s and try again.",
+  "@errorRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorOffline": "You're offline. Check your connection and try again.",
+  "errorServer": "Something went wrong on our side. Try again.",
+  "errorProviderFailed": "Sign-in didn't finish. Try again or use your email.",
+  "welcomeNew": "Welcome to Loopi!",
+  "welcomeBack": "Welcome back!",
+  "accountTitle": "Account",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "signedOutMessage": "You're signed out.",
+  "signedInAs": "Signed in as {name}",
+  "@signedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Close",
+  "back": "Back"
 }

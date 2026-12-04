@@ -41,7 +41,7 @@ Versions below were checked on **2026-12-04**. Pin exact versions when the proje
 
 The project uses Flutter **3.50.1** (Dart 3.14.0). On this version Material comes from the `material_ui` package, so import `package:material_ui/material_ui.dart`.
 
-Only the packages for the starting app are installed (`material_ui`, `flutter_riverpod`, `go_router`, `phosphoricons_flutter`, localisation). The others below still need to be tried on 3.50 as they are added.
+Installed and checked on 3.50: `material_ui`, `flutter_riverpod`, `go_router`, `phosphoricons_flutter`, localisation, `dio`, `flutter_secure_storage`, `google_sign_in`, `sign_in_with_apple`, `crypto`. The others below still need to be tried on 3.50 as they are added.
 
 | Concern | Package | Version | Note |
 |---|---|---|---|
@@ -50,7 +50,9 @@ Only the packages for the starting app are installed (`material_ui`, `flutter_ri
 | HTTP | `dio` | 5.11.1 | Interceptors for auth and retry |
 | Models | `freezed` + `json_serializable` | freezed 4.0.3 | Immutable models |
 | Local database | `drift` | 2.35.4 | Offline cache |
-| Secure storage | `flutter_secure_storage` | not checked | Tokens and device key |
+| Secure storage | `flutter_secure_storage` | 11.2.0 | Refresh token and device key; the access token stays in memory |
+| Google sign-in | `google_sign_in` | 7.2.0 | Returns an ID token the API verifies |
+| Apple sign-in | `sign_in_with_apple` | 8.2.0 | iOS only; nonce hashed with `crypto` |
 | Map | `maplibre_gl` | 0.28.1 | Open source, no map key. The newer `maplibre` package (0.4.1) is worth watching. |
 | Location | `geolocator` | 14.1.2 | Foreground and background updates |
 | Notifications | `flutter_local_notifications` | 23.0.4 | No push server needed |
@@ -224,6 +226,8 @@ No card data touches our server. No live keys, ever.
 ---
 
 ## 9. Sign-in providers
+
+Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 | Method | Needs | Default | Server setting |
 |---|---|---|---|
