@@ -74,10 +74,11 @@ Screens: #4, #5, #25, #26, #28
 - [x] Service skeleton: config, logging, health check, error format
 - [x] Migrations, `sqlc`, `oapi-codegen`
 - [x] Email code sign-in, tokens, refresh and logout
-- [ ] Guest mode and "sign in when needed" flow
+- [x] Guest mode: "Continue as guest" lasts one launch; with no session (first launch, sign-out, expired session) the app opens on sign-in
+- [ ] "Sign in when needed" prompts at checkout, claim and save (with those features)
 - [ ] Profile, saved places, settings, account deletion
 - [ ] Seed command: demo rider, demo inspector
-- [x] Google and Apple sign-in, off until their client IDs are configured (server side; app side in the auth app PR)
+- [x] Google and Apple sign-in, off until configured ([setup](docs/sign-in-providers.md))
 
 **Done when:** a new user signs in with a code caught by Mailpit, stays signed in after restart and can delete the account.
 

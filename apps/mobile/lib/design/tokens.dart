@@ -1,21 +1,64 @@
 import 'package:flutter/widgets.dart';
 
-/// Brand colours. Widgets should read them through the theme.
+/// Brand colours: a soft pastel palette with dark ink text on every pastel.
+/// Widgets should read them through the theme.
 abstract final class LoopiColors {
-  static const violet = Color(0xFF6C4DFF);
-  static const lime = Color(0xFFC6F135);
-  static const coral = Color(0xFFFF6B5E);
-  static const ink = Color(0xFF14121F);
-  static const inkRaised = Color(0xFF1F1C2E);
-  static const cloud = Color(0xFFF7F6FC);
+  /// Primary fills: buttons, selected states, brand moments. Ink text on it.
+  static const lavender = Color(0xFFB5A8FF);
+
+  /// Lavender for text, icons and borders on light surfaces (AA on white).
+  static const lavenderDeep = Color(0xFF5A4BC2);
+
+  /// Lavender for text and icons on dark surfaces.
+  static const lavenderLight = Color(0xFFCFC6FF);
+
+  /// Tinted backgrounds: selected tab, chips, info rows.
+  static const lavenderSoft = Color(0xFFEFEBFF);
+  static const lavenderSoftDark = Color(0xFF2D2845);
+
+  /// Success and the active ticket. Ink text on it.
+  static const lime = Color(0xFFDCF2A4);
+
+  /// Warnings and expiry. Ink text on it.
+  static const peach = Color(0xFFFFC2B8);
+
+  /// Text on light surfaces and on every pastel.
+  static const ink = Color(0xFF2A2738);
+
+  /// Dark theme background and raised surfaces.
+  static const night = Color(0xFF17151F);
+  static const nightRaised = Color(0xFF211E2C);
+
+  /// Light theme background, and text on dark surfaces.
+  static const cloud = Color(0xFFF8F6FB);
+
+  /// Field and outline borders.
+  static const lineLight = Color(0xFFE7E3F0);
+  static const lineDark = Color(0xFF363244);
+
+  /// Error text that keeps AA contrast on light surfaces (peach is too light).
+  static const coralDeep = Color(0xFFC2362B);
 }
 
 abstract final class LoopiSpacing {
+  static const xs = 4.0;
   static const s = 8.0;
   static const m = 16.0;
   static const l = 24.0;
+  static const xl = 32.0;
 }
 
 abstract final class LoopiRadius {
+  static const control = 16.0;
   static const card = 20.0;
+}
+
+abstract final class LoopiSizes {
+  /// Height of primary buttons and text fields; above the 48 dp minimum.
+  static const control = 56.0;
+}
+
+abstract final class LoopiMotion {
+  static const quick = Duration(milliseconds: 150);
+  static const standard = Duration(milliseconds: 250);
 }

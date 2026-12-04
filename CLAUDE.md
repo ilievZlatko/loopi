@@ -56,6 +56,9 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Icons come from `phosphoricons_flutter` (use the `PhosphorIcon` widget for Duotone). Don't add `phosphor_flutter`; it doesn't compile on this Flutter.
 - Generated `app_localizations*.dart` files are git-ignored. Edit the `.arb` files.
 - The Inter font is not bundled yet (Phase 1).
+- Call the API through `apiDioProvider` (adds the access token, refreshes once on 401) and wrap calls in `guardApi`, which throws `ApiException` with the API's error code.
+- Build settings come from `--dart-define`: `LOOPI_API_URL`, `LOOPI_GOOGLE_IOS_CLIENT_ID`, `LOOPI_GOOGLE_SERVER_CLIENT_ID`. See `core/config/app_config.dart`.
+- Widget tests use `pumpLoopi` from `test/helpers/fakes.dart`, which swaps the network and secure storage for fakes.
 
 ## Architecture rules
 
@@ -72,7 +75,9 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 ## Design rules
 
 - Font: **Inter**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states).
-- Colours: violet `#6C4DFF` (white text), lime `#C6F135` (dark text), coral `#FF6B5E` (dark text), ink `#14121F`, cloud `#F7F6FC`.
+- Colours are pastel: lavender `#B5A8FF`, lime `#DCF2A4`, peach `#FFC2B8`, all with ink `#2A2738` text; cloud `#F8F6FB` and night `#17151F` backgrounds. Pastels are fills only; accent text and icons use lavender deep `#5A4BC2` (`#CFC6FF` on dark). Full table in `project-scope.md` §7.2.
+- Use colour sparingly: neutral screens and white cards; colour only for the main action, line badges and status (e.g. active ticket). No decorative tinted backgrounds.
+- Designs live in the Figma file "Loopi mobile app" (core screens, variables, components).
 - Use theme tokens, not hard-coded colours in widgets.
 - Motion explains change. Respect reduce motion.
 
