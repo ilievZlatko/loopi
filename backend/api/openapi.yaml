@@ -1,15 +1,22 @@
 openapi: 3.0.3
 info:
   title: Loopi API
-  description: Backend for the Loopi demo app. Tickets are not valid on real vehicles.
-  version: 0.1.0
+  description: |
+    Backend for the Loopi demo app. Tickets are not valid on real vehicles.
+
+    Errors use the `Error` shape. Codes used by the auth endpoints:
+    `invalid_request`, `code_invalid`, `code_expired`, `too_many_attempts`,
+    `rate_limited`, `provider_disabled`, `token_invalid`, `unauthorized`.
+  version: 0.2.0
 servers:
   - url: http://localhost:8080/v1
+security: []
 paths:
   /health:
     get:
       operationId: getHealth
       summary: Check that the API is running
+      tags: [system]
       responses:
         "200":
           description: The API is running.
@@ -17,7 +24,215 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+
+  /auth/providers:
+    get:
+      operationId: getAuthProviders
+      summary: List the sign-in methods this server has turned on
+      tags: [auth]
+      responses:
+        "200":
+          description: Sign-in methods and whether each is available.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthProviders"
+
+  /auth/otp/request:
+    post:
+      operationId: requestSignInCode
+      summary: Email a 6-digit sign-in code
+      description: |
+        Works the same whether or not the email has an account, so the
+        response never reveals which emails are registered. A new email gets
+        an account when its code is verified.
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInCodeRequest"
+      responses:
+        "202":
+          description: A code was sent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignInCodeSent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /auth/otp/verify:
+    post:
+      operationId: verifySignInCode
+      summary: Exchange a sign-in code for a session
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInCodeVerify"
+      responses:
+        "200":
+          description: Signed in. `is_new_user` is true when the account was just created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: "`code_invalid` (wrong code) or `code_expired` (no active code)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "`too_many_attempts`: request a new code."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /auth/oauth/{provider}:
+    post:
+      operationId: signInWithProvider
+      summary: Sign in with a Google or Apple ID token
+      tags: [auth]
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/OAuthProvider"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProviderSignIn"
+      responses:
+        "200":
+          description: Signed in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: "`token_invalid`: the ID token failed verification."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "`provider_disabled`: this provider is not configured."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      summary: Swap a refresh token for a new session
+      description: |
+        Refresh tokens rotate: each one works once. Presenting a used token
+        ends every session that grew from the same sign-in.
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenBody"
+      responses:
+        "200":
+          description: A new session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: "`token_invalid`: sign in again."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: End the session that the refresh token belongs to
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenBody"
+      responses:
+        "204":
+          description: Signed out. Also returned for unknown tokens.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /me:
+    get:
+      operationId: getMe
+      summary: The signed-in user
+      tags: [me]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The signed-in user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: "`invalid_request`: the body or a parameter is missing or malformed."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: "`unauthorized`: missing, invalid or expired access token."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    RateLimited:
+      description: "`rate_limited`: try again after `Retry-After` seconds."
+      headers:
+        Retry-After:
+          description: Seconds to wait.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
   schemas:
     Health:
       type: object
@@ -26,6 +241,7 @@ components:
         status:
           type: string
           example: ok
+
     Error:
       type: object
       required: [error]
@@ -40,3 +256,133 @@ components:
             message:
               type: string
               example: Resource not found.
+
+    Locale:
+      type: string
+      enum: [en, bg]
+
+    OAuthProvider:
+      type: string
+      enum: [google, apple]
+
+    AuthProviders:
+      type: object
+      required: [email, google, apple]
+      properties:
+        email:
+          type: boolean
+        google:
+          type: boolean
+        apple:
+          type: boolean
+
+    SignInCodeRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        locale:
+          $ref: "#/components/schemas/Locale"
+
+    SignInCodeSent:
+      type: object
+      required: [resend_after_seconds, expires_in_seconds]
+      properties:
+        resend_after_seconds:
+          type: integer
+          example: 60
+        expires_in_seconds:
+          type: integer
+          example: 600
+
+    SignInCodeVerify:
+      type: object
+      required: [email, code]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        code:
+          type: string
+          pattern: "^[0-9]{6}$"
+          example: "042137"
+        locale:
+          $ref: "#/components/schemas/Locale"
+
+    ProviderSignIn:
+      type: object
+      required: [id_token]
+      properties:
+        id_token:
+          type: string
+          description: The ID token (JWT) the provider's SDK returned.
+        nonce:
+          type: string
+          description: |
+            The raw nonce the app generated for this sign-in. Required for
+            Apple, whose token carries its SHA-256 hash.
+        display_name:
+          type: string
+          maxLength: 100
+          description: Apple sends the name to the app only on the first sign-in.
+        locale:
+          $ref: "#/components/schemas/Locale"
+
+    RefreshTokenBody:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+
+    Session:
+      type: object
+      required:
+        - access_token
+        - access_token_expires_at
+        - refresh_token
+        - refresh_token_expires_at
+        - user
+        - is_new_user
+      properties:
+        access_token:
+          type: string
+        access_token_expires_at:
+          type: string
+          format: date-time
+        refresh_token:
+          type: string
+        refresh_token_expires_at:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/User"
+        is_new_user:
+          type: boolean
+
+    User:
+      type: object
+      required: [id, role, locale, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          nullable: true
+          description: Missing when a provider did not share a verified email.
+        display_name:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [rider, inspector]
+        locale:
+          $ref: "#/components/schemas/Locale"
+        created_at:
+          type: string
+          format: date-time

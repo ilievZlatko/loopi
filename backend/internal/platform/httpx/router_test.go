@@ -7,10 +7,19 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"loopi/backend/internal/api"
 )
 
+// testServer answers health and leaves every other endpoint unimplemented.
+type testServer struct {
+	api.Unimplemented
+}
+
+func (testServer) GetHealth(w http.ResponseWriter, r *http.Request) { System{}.GetHealth(w, r) }
+
 func TestRouter(t *testing.T) {
-	router := NewRouter(slog.New(slog.NewJSONHandler(io.Discard, nil)))
+	router := NewRouter(slog.New(slog.NewJSONHandler(io.Discard, nil)), testServer{})
 
 	tests := []struct {
 		name       string
