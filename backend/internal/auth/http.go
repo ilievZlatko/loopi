@@ -84,7 +84,7 @@ func (h *Handler) VerifySignInCode(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "invalid_request", "The code must be 6 digits.")
 		return
 	}
-	session, err := h.svc.VerifyCode(r.Context(), string(body.Email), body.Code, localeOf(body.Locale))
+	session, err := h.svc.VerifyCode(r.Context(), string(body.Email), body.Code, trimmedName(body.DisplayName), localeOf(body.Locale))
 	if err != nil {
 		h.writeError(w, r, err)
 		return

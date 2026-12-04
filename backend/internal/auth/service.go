@@ -151,8 +151,9 @@ func (s *Service) RequestCode(ctx context.Context, rawEmail, locale string) (Cod
 }
 
 // VerifyCode checks the latest code sent to the email and signs the user in,
-// creating the account on first sign-in.
-func (s *Service) VerifyCode(ctx context.Context, rawEmail, code, locale string) (Session, error) {
+// creating the account on first sign-in. displayName is used only when the
+// account is created.
+func (s *Service) VerifyCode(ctx context.Context, rawEmail, code string, displayName *string, locale string) (Session, error) {
 	email, err := NormaliseEmail(rawEmail)
 	if err != nil {
 		return Session{}, err
@@ -192,7 +193,7 @@ func (s *Service) VerifyCode(ctx context.Context, rawEmail, code, locale string)
 	}
 
 	user, isNew, err := s.userForIdentity(ctx, ProviderEmail, email, func() (users.User, bool, error) {
-		return s.users.FindOrCreateByEmail(ctx, email, nil, locale)
+		return s.users.FindOrCreateByEmail(ctx, email, displayName, locale)
 	})
 	if err != nil {
 		return Session{}, err
