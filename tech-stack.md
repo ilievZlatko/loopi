@@ -271,6 +271,7 @@ Checked on this Mac on 2026-12-04:
 | Docker | 29.10.1 | OK |
 | Xcode | 27.2 | The app builds and runs on an iOS 26.0 simulator. `flutter doctor` reports the iOS 27.2 simulator is not installed. |
 | CocoaPods | 1.14.3 | Update to 1.16.2 or newer before adding native plugins |
-| Android SDK | Not found | Install Android Studio |
+| Android SDK | API 36, build tools 36.1.0, emulator `Loopi_Pixel` | Android Studio 2026.2.2 |
+| Simulator app | Not in Xcode 27.2; `make dev` opens DeviceHub instead | iOS 27.2 simulator runtime not installed (Xcode → Settings → Components) |
 
 A physical phone is needed to test the camera scanner and real background location. It must reach the backend over the local network.

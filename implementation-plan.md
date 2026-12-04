@@ -38,11 +38,13 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 ### Phase 0: Setup
 
 - [x] Upgrade Flutter and Go
-- [ ] Set up the Android SDK and update CocoaPods (see tech stack, section 12)
+- [x] Set up the Android SDK and an emulator (`Loopi_Pixel`, API 36)
+- [ ] Update CocoaPods (see tech stack, section 12)
 - [x] Create the monorepo layout, `README`, `CLAUDE.md`, `Makefile`, `.gitignore`, `.env.example`
 - [x] Create the Flutter app and Go module
 - [ ] Docker Compose with PostgreSQL and Mailpit (file written, not yet started)
-- [ ] CI: lint, test and build for both sides
+- [x] CI: lint, test and build for both sides (`.github/workflows/ci.yml`; required before merging to `main`)
+- [x] `make dev`: API plus the app on the iOS simulator and Android emulator
 - [ ] Fetch the GTFS feed and OSM extract with a script, into git-ignored `data/`
 - [ ] **Spike:** load both into OpenTripPlanner and get one real Varna route
 
