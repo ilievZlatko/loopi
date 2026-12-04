@@ -15,12 +15,20 @@ import 'widgets/code_input.dart';
 
 /// Screen 5: enter the emailed code.
 class CodeScreen extends ConsumerStatefulWidget {
-  const CodeScreen({super.key, required this.email, required this.resendAfter});
+  const CodeScreen({
+    super.key,
+    required this.email,
+    required this.resendAfter,
+    this.displayName,
+  });
 
   static const path = '${SignInScreen.path}/code';
 
   final String email;
   final Duration resendAfter;
+
+  /// The name from the create-account form, if the user came from there.
+  final String? displayName;
 
   @override
   ConsumerState<CodeScreen> createState() => _CodeScreenState();
@@ -73,7 +81,12 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     try {
       final session = await ref
           .read(authControllerProvider.notifier)
-          .verifyCode(widget.email, code, _locale);
+          .verifyCode(
+            widget.email,
+            code,
+            _locale,
+            displayName: widget.displayName,
+          );
       // The router leaves this screen once the session is saved.
       if (mounted) showWelcome(context, session);
     } on Object catch (e) {

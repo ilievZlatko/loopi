@@ -144,9 +144,13 @@ type SignInCodeSent struct {
 // SignInCodeVerify defines model for SignInCodeVerify.
 type SignInCodeVerify struct {
 	// Code Example: 042137
-	Code   string              `json:"code"`
-	Email  openapi_types.Email `json:"email"`
-	Locale *Locale             `json:"locale,omitempty"`
+	Code string `json:"code"`
+
+	// DisplayName The name from the create-account form. Used only when this code
+	// creates the account; an existing account keeps its name.
+	DisplayName *string             `json:"display_name,omitempty"`
+	Email       openapi_types.Email `json:"email"`
+	Locale      *Locale             `json:"locale,omitempty"`
 }
 
 // User defines model for User.

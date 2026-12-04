@@ -12,11 +12,20 @@ import '../domain/session.dart';
 import 'auth_controller.dart';
 import 'auth_errors.dart';
 
-/// Screen 4: sign in with email, Apple or Google, or continue as a guest.
+/// Which tab of the sign-in screen is showing.
+enum AuthMode { signIn, createAccount }
+
+/// Screens 4 and 4b: sign in, or create an account, with Apple, Google or an
+/// emailed code. Guests can skip it.
+///
+/// Both tabs end in the same code step: the server creates the account on
+/// the first verified code either way. Create account also asks for a name.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, this.initialMode = AuthMode.signIn});
 
   static const path = '/sign-in';
+
+  final AuthMode initialMode;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -26,22 +35,36 @@ enum _Busy { none, email, apple, google }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
   final _email = TextEditingController();
+  late AuthMode _mode = widget.initialMode;
   _Busy _busy = _Busy.none;
   String? _error;
 
   @override
   void dispose() {
+    _name.dispose();
     _email.dispose();
     super.dispose();
   }
 
+  bool get _creating => _mode == AuthMode.createAccount;
+
   String get _locale => Localizations.localeOf(context).languageCode;
+
+  void _switchTo(AuthMode mode) {
+    if (mode == _mode || _busy != _Busy.none) return;
+    setState(() {
+      _mode = mode;
+      _error = null;
+    });
+  }
 
   Future<void> _continueWithEmail() async {
     setState(() => _error = null);
     if (!_formKey.currentState!.validate()) return;
     final email = _email.text.trim().toLowerCase();
+    final name = _creating ? _name.text.trim() : null;
     await _run(_Busy.email, () async {
       final sent = await ref
           .read(authControllerProvider.notifier)
@@ -53,6 +76,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           queryParameters: {
             'email': email,
             'resend': '${sent.resendAfter.inSeconds}',
+            'name': ?name,
           },
         ).toString(),
       );
@@ -97,6 +121,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     final isGuest = switch (ref.watch(authControllerProvider).value) {
       SignedOut(isGuest: true) => true,
       _ => false,
@@ -106,29 +131,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final social = ref.watch(socialSignInProvider);
     final showApple = providers.apple && social.appleAvailable;
     final showGoogle = providers.google && social.googleAvailable;
+    final idle = _busy == _Busy.none;
+    final caption = theme.textTheme.bodySmall?.copyWith(
+      color: muted,
+      fontWeight: FontWeight.w500,
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        actions: [
-          if (isGuest)
-            IconButton(
-              tooltip: l10n.close,
-              icon: const Icon(PhosphorIconsRegular.x),
-              onPressed: () =>
-                  context.canPop() ? context.pop() : context.go('/'),
-            ),
-        ],
-      ),
+      appBar: isGuest
+          ? AppBar(
+              automaticallyImplyLeading: false,
+              actions: [
+                IconButton(
+                  tooltip: l10n.close,
+                  icon: const Icon(PhosphorIconsRegular.x),
+                  onPressed: () =>
+                      context.canPop() ? context.pop() : context.go('/'),
+                ),
+              ],
+            )
+          : null,
       body: SafeArea(
-        top: false,
-        child: Center(
+        top: !isGuest,
+        child: Align(
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               LoopiSpacing.l,
-              0,
+              LoopiSpacing.s,
               LoopiSpacing.l,
-              LoopiSpacing.l,
+              LoopiSpacing.m,
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
@@ -138,96 +170,121 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      PhosphorIcon(
-                        PhosphorIconsDuotone.ticket,
-                        size: 56,
-                        color: theme.colorScheme.primary,
+                      _ModeSwitch(
+                        mode: _mode,
+                        signInLabel: l10n.signIn,
+                        createLabel: l10n.createAccount,
+                        onChanged: _switchTo,
                       ),
                       const SizedBox(height: LoopiSpacing.l),
-                      Text(
-                        l10n.signInTitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      _Header(
+                        icon: _creating
+                            ? PhosphorIconsRegular.userPlus
+                            : PhosphorIconsDuotone.handWaving,
+                        title: _creating
+                            ? l10n.registerTitle
+                            : l10n.signInTitle,
+                        subtitle: _creating
+                            ? l10n.registerSubtitle
+                            : l10n.signInSubtitle,
                       ),
-                      const SizedBox(height: LoopiSpacing.s),
-                      Text(
-                        l10n.signInSubtitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                      const SizedBox(height: LoopiSpacing.l),
-                      TextFormField(
-                        controller: _email,
-                        enabled: _busy == _Busy.none,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.go,
-                        autofillHints: const [AutofillHints.email],
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: l10n.emailLabel,
-                          hintText: l10n.emailHint,
-                          prefixIcon: const Icon(
-                            PhosphorIconsRegular.envelopeSimple,
-                          ),
-                        ),
-                        validator: (value) => _looksLikeEmail(value ?? '')
-                            ? null
-                            : l10n.emailInvalid,
-                        onFieldSubmitted: (_) => _continueWithEmail(),
-                      ),
-                      const SizedBox(height: LoopiSpacing.m),
-                      LoopiButton.primary(
-                        label: l10n.continueButton,
-                        loading: _busy == _Busy.email,
-                        onPressed: _continueWithEmail,
-                      ),
-                      _ErrorText(_error),
-                      if (showApple || showGoogle) ...[
-                        const SizedBox(height: LoopiSpacing.l),
-                        _OrDivider(label: l10n.orDivider),
-                        const SizedBox(height: LoopiSpacing.l),
-                      ],
                       if (showApple) ...[
+                        const SizedBox(height: LoopiSpacing.l),
                         _AppleButton(
-                          label: l10n.continueWithApple,
+                          label: _creating
+                              ? l10n.signUpWithApple
+                              : l10n.continueWithApple,
                           loading: _busy == _Busy.apple,
                           onPressed: () => _continueWith(_Busy.apple),
                         ),
-                        const SizedBox(
-                          height: LoopiSpacing.s + LoopiSpacing.xs,
-                        ),
                       ],
-                      if (showGoogle)
+                      if (showGoogle) ...[
+                        const SizedBox(height: LoopiSpacing.m),
                         LoopiButton.outlined(
-                          label: l10n.continueWithGoogle,
+                          label: _creating
+                              ? l10n.signUpWithGoogle
+                              : l10n.continueWithGoogle,
                           loading: _busy == _Busy.google,
                           icon: const Icon(PhosphorIconsBold.googleLogo),
                           onPressed: () => _continueWith(_Busy.google),
                         ),
-                      if (!isGuest) ...[
-                        const SizedBox(height: LoopiSpacing.l),
-                        TextButton(
-                          onPressed: _busy == _Busy.none
-                              ? _continueAsGuest
-                              : null,
-                          child: Text(l10n.continueAsGuest),
-                        ),
-                        Text(
-                          l10n.guestNote,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall,
-                        ),
                       ],
-                      const SizedBox(height: LoopiSpacing.xl),
-                      Text(
-                        l10n.demoNotice,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      if (showApple || showGoogle) ...[
+                        const SizedBox(height: LoopiSpacing.l),
+                        _OrDivider(label: l10n.orWithEmail),
+                      ],
+                      const SizedBox(height: LoopiSpacing.l),
+                      if (_creating) ...[
+                        _LabeledField(
+                          label: l10n.nameLabel,
+                          child: TextFormField(
+                            controller: _name,
+                            enabled: idle,
+                            textCapitalization: TextCapitalization.words,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.name],
+                            maxLength: 100,
+                            decoration: InputDecoration(
+                              hintText: l10n.nameHint,
+                              counterText: '',
+                              prefixIcon: const Icon(
+                                PhosphorIconsRegular.user,
+                                size: 20,
+                              ),
+                            ),
+                            validator: (value) => (value ?? '').trim().isEmpty
+                                ? l10n.nameRequired
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: LoopiSpacing.m),
+                      ],
+                      _LabeledField(
+                        label: l10n.emailLabel,
+                        child: TextFormField(
+                          controller: _email,
+                          enabled: idle,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.go,
+                          autofillHints: const [AutofillHints.email],
+                          autocorrect: false,
+                          decoration: InputDecoration(
+                            hintText: l10n.emailHint,
+                            prefixIcon: const Icon(
+                              PhosphorIconsRegular.envelopeSimple,
+                              size: 20,
+                            ),
+                          ),
+                          validator: (value) => _looksLikeEmail(value ?? '')
+                              ? null
+                              : l10n.emailInvalid,
+                          onFieldSubmitted: (_) => _continueWithEmail(),
                         ),
                       ),
+                      const SizedBox(height: LoopiSpacing.m),
+                      LoopiButton.primary(
+                        label: _creating
+                            ? l10n.createAccount
+                            : l10n.sendMeACode,
+                        loading: _busy == _Busy.email,
+                        onPressed: _continueWithEmail,
+                      ),
+                      _ErrorText(_error),
+                      const SizedBox(height: LoopiSpacing.m),
+                      Text(
+                        _creating ? l10n.demoNotice : l10n.codeNote,
+                        textAlign: TextAlign.center,
+                        style: caption,
+                      ),
+                      if (!isGuest) ...[
+                        const SizedBox(height: LoopiSpacing.xl),
+                        Center(
+                          child: TextButton(
+                            onPressed: idle ? _continueAsGuest : null,
+                            child: Text(l10n.continueAsGuest),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -253,6 +310,182 @@ void showWelcome(BuildContext context, Session session) {
       content: Text(session.isNewUser ? l10n.welcomeNew : l10n.welcomeBack),
     ),
   );
+}
+
+/// Sign in | Create account. The selected side is filled with the text
+/// colour: the one strong fill on the screen besides the main button.
+class _ModeSwitch extends StatelessWidget {
+  const _ModeSwitch({
+    required this.mode,
+    required this.signInLabel,
+    required this.createLabel,
+    required this.onChanged,
+  });
+
+  final AuthMode mode;
+  final String signInLabel;
+  final String createLabel;
+  final ValueChanged<AuthMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(LoopiSpacing.xs),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        border: Border.all(color: scheme.outline),
+        borderRadius: BorderRadius.circular(LoopiRadius.control),
+      ),
+      child: Row(
+        children: [
+          for (final (value, label) in [
+            (AuthMode.signIn, signInLabel),
+            (AuthMode.createAccount, createLabel),
+          ])
+            Expanded(
+              child: _Segment(
+                label: label,
+                selected: mode == value,
+                onTap: () => onChanged(value),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    const radius = BorderRadius.all(Radius.circular(12));
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      excludeSemantics: true,
+      label: label,
+      onTap: onTap,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : LoopiMotion.quick,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? scheme.onSurface : null,
+              borderRadius: radius,
+            ),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: selected ? scheme.surface : scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  /// IconData or PhosphorDuotoneIconData, as PhosphorIcon takes.
+  final Object icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainer,
+            border: Border.all(color: scheme.outline),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Center(
+            child: PhosphorIcon(icon, size: 28, color: scheme.onSurface),
+          ),
+        ),
+        const SizedBox(height: LoopiSpacing.m),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 15,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A field with its label above it, as in the designs. Screen readers hear
+/// the label as the field's name.
+class _LabeledField extends StatelessWidget {
+  const _LabeledField({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Semantics(label: label, child: child),
+      ],
+    );
+  }
 }
 
 class _ErrorText extends StatelessWidget {
@@ -306,8 +539,14 @@ class _OrDivider extends StatelessWidget {
       children: [
         const Expanded(child: Divider()),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: LoopiSpacing.m),
-          child: Text(label, style: theme.textTheme.bodyMedium),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
         const Expanded(child: Divider()),
       ],

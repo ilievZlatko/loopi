@@ -39,6 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               final query = state.uri.queryParameters;
               return CodeScreen(
                 email: query['email']!,
+                displayName: query['name'],
                 resendAfter: Duration(
                   seconds: int.tryParse(query['resend'] ?? '') ?? 60,
                 ),

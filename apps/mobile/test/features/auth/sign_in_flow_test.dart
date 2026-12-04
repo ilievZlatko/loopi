@@ -21,7 +21,7 @@ void main() {
 
   Future<void> enterEmail(WidgetTester tester, String email) async {
     await tester.enterText(find.byType(TextFormField), email);
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Send me a code'));
     await tester.pumpAndSettle();
   }
 
@@ -36,11 +36,11 @@ void main() {
     tester,
   ) async {
     await pumpLoopi(tester, api: api);
-    expect(find.text('Sign in or create an account'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Continue as guest'), findsOneWidget);
 
     await pumpLoopi(tester, api: api, locale: const Locale('bg'));
-    expect(find.text('Вход или нов профил'), findsOneWidget);
+    expect(find.text('Добре дошли отново'), findsOneWidget);
     expect(find.text('Продължи като гост'), findsOneWidget);
   });
 
@@ -72,6 +72,56 @@ void main() {
     expect(find.text('Welcome to Loopi!'), findsOneWidget);
     expect(find.text('Hop on. Loop in.'), findsOneWidget);
     expect(await store.read('auth.refresh_token'), 'refresh-1');
+    // Signing in sends no name.
+    expect(api.verifiedNames, [null]);
+  });
+
+  testWidgets('create account asks for a name and sends it with the code', (
+    tester,
+  ) async {
+    api.isNewUser = true;
+    await pumpLoopi(tester, api: api);
+
+    await tester.tap(find.text('Create account').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Join Loopi'), findsOneWidget);
+    expect(find.text('Your name'), findsOneWidget);
+
+    // The button shares the tab's label; it is the last one on screen.
+    final submit = find.text('Create account').last;
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(1), 'ana@example.com');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your name.'), findsOneWidget);
+    expect(api.requestedCodes, isEmpty);
+
+    await tester.enterText(fields.at(0), '  Ana  ');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('Check your email'), findsOneWidget);
+
+    await enterCode(tester, '123456');
+    await tester.pumpAndSettle();
+    expect(api.verifiedNames, ['Ana']);
+    expect(find.text('Welcome to Loopi!'), findsOneWidget);
+  });
+
+  testWidgets('switching tabs keeps the email and drops the name field', (
+    tester,
+  ) async {
+    await pumpLoopi(tester, api: api);
+    await tester.enterText(find.byType(TextFormField), 'ana@example.com');
+
+    await tester.tap(find.text('Create account').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNWidgets(2));
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsOneWidget);
+    expect(find.text('ana@example.com'), findsOneWidget);
+    expect(find.text('Send me a code'), findsOneWidget);
   });
 
   testWidgets('a wrong code shows an error and clears the boxes', (
@@ -128,7 +178,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in or create an account'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Continue as guest'), findsNothing);
     expect(find.byTooltip('Close'), findsOneWidget);
   });
@@ -143,7 +193,7 @@ void main() {
     // A fresh app over the same storage, as after a restart.
     await tester.pumpWidget(const SizedBox());
     await pumpLoopi(tester, api: api, store: store);
-    expect(find.text('Sign in or create an account'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
   testWidgets('a saved session opens straight to home, then signs out', (
@@ -162,7 +212,7 @@ void main() {
     expect(find.text("You're signed out."), findsOneWidget);
     expect(api.loggedOut, ['refresh-1']);
     expect(await store.read('auth.refresh_token'), isNull);
-    expect(find.text('Sign in or create an account'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Continue as guest'), findsOneWidget);
   });
 
@@ -182,6 +232,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(await token, isNull);
 
-    expect(find.text('Sign in or create an account'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 }

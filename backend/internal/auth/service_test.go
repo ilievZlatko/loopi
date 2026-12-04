@@ -94,7 +94,7 @@ func (f *fixture) signIn(t *testing.T, email string) Session {
 	if _, err := f.svc.RequestCode(ctx, email, "en"); err != nil {
 		t.Fatalf("RequestCode: %v", err)
 	}
-	s, err := f.svc.VerifyCode(ctx, email, f.mailer.lastCode(t), "en")
+	s, err := f.svc.VerifyCode(ctx, email, f.mailer.lastCode(t), nil, "en")
 	if err != nil {
 		t.Fatalf("VerifyCode: %v", err)
 	}
@@ -199,6 +199,30 @@ func TestVerifyCode(t *testing.T) {
 		}
 	})
 
+	t.Run("the name from the form is kept only when the account is new", func(t *testing.T) {
+		f := newFixture(t)
+		verify := func(name string) Session {
+			t.Helper()
+			if _, err := f.svc.RequestCode(ctx, "ana@example.com", "en"); err != nil {
+				t.Fatal(err)
+			}
+			s, err := f.svc.VerifyCode(ctx, "ana@example.com", f.mailer.lastCode(t), &name, "en")
+			if err != nil {
+				t.Fatal(err)
+			}
+			return s
+		}
+		first := verify("Ana")
+		if !first.IsNewUser || first.User.DisplayName == nil || *first.User.DisplayName != "Ana" {
+			t.Fatalf("new account: %+v", first.User)
+		}
+		f.clock.Advance(2 * time.Minute)
+		second := verify("Someone Else")
+		if second.IsNewUser || *second.User.DisplayName != "Ana" {
+			t.Fatalf("existing account was renamed: %+v", second.User)
+		}
+	})
+
 	t.Run("a wrong code counts as an attempt", func(t *testing.T) {
 		f := newFixture(t)
 		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
@@ -206,14 +230,14 @@ func TestVerifyCode(t *testing.T) {
 		}
 		code := f.mailer.lastCode(t)
 		for i := range 4 {
-			if _, err := f.svc.VerifyCode(ctx, "a@example.com", wrongCode(code), "en"); !errors.Is(err, ErrCodeInvalid) {
+			if _, err := f.svc.VerifyCode(ctx, "a@example.com", wrongCode(code), nil, "en"); !errors.Is(err, ErrCodeInvalid) {
 				t.Fatalf("attempt %d: err = %v, want ErrCodeInvalid", i+1, err)
 			}
 		}
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", wrongCode(code), "en"); !errors.Is(err, ErrTooManyAttempts) {
+		if _, err := f.svc.VerifyCode(ctx, "a@example.com", wrongCode(code), nil, "en"); !errors.Is(err, ErrTooManyAttempts) {
 			t.Fatalf("5th attempt: err = %v, want ErrTooManyAttempts", err)
 		}
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", code, "en"); !errors.Is(err, ErrTooManyAttempts) {
+		if _, err := f.svc.VerifyCode(ctx, "a@example.com", code, nil, "en"); !errors.Is(err, ErrTooManyAttempts) {
 			t.Fatalf("right code after lock-out: err = %v, want ErrTooManyAttempts", err)
 		}
 	})
@@ -224,7 +248,7 @@ func TestVerifyCode(t *testing.T) {
 			t.Fatal(err)
 		}
 		f.clock.Advance(10 * time.Minute)
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", f.mailer.lastCode(t), "en"); !errors.Is(err, ErrCodeExpired) {
+		if _, err := f.svc.VerifyCode(ctx, "a@example.com", f.mailer.lastCode(t), nil, "en"); !errors.Is(err, ErrCodeExpired) {
 			t.Fatalf("err = %v, want ErrCodeExpired", err)
 		}
 	})
@@ -232,7 +256,7 @@ func TestVerifyCode(t *testing.T) {
 	t.Run("a code works once", func(t *testing.T) {
 		f := newFixture(t)
 		f.signIn(t, "a@example.com")
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", f.mailer.lastCode(t), "en"); !errors.Is(err, ErrCodeExpired) {
+		if _, err := f.svc.VerifyCode(ctx, "a@example.com", f.mailer.lastCode(t), nil, "en"); !errors.Is(err, ErrCodeExpired) {
 			t.Fatalf("err = %v, want ErrCodeExpired", err)
 		}
 	})
@@ -250,14 +274,14 @@ func TestVerifyCode(t *testing.T) {
 		if old == f.mailer.lastCode(t) {
 			t.Skip("both codes happened to be equal")
 		}
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", old, "en"); !errors.Is(err, ErrCodeInvalid) {
+		if _, err := f.svc.VerifyCode(ctx, "a@example.com", old, nil, "en"); !errors.Is(err, ErrCodeInvalid) {
 			t.Fatalf("err = %v, want ErrCodeInvalid", err)
 		}
 	})
 
 	t.Run("no code requested", func(t *testing.T) {
 		f := newFixture(t)
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", "123456", "en"); !errors.Is(err, ErrCodeExpired) {
+		if _, err := f.svc.VerifyCode(ctx, "a@example.com", "123456", nil, "en"); !errors.Is(err, ErrCodeExpired) {
 			t.Fatalf("err = %v, want ErrCodeExpired", err)
 		}
 	})

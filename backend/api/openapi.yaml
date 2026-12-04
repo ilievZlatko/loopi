@@ -310,6 +310,12 @@ components:
           type: string
           pattern: "^[0-9]{6}$"
           example: "042137"
+        display_name:
+          type: string
+          maxLength: 100
+          description: |
+            The name from the create-account form. Used only when this code
+            creates the account; an existing account keeps its name.
         locale:
           $ref: "#/components/schemas/Locale"
 

@@ -25,7 +25,15 @@ class ProviderCredential {
 abstract interface class AuthApi {
   Future<AuthProviders> providers();
   Future<CodeSent> requestCode(String email, String locale);
-  Future<Session> verifyCode(String email, String code, String locale);
+
+  /// [displayName] comes from the create-account form. The server uses it
+  /// only when this code creates the account.
+  Future<Session> verifyCode(
+    String email,
+    String code,
+    String locale, {
+    String? displayName,
+  });
   Future<Session> signInWithProvider(
     String provider,
     ProviderCredential credential,
@@ -60,14 +68,23 @@ class DioAuthApi implements AuthApi {
       });
 
   @override
-  Future<Session> verifyCode(String email, String code, String locale) =>
-      guardApi(() async {
-        final r = await _public.post<Map<String, dynamic>>(
-          '/auth/otp/verify',
-          data: {'email': email, 'code': code, 'locale': locale},
-        );
-        return Session.fromJson(r.data!);
-      });
+  Future<Session> verifyCode(
+    String email,
+    String code,
+    String locale, {
+    String? displayName,
+  }) => guardApi(() async {
+    final r = await _public.post<Map<String, dynamic>>(
+      '/auth/otp/verify',
+      data: {
+        'email': email,
+        'code': code,
+        'locale': locale,
+        'display_name': ?displayName,
+      },
+    );
+    return Session.fromJson(r.data!);
+  });
 
   @override
   Future<Session> signInWithProvider(
