@@ -76,6 +76,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 - Font: **Inter**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states).
 - Colours are pastel: lavender `#B5A8FF`, lime `#DCF2A4`, peach `#FFC2B8`, all with ink `#2A2738` text; cloud `#F8F6FB` and night `#17151F` backgrounds. Pastels are fills only; accent text and icons use lavender deep `#5A4BC2` (`#CFC6FF` on dark). Full table in `project-scope.md` §7.2.
+- Use colour sparingly: neutral screens and white cards; colour only for the main action, line badges and status (e.g. active ticket). No decorative tinted backgrounds.
 - Designs live in the Figma file "Loopi mobile app" (core screens, variables, components).
 - Use theme tokens, not hard-coded colours in widgets.
 - Motion explains change. Respect reduce motion.

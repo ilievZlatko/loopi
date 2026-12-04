@@ -251,6 +251,7 @@ All are local notifications on the device: ticket expiring (5 min before for sho
 3. **Thumb friendly:** main actions sit in the lower half.
 4. **Motion explains change.** If it only decorates, cut it.
 5. **Never a blank wait:** skeletons, cached data and clear errors with a retry.
+6. **Colour only when it means something.** Screens are neutral (cloud or white cards with thin borders). Colour is kept for the main action, line badges and route lines, and status such as an active ticket. No tinted cards or coloured screen backgrounds for decoration.
 
 ### 7.2 Visual language
 
@@ -271,6 +272,7 @@ The palette is pastel on purpose: soft fills, never bright, with ink text on eve
 - **Inter** for all text, with Cyrillic for Bulgarian. Bold and extra bold headings give it energy; countdowns, prices and departure times use tabular figures so digits don't jump.
 - **Phosphor** icons: *Regular* by default, *Fill* for the selected tab and active states, *Duotone* for ticket cards, onboarding and empty states.
 - Corner radius 16–24. Soft, shallow shadows.
+- The active ticket looks like a paper ticket: white, notches on both sides, a dashed tear line, the QR on top and the details below.
 - Line badges use pastel versions of the timetable feed colours with ink text; route lines on the map use a slightly deeper shade so they stand out.
 - Designs: the Figma file "Loopi mobile app" holds the core screens, the colour variables (light and dark), text styles and components. Its patterns are based on one reference app, Transit.
 
