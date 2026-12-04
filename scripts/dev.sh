@@ -221,6 +221,8 @@ start_flutter() {
     say "Running the app on $label"
     (cd "$ROOT/apps/mobile" && exec "$FLUTTER" run -d "$device" \
       --dart-define=LOOPI_API_URL="$api" \
+      ${LOOPI_GOOGLE_IOS_CLIENT_ID:+--dart-define=LOOPI_GOOGLE_IOS_CLIENT_ID="$LOOPI_GOOGLE_IOS_CLIENT_ID"} \
+      ${LOOPI_GOOGLE_SERVER_CLIENT_ID:+--dart-define=LOOPI_GOOGLE_SERVER_CLIENT_ID="$LOOPI_GOOGLE_SERVER_CLIENT_ID"} \
       --pid-file "$WORK/$label.pid") </dev/null > >(prefix "$label" "$colour") 2>&1 &
     CHILD_PIDS+=($!)
   done
