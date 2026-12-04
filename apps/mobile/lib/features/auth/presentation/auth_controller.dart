@@ -15,11 +15,11 @@ class AuthController extends AsyncNotifier<AuthState> {
   Future<AuthState> build() async {
     final sessions = ref.watch(sessionManagerProvider);
     final sub = sessions.changes.listen((session) {
+      // A session that ends (sign-out, or the server rejecting it after a
+      // long time away) goes back to the sign-in screen.
       state = AsyncData(
         session == null
-            // The session ended, for example after a long time away. The
-            // user keeps browsing as a guest until something needs sign-in.
-            ? const SignedOut(isGuest: true)
+            ? const SignedOut(isGuest: false)
             : SignedIn(session.user),
       );
     });
@@ -27,7 +27,9 @@ class AuthController extends AsyncNotifier<AuthState> {
 
     final session = await sessions.restore();
     if (session != null) return SignedIn(session.user);
-    return SignedOut(isGuest: await sessions.isGuest());
+    // Guest mode is not saved: each launch without a session starts at
+    // sign-in.
+    return const SignedOut(isGuest: false);
   }
 
   /// Emails a sign-in code. Throws ApiException.
@@ -66,16 +68,13 @@ class AuthController extends AsyncNotifier<AuthState> {
     return session;
   }
 
-  Future<void> continueAsGuest() async {
-    await ref.read(sessionManagerProvider).setGuest();
-    state = const AsyncData(SignedOut(isGuest: true));
-  }
+  /// Lets the user browse without an account until the app is closed.
+  void continueAsGuest() => state = const AsyncData(SignedOut(isGuest: true));
 
   /// Signs out here first, then tells the server if it can be reached.
   Future<void> signOut() async {
     final sessions = ref.read(sessionManagerProvider);
     final refreshToken = sessions.current?.refreshToken;
-    await sessions.setGuest();
     await sessions.clear();
     try {
       await ref.read(socialSignInProvider).signOut();

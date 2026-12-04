@@ -61,9 +61,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   /// Guests may visit sign-in later, so the redirect doesn't move them on;
   /// go home here.
-  Future<void> _continueAsGuest() async {
-    await ref.read(authControllerProvider.notifier).continueAsGuest();
-    if (mounted) context.go('/');
+  void _continueAsGuest() {
+    ref.read(authControllerProvider.notifier).continueAsGuest();
+    context.go('/');
   }
 
   Future<void> _continueWith(_Busy which) => _run(which, () async {

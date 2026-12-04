@@ -20,7 +20,6 @@ class SessionManager implements TokenSource {
 
   static const _refreshTokenKey = 'auth.refresh_token';
   static const _userKey = 'auth.user';
-  static const _guestKey = 'auth.guest';
 
   final AuthApi _api;
   final KeyValueStore _store;
@@ -55,7 +54,6 @@ class SessionManager implements TokenSource {
     _session = session;
     await _store.write(_refreshTokenKey, session.refreshToken);
     await _store.write(_userKey, jsonEncode(session.user.toJson()));
-    await _store.delete(_guestKey);
     _changes.add(session);
   }
 
@@ -64,10 +62,6 @@ class SessionManager implements TokenSource {
     await _forget();
     _changes.add(null);
   }
-
-  Future<bool> isGuest() async => await _store.read(_guestKey) == 'true';
-
-  Future<void> setGuest() => _store.write(_guestKey, 'true');
 
   @override
   Future<String?> accessToken() async {

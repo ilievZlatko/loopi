@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopi/core/api/api_exception.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:loopi/app/app.dart';
 import 'package:loopi/core/storage/key_value_store.dart';
+import 'package:loopi/features/auth/data/auth_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fakes.dart';
@@ -9,6 +12,12 @@ void main() {
   late FakeAuthApi api;
 
   setUp(() => api = FakeAuthApi());
+
+  MemoryKeyValueStore savedSession() => MemoryKeyValueStore({
+    'auth.refresh_token': 'refresh-1',
+    'auth.user':
+        '{"id":"${testUser.id}","email":"rider@example.com","role":"rider","locale":"en"}',
+  });
 
   Future<void> enterEmail(WidgetTester tester, String email) async {
     await tester.enterText(find.byType(TextFormField), email);
@@ -124,14 +133,23 @@ void main() {
     expect(find.byTooltip('Close'), findsOneWidget);
   });
 
+  testWidgets('guest mode lasts one launch', (tester) async {
+    final store = MemoryKeyValueStore();
+    await pumpLoopi(tester, api: api, store: store);
+    await tester.tap(find.text('Continue as guest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hop on. Loop in.'), findsOneWidget);
+
+    // A fresh app over the same storage, as after a restart.
+    await tester.pumpWidget(const SizedBox());
+    await pumpLoopi(tester, api: api, store: store);
+    expect(find.text('Sign in or create an account'), findsOneWidget);
+  });
+
   testWidgets('a saved session opens straight to home, then signs out', (
     tester,
   ) async {
-    final store = MemoryKeyValueStore({
-      'auth.refresh_token': 'refresh-1',
-      'auth.user':
-          '{"id":"${testUser.id}","email":"rider@example.com","role":"rider","locale":"en"}',
-    });
+    final store = savedSession();
     await pumpLoopi(tester, api: api, store: store);
     expect(find.text('Hop on. Loop in.'), findsOneWidget);
 
@@ -144,6 +162,26 @@ void main() {
     expect(find.text("You're signed out."), findsOneWidget);
     expect(api.loggedOut, ['refresh-1']);
     expect(await store.read('auth.refresh_token'), isNull);
-    expect(find.byTooltip('Sign in'), findsOneWidget);
+    expect(find.text('Sign in or create an account'), findsOneWidget);
+    expect(find.text('Continue as guest'), findsOneWidget);
+  });
+
+  testWidgets('a session the server rejects goes back to sign-in', (
+    tester,
+  ) async {
+    await pumpLoopi(tester, api: api, store: savedSession());
+    expect(find.text('Hop on. Loop in.'), findsOneWidget);
+
+    api.refreshError = const ApiException('token_invalid', status: 401);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LoopiApp)),
+    );
+    // The first API call needs an access token, so it refreshes. Not
+    // awaited: the test's fake clock runs it during pumpAndSettle.
+    final token = container.read(sessionManagerProvider).accessToken();
+    await tester.pumpAndSettle();
+    expect(await token, isNull);
+
+    expect(find.text('Sign in or create an account'), findsOneWidget);
   });
 }

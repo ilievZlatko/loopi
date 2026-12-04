@@ -75,10 +75,4 @@ void main() {
     expect(sessions.current, isNotNull);
     expect(await store.read('auth.refresh_token'), 'refresh-1');
   });
-
-  test('signing in clears the guest choice', () async {
-    await sessions.setGuest();
-    await sessions.save(testSession());
-    expect(await sessions.isGuest(), isFalse);
-  });
 }

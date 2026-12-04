@@ -241,6 +241,8 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 **Sessions:** a 15-minute access token and a 30-day refresh token, stored as a SHA-256 hash. Each refresh replaces the token; presenting a used one revokes every token from that sign-in.
 
+**In the app:** with no session the app shows only the sign-in screens. That covers first launch, sign-out, and a refresh token the server rejects. Being offline keeps the session. "Continue as guest" opens the app for browsing until it is closed; it is not saved, so the next launch shows sign-in again.
+
 `LOOPI_AUTH_SECRET` (32+ bytes) signs access tokens and keys the code HMAC. Without it the API makes a random one at start-up, so sessions end on restart.
 
 ---

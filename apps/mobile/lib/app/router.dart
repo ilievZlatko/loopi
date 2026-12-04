@@ -59,8 +59,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// Where the app may go for a sign-in state:
 /// - while the saved session loads, only the splash screen;
 /// - signed in, anywhere but the sign-in screens;
-/// - first launch (not signed in, not a guest), only the sign-in screens;
-/// - guests, anywhere.
+/// - signed out (no session, or it ended), only the sign-in screens;
+/// - guests (for this launch only), anywhere.
 @visibleForTesting
 String? authRedirect(AsyncValue<AuthState> auth, String location) {
   final onSplash = location == SplashScreen.path;
@@ -73,7 +73,7 @@ String? authRedirect(AsyncValue<AuthState> auth, String location) {
   return switch (state) {
     SignedIn() => onSplash || onSignIn ? '/' : null,
     SignedOut(isGuest: true) => onSplash ? '/' : null,
-    // First launch, or the saved session could not be read.
+    // No saved session, or the session ended.
     SignedOut(isGuest: false) || null => onSignIn ? null : SignInScreen.path,
   };
 }
