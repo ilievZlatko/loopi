@@ -29,9 +29,10 @@ data/          timetable and street data (git-ignored)
 |---|---|
 | `make up` / `make down` | PostgreSQL and Mailpit |
 | `make dev` | API plus the app on an iOS simulator and an Android emulator; `r` reloads both, `q` quits. Settings: `PLATFORMS`, `IOS_SIM`, `ANDROID_AVD`. The app gets the API address as `--dart-define=LOOPI_API_URL` (`10.0.2.2` on Android) |
-| `make api` | Run the API on `127.0.0.1:8080` |
+| `make api` | Run the API on `127.0.0.1:8080` (needs `make up`). `make api`, `make up` and `make dev` read `.env` |
+| `make generate` | Regenerate API types and routes (`oapi-codegen`) and queries (`sqlc`) after changing `openapi.yaml`, a migration or a query |
 | `make app` | Run the Flutter app |
-| `make test` | Go and Flutter tests |
+| `make test` | Go and Flutter tests. Database tests use the Docker PostgreSQL and are skipped when it isn't running |
 | `make lint` | `go vet`, `golangci-lint`, `flutter analyze` |
 | `make fmt` | Format both sides |
 
@@ -40,6 +41,13 @@ Go is pinned by `.go-version` (goenv). Flutter is 3.50.1.
 ## Library docs
 
 Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages and tools (Flutter packages, Go libraries, OpenTripPlanner, sqlc, oapi-codegen) instead of relying on memory.
+
+## Backend notes
+
+- Never edit generated code: `internal/api/api.gen.go`, `internal/*/*db/`. Change the contract or the SQL and run `make generate`; CI fails if they drift.
+- Each module owns its tables and its queries file in `db/queries/`. Migrations run at API start-up.
+- The signed-in user comes from `authn.FromContext`; endpoints that need one return 401 without it.
+- A module's `MemoryStore` must pass the same store contract test as its `PostgresStore`.
 
 ## Flutter notes
 

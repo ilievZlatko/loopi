@@ -103,11 +103,11 @@ Latest stable Go: **1.27.4** ([source](https://go.dev/VERSION?m=text)).
 | Database access | `pgx` + `sqlc` (typed queries from SQL) |
 | Migrations | `goose` |
 | Config | Environment variables, `.env.example` in the repo |
-| Auth | Short-lived JWT access token, rotating refresh token |
+| Auth | 15-minute JWT access token (HS256), 30-day rotating refresh token; see section 9 |
 | Logging | `log/slog`, JSON, request IDs |
 | Validation | From the OpenAPI schema plus domain checks |
-| Rate limiting | In memory |
-| Tests | `testing`, `testify`, `testcontainers-go` |
+| Rate limiting | Per email in the database (sign-in codes); per IP in memory |
+| Tests | `testing`; database tests against PostgreSQL in Docker (a CI service in GitHub Actions) |
 | Lint | `golangci-lint` |
 
 ### 3.1 Service structure
@@ -180,7 +180,7 @@ Base path `/v1`.
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /auth/otp/request` · `POST /auth/otp/verify` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
+| Auth | `GET /auth/providers` · `POST /auth/otp/request` · `POST /auth/otp/verify` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
 | Me | `GET, PATCH, DELETE /me` · `/me/places` · `/me/favourites` · `PUT /me/device` |
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?near=` · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` |
@@ -225,11 +225,19 @@ No card data touches our server. No live keys, ever.
 
 ## 9. Sign-in providers
 
-| Method | Needs | Default |
-|---|---|---|
-| Email code | Mailpit locally | On |
-| Google | Free Google Cloud OAuth client | Off until configured |
-| Apple | Paid Apple Developer Program membership | Off until configured |
+| Method | Needs | Default | Server setting |
+|---|---|---|---|
+| Email code | Mailpit locally | On | `LOOPI_SMTP_ADDR` |
+| Google | Free Google Cloud OAuth client | Off until configured | `LOOPI_GOOGLE_CLIENT_IDS` |
+| Apple | Paid Apple Developer Program membership | Off until configured | `LOOPI_APPLE_CLIENT_IDS` |
+
+**Email codes:** 6 digits, stored as an HMAC keyed with the server secret, valid 10 minutes, 5 wrong tries, one new code per 60 seconds and 5 per hour per email. A request answers the same for known and unknown emails. A new email gets an account when its code is verified, so sign-in and sign-up are one flow.
+
+**Google and Apple:** the app sends the provider's ID token; the server checks its signature against the provider's published keys, the issuer, the audience (the client IDs above), expiry, and for Apple the nonce. A verified email joins an existing account with that email; an unverified one gets its own account.
+
+**Sessions:** a 15-minute access token and a 30-day refresh token, stored as a SHA-256 hash. Each refresh replaces the token; presenting a used one revokes every token from that sign-in.
+
+`LOOPI_AUTH_SECRET` (32+ bytes) signs access tokens and keys the code HMAC. Without it the API makes a random one at start-up, so sessions end on restart.
 
 ---
 
@@ -250,7 +258,7 @@ No card data touches our server. No live keys, ever.
 | Level | Tool | Focus |
 |---|---|---|
 | Go unit | `testing` | Fare recommendation, ticket lifecycle, signatures |
-| Go integration | `testcontainers-go` | Database and API flows |
+| Go integration | PostgreSQL from `make up`, or a CI service; each test package migrates a throwaway database (`dbtest`) | Stores meet the same contract as the in-memory fakes; HTTP flows run through the real router |
 | Flutter unit | `flutter_test` | Providers, trip state machine, QR frames |
 | Flutter golden | `flutter_test` | Components in both themes and languages |
 | End to end | `integration_test` | Plan → buy → activate → scan |

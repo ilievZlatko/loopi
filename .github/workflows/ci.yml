@@ -25,6 +25,24 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      # Same image as deploy/docker-compose.yml. Database tests each create
+      # and drop their own database on it.
+      postgres:
+        image: imresamu/postgis:18-3.6
+        env:
+          POSTGRES_USER: loopi
+          POSTGRES_PASSWORD: loopi_ci
+          POSTGRES_DB: loopi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U loopi -d loopi"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      LOOPI_TEST_DATABASE_URL: postgres://loopi:loopi_ci@127.0.0.1:5432/loopi?sslmode=disable
     steps:
       - uses: actions/checkout@v7
 
@@ -39,6 +57,15 @@ jobs:
           if [ -n "$unformatted" ]; then
             echo "Run 'make fmt'. Not formatted:"
             echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Check generated code is up to date
+        run: |
+          go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -config api/oapi-codegen.yaml api/openapi.yaml
+          go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate
+          if ! git diff --exit-code -- internal/; then
+            echo "Generated code differs from the contract or queries. Run 'make generate' and commit."
             exit 1
           fi
 

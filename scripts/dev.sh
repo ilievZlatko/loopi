@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the Go API and the Flutter app on an iOS simulator and an Android
-# emulator at the same time, with one set of keys for hot reload.
+# Starts PostgreSQL and Mailpit, then runs the Go API and the Flutter app on
+# an iOS simulator and an Android emulator at the same time, with one set of keys for hot reload.
 #
 # Settings (environment variables):
 #   PLATFORMS     ios,android (default), or just one of them
@@ -14,6 +14,14 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+
+# Local settings, when there are any.
+if [ -f "$ROOT/.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . "$ROOT/.env"
+  set +a
+fi
 FLUTTER=${FLUTTER:-flutter}
 PLATFORMS=${PLATFORMS:-ios,android}
 IOS_SIM=${IOS_SIM:-}
@@ -75,6 +83,12 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 # ---------------------------------------------------------------- API
+
+start_services() {
+  say "Starting PostgreSQL and Mailpit"
+  docker compose -f "$ROOT/deploy/docker-compose.yml" up -d --wait >/dev/null ||
+    die "Could not start the services. Is Docker running?"
+}
 
 start_api() {
   say "Building the API"
@@ -235,6 +249,7 @@ any_flutter_running() {
 
 # ---------------------------------------------------------------- main
 
+start_services
 start_api
 if wants ios; then start_ios; fi
 if wants android; then start_android; fi
