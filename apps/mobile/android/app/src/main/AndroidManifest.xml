@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to the Loopi API and the map tile server. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="loopi"
         android:name="${applicationName}"
