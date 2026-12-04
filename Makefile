@@ -28,8 +28,12 @@ app: ## Run the Flutter app
 
 test: test-api test-app ## Run all tests
 
+# Database tests run against the Docker PostgreSQL (`make up`), each in a
+# throwaway database; without it they are skipped.
+TEST_DATABASE_URL ?= postgres://loopi:loopi_local_dev@127.0.0.1:5432/loopi?sslmode=disable
+
 test-api:
-	cd backend && go test ./...
+	cd backend && LOOPI_TEST_DATABASE_URL="$(TEST_DATABASE_URL)" go test ./...
 
 test-app:
 	cd apps/mobile && $(FLUTTER) test

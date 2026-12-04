@@ -71,13 +71,13 @@ Screens: #1, #2, #3, #6 (layout only), tab shell
 
 Screens: #4, #5, #25, #26, #28
 
-- [ ] Service skeleton: config, logging, health check, error format
-- [ ] Migrations, `sqlc`, `oapi-codegen`
-- [ ] Email code sign-in, tokens, refresh and logout
+- [x] Service skeleton: config, logging, health check, error format
+- [x] Migrations, `sqlc`, `oapi-codegen`
+- [x] Email code sign-in, tokens, refresh and logout
 - [ ] Guest mode and "sign in when needed" flow
 - [ ] Profile, saved places, settings, account deletion
 - [ ] Seed command: demo rider, demo inspector
-- [ ] Optional: Google sign-in behind a flag
+- [x] Google and Apple sign-in, off until their client IDs are configured (server side; app side in the auth app PR)
 
 **Done when:** a new user signs in with a code caught by Mailpit, stays signed in after restart and can delete the account.
 
