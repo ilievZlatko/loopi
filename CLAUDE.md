@@ -28,6 +28,7 @@ data/          timetable and street data (git-ignored)
 | Command | Does |
 |---|---|
 | `make up` / `make down` | PostgreSQL and Mailpit |
+| `make dev` | API plus the app on an iOS simulator and an Android emulator; `r` reloads both, `q` quits. Settings: `PLATFORMS`, `IOS_SIM`, `ANDROID_AVD`. The app gets the API address as `--dart-define=LOOPI_API_URL` (`10.0.2.2` on Android) |
 | `make api` | Run the API on `127.0.0.1:8080` |
 | `make app` | Run the Flutter app |
 | `make test` | Go and Flutter tests |
@@ -35,6 +36,10 @@ data/          timetable and street data (git-ignored)
 | `make fmt` | Format both sides |
 
 Go is pinned by `.go-version` (goenv). Flutter is 3.50.1.
+
+## Library docs
+
+Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages and tools (Flutter packages, Go libraries, OpenTripPlanner, sqlc, oapi-codegen) instead of relying on memory.
 
 ## Flutter notes
 
