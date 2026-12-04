@@ -1,0 +1,34 @@
+name: loopi
+
+# Local development only. Ports are bound to this machine.
+services:
+  postgres:
+    # Community PostGIS build: the official postgis/postgis image has no arm64
+    # version for Apple Silicon.
+    image: imresamu/postgis:18-3.6
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-loopi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-loopi_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-loopi}
+    ports:
+      - "127.0.0.1:${LOOPI_DB_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 images keep data under this parent directory.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.28
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # web inbox
+
+  # OpenTripPlanner joins in the routing spike, once the timetable and street
+  # data can be fetched.
+
+volumes:
+  postgres-data:

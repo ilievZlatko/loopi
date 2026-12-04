@@ -1,0 +1,25 @@
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/keys/
+.claude/settings.local.json
+
+# Timetable and street data (license unconfirmed, never commit)
+/data/
+*.pbf
+*gtfs*.zip
+
+# Build output
+/backend/bin/
+coverage.out
+
+# Generated translations (recreated by `flutter pub get`)
+/apps/mobile/lib/l10n/app_localizations*.dart
+
+# OS and editors
+.DS_Store
+.idea/
+*.iml

@@ -1,0 +1,76 @@
+# Loopi
+
+*Hop on. Loop in.* A public transport tickets and journey app for young people in Varna, Bulgaria. Flutter app, Go backend.
+
+**This is a portfolio project.** It runs locally, uses demo fares and simulated payments, and its tickets are not valid on real vehicles. Do not use any transport operator's name, logo or branding.
+
+## Planning documents
+
+Read the relevant one before starting a feature:
+
+- `project-scope.md`: screens (numbered), ticket rules, design direction, quality targets
+- `implementation-plan.md`: phases, tasks, definition of done
+- `tech-stack.md`: architecture, packages, data model, API outline, offline QR design
+
+If a decision changes, update the affected documents in the same change.
+
+## Layout
+
+```
+apps/mobile/   Flutter app (iOS and Android)
+backend/       Go API: cmd/, internal/<module>/, api/openapi.yaml, db/
+deploy/        docker-compose.yml
+data/          timetable and street data (git-ignored)
+```
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `make up` / `make down` | PostgreSQL and Mailpit |
+| `make api` | Run the API on `127.0.0.1:8080` |
+| `make app` | Run the Flutter app |
+| `make test` | Go and Flutter tests |
+| `make lint` | `go vet`, `golangci-lint`, `flutter analyze` |
+| `make fmt` | Format both sides |
+
+Go is pinned by `.go-version` (goenv). Flutter is 3.50.1.
+
+## Flutter notes
+
+- Import Material from `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
+- Localisation delegates: `AppLocalizations.delegate` plus `GlobalMaterialLocalizations.delegates` from `material_ui`.
+- Icons come from `phosphoricons_flutter` (use the `PhosphorIcon` widget for Duotone). Don't add `phosphor_flutter`; it doesn't compile on this Flutter.
+- Generated `app_localizations*.dart` files are git-ignored. Edit the `.arb` files.
+- The Inter font is not bundled yet (Phase 1).
+
+## Architecture rules
+
+- The backend is a **modular monolith**, not microservices. Keep it that way unless asked.
+- Modules call each other only through interfaces and never query each other's tables.
+- HTTP handlers stay thin; logic lives in the module.
+- External services (OpenTripPlanner, Photon, payments, mail) sit behind interfaces.
+- Time comes from an injectable clock so ticket expiry is testable.
+- Update `backend/api/openapi.yaml` before changing either side of an endpoint.
+- The app talks only to our API, plus the map tile server.
+- Money is integer euro cents. Times are stored in UTC and shown in `Europe/Sofia`.
+- The app is feature-first: `lib/features/<name>/{data,domain,presentation}`.
+
+## Design rules
+
+- Font: **Inter**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states).
+- Colours: violet `#6C4DFF` (white text), lime `#C6F135` (dark text), coral `#FF6B5E` (dark text), ink `#14121F`, cloud `#F7F6FC`.
+- Use theme tokens, not hard-coded colours in widgets.
+- Motion explains change. Respect reduce motion.
+
+## Every feature
+
+- English and Bulgarian strings (ARB files), light and dark themes.
+- Loading, empty, error and offline states.
+- Tests for the logic. Run `make test` and `make lint` before calling it done.
+
+## Safety
+
+- Never commit `.env`, keys, or anything in `data/`. The timetable feed's license is unconfirmed.
+- Payments use the fake provider or Stripe **test** keys only. Never live keys.
+- Don't log tokens, one-time codes or locations.
