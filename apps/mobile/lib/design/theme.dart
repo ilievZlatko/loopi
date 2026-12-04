@@ -5,26 +5,36 @@ import 'tokens.dart';
 /// Builds the light or dark Loopi theme.
 ThemeData loopiTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
-  final surface = isDark ? LoopiColors.ink : LoopiColors.cloud;
+  final surface = isDark ? LoopiColors.night : LoopiColors.cloud;
   final onSurface = isDark ? LoopiColors.cloud : LoopiColors.ink;
   final line = isDark ? LoopiColors.lineDark : LoopiColors.lineLight;
-  // Coral passes contrast on ink; on cloud a deeper shade is needed.
-  final errorText = isDark ? LoopiColors.coral : LoopiColors.coralDeep;
+  // Peach passes contrast on night; on cloud a deeper shade is needed.
+  final errorText = isDark ? LoopiColors.peach : LoopiColors.coralDeep;
+  // Pastel lavender is a fill colour. Text, icons and borders on a surface
+  // need a shade that keeps AA contrast.
+  final accentText = isDark
+      ? LoopiColors.lavenderLight
+      : LoopiColors.lavenderDeep;
 
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: LoopiColors.violet,
+        seedColor: LoopiColors.lavender,
         brightness: brightness,
       ).copyWith(
-        primary: LoopiColors.violet,
-        onPrimary: Colors.white,
+        primary: LoopiColors.lavender,
+        onPrimary: LoopiColors.ink,
+        primaryContainer: isDark
+            ? LoopiColors.lavenderSoftDark
+            : LoopiColors.lavenderSoft,
+        onPrimaryContainer: accentText,
         secondary: LoopiColors.lime,
         onSecondary: LoopiColors.ink,
+        tertiary: accentText,
         error: errorText,
         onError: isDark ? LoopiColors.ink : Colors.white,
         surface: surface,
         onSurface: onSurface,
-        surfaceContainer: isDark ? LoopiColors.inkRaised : Colors.white,
+        surfaceContainer: isDark ? LoopiColors.nightRaised : Colors.white,
         outline: line,
         outlineVariant: line,
       );
@@ -66,7 +76,7 @@ ThemeData loopiTheme(Brightness brightness) {
       ),
       border: border(line),
       enabledBorder: border(line),
-      focusedBorder: border(LoopiColors.violet, 2),
+      focusedBorder: border(accentText, 2),
       errorBorder: border(errorText),
       focusedErrorBorder: border(errorText, 2),
       errorMaxLines: 3,
@@ -90,6 +100,7 @@ ThemeData loopiTheme(Brightness brightness) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
+        foregroundColor: accentText,
         textStyle: labelStyle,
       ),
     ),

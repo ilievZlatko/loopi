@@ -256,17 +256,23 @@ All are local notifications on the device: ticket expiring (5 min before for sho
 
 | Token | Value | Use |
 |---|---|---|
-| Violet | `#6C4DFF` | Primary actions, brand (white text on it) |
-| Lime | `#C6F135` | Success, active ticket (dark text on it) |
-| Coral | `#FF6B5E` | Warnings and expiry (dark text on it) |
-| Ink | `#14121F` | Text, dark background |
-| Cloud | `#F7F6FC` | Light background |
+| Lavender | `#B5A8FF` | Primary actions, brand (ink text on it) |
+| Lavender deep | `#5A4BC2` | Accent text, icons and focus borders on light surfaces (`#CFC6FF` on dark) |
+| Lavender soft | `#EFEBFF` | Selected tab, chips, info rows (`#2D2845` on dark) |
+| Lime | `#DCF2A4` | Success, active ticket (ink text on it) |
+| Peach | `#FFC2B8` | Warnings and expiry (ink text on it) |
+| Ink | `#2A2738` | Text on light surfaces and on every pastel |
+| Night | `#17151F` | Dark background (`#211E2C` raised) |
+| Cloud | `#F8F6FB` | Light background |
+
+The palette is pastel on purpose: soft fills, never bright, with ink text on every pastel. Pastels are fills, not text colours; text and icons on a surface use lavender deep. Error text on light surfaces uses `#C2362B`.
 
 - Light and dark themes, following the system by default.
 - **Inter** for all text, with Cyrillic for Bulgarian. Bold and extra bold headings give it energy; countdowns, prices and departure times use tabular figures so digits don't jump.
 - **Phosphor** icons: *Regular* by default, *Fill* for the selected tab and active states, *Duotone* for ticket cards, onboarding and empty states.
 - Corner radius 16–24. Soft, shallow shadows.
-- Line badges use the colours from the timetable feed, with a contrast-safe text colour.
+- Line badges use pastel versions of the timetable feed colours with ink text; route lines on the map use a slightly deeper shade so they stand out.
+- Designs: the Figma file "Loopi mobile app" holds the core screens, the colour variables (light and dark), text styles and components. Its patterns are based on one reference app, Transit.
 
 ### 7.3 Motion
 
