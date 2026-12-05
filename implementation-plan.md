@@ -59,10 +59,10 @@ Screens: #1, #2, #3, #6 (layout only), tab shell
 - [ ] Colour, type, spacing, radius and motion tokens; light and dark themes
 - [ ] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states
 - [ ] Logo, app icon, splash animation
-- [ ] `go_router` tab shell with four tabs
-- [ ] English and Bulgarian localisation wired in
+- [x] `go_router` tab shell with four tabs
+- [x] English and Bulgarian localisation wired in
 - [ ] Reduce motion support and haptics helper
-- [ ] Map on the home screen with OpenFreeMap and attribution
+- [ ] Map on the home screen with OpenFreeMap and attribution. Until `maplibre_gl` is added, home draws a placeholder sketch of central Varna with labelled sample departures, and `geolocator` finds the rider only when they tap "My location"
 - [ ] Debug-only component gallery
 
 **Done when:** you can click through onboarding to a themed map home in both languages and themes.

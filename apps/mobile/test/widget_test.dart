@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/fakes.dart';
 
 void main() {
-  const taglines = {'en': 'Hop on. Loop in.', 'bg': 'Качи се. Влез в крачка.'};
+  const searchBar = {'en': 'Where to?', 'bg': 'Накъде?'};
   const guest = {'en': 'Continue as guest', 'bg': 'Продължи като гост'};
 
-  for (final entry in taglines.entries) {
-    testWidgets('home screen shows the ${entry.key} tagline to a guest', (
+  for (final entry in searchBar.entries) {
+    testWidgets('home screen opens in ${entry.key} for a guest', (
       tester,
     ) async {
       await pumpLoopi(tester, api: FakeAuthApi(), locale: Locale(entry.key));

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopi/app/app.dart';
 import 'package:loopi/core/api/api_exception.dart';
+import 'package:loopi/core/clock.dart';
 import 'package:loopi/core/providers.dart';
 import 'package:loopi/core/storage/key_value_store.dart';
 import 'package:loopi/features/auth/data/auth_api.dart';
@@ -10,6 +11,8 @@ import 'package:loopi/features/auth/data/session_manager.dart';
 import 'package:loopi/features/auth/data/social_sign_in.dart';
 import 'package:loopi/features/auth/domain/session.dart';
 import 'package:loopi/features/auth/domain/user.dart';
+import 'package:loopi/features/explore/data/location.dart';
+import 'package:loopi/features/explore/domain/departure.dart';
 import 'package:material_ui/material_ui.dart';
 
 const testUser = User(
@@ -116,11 +119,54 @@ class FakeSocialSignIn implements SocialSignIn {
   Future<void> signOut() async {}
 }
 
-/// Pumps the whole app with fakes in place of the network and storage.
+/// A fixed time for tests: 10:00:30 UTC.
+final testNow = DateTime.utc(2026, 12, 4, 10, 0, 30);
+
+/// The Cathedral sample stop, as a rider standing next to it.
+const nearCathedral = GeoPoint(43.2050, 27.9100);
+
+/// A LocationService whose answers each test sets.
+class FakeLocationService implements LocationService {
+  LocationAccess accessNow = LocationAccess.denied;
+
+  /// What the system prompt answers.
+  LocationAccess afterRequest = LocationAccess.granted;
+  GeoPoint position = nearCathedral;
+  Object? error;
+
+  int requests = 0;
+  int appSettingsOpened = 0;
+  int locationSettingsOpened = 0;
+
+  @override
+  Future<LocationAccess> access() async => accessNow;
+
+  @override
+  Future<LocationAccess> requestAccess() async {
+    requests++;
+    return accessNow = afterRequest;
+  }
+
+  @override
+  Future<GeoPoint> current() async {
+    if (error != null) throw error!;
+    return position;
+  }
+
+  @override
+  Future<void> openAppSettings() async => appSettingsOpened++;
+
+  @override
+  Future<void> openLocationSettings() async => locationSettingsOpened++;
+}
+
+/// Pumps the whole app with fakes in place of the network, storage, location
+/// and clock.
 Future<void> pumpLoopi(
   WidgetTester tester, {
   required FakeAuthApi api,
   MemoryKeyValueStore? store,
+  FakeLocationService? location,
   Locale locale = const Locale('en'),
 }) async {
   final kv = store ?? MemoryKeyValueStore();
@@ -136,6 +182,11 @@ Future<void> pumpLoopi(
         authProvidersProvider.overrideWith(
           (ref) async => const AuthProviders(),
         ),
+        locationServiceProvider.overrideWithValue(
+          location ?? FakeLocationService(),
+        ),
+        clockProvider.overrideWithValue(() => testNow),
+        nowProvider.overrideWith((ref) => Stream.value(testNow)),
       ],
       child: LoopiApp(locale: locale),
     ),

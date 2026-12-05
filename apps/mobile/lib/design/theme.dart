@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
+import 'map_colors.dart';
 import 'tokens.dart';
 
 /// Builds the light or dark Loopi theme.
@@ -82,6 +83,7 @@ ThemeData loopiTheme(Brightness brightness) {
 
   return ThemeData(
     colorScheme: scheme,
+    extensions: [MapColors.forBrightness(brightness)],
     textTheme: textTheme,
     scaffoldBackgroundColor: surface,
     appBarTheme: AppBarTheme(

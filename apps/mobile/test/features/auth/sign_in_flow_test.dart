@@ -70,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome to Loopi!'), findsOneWidget);
-    expect(find.text('Hop on. Loop in.'), findsOneWidget);
+    expect(find.text('Where to?'), findsOneWidget);
     expect(await store.read('auth.refresh_token'), 'refresh-1');
     // Signing in sends no name.
     expect(api.verifiedNames, [null]);
@@ -174,9 +174,12 @@ void main() {
     await pumpLoopi(tester, api: api);
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
-    expect(find.text('Hop on. Loop in.'), findsOneWidget);
+    expect(find.text('Where to?'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Sign in'));
+    await tester.tap(find.text('Me'));
+    await tester.pumpAndSettle();
+    expect(find.text("You're browsing as a guest"), findsOneWidget);
+    await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Continue as guest'), findsNothing);
@@ -188,7 +191,7 @@ void main() {
     await pumpLoopi(tester, api: api, store: store);
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
-    expect(find.text('Hop on. Loop in.'), findsOneWidget);
+    expect(find.text('Where to?'), findsOneWidget);
 
     // A fresh app over the same storage, as after a restart.
     await tester.pumpWidget(const SizedBox());
@@ -201,9 +204,9 @@ void main() {
   ) async {
     final store = savedSession();
     await pumpLoopi(tester, api: api, store: store);
-    expect(find.text('Hop on. Loop in.'), findsOneWidget);
+    expect(find.text('Where to?'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Account'));
+    await tester.tap(find.text('Me'));
     await tester.pumpAndSettle();
     expect(find.text('Signed in as rider@example.com'), findsOneWidget);
 
@@ -220,7 +223,7 @@ void main() {
     tester,
   ) async {
     await pumpLoopi(tester, api: api, store: savedSession());
-    expect(find.text('Hop on. Loop in.'), findsOneWidget);
+    expect(find.text('Where to?'), findsOneWidget);
 
     api.refreshError = const ApiException('token_invalid', status: 401);
     final container = ProviderScope.containerOf(

@@ -7,6 +7,10 @@ import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
+import '../features/lines/presentation/lines_screen.dart';
+import '../features/me/presentation/me_screen.dart';
+import '../features/tickets/presentation/tickets_screen.dart';
+import 'home_shell.dart';
 import 'splash_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -24,7 +28,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: SplashScreen.path,
         builder: (context, state) => const SplashScreen(),
       ),
-      GoRoute(path: '/', builder: (context, state) => const ExploreScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => HomeShell(shell: shell),
+        branches: [
+          for (final (path, screen) in const [
+            (ExploreScreen.path, ExploreScreen()),
+            (LinesScreen.path, LinesScreen()),
+            (TicketsScreen.path, TicketsScreen()),
+            (MeScreen.path, MeScreen()),
+          ])
+            StatefulShellBranch(
+              routes: [
+                GoRoute(path: path, builder: (context, state) => screen),
+              ],
+            ),
+        ],
+      ),
       GoRoute(
         path: SignInScreen.path,
         builder: (context, state) => const SignInScreen(),
