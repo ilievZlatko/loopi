@@ -31,7 +31,7 @@ make api
 make app
 ```
 
-The API answers at <http://127.0.0.1:8080/v1/health>. Mailpit's inbox is at <http://127.0.0.1:8025>.
+The API answers at <http://127.0.0.1:8080/v1/health>. Mailpit's inbox is at <http://127.0.0.1:8025> (nothing sends email yet).
 
 ## Check
 

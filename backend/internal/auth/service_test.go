@@ -3,51 +3,17 @@ package auth
 import (
 	"context"
 	"errors"
-	"regexp"
-	"sync"
+	"strings"
 	"testing"
 	"time"
 
 	"loopi/backend/internal/platform/clock"
-	"loopi/backend/internal/platform/mail"
 	"loopi/backend/internal/users"
 )
 
 var testSecret = []byte("test-secret-that-is-at-least-32-bytes-long")
 
-// fakeMailer keeps sent messages so tests can read the codes.
-type fakeMailer struct {
-	mu   sync.Mutex
-	sent []mail.Message
-	err  error
-}
-
-func (m *fakeMailer) Send(_ context.Context, msg mail.Message) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if m.err != nil {
-		return m.err
-	}
-	m.sent = append(m.sent, msg)
-	return nil
-}
-
-var sixDigits = regexp.MustCompile(`\b\d{6}\b`)
-
-// lastCode returns the code in the newest email.
-func (m *fakeMailer) lastCode(t *testing.T) string {
-	t.Helper()
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if len(m.sent) == 0 {
-		t.Fatal("no email was sent")
-	}
-	code := sixDigits.FindString(m.sent[len(m.sent)-1].Text)
-	if code == "" {
-		t.Fatal("the email has no 6-digit code")
-	}
-	return code
-}
+const testPassword = "correct horse"
 
 // fakeVerifier accepts any token and returns the identity it is given.
 type fakeVerifier struct {
@@ -63,7 +29,6 @@ type fixture struct {
 	svc    *Service
 	store  *MemoryStore
 	users  *users.Service
-	mailer *fakeMailer
 	clock  *clock.Fake
 	google *fakeVerifier
 }
@@ -74,12 +39,12 @@ func newFixture(t *testing.T) *fixture {
 	f := &fixture{
 		store:  NewMemoryStore(),
 		users:  users.NewService(users.NewMemoryStore(), c),
-		mailer: &fakeMailer{},
 		clock:  c,
 		google: &fakeVerifier{},
 	}
-	svc, err := NewService(DefaultConfig(testSecret), f.store, f.users, f.mailer, c,
-		map[string]IDTokenVerifier{ProviderGoogle: f.google})
+	cfg := DefaultConfig(testSecret)
+	cfg.Password = testPasswordParams
+	svc, err := NewService(cfg, f.store, f.users, c, map[string]IDTokenVerifier{ProviderGoogle: f.google})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,213 +52,146 @@ func newFixture(t *testing.T) *fixture {
 	return f
 }
 
-// signIn requests and verifies a code for email.
+// signIn creates an account for email with testPassword.
 func (f *fixture) signIn(t *testing.T, email string) Session {
 	t.Helper()
-	ctx := context.Background()
-	if _, err := f.svc.RequestCode(ctx, email, "en"); err != nil {
-		t.Fatalf("RequestCode: %v", err)
-	}
-	s, err := f.svc.VerifyCode(ctx, email, f.mailer.lastCode(t), nil, "en")
+	s, err := f.svc.Register(context.Background(), email, testPassword, nil, "en")
 	if err != nil {
-		t.Fatalf("VerifyCode: %v", err)
+		t.Fatalf("Register: %v", err)
 	}
 	return s
 }
 
-func wrongCode(right string) string {
-	if right == "000000" {
-		return "111111"
-	}
-	return "000000"
-}
-
-func TestRequestCode(t *testing.T) {
+func TestRegister(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("sends a code to the normalised address in the user's language", func(t *testing.T) {
+	t.Run("creates the account and signs it in", func(t *testing.T) {
 		f := newFixture(t)
-		sent, err := f.svc.RequestCode(ctx, "  Rider@Example.COM ", "bg")
+		name := "Ana"
+		s, err := f.svc.Register(ctx, "  Ana@Example.COM ", testPassword, &name, "bg")
 		if err != nil {
 			t.Fatal(err)
 		}
-		if sent.ResendAfter != time.Minute || sent.ExpiresIn != 10*time.Minute {
-			t.Errorf("got %+v", sent)
+		u := s.User
+		if !s.IsNewUser || u.Email == nil || *u.Email != "ana@example.com" || *u.DisplayName != "Ana" || u.Locale != "bg" {
+			t.Errorf("session %+v, user %+v", s, u)
 		}
-		msg := f.mailer.sent[0]
-		if msg.To != "rider@example.com" {
-			t.Errorf("to = %q", msg.To)
-		}
-		if want := "Код за вход в Loopi: " + f.mailer.lastCode(t); msg.Subject != want {
-			t.Errorf("subject = %q, want %q", msg.Subject, want)
+		if s.AccessToken == "" || s.RefreshToken == "" {
+			t.Error("no tokens")
 		}
 	})
 
-	t.Run("rejects malformed emails", func(t *testing.T) {
+	t.Run("an email gets one account", func(t *testing.T) {
 		f := newFixture(t)
-		for _, email := range []string{"", "nope", "a@b", "Name <a@b.com>", "a@b.com\r\nBcc: x@y.z"} {
-			if _, err := f.svc.RequestCode(ctx, email, "en"); !errors.Is(err, ErrInvalidEmail) {
-				t.Errorf("%q: err = %v, want ErrInvalidEmail", email, err)
-			}
-		}
-		if len(f.mailer.sent) != 0 {
-			t.Error("an email was sent")
+		f.signIn(t, "ana@example.com")
+		if _, err := f.svc.Register(ctx, "ANA@example.com", "another password", nil, "en"); !errors.Is(err, ErrEmailTaken) {
+			t.Errorf("err = %v, want ErrEmailTaken", err)
 		}
 	})
 
-	t.Run("waits 60 seconds between codes", func(t *testing.T) {
+	t.Run("an email already used with Google can't register again", func(t *testing.T) {
 		f := newFixture(t)
-		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
+		f.google.identity = ProviderIdentity{Subject: "g-1", Email: "ana@example.com", EmailVerified: true}
+		if _, err := f.svc.SignInWithProvider(ctx, ProviderGoogle, "token", "", nil, "en"); err != nil {
 			t.Fatal(err)
 		}
-		f.clock.Advance(20 * time.Second)
-		_, err := f.svc.RequestCode(ctx, "a@example.com", "en")
-		var limited *RateLimitError
-		if !errors.As(err, &limited) || limited.RetryAfter != 40*time.Second {
-			t.Fatalf("err = %v, want a 40 s rate limit", err)
-		}
-		f.clock.Advance(40 * time.Second)
-		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
-			t.Fatalf("after the wait: %v", err)
+		if _, err := f.svc.Register(ctx, "ana@example.com", testPassword, nil, "en"); !errors.Is(err, ErrEmailTaken) {
+			t.Errorf("err = %v, want ErrEmailTaken", err)
 		}
 	})
 
-	t.Run("allows 5 codes an hour", func(t *testing.T) {
+	t.Run("checks the email and the password rules", func(t *testing.T) {
 		f := newFixture(t)
-		for i := range 5 {
-			if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
-				t.Fatalf("code %d: %v", i+1, err)
-			}
-			f.clock.Advance(2 * time.Minute)
+		if _, err := f.svc.Register(ctx, "not-an-email", testPassword, nil, "en"); !errors.Is(err, ErrInvalidEmail) {
+			t.Errorf("bad email: err = %v", err)
 		}
-		_, err := f.svc.RequestCode(ctx, "a@example.com", "en")
-		var limited *RateLimitError
-		// The first code was sent 10 minutes ago, so it leaves the window in 50.
-		if !errors.As(err, &limited) || limited.RetryAfter != 50*time.Minute {
-			t.Fatalf("err = %v, want a 50 min rate limit", err)
+		if _, err := f.svc.Register(ctx, "ana@example.com", "short", nil, "en"); !errors.Is(err, ErrWeakPassword) {
+			t.Errorf("short password: err = %v", err)
 		}
 	})
 
-	t.Run("reports a mail failure", func(t *testing.T) {
+	t.Run("stores only an argon2id hash", func(t *testing.T) {
 		f := newFixture(t)
-		f.mailer.err = errors.New("smtp down")
-		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err == nil {
-			t.Fatal("want an error")
+		s := f.signIn(t, "ana@example.com")
+		cred, err := f.store.FindPassword(ctx, s.User.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(cred.Hash, "$argon2id$") || strings.Contains(cred.Hash, testPassword) {
+			t.Errorf("stored %q", cred.Hash)
 		}
 	})
 }
 
-func TestVerifyCode(t *testing.T) {
+func TestLogin(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("creates the account on first sign-in and finds it after", func(t *testing.T) {
+	t.Run("the right password signs in to the same account", func(t *testing.T) {
 		f := newFixture(t)
-		first := f.signIn(t, "Rider@Example.com")
-		if !first.IsNewUser || first.User.Email == nil || *first.User.Email != "rider@example.com" {
-			t.Fatalf("first sign-in: %+v", first)
-		}
-		f.clock.Advance(2 * time.Minute)
-		second := f.signIn(t, "rider@example.com")
-		if second.IsNewUser || second.User.ID != first.User.ID {
-			t.Fatalf("second sign-in made a new account: %+v", second)
-		}
-	})
-
-	t.Run("the name from the form is kept only when the account is new", func(t *testing.T) {
-		f := newFixture(t)
-		verify := func(name string) Session {
-			t.Helper()
-			if _, err := f.svc.RequestCode(ctx, "ana@example.com", "en"); err != nil {
-				t.Fatal(err)
-			}
-			s, err := f.svc.VerifyCode(ctx, "ana@example.com", f.mailer.lastCode(t), &name, "en")
-			if err != nil {
-				t.Fatal(err)
-			}
-			return s
-		}
-		first := verify("Ana")
-		if !first.IsNewUser || first.User.DisplayName == nil || *first.User.DisplayName != "Ana" {
-			t.Fatalf("new account: %+v", first.User)
-		}
-		f.clock.Advance(2 * time.Minute)
-		second := verify("Someone Else")
-		if second.IsNewUser || *second.User.DisplayName != "Ana" {
-			t.Fatalf("existing account was renamed: %+v", second.User)
-		}
-	})
-
-	t.Run("a wrong code counts as an attempt", func(t *testing.T) {
-		f := newFixture(t)
-		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
+		created := f.signIn(t, "ana@example.com")
+		s, err := f.svc.Login(ctx, " ANA@example.com", testPassword)
+		if err != nil {
 			t.Fatal(err)
 		}
-		code := f.mailer.lastCode(t)
-		for i := range 4 {
-			if _, err := f.svc.VerifyCode(ctx, "a@example.com", wrongCode(code), nil, "en"); !errors.Is(err, ErrCodeInvalid) {
-				t.Fatalf("attempt %d: err = %v, want ErrCodeInvalid", i+1, err)
+		if s.User.ID != created.User.ID || s.IsNewUser {
+			t.Errorf("got %+v", s)
+		}
+	})
+
+	t.Run("a wrong password and an unknown email fail the same way", func(t *testing.T) {
+		f := newFixture(t)
+		f.signIn(t, "ana@example.com")
+		if _, err := f.svc.Login(ctx, "ana@example.com", "wrong password"); !errors.Is(err, ErrInvalidCredentials) {
+			t.Errorf("wrong password: err = %v", err)
+		}
+		if _, err := f.svc.Login(ctx, "bob@example.com", testPassword); !errors.Is(err, ErrInvalidCredentials) {
+			t.Errorf("unknown email: err = %v", err)
+		}
+	})
+
+	t.Run("a Google account has no password", func(t *testing.T) {
+		f := newFixture(t)
+		f.google.identity = ProviderIdentity{Subject: "g-1", Email: "ana@example.com", EmailVerified: true}
+		if _, err := f.svc.SignInWithProvider(ctx, ProviderGoogle, "token", "", nil, "en"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.svc.Login(ctx, "ana@example.com", testPassword); !errors.Is(err, ErrInvalidCredentials) {
+			t.Errorf("err = %v", err)
+		}
+	})
+
+	t.Run("10 wrong passwords lock the account for 15 minutes", func(t *testing.T) {
+		f := newFixture(t)
+		f.signIn(t, "ana@example.com")
+		for i := 0; i < 10; i++ {
+			if _, err := f.svc.Login(ctx, "ana@example.com", "wrong password"); !errors.Is(err, ErrInvalidCredentials) {
+				t.Fatalf("try %d: err = %v", i+1, err)
 			}
 		}
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", wrongCode(code), nil, "en"); !errors.Is(err, ErrTooManyAttempts) {
-			t.Fatalf("5th attempt: err = %v, want ErrTooManyAttempts", err)
+		var limited *RateLimitError
+		if _, err := f.svc.Login(ctx, "ana@example.com", testPassword); !errors.As(err, &limited) || limited.RetryAfter != 15*time.Minute {
+			t.Fatalf("while locked: err = %v", err)
 		}
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", code, nil, "en"); !errors.Is(err, ErrTooManyAttempts) {
-			t.Fatalf("right code after lock-out: err = %v, want ErrTooManyAttempts", err)
+		f.clock.Advance(15 * time.Minute)
+		if _, err := f.svc.Login(ctx, "ana@example.com", testPassword); err != nil {
+			t.Fatalf("after the lock: %v", err)
 		}
 	})
 
-	t.Run("a code expires after 10 minutes", func(t *testing.T) {
+	t.Run("a right password clears the count of wrong ones", func(t *testing.T) {
 		f := newFixture(t)
-		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
+		s := f.signIn(t, "ana@example.com")
+		for i := 0; i < 9; i++ {
+			_, _ = f.svc.Login(ctx, "ana@example.com", "wrong password")
+		}
+		if _, err := f.svc.Login(ctx, "ana@example.com", testPassword); err != nil {
 			t.Fatal(err)
 		}
-		f.clock.Advance(10 * time.Minute)
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", f.mailer.lastCode(t), nil, "en"); !errors.Is(err, ErrCodeExpired) {
-			t.Fatalf("err = %v, want ErrCodeExpired", err)
+		if cred, _ := f.store.FindPassword(ctx, s.User.ID); cred.FailedAttempts != 0 {
+			t.Errorf("failures = %d", cred.FailedAttempts)
 		}
-	})
-
-	t.Run("a code works once", func(t *testing.T) {
-		f := newFixture(t)
-		f.signIn(t, "a@example.com")
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", f.mailer.lastCode(t), nil, "en"); !errors.Is(err, ErrCodeExpired) {
-			t.Fatalf("err = %v, want ErrCodeExpired", err)
-		}
-	})
-
-	t.Run("a new code replaces the old one", func(t *testing.T) {
-		f := newFixture(t)
-		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
-			t.Fatal(err)
-		}
-		old := f.mailer.lastCode(t)
-		f.clock.Advance(time.Minute)
-		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
-			t.Fatal(err)
-		}
-		if old == f.mailer.lastCode(t) {
-			t.Skip("both codes happened to be equal")
-		}
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", old, nil, "en"); !errors.Is(err, ErrCodeInvalid) {
-			t.Fatalf("err = %v, want ErrCodeInvalid", err)
-		}
-	})
-
-	t.Run("no code requested", func(t *testing.T) {
-		f := newFixture(t)
-		if _, err := f.svc.VerifyCode(ctx, "a@example.com", "123456", nil, "en"); !errors.Is(err, ErrCodeExpired) {
-			t.Fatalf("err = %v, want ErrCodeExpired", err)
-		}
-	})
-
-	t.Run("codes are stored only as a keyed hash", func(t *testing.T) {
-		f := newFixture(t)
-		if _, err := f.svc.RequestCode(ctx, "a@example.com", "en"); err != nil {
-			t.Fatal(err)
-		}
-		stored, _ := f.store.LatestCode(ctx, "a@example.com")
-		if string(stored.Hash) == f.mailer.lastCode(t) || len(stored.Hash) != 32 {
-			t.Fatalf("stored hash looks wrong: %x", stored.Hash)
+		if _, err := f.svc.Login(ctx, "ana@example.com", "wrong password"); !errors.Is(err, ErrInvalidCredentials) {
+			t.Errorf("one wrong try after: err = %v", err)
 		}
 	})
 }
@@ -310,7 +208,7 @@ func TestAccessToken(t *testing.T) {
 		t.Errorf("expires at %v", s.AccessExpiresAt)
 	}
 
-	other, err := NewService(DefaultConfig([]byte("another-secret-that-is-32-bytes-long!!")), f.store, f.users, f.mailer, f.clock, nil)
+	other, err := NewService(DefaultConfig([]byte("another-secret-that-is-32-bytes-long!!")), f.store, f.users, f.clock, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -361,7 +259,10 @@ func TestRefresh(t *testing.T) {
 		f := newFixture(t)
 		phone := f.signIn(t, "a@example.com")
 		f.clock.Advance(time.Minute)
-		tablet := f.signIn(t, "a@example.com")
+		tablet, err := f.svc.Login(ctx, "a@example.com", testPassword)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if _, err := f.svc.Refresh(ctx, phone.RefreshToken); err != nil {
 			t.Fatal(err)
 		}
@@ -473,7 +374,7 @@ func TestSignInWithProvider(t *testing.T) {
 }
 
 func TestNewServiceNeedsASecret(t *testing.T) {
-	if _, err := NewService(DefaultConfig(nil), NewMemoryStore(), nil, nil, clock.System{}, nil); err == nil {
+	if _, err := NewService(DefaultConfig(nil), NewMemoryStore(), nil, clock.System{}, nil); err == nil {
 		t.Fatal("want an error")
 	}
 }

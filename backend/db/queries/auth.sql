@@ -1,29 +1,14 @@
--- name: InsertCode :exec
-INSERT INTO otp_codes (email, code_hash, created_at, expires_at)
-VALUES ($1, $2, $3, $4);
+-- name: InsertPassword :exec
+INSERT INTO password_credentials (user_id, password_hash, created_at, updated_at)
+VALUES ($1, $2, $3, $3);
 
--- name: LatestCode :one
-SELECT * FROM otp_codes
-WHERE email = $1
-ORDER BY created_at DESC
-LIMIT 1;
+-- name: FindPassword :one
+SELECT * FROM password_credentials WHERE user_id = $1;
 
--- How many codes this email got since a time, and when the first of them was
--- sent (the given time when there were none).
--- name: CodeWindow :one
-SELECT count(*)::integer AS sent,
-       coalesce(min(created_at), sqlc.arg('since'))::timestamptz AS first_sent_at
-FROM otp_codes
-WHERE email = sqlc.arg('email') AND created_at > sqlc.arg('since');
-
--- name: IncrementCodeAttempts :one
-UPDATE otp_codes SET attempts = attempts + 1 WHERE id = $1 RETURNING attempts;
-
--- name: ConsumeCode :execrows
-UPDATE otp_codes SET consumed_at = $2 WHERE id = $1 AND consumed_at IS NULL;
-
--- name: DeleteCodesBefore :exec
-DELETE FROM otp_codes WHERE created_at < $1;
+-- name: SetPasswordFailures :exec
+UPDATE password_credentials
+SET failed_attempts = $2, locked_until = $3, updated_at = $4
+WHERE user_id = $1;
 
 -- name: FindIdentity :one
 SELECT user_id FROM auth_identities WHERE provider = $1 AND subject = $2;

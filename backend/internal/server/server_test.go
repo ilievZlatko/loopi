@@ -1,61 +1,33 @@
 package server
 
 import (
-	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
-	"regexp"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
 	"loopi/backend/internal/auth"
 	"loopi/backend/internal/platform/clock"
-	"loopi/backend/internal/platform/mail"
 	"loopi/backend/internal/users"
 )
-
-type inbox struct {
-	mu   sync.Mutex
-	sent []mail.Message
-}
-
-func (i *inbox) Send(_ context.Context, m mail.Message) error {
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	i.sent = append(i.sent, m)
-	return nil
-}
-
-func (i *inbox) lastCode(t *testing.T) string {
-	t.Helper()
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	if len(i.sent) == 0 {
-		t.Fatal("no email sent")
-	}
-	return regexp.MustCompile(`\d{6}`).FindString(i.sent[len(i.sent)-1].Subject)
-}
 
 type testAPI struct {
 	t       *testing.T
 	handler http.Handler
-	inbox   *inbox
 	clock   *clock.Fake
 }
 
 func newTestAPI(t *testing.T) *testAPI {
 	t.Helper()
 	c := clock.NewFake(time.Date(2026, 12, 4, 9, 0, 0, 0, time.UTC))
-	box := &inbox{}
 	usersSvc := users.NewService(users.NewMemoryStore(), c)
-	authSvc, err := auth.NewService(
-		auth.DefaultConfig([]byte("server-test-secret-of-at-least-32-bytes")),
-		auth.NewMemoryStore(), usersSvc, box, c, nil)
+	cfg := auth.DefaultConfig([]byte("server-test-secret-of-at-least-32-bytes"))
+	cfg.Password = auth.PasswordParams{MemoryKiB: 64, Time: 1, Threads: 1} // fast for tests
+	authSvc, err := auth.NewService(cfg, auth.NewMemoryStore(), usersSvc, c, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +35,6 @@ func newTestAPI(t *testing.T) *testAPI {
 	return &testAPI{
 		t:       t,
 		handler: New(logger, c, Modules{Auth: authSvc, Users: usersSvc}),
-		inbox:   box,
 		clock:   c,
 	}
 }
@@ -108,24 +79,29 @@ func TestSignInFlow(t *testing.T) {
 		t.Fatalf("providers: %d %v", r.status, r.body)
 	}
 
-	r = api.do("POST", "/v1/auth/otp/request", `{"email":"Rider@Example.com","locale":"bg"}`)
-	if r.status != 202 || r.body["resend_after_seconds"] != 60.0 || r.body["expires_in_seconds"] != 600.0 {
-		t.Fatalf("request: %d %v", r.status, r.body)
+	r = api.do("POST", "/v1/auth/register", `{"email":"Rider@Example.com","password":"short","locale":"bg"}`)
+	if r.status != 400 || r.errorCode() != "weak_password" {
+		t.Fatalf("weak password: %d %v", r.status, r.body)
 	}
-	r = api.do("POST", "/v1/auth/otp/request", `{"email":"rider@example.com"}`)
-	if r.status != 429 || r.errorCode() != "rate_limited" || r.header.Get("Retry-After") != "60" {
-		t.Fatalf("second request: %d %v %v", r.status, r.body, r.header)
+	r = api.do("POST", "/v1/auth/register", `{"email":"Rider@Example.com","password":"correct horse","display_name":" Ana ","locale":"bg"}`)
+	if r.status != 201 || r.body["is_new_user"] != true {
+		t.Fatalf("register: %d %v", r.status, r.body)
+	}
+	if name := r.body["user"].(map[string]any)["display_name"]; name != "Ana" {
+		t.Errorf("display name = %v", name)
+	}
+	r = api.do("POST", "/v1/auth/register", `{"email":"rider@example.com","password":"another one"}`)
+	if r.status != 409 || r.errorCode() != "email_taken" {
+		t.Fatalf("second register: %d %v", r.status, r.body)
 	}
 
-	r = api.do("POST", "/v1/auth/otp/verify", `{"email":"rider@example.com","code":"12345"}`)
-	if r.status != 400 || r.errorCode() != "invalid_request" {
-		t.Fatalf("short code: %d %v", r.status, r.body)
+	r = api.do("POST", "/v1/auth/login", `{"email":"rider@example.com","password":"wrong horse"}`)
+	if r.status != 401 || r.errorCode() != "invalid_credentials" {
+		t.Fatalf("wrong password: %d %v", r.status, r.body)
 	}
-
-	code := api.inbox.lastCode(t)
-	r = api.do("POST", "/v1/auth/otp/verify", `{"email":"rider@example.com","code":"`+code+`","locale":"bg"}`)
-	if r.status != 200 || r.body["is_new_user"] != true {
-		t.Fatalf("verify: %d %v", r.status, r.body)
+	r = api.do("POST", "/v1/auth/login", `{"email":"rider@example.com","password":"correct horse"}`)
+	if r.status != 200 || r.body["is_new_user"] != false {
+		t.Fatalf("login: %d %v", r.status, r.body)
 	}
 	user := r.body["user"].(map[string]any)
 	if user["email"] != "rider@example.com" || user["role"] != "rider" || user["locale"] != "bg" {
@@ -171,9 +147,9 @@ func TestErrors(t *testing.T) {
 		{"me without a token", "GET", "/v1/me", "", nil, 401, "unauthorized"},
 		{"me with a bad token", "GET", "/v1/me", "", []string{"Authorization", "Bearer nope"}, 401, "unauthorized"},
 		{"not a bearer token", "GET", "/v1/me", "", []string{"Authorization", "Basic abc"}, 401, "unauthorized"},
-		{"malformed body", "POST", "/v1/auth/otp/request", `{"email":`, nil, 400, "invalid_request"},
-		{"invalid email", "POST", "/v1/auth/otp/request", `{"email":"nope"}`, nil, 400, "invalid_request"},
-		{"no code requested", "POST", "/v1/auth/otp/verify", `{"email":"a@example.com","code":"123456"}`, nil, 401, "code_expired"},
+		{"malformed body", "POST", "/v1/auth/login", `{"email":`, nil, 400, "invalid_request"},
+		{"invalid email", "POST", "/v1/auth/register", `{"email":"nope","password":"correct horse"}`, nil, 400, "invalid_request"},
+		{"unknown email", "POST", "/v1/auth/login", `{"email":"a@example.com","password":"correct horse"}`, nil, 401, "invalid_credentials"},
 		{"provider off", "POST", "/v1/auth/oauth/google", `{"id_token":"x"}`, nil, 404, "provider_disabled"},
 		{"unknown provider", "POST", "/v1/auth/oauth/facebook", `{"id_token":"x"}`, nil, 404, "provider_disabled"},
 		{"missing id token", "POST", "/v1/auth/oauth/apple", `{}`, nil, 400, "invalid_request"},
@@ -190,20 +166,19 @@ func TestErrors(t *testing.T) {
 	}
 }
 
-func TestCodeRequestsAreLimitedPerIP(t *testing.T) {
+func TestLoginsAreLimitedPerIP(t *testing.T) {
 	api := newTestAPI(t)
-	for i := range 10 {
-		email := strings.Repeat("a", i+1) + "@example.com"
-		if r := api.do("POST", "/v1/auth/otp/request", `{"email":"`+email+`"}`); r.status != 202 {
-			t.Fatalf("request %d: %d %v", i+1, r.status, r.body)
+	for i := range 30 {
+		if r := api.do("POST", "/v1/auth/login", `{"email":"a@example.com","password":"wrong horse"}`); r.status != 401 {
+			t.Fatalf("login %d: %d %v", i+1, r.status, r.body)
 		}
 	}
-	r := api.do("POST", "/v1/auth/otp/request", `{"email":"new@example.com"}`)
+	r := api.do("POST", "/v1/auth/login", `{"email":"a@example.com","password":"wrong horse"}`)
 	if r.status != 429 || r.header.Get("Retry-After") == "" {
-		t.Fatalf("11th request: %d %v", r.status, r.body)
+		t.Fatalf("31st login: %d %v", r.status, r.body)
 	}
 	api.clock.Advance(time.Minute)
-	if r := api.do("POST", "/v1/auth/otp/request", `{"email":"new@example.com"}`); r.status != 202 {
+	if r := api.do("POST", "/v1/auth/login", `{"email":"a@example.com","password":"wrong horse"}`); r.status != 401 {
 		t.Fatalf("after a minute: %d %v", r.status, r.body)
 	}
 }

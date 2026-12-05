@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/domain/auth_state.dart';
 import '../features/auth/presentation/auth_controller.dart';
-import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/lines/presentation/lines_screen.dart';
@@ -47,25 +46,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: SignInScreen.path,
         builder: (context, state) => const SignInScreen(),
-        routes: [
-          GoRoute(
-            path: 'code',
-            redirect: (context, state) =>
-                state.uri.queryParameters['email'] == null
-                ? SignInScreen.path
-                : null,
-            builder: (context, state) {
-              final query = state.uri.queryParameters;
-              return CodeScreen(
-                email: query['email']!,
-                displayName: query['name'],
-                resendAfter: Duration(
-                  seconds: int.tryParse(query['resend'] ?? '') ?? 60,
-                ),
-              );
-            },
-          ),
-        ],
       ),
     ],
   );

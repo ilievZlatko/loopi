@@ -21,46 +21,27 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore {
 	return &PostgresStore{q: authdb.New(pool)}
 }
 
-// InsertCode implements Store.
-func (s *PostgresStore) InsertCode(ctx context.Context, c Code) error {
-	return s.q.InsertCode(ctx, authdb.InsertCodeParams{
-		Email: c.Email, CodeHash: c.Hash, CreatedAt: c.CreatedAt, ExpiresAt: c.ExpiresAt,
-	})
+// InsertPassword implements Store.
+func (s *PostgresStore) InsertPassword(ctx context.Context, userID uuid.UUID, hash string, at time.Time) error {
+	return s.q.InsertPassword(ctx, authdb.InsertPasswordParams{UserID: userID, PasswordHash: hash, CreatedAt: at})
 }
 
-// LatestCode implements Store.
-func (s *PostgresStore) LatestCode(ctx context.Context, email string) (Code, error) {
-	row, err := s.q.LatestCode(ctx, email)
+// FindPassword implements Store.
+func (s *PostgresStore) FindPassword(ctx context.Context, userID uuid.UUID) (PasswordCredential, error) {
+	row, err := s.q.FindPassword(ctx, userID)
 	if err != nil {
-		return Code{}, notFound(err)
+		return PasswordCredential{}, notFound(err)
 	}
-	return Code{
-		ID: row.ID, Email: row.Email, Hash: row.CodeHash, Attempts: int(row.Attempts),
-		CreatedAt: row.CreatedAt, ExpiresAt: row.ExpiresAt, ConsumedAt: row.ConsumedAt,
+	return PasswordCredential{
+		UserID: row.UserID, Hash: row.PasswordHash, FailedAttempts: int(row.FailedAttempts), LockedUntil: row.LockedUntil,
 	}, nil
 }
 
-// CodeWindow implements Store.
-func (s *PostgresStore) CodeWindow(ctx context.Context, email string, since time.Time) (int, time.Time, error) {
-	row, err := s.q.CodeWindow(ctx, authdb.CodeWindowParams{Email: email, Since: since})
-	return int(row.Sent), row.FirstSentAt, err
-}
-
-// IncrementAttempts implements Store.
-func (s *PostgresStore) IncrementAttempts(ctx context.Context, id uuid.UUID) (int, error) {
-	n, err := s.q.IncrementCodeAttempts(ctx, id)
-	return int(n), err
-}
-
-// ConsumeCode implements Store.
-func (s *PostgresStore) ConsumeCode(ctx context.Context, id uuid.UUID, at time.Time) (bool, error) {
-	n, err := s.q.ConsumeCode(ctx, authdb.ConsumeCodeParams{ID: id, ConsumedAt: &at})
-	return n == 1, err
-}
-
-// DeleteCodesBefore implements Store.
-func (s *PostgresStore) DeleteCodesBefore(ctx context.Context, before time.Time) error {
-	return s.q.DeleteCodesBefore(ctx, before)
+// SetPasswordFailures implements Store.
+func (s *PostgresStore) SetPasswordFailures(ctx context.Context, userID uuid.UUID, failures int, lockedUntil *time.Time, at time.Time) error {
+	return s.q.SetPasswordFailures(ctx, authdb.SetPasswordFailuresParams{
+		UserID: userID, FailedAttempts: int32(failures), LockedUntil: lockedUntil, UpdatedAt: at,
+	})
 }
 
 // FindIdentity implements Store.

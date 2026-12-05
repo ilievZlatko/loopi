@@ -12,58 +12,6 @@ import (
 	"github.com/google/uuid"
 )
 
-const codeWindow = `-- name: CodeWindow :one
-SELECT count(*)::integer AS sent,
-       coalesce(min(created_at), $1)::timestamptz AS first_sent_at
-FROM otp_codes
-WHERE email = $2 AND created_at > $1
-`
-
-type CodeWindowParams struct {
-	Since time.Time
-	Email string
-}
-
-type CodeWindowRow struct {
-	Sent        int32
-	FirstSentAt time.Time
-}
-
-// How many codes this email got since a time, and when the first of them was
-// sent (the given time when there were none).
-func (q *Queries) CodeWindow(ctx context.Context, arg CodeWindowParams) (CodeWindowRow, error) {
-	row := q.db.QueryRow(ctx, codeWindow, arg.Since, arg.Email)
-	var i CodeWindowRow
-	err := row.Scan(&i.Sent, &i.FirstSentAt)
-	return i, err
-}
-
-const consumeCode = `-- name: ConsumeCode :execrows
-UPDATE otp_codes SET consumed_at = $2 WHERE id = $1 AND consumed_at IS NULL
-`
-
-type ConsumeCodeParams struct {
-	ID         uuid.UUID
-	ConsumedAt *time.Time
-}
-
-func (q *Queries) ConsumeCode(ctx context.Context, arg ConsumeCodeParams) (int64, error) {
-	result, err := q.db.Exec(ctx, consumeCode, arg.ID, arg.ConsumedAt)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected(), nil
-}
-
-const deleteCodesBefore = `-- name: DeleteCodesBefore :exec
-DELETE FROM otp_codes WHERE created_at < $1
-`
-
-func (q *Queries) DeleteCodesBefore(ctx context.Context, createdAt time.Time) error {
-	_, err := q.db.Exec(ctx, deleteCodesBefore, createdAt)
-	return err
-}
-
 const findIdentity = `-- name: FindIdentity :one
 SELECT user_id FROM auth_identities WHERE provider = $1 AND subject = $2
 `
@@ -78,6 +26,24 @@ func (q *Queries) FindIdentity(ctx context.Context, arg FindIdentityParams) (uui
 	var user_id uuid.UUID
 	err := row.Scan(&user_id)
 	return user_id, err
+}
+
+const findPassword = `-- name: FindPassword :one
+SELECT user_id, password_hash, failed_attempts, locked_until, created_at, updated_at FROM password_credentials WHERE user_id = $1
+`
+
+func (q *Queries) FindPassword(ctx context.Context, userID uuid.UUID) (PasswordCredential, error) {
+	row := q.db.QueryRow(ctx, findPassword, userID)
+	var i PasswordCredential
+	err := row.Scan(
+		&i.UserID,
+		&i.PasswordHash,
+		&i.FailedAttempts,
+		&i.LockedUntil,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const findRefreshToken = `-- name: FindRefreshToken :one
@@ -97,39 +63,6 @@ func (q *Queries) FindRefreshToken(ctx context.Context, tokenHash []byte) (Refre
 		&i.RevokedAt,
 	)
 	return i, err
-}
-
-const incrementCodeAttempts = `-- name: IncrementCodeAttempts :one
-UPDATE otp_codes SET attempts = attempts + 1 WHERE id = $1 RETURNING attempts
-`
-
-func (q *Queries) IncrementCodeAttempts(ctx context.Context, id uuid.UUID) (int32, error) {
-	row := q.db.QueryRow(ctx, incrementCodeAttempts, id)
-	var attempts int32
-	err := row.Scan(&attempts)
-	return attempts, err
-}
-
-const insertCode = `-- name: InsertCode :exec
-INSERT INTO otp_codes (email, code_hash, created_at, expires_at)
-VALUES ($1, $2, $3, $4)
-`
-
-type InsertCodeParams struct {
-	Email     string
-	CodeHash  []byte
-	CreatedAt time.Time
-	ExpiresAt time.Time
-}
-
-func (q *Queries) InsertCode(ctx context.Context, arg InsertCodeParams) error {
-	_, err := q.db.Exec(ctx, insertCode,
-		arg.Email,
-		arg.CodeHash,
-		arg.CreatedAt,
-		arg.ExpiresAt,
-	)
-	return err
 }
 
 const insertIdentity = `-- name: InsertIdentity :exec
@@ -155,6 +88,22 @@ func (q *Queries) InsertIdentity(ctx context.Context, arg InsertIdentityParams) 
 	return err
 }
 
+const insertPassword = `-- name: InsertPassword :exec
+INSERT INTO password_credentials (user_id, password_hash, created_at, updated_at)
+VALUES ($1, $2, $3, $3)
+`
+
+type InsertPasswordParams struct {
+	UserID       uuid.UUID
+	PasswordHash string
+	CreatedAt    time.Time
+}
+
+func (q *Queries) InsertPassword(ctx context.Context, arg InsertPasswordParams) error {
+	_, err := q.db.Exec(ctx, insertPassword, arg.UserID, arg.PasswordHash, arg.CreatedAt)
+	return err
+}
+
 const insertRefreshToken = `-- name: InsertRefreshToken :exec
 INSERT INTO refresh_tokens (user_id, family_id, token_hash, created_at, expires_at)
 VALUES ($1, $2, $3, $4, $5)
@@ -177,28 +126,6 @@ func (q *Queries) InsertRefreshToken(ctx context.Context, arg InsertRefreshToken
 		arg.ExpiresAt,
 	)
 	return err
-}
-
-const latestCode = `-- name: LatestCode :one
-SELECT id, email, code_hash, attempts, created_at, expires_at, consumed_at FROM otp_codes
-WHERE email = $1
-ORDER BY created_at DESC
-LIMIT 1
-`
-
-func (q *Queries) LatestCode(ctx context.Context, email string) (OtpCode, error) {
-	row := q.db.QueryRow(ctx, latestCode, email)
-	var i OtpCode
-	err := row.Scan(
-		&i.ID,
-		&i.Email,
-		&i.CodeHash,
-		&i.Attempts,
-		&i.CreatedAt,
-		&i.ExpiresAt,
-		&i.ConsumedAt,
-	)
-	return i, err
 }
 
 const revokeRefreshFamily = `-- name: RevokeRefreshFamily :exec
@@ -230,4 +157,27 @@ func (q *Queries) RevokeRefreshToken(ctx context.Context, arg RevokeRefreshToken
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const setPasswordFailures = `-- name: SetPasswordFailures :exec
+UPDATE password_credentials
+SET failed_attempts = $2, locked_until = $3, updated_at = $4
+WHERE user_id = $1
+`
+
+type SetPasswordFailuresParams struct {
+	UserID         uuid.UUID
+	FailedAttempts int32
+	LockedUntil    *time.Time
+	UpdatedAt      time.Time
+}
+
+func (q *Queries) SetPasswordFailures(ctx context.Context, arg SetPasswordFailuresParams) error {
+	_, err := q.db.Exec(ctx, setPasswordFailures,
+		arg.UserID,
+		arg.FailedAttempts,
+		arg.LockedUntil,
+		arg.UpdatedAt,
+	)
+	return err
 }

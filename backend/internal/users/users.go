@@ -16,8 +16,11 @@ const (
 	RoleInspector = "inspector"
 )
 
-// ErrNotFound means no user matched.
-var ErrNotFound = errors.New("user not found")
+// Errors returned by the service.
+var (
+	ErrNotFound   = errors.New("user not found")
+	ErrEmailTaken = errors.New("email already has an account")
+)
 
 // User is a Loopi account.
 type User struct {
@@ -81,6 +84,19 @@ func (s *Service) FindOrCreateByEmail(ctx context.Context, email string, display
 	// Another request created it in the meantime.
 	u, err = s.store.GetByEmail(ctx, email)
 	return u, false, err
+}
+
+// CreateWithEmail creates an account for an email that has none yet. It
+// returns ErrEmailTaken when the email already belongs to someone.
+func (s *Service) CreateWithEmail(ctx context.Context, email string, displayName *string, locale string) (User, error) {
+	u, ok, err := s.store.Insert(ctx, NewUser{Email: &email, DisplayName: displayName, Locale: NormaliseLocale(locale)}, s.clock.Now())
+	if err != nil {
+		return User{}, err
+	}
+	if !ok {
+		return User{}, ErrEmailTaken
+	}
+	return u, nil
 }
 
 // CreateWithoutEmail creates an account for a provider that shared no
