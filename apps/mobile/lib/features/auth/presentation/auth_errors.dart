@@ -8,17 +8,19 @@ String authErrorMessage(AppLocalizations l10n, Object error) {
   if (error is! ApiException) return l10n.errorServer;
   return switch (error.code) {
     ApiException.networkCode => l10n.errorOffline,
-    'rate_limited' => l10n.errorRateLimited(error.retryAfter?.inSeconds ?? 60),
-    'code_invalid' => l10n.codeWrong,
-    'code_expired' => l10n.codeExpired,
-    'too_many_attempts' => l10n.codeTooManyAttempts,
+    'rate_limited' => _rateLimited(l10n, error.retryAfter),
+    'invalid_credentials' => l10n.wrongEmailOrPassword,
+    'email_taken' => l10n.emailTaken,
+    'weak_password' => l10n.passwordTooShort,
     'invalid_request' => l10n.emailInvalid,
     'token_invalid' || 'provider_disabled' => l10n.errorProviderFailed,
     _ => l10n.errorServer,
   };
 }
 
-/// Whether the code on screen can no longer work, so the user needs a new one.
-bool codeIsDead(Object error) =>
-    error is ApiException &&
-    (error.code == 'code_expired' || error.code == 'too_many_attempts');
+/// Short waits in seconds; a locked account (15 minutes) in minutes.
+String _rateLimited(AppLocalizations l10n, Duration? wait) {
+  final seconds = wait?.inSeconds ?? 60;
+  if (seconds <= 120) return l10n.errorRateLimited(seconds);
+  return l10n.errorLocked((seconds / 60).ceil());
+}

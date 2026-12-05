@@ -1,6 +1,6 @@
 # Turning on Google and Apple sign-in
 
-Email codes work out of the box. Google and Apple stay off until the steps below are done: the server reports them as off, and the app hides their buttons.
+Email and password sign-in works out of the box. Google and Apple stay off until the steps below are done: the server reports them as off, and the app hides their buttons.
 
 Settings go in your local `.env` (server) and in `--dart-define` values (app). None of these IDs are secret, but keep them out of commits anyway, so the repository stays free of personal account details.
 

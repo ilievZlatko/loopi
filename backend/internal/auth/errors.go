@@ -7,13 +7,13 @@ import (
 
 // Errors returned by the service. The HTTP layer maps each to an error code.
 var (
-	ErrInvalidEmail     = errors.New("invalid email")
-	ErrCodeInvalid      = errors.New("wrong sign-in code")
-	ErrCodeExpired      = errors.New("no active sign-in code")
-	ErrTooManyAttempts  = errors.New("too many wrong codes")
-	ErrProviderDisabled = errors.New("sign-in provider is not configured")
-	ErrTokenInvalid     = errors.New("token is invalid")
-	ErrNotFound         = errors.New("not found")
+	ErrInvalidEmail       = errors.New("invalid email")
+	ErrWeakPassword       = errors.New("password breaks the rules")
+	ErrEmailTaken         = errors.New("email already has an account")
+	ErrInvalidCredentials = errors.New("wrong email or password")
+	ErrProviderDisabled   = errors.New("sign-in provider is not configured")
+	ErrTokenInvalid       = errors.New("token is invalid")
+	ErrNotFound           = errors.New("not found")
 )
 
 // RateLimitError means the caller must wait before trying again.

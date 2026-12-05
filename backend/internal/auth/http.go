@@ -15,28 +15,28 @@ import (
 	"loopi/backend/internal/users"
 )
 
-// Per-IP limits on the code endpoints, on top of the per-email limits.
+// Per-IP limits on the password endpoints, on top of the per-account lock.
 const (
-	ipRequestsPerWindow = 10
-	ipVerifiesPerWindow = 30
-	ipWindow            = time.Minute
+	ipRegistersPerWindow = 10
+	ipLoginsPerWindow    = 30
+	ipWindow             = time.Minute
 )
 
 // Handler serves the auth endpoints.
 type Handler struct {
-	svc       *Service
-	logger    *slog.Logger
-	requestIP *ratelimit.Limiter
-	verifyIP  *ratelimit.Limiter
+	svc        *Service
+	logger     *slog.Logger
+	registerIP *ratelimit.Limiter
+	loginIP    *ratelimit.Limiter
 }
 
 // NewHandler returns the auth HTTP handler.
 func NewHandler(svc *Service, logger *slog.Logger, c clock.Clock) *Handler {
 	return &Handler{
-		svc:       svc,
-		logger:    logger,
-		requestIP: ratelimit.New(ipRequestsPerWindow, ipWindow, c),
-		verifyIP:  ratelimit.New(ipVerifiesPerWindow, ipWindow, c),
+		svc:        svc,
+		logger:     logger,
+		registerIP: ratelimit.New(ipRegistersPerWindow, ipWindow, c),
+		loginIP:    ratelimit.New(ipLoginsPerWindow, ipWindow, c),
 	}
 }
 
@@ -49,42 +49,35 @@ func (h *Handler) GetAuthProviders(w http.ResponseWriter, _ *http.Request) {
 	})
 }
 
-// RequestSignInCode emails a code.
-func (h *Handler) RequestSignInCode(w http.ResponseWriter, r *http.Request) {
-	if ok, wait := h.requestIP.Allow(httpx.ClientIP(r)); !ok {
+// Register creates an account with an email and a password.
+func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
+	if ok, wait := h.registerIP.Allow(httpx.ClientIP(r)); !ok {
 		httpx.RateLimited(w, wait, "Too many requests. Try again shortly.")
 		return
 	}
-	var body api.SignInCodeRequest
+	var body api.RegisterRequest
 	if !httpx.DecodeJSON(w, r, &body) {
 		return
 	}
-	sent, err := h.svc.RequestCode(r.Context(), string(body.Email), localeOf(body.Locale))
+	session, err := h.svc.Register(r.Context(), string(body.Email), body.Password, trimmedName(body.DisplayName), localeOf(body.Locale))
 	if err != nil {
 		h.writeError(w, r, err)
 		return
 	}
-	httpx.JSON(w, http.StatusAccepted, api.SignInCodeSent{
-		ResendAfterSeconds: int(sent.ResendAfter.Seconds()),
-		ExpiresInSeconds:   int(sent.ExpiresIn.Seconds()),
-	})
+	httpx.JSON(w, http.StatusCreated, toAPISession(session))
 }
 
-// VerifySignInCode exchanges a code for a session.
-func (h *Handler) VerifySignInCode(w http.ResponseWriter, r *http.Request) {
-	if ok, wait := h.verifyIP.Allow(httpx.ClientIP(r)); !ok {
+// Login signs in with an email and a password.
+func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
+	if ok, wait := h.loginIP.Allow(httpx.ClientIP(r)); !ok {
 		httpx.RateLimited(w, wait, "Too many requests. Try again shortly.")
 		return
 	}
-	var body api.SignInCodeVerify
+	var body api.LoginRequest
 	if !httpx.DecodeJSON(w, r, &body) {
 		return
 	}
-	if !isSixDigits(body.Code) {
-		httpx.Error(w, http.StatusBadRequest, "invalid_request", "The code must be 6 digits.")
-		return
-	}
-	session, err := h.svc.VerifyCode(r.Context(), string(body.Email), body.Code, trimmedName(body.DisplayName), localeOf(body.Locale))
+	session, err := h.svc.Login(r.Context(), string(body.Email), body.Password)
 	if err != nil {
 		h.writeError(w, r, err)
 		return
@@ -172,21 +165,21 @@ func (h *Handler) writeError(w http.ResponseWriter, r *http.Request, err error) 
 	var limited *RateLimitError
 	switch {
 	case errors.As(err, &limited):
-		httpx.RateLimited(w, limited.RetryAfter, "Wait a little before asking for another code.")
+		httpx.RateLimited(w, limited.RetryAfter, "Too many wrong passwords. Try again later.")
 	case errors.Is(err, ErrInvalidEmail):
 		httpx.Error(w, http.StatusBadRequest, "invalid_request", "Enter a valid email address.")
-	case errors.Is(err, ErrCodeInvalid):
-		httpx.Error(w, http.StatusUnauthorized, "code_invalid", "That code is not right.")
-	case errors.Is(err, ErrCodeExpired):
-		httpx.Error(w, http.StatusUnauthorized, "code_expired", "That code has expired. Ask for a new one.")
-	case errors.Is(err, ErrTooManyAttempts):
-		httpx.Error(w, http.StatusTooManyRequests, "too_many_attempts", "Too many wrong codes. Ask for a new one.")
+	case errors.Is(err, ErrWeakPassword):
+		httpx.Error(w, http.StatusBadRequest, "weak_password", "Use at least 8 characters.")
+	case errors.Is(err, ErrEmailTaken):
+		httpx.Error(w, http.StatusConflict, "email_taken", "This email already has an account. Sign in instead.")
+	case errors.Is(err, ErrInvalidCredentials):
+		httpx.Error(w, http.StatusUnauthorized, "invalid_credentials", "The email or password is wrong.")
 	case errors.Is(err, ErrProviderDisabled):
 		httpx.Error(w, http.StatusNotFound, "provider_disabled", "This sign-in method is not available.")
 	case errors.Is(err, ErrTokenInvalid):
 		httpx.Error(w, http.StatusUnauthorized, "token_invalid", "Sign in again.")
 	default:
-		// Never log the request body: it holds codes and tokens.
+		// Never log the request body: it holds passwords and tokens.
 		h.logger.Error("auth request failed", "path", r.URL.Path, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "internal", "Something went wrong.")
 	}
@@ -222,16 +215,4 @@ func trimmedName(name *string) *string {
 		n = string(r[:100])
 	}
 	return &n
-}
-
-func isSixDigits(code string) bool {
-	if len(code) != 6 {
-		return false
-	}
-	for _, c := range code {
-		if c < '0' || c > '9' {
-			return false
-		}
-	}
-	return true
 }

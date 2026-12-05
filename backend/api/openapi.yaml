@@ -38,47 +38,57 @@ paths:
               schema:
                 $ref: "#/components/schemas/AuthProviders"
 
-  /auth/otp/request:
+  /auth/register:
     post:
-      operationId: requestSignInCode
-      summary: Email a 6-digit sign-in code
-      description: |
-        Works the same whether or not the email has an account, so the
-        response never reveals which emails are registered. A new email gets
-        an account when its code is verified.
+      operationId: register
+      summary: Create an account with an email and a password
       tags: [auth]
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SignInCodeRequest"
+              $ref: "#/components/schemas/RegisterRequest"
       responses:
-        "202":
-          description: A code was sent.
+        "201":
+          description: The account was created and the user is signed in.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SignInCodeSent"
+                $ref: "#/components/schemas/Session"
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: "`invalid_request` (bad email or body) or `weak_password` (shorter than 8 characters)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: "`email_taken`: this email already has an account."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           $ref: "#/components/responses/RateLimited"
 
-  /auth/otp/verify:
+  /auth/login:
     post:
-      operationId: verifySignInCode
-      summary: Exchange a sign-in code for a session
+      operationId: login
+      summary: Sign in with an email and a password
+      description: |
+        A wrong password and an unknown email get the same answer, so the
+        response never reveals which emails are registered. After 10 wrong
+        passwords in a row the account is locked for 15 minutes.
       tags: [auth]
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SignInCodeVerify"
+              $ref: "#/components/schemas/LoginRequest"
       responses:
         "200":
-          description: Signed in. `is_new_user` is true when the account was just created.
+          description: Signed in.
           content:
             application/json:
               schema:
@@ -86,17 +96,13 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          description: "`code_invalid` (wrong code) or `code_expired` (no active code)."
+          description: "`invalid_credentials`: the email or password is wrong."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         "429":
-          description: "`too_many_attempts`: request a new code."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+          $ref: "#/components/responses/RateLimited"
 
   /auth/oauth/{provider}:
     post:
@@ -276,48 +282,35 @@ components:
         apple:
           type: boolean
 
-    SignInCodeRequest:
+    RegisterRequest:
       type: object
-      required: [email]
+      required: [email, password]
       properties:
         email:
           type: string
           format: email
           maxLength: 254
-        locale:
-          $ref: "#/components/schemas/Locale"
-
-    SignInCodeSent:
-      type: object
-      required: [resend_after_seconds, expires_in_seconds]
-      properties:
-        resend_after_seconds:
-          type: integer
-          example: 60
-        expires_in_seconds:
-          type: integer
-          example: 600
-
-    SignInCodeVerify:
-      type: object
-      required: [email, code]
-      properties:
-        email:
+        password:
           type: string
-          format: email
-          maxLength: 254
-        code:
-          type: string
-          pattern: "^[0-9]{6}$"
-          example: "042137"
+          minLength: 8
+          maxLength: 128
         display_name:
           type: string
           maxLength: 100
-          description: |
-            The name from the create-account form. Used only when this code
-            creates the account; an existing account keeps its name.
         locale:
           $ref: "#/components/schemas/Locale"
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          maxLength: 128
 
     ProviderSignIn:
       type: object

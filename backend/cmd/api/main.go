@@ -16,7 +16,6 @@ import (
 	"loopi/backend/internal/platform/clock"
 	"loopi/backend/internal/platform/config"
 	"loopi/backend/internal/platform/db"
-	"loopi/backend/internal/platform/mail"
 	"loopi/backend/internal/server"
 	"loopi/backend/internal/users"
 )
@@ -80,7 +79,6 @@ func run(logger *slog.Logger, cfg config.Config) error {
 		auth.DefaultConfig(secret),
 		auth.NewPostgresStore(pool),
 		usersSvc,
-		mail.SMTP{Addr: cfg.SMTPAddr, From: cfg.MailFrom},
 		c,
 		providers,
 	)

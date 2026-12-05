@@ -18,14 +18,13 @@ type AuthIdentity struct {
 	CreatedAt time.Time
 }
 
-type OtpCode struct {
-	ID         uuid.UUID
-	Email      string
-	CodeHash   []byte
-	Attempts   int32
-	CreatedAt  time.Time
-	ExpiresAt  time.Time
-	ConsumedAt *time.Time
+type PasswordCredential struct {
+	UserID         uuid.UUID
+	PasswordHash   string
+	FailedAttempts int32
+	LockedUntil    *time.Time
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 }
 
 type RefreshToken struct {

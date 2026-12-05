@@ -14,39 +14,12 @@
   "emailLabel": "Email",
   "emailHint": "you@example.com",
   "emailInvalid": "Enter a valid email address.",
-  "sendMeACode": "Send me a code",
-  "codeNote": "We email you a 6-digit code. No passwords to remember.",
   "orWithEmail": "or with email",
   "continueWithApple": "Continue with Apple",
   "continueWithGoogle": "Continue with Google",
   "signUpWithApple": "Sign up with Apple",
   "signUpWithGoogle": "Sign up with Google",
   "continueAsGuest": "Continue as guest",
-  "codeTitle": "Check your email",
-  "codeSentTo": "We sent a 6-digit code to {email}.",
-  "@codeSentTo": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "codeFieldLabel": "6-digit code",
-  "codeWrong": "That code isn't right. Check it and try again.",
-  "codeExpired": "This code has expired. Send a new one.",
-  "codeTooManyAttempts": "Too many wrong tries. Send a new code.",
-  "resendIn": "Send a new code in {time}",
-  "@resendIn": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "resendCode": "Send a new code",
-  "codeResent": "We sent a new code.",
-  "useDifferentEmail": "Use a different email",
-  "devMailHint": "Development: codes arrive in Mailpit at localhost:8025.",
   "errorRateLimited": "Too many tries. Wait {seconds} s and try again.",
   "@errorRateLimited": {
     "placeholders": {
@@ -73,5 +46,85 @@
     }
   },
   "close": "Close",
-  "back": "Back"
+  "tabExplore": "Explore",
+  "tabLines": "Lines",
+  "tabTickets": "Tickets",
+  "tabMe": "Me",
+  "whereTo": "Where to?",
+  "fromMyLocation": "From my location",
+  "fromCityCentre": "From the city centre",
+  "placeHome": "Home",
+  "placeSchool": "School",
+  "placeGym": "Gym",
+  "journeysComingSoon": "Journey planning arrives in the next phase.",
+  "placesComingSoon": "Saved places arrive in a later phase.",
+  "myLocation": "My location",
+  "nearbyDepartures": "Nearby departures",
+  "centreDepartures": "Departures in the centre",
+  "centreHint": "Use my location to see stops near you.",
+  "sampleTimes": "Sample times",
+  "minScheduled": "min · scheduled",
+  "scheduled": "scheduled",
+  "departingNow": "Now",
+  "stopWithWalk": "{stop} · {minutes} min walk",
+  "@stopWithWalk": {
+    "placeholders": {
+      "stop": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "departureSemantics": "Line {line} to {headsign}, from {stop}, {minutes, plural, =0{leaving now} =1{in 1 minute} other{in {minutes} minutes}}. Sample time.",
+  "@departureSemantics": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "headsign": {
+        "type": "String"
+      },
+      "stop": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "departuresEmpty": "No departures nearby right now.",
+  "departuresError": "Departures didn't load.",
+  "retry": "Try again",
+  "locationDenied": "Loopi can't see your location. You can allow it in Settings.",
+  "locationServiceOff": "Location services are off.",
+  "locationFailed": "Couldn't find your location. Try again.",
+  "locationOutsideArea": "You're outside Varna, so these are departures in the centre.",
+  "openSettings": "Settings",
+  "mapSemantics": "Map of central Varna",
+  "mapSeaGarden": "Sea Garden",
+  "mapBlackSea": "Black Sea",
+  "linesSoonTitle": "Lines are on their way",
+  "linesSoonBody": "Lines and timetables arrive in a later phase.",
+  "ticketsEmptyTitle": "No tickets yet",
+  "ticketsEmptyBody": "Buying tickets arrives in a later phase. They're demo tickets, not valid on real vehicles.",
+  "meGuestTitle": "You're browsing as a guest",
+  "meGuestBody": "Sign in to buy tickets and keep them on all your devices.",
+  "passwordLabel": "Password",
+  "passwordRule": "At least 8 characters",
+  "passwordRequired": "Enter your password.",
+  "passwordTooShort": "Use at least 8 characters.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "wrongEmailOrPassword": "That email or password isn't right.",
+  "emailTaken": "This email already has an account. Sign in instead.",
+  "errorLocked": "Too many wrong passwords. Try again in {minutes} min.",
+  "@errorLocked": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

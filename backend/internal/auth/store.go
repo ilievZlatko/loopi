@@ -7,22 +7,21 @@ import (
 	"github.com/google/uuid"
 )
 
-// Identity providers, as stored in auth_identities.
+// Identity providers, as stored in auth_identities. "email" is an account
+// that signs in with an email and a password; its subject is the email.
 const (
 	ProviderEmail  = "email"
 	ProviderGoogle = "google"
 	ProviderApple  = "apple"
 )
 
-// Code is a sign-in code as stored: only its HMAC is kept.
-type Code struct {
-	ID         uuid.UUID
-	Email      string
-	Hash       []byte
-	Attempts   int
-	CreatedAt  time.Time
-	ExpiresAt  time.Time
-	ConsumedAt *time.Time
+// PasswordCredential is an account's password as stored: only its argon2id
+// hash is kept, with a count of wrong tries in a row.
+type PasswordCredential struct {
+	UserID         uuid.UUID
+	Hash           string
+	FailedAttempts int
+	LockedUntil    *time.Time
 }
 
 // RefreshToken is a refresh token as stored: only its SHA-256 hash is kept.
@@ -39,15 +38,10 @@ type RefreshToken struct {
 // Store persists the auth module's tables. Lookups that find nothing return
 // ErrNotFound.
 type Store interface {
-	InsertCode(ctx context.Context, c Code) error
-	LatestCode(ctx context.Context, email string) (Code, error)
-	// CodeWindow counts the codes sent to email after since, and returns when
-	// the first of them was sent (since itself when none were).
-	CodeWindow(ctx context.Context, email string, since time.Time) (sent int, firstSentAt time.Time, err error)
-	IncrementAttempts(ctx context.Context, id uuid.UUID) (int, error)
-	// ConsumeCode marks a code used. It returns false if it already was.
-	ConsumeCode(ctx context.Context, id uuid.UUID, at time.Time) (bool, error)
-	DeleteCodesBefore(ctx context.Context, before time.Time) error
+	InsertPassword(ctx context.Context, userID uuid.UUID, hash string, at time.Time) error
+	FindPassword(ctx context.Context, userID uuid.UUID) (PasswordCredential, error)
+	// SetPasswordFailures records wrong tries in a row and any lock they caused.
+	SetPasswordFailures(ctx context.Context, userID uuid.UUID, failures int, lockedUntil *time.Time, at time.Time) error
 
 	FindIdentity(ctx context.Context, provider, subject string) (userID uuid.UUID, err error)
 	// InsertIdentity links a sign-in method to a user. It does nothing if the

@@ -87,8 +87,7 @@ Bottom bar with four tabs: **Explore · Lines · Tickets · Me**.
 | 1 | Splash | Animated looping logo | Under 1.2 s; never blocks on network |
 | 2 | Onboarding | 3 swipe cards (Plan, Pay, Ride), language switch, Skip | Shown once |
 | 3 | Location permission | Plain explanation, Allow, Not now | App works without location; user picks A manually |
-| 4 | Sign in | Email, Google, Apple, "Continue as guest" | Google and Apple are optional, see [tech-stack.md](tech-stack.md) |
-| 5 | Code verification | 6-digit code, resend timer | Wrong code, expired code, too many attempts |
+| 4 | Sign in / Create account | Email and password (plus name when creating), Google, Apple, "Continue as guest" | Wrong password, email already taken, locked after 10 wrong tries. Google and Apple are optional, see [tech-stack.md](tech-stack.md). No password reset yet |
 
 ### 5.2 Explore (home and planning)
 
@@ -238,7 +237,7 @@ All are local notifications on the device: ticket expiring (5 min before for sho
 
 ### 6.8 Accounts
 
-- Sign in with an emailed 6-digit code; Google and Apple are optional.
+- Sign in with an email and a password; Google and Apple are optional. No password reset in the demo yet.
 - Guests are asked to sign in only when they need to (checkout, claim, save).
 - Account deletion removes personal data.
 
@@ -316,7 +315,7 @@ With **reduce motion** on, these become simple fades or still states.
 | API | 95% of non-planning requests under 200 ms locally |
 | Accessibility | 48 dp touch targets, screen reader labels, text scaling to 200%, WCAG AA contrast, colour never the only signal |
 | Offline | Active tickets, ticket list, line list and saved places stay available |
-| Security | Signed tickets, hashed one-time codes and refresh tokens, rate limits, secrets kept out of the repository |
+| Security | Signed tickets, argon2id password hashes, hashed refresh tokens, rate limits, secrets kept out of the repository |
 
 ### 8.1 Privacy
 

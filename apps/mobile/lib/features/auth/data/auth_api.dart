@@ -24,16 +24,15 @@ class ProviderCredential {
 /// The auth endpoints. Every method throws ApiException on failure.
 abstract interface class AuthApi {
   Future<AuthProviders> providers();
-  Future<CodeSent> requestCode(String email, String locale);
 
-  /// [displayName] comes from the create-account form. The server uses it
-  /// only when this code creates the account.
-  Future<Session> verifyCode(
+  /// Creates an account and signs it in.
+  Future<Session> register(
     String email,
-    String code,
+    String password,
     String locale, {
     String? displayName,
   });
+  Future<Session> login(String email, String password);
   Future<Session> signInWithProvider(
     String provider,
     ProviderCredential credential,
@@ -58,30 +57,29 @@ class DioAuthApi implements AuthApi {
   });
 
   @override
-  Future<CodeSent> requestCode(String email, String locale) =>
-      guardApi(() async {
-        final r = await _public.post<Map<String, dynamic>>(
-          '/auth/otp/request',
-          data: {'email': email, 'locale': locale},
-        );
-        return CodeSent.fromJson(r.data!);
-      });
-
-  @override
-  Future<Session> verifyCode(
+  Future<Session> register(
     String email,
-    String code,
+    String password,
     String locale, {
     String? displayName,
   }) => guardApi(() async {
     final r = await _public.post<Map<String, dynamic>>(
-      '/auth/otp/verify',
+      '/auth/register',
       data: {
         'email': email,
-        'code': code,
+        'password': password,
         'locale': locale,
         'display_name': ?displayName,
       },
+    );
+    return Session.fromJson(r.data!);
+  });
+
+  @override
+  Future<Session> login(String email, String password) => guardApi(() async {
+    final r = await _public.post<Map<String, dynamic>>(
+      '/auth/login',
+      data: {'email': email, 'password': password},
     );
     return Session.fromJson(r.data!);
   });

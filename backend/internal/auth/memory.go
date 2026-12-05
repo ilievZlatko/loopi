@@ -3,6 +3,7 @@ package auth
 import (
 	"bytes"
 	"context"
+	"errors"
 	"sync"
 	"time"
 
@@ -13,95 +14,46 @@ import (
 // behaves like PostgresStore.
 type MemoryStore struct {
 	mu         sync.Mutex
-	codes      []Code
+	passwords  map[uuid.UUID]PasswordCredential
 	identities map[[2]string]uuid.UUID
 	tokens     []RefreshToken
 }
 
 // NewMemoryStore returns an empty in-memory store.
 func NewMemoryStore() *MemoryStore {
-	return &MemoryStore{identities: map[[2]string]uuid.UUID{}}
+	return &MemoryStore{passwords: map[uuid.UUID]PasswordCredential{}, identities: map[[2]string]uuid.UUID{}}
 }
 
-// InsertCode implements Store.
-func (m *MemoryStore) InsertCode(_ context.Context, c Code) error {
+// InsertPassword implements Store.
+func (m *MemoryStore) InsertPassword(_ context.Context, userID uuid.UUID, hash string, _ time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	c.ID = uuid.Must(uuid.NewV7())
-	m.codes = append(m.codes, c)
+	if _, ok := m.passwords[userID]; ok {
+		return errors.New("password already set")
+	}
+	m.passwords[userID] = PasswordCredential{UserID: userID, Hash: hash}
 	return nil
 }
 
-// LatestCode implements Store.
-func (m *MemoryStore) LatestCode(_ context.Context, email string) (Code, error) {
+// FindPassword implements Store.
+func (m *MemoryStore) FindPassword(_ context.Context, userID uuid.UUID) (PasswordCredential, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	var latest *Code
-	for i := range m.codes {
-		c := &m.codes[i]
-		if c.Email == email && (latest == nil || !c.CreatedAt.Before(latest.CreatedAt)) {
-			latest = c
-		}
+	c, ok := m.passwords[userID]
+	if !ok {
+		return PasswordCredential{}, ErrNotFound
 	}
-	if latest == nil {
-		return Code{}, ErrNotFound
-	}
-	return *latest, nil
+	return c, nil
 }
 
-// CodeWindow implements Store.
-func (m *MemoryStore) CodeWindow(_ context.Context, email string, since time.Time) (int, time.Time, error) {
+// SetPasswordFailures implements Store.
+func (m *MemoryStore) SetPasswordFailures(_ context.Context, userID uuid.UUID, failures int, lockedUntil *time.Time, _ time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	sent, first := 0, since
-	for _, c := range m.codes {
-		if c.Email == email && c.CreatedAt.After(since) {
-			if sent == 0 || c.CreatedAt.Before(first) {
-				first = c.CreatedAt
-			}
-			sent++
-		}
+	if c, ok := m.passwords[userID]; ok {
+		c.FailedAttempts, c.LockedUntil = failures, lockedUntil
+		m.passwords[userID] = c
 	}
-	return sent, first, nil
-}
-
-// IncrementAttempts implements Store.
-func (m *MemoryStore) IncrementAttempts(_ context.Context, id uuid.UUID) (int, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	for i := range m.codes {
-		if m.codes[i].ID == id {
-			m.codes[i].Attempts++
-			return m.codes[i].Attempts, nil
-		}
-	}
-	return 0, ErrNotFound
-}
-
-// ConsumeCode implements Store.
-func (m *MemoryStore) ConsumeCode(_ context.Context, id uuid.UUID, at time.Time) (bool, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	for i := range m.codes {
-		if m.codes[i].ID == id && m.codes[i].ConsumedAt == nil {
-			m.codes[i].ConsumedAt = &at
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
-// DeleteCodesBefore implements Store.
-func (m *MemoryStore) DeleteCodesBefore(_ context.Context, before time.Time) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	kept := m.codes[:0]
-	for _, c := range m.codes {
-		if !c.CreatedAt.Before(before) {
-			kept = append(kept, c)
-		}
-	}
-	m.codes = kept
 	return nil
 }
 

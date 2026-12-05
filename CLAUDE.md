@@ -91,4 +91,4 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 - Never commit `.env`, keys, or anything in `data/`. The timetable feed's license is unconfirmed.
 - Payments use the fake provider or Stripe **test** keys only. Never live keys.
-- Don't log tokens, one-time codes or locations.
+- Don't log tokens, passwords or locations.

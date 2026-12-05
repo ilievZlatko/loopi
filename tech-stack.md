@@ -108,7 +108,7 @@ Latest stable Go: **1.27.4** ([source](https://go.dev/VERSION?m=text)).
 | Auth | 15-minute JWT access token (HS256), 30-day rotating refresh token; see section 9 |
 | Logging | `log/slog`, JSON, request IDs |
 | Validation | From the OpenAPI schema plus domain checks |
-| Rate limiting | Per email in the database (sign-in codes); per IP in memory |
+| Rate limiting | Per account in the database (wrong passwords); per IP in memory |
 | Tests | `testing`; database tests against PostgreSQL in Docker (a CI service in GitHub Actions) |
 | Lint | `golangci-lint` |
 
@@ -140,8 +140,8 @@ Rules: handlers stay thin; business logic lives in the module; modules call each
 | Street data | OpenStreetMap Bulgaria extract, cut to the Varna area | |
 | Map tiles | [OpenFreeMap](https://openfreemap.org/) | Free, no key, attribution required |
 | Place search | Public [Photon](https://github.com/komoot/photon) API through our backend | Fair use only, no uptime promise. Bulgarian is not a listed language: request local names for BG and `en` for English, then verify. Cache and rate limit. Stops are searched in our own database. |
-| Email (dev) | Mailpit | Catches sign-in codes locally |
-| Local run | Docker Compose | `postgres`, `otp`, `api`, `mailpit` |
+| Email (dev) | Mailpit | Catches email locally. Nothing sends email yet; kept for password reset and receipts |
+| Local run | Docker Compose | `postgres`, `mailpit` |
 | CI | GitHub Actions | Lint, test, build |
 
 ### 4.1 Repository layout (monorepo)
@@ -150,7 +150,7 @@ Rules: handlers stay thin; business logic lives in the module; modules call each
 loopi/
   apps/mobile/
   backend/
-  deploy/             # docker-compose.yml, OTP config
+  deploy/             # docker-compose.yml
   scripts/            # fetch GTFS and OSM, build graph
   data/               # git-ignored
   project-scope.md  implementation-plan.md  tech-stack.md
@@ -165,7 +165,7 @@ loopi/
 
 | Group | Tables | Main fields |
 |---|---|---|
-| Identity | `users`, `auth_identities`, `otp_codes`, `refresh_tokens`, `devices` | role, locale; code and token hashes; device public key |
+| Identity | `users`, `auth_identities`, `password_credentials`, `refresh_tokens`, `devices` | role, locale; password and token hashes; device public key |
 | Personal | `saved_places`, `favourite_stops`, `favourite_lines` | label, point |
 | Transit | `feed_versions`, `routes`, `trips`, `stops`, `stop_times`, `shapes`, `calendar`, `calendar_dates` | mirrors GTFS; geometry columns |
 | Sales | `ticket_products`, `orders`, `payments` | code, duration, price in cents; idempotency key |
@@ -182,7 +182,7 @@ Base path `/v1`.
 
 | Area | Endpoints |
 |---|---|
-| Auth | `GET /auth/providers` · `POST /auth/otp/request` · `POST /auth/otp/verify` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
+| Auth | `GET /auth/providers` · `POST /auth/register` · `POST /auth/login` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
 | Me | `GET, PATCH, DELETE /me` · `/me/places` · `/me/favourites` · `PUT /me/device` |
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?near=` · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` |
@@ -231,11 +231,11 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 | Method | Needs | Default | Server setting |
 |---|---|---|---|
-| Email code | Mailpit locally | On | `LOOPI_SMTP_ADDR` |
+| Email and password | Nothing | On | |
 | Google | Free Google Cloud OAuth client | Off until configured | `LOOPI_GOOGLE_CLIENT_IDS` |
 | Apple | Paid Apple Developer Program membership | Off until configured | `LOOPI_APPLE_CLIENT_IDS` |
 
-**Email codes:** 6 digits, stored as an HMAC keyed with the server secret, valid 10 minutes, 5 wrong tries, one new code per 60 seconds and 5 per hour per email. A request answers the same for known and unknown emails. A new email gets an account when its code is verified, so sign-in and sign-up are one flow.
+**Email and password:** passwords are 8 to 128 characters and stored as argon2id hashes (19 MiB, 2 passes, 1 thread; the parameters live in each hash, so they can be raised later). A wrong password and an unknown email get the same answer and take as long. 10 wrong passwords in a row lock the account for 15 minutes; on top of that each IP gets 10 sign-ups and 30 sign-ins a minute. An email that already has an account, Google and Apple included, can't register again. There is no password reset yet. Sign-in used emailed codes until December 2026; migration 00003 removed accounts that only had a code sign-in.
 
 **Google and Apple:** the app sends the provider's ID token; the server checks its signature against the provider's published keys, the issuer, the audience (the client IDs above), expiry, and for Apple the nonce. A verified email joins an existing account with that email; an unverified one gets its own account.
 
@@ -243,13 +243,13 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 **In the app:** with no session the app shows only the sign-in screens. That covers first launch, sign-out, and a refresh token the server rejects. Being offline keeps the session. "Continue as guest" opens the app for browsing until it is closed; it is not saved, so the next launch shows sign-in again.
 
-`LOOPI_AUTH_SECRET` (32+ bytes) signs access tokens and keys the code HMAC. Without it the API makes a random one at start-up, so sessions end on restart.
+`LOOPI_AUTH_SECRET` (32+ bytes) signs access tokens. Without it the API makes a random one at start-up, so sessions end on restart.
 
 ---
 
 ## 10. Security checklist
 
-- One-time codes: hashed, 10 minute life, 5 attempts.
+- Passwords: argon2id, 8+ characters, account locked for 15 minutes after 10 wrong tries.
 - Refresh tokens: hashed, rotated, revoked on reuse.
 - Claim codes: random, hashed, single use, rate limited.
 - Server signing key kept outside the repository.

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopi/app/app.dart';
 import 'package:loopi/core/api/api_exception.dart';
+import 'package:loopi/core/clock.dart';
 import 'package:loopi/core/providers.dart';
 import 'package:loopi/core/storage/key_value_store.dart';
 import 'package:loopi/features/auth/data/auth_api.dart';
@@ -10,6 +11,8 @@ import 'package:loopi/features/auth/data/session_manager.dart';
 import 'package:loopi/features/auth/data/social_sign_in.dart';
 import 'package:loopi/features/auth/domain/session.dart';
 import 'package:loopi/features/auth/domain/user.dart';
+import 'package:loopi/features/explore/data/location.dart';
+import 'package:loopi/features/explore/domain/departure.dart';
 import 'package:material_ui/material_ui.dart';
 
 const testUser = User(
@@ -32,16 +35,17 @@ Session testSession({
   isNewUser: isNewUser,
 );
 
-/// An AuthApi whose answers each test sets.
+/// An AuthApi whose answers each test sets. It knows one account per email,
+/// with the password it was registered with.
 class FakeAuthApi implements AuthApi {
-  /// The code that verifies; any other gets code_invalid.
-  String validCode = '123456';
-  Object? requestCodeError;
+  /// Accounts that already exist: email to password.
+  final accounts = <String, String>{'rider@example.com': 'correct horse'};
+  Object? loginError;
   Object? refreshError;
   Session Function(String refreshToken)? onRefresh;
-  bool isNewUser = false;
 
-  final requestedCodes = <String>[];
+  /// Each registration: email and the name sent with it.
+  final registered = <(String, String?)>[];
   final loggedOut = <String>[];
   int refreshCalls = 0;
 
@@ -49,30 +53,27 @@ class FakeAuthApi implements AuthApi {
   Future<AuthProviders> providers() async => const AuthProviders();
 
   @override
-  Future<CodeSent> requestCode(String email, String locale) async {
-    if (requestCodeError != null) throw requestCodeError!;
-    requestedCodes.add(email);
-    return const CodeSent(
-      resendAfter: Duration(seconds: 60),
-      expiresIn: Duration(minutes: 10),
-    );
-  }
-
-  /// The name sent with each verified code (null when none was sent).
-  final verifiedNames = <String?>[];
-
-  @override
-  Future<Session> verifyCode(
+  Future<Session> register(
     String email,
-    String code,
+    String password,
     String locale, {
     String? displayName,
   }) async {
-    if (code != validCode) {
-      throw const ApiException('code_invalid', status: 401);
+    if (accounts.containsKey(email)) {
+      throw const ApiException('email_taken', status: 409);
     }
-    verifiedNames.add(displayName);
-    return testSession(isNewUser: isNewUser);
+    accounts[email] = password;
+    registered.add((email, displayName));
+    return testSession(isNewUser: true);
+  }
+
+  @override
+  Future<Session> login(String email, String password) async {
+    if (loginError != null) throw loginError!;
+    if (accounts[email] != password) {
+      throw const ApiException('invalid_credentials', status: 401);
+    }
+    return testSession();
   }
 
   @override
@@ -116,13 +117,61 @@ class FakeSocialSignIn implements SocialSignIn {
   Future<void> signOut() async {}
 }
 
-/// Pumps the whole app with fakes in place of the network and storage.
+/// A fixed time for tests: 10:00:30 UTC.
+final testNow = DateTime.utc(2026, 12, 4, 10, 0, 30);
+
+/// The Cathedral sample stop, as a rider standing next to it.
+const nearCathedral = GeoPoint(43.2050, 27.9100);
+
+/// A LocationService whose answers each test sets.
+class FakeLocationService implements LocationService {
+  LocationAccess accessNow = LocationAccess.denied;
+
+  /// What the system prompt answers.
+  LocationAccess afterRequest = LocationAccess.granted;
+  GeoPoint position = nearCathedral;
+  Object? error;
+
+  int requests = 0;
+  int appSettingsOpened = 0;
+  int locationSettingsOpened = 0;
+
+  @override
+  Future<LocationAccess> access() async => accessNow;
+
+  @override
+  Future<LocationAccess> requestAccess() async {
+    requests++;
+    return accessNow = afterRequest;
+  }
+
+  @override
+  Future<GeoPoint> current() async {
+    if (error != null) throw error!;
+    return position;
+  }
+
+  @override
+  Future<void> openAppSettings() async => appSettingsOpened++;
+
+  @override
+  Future<void> openLocationSettings() async => locationSettingsOpened++;
+}
+
+/// Pumps the whole app with fakes in place of the network, storage, location
+/// and clock.
 Future<void> pumpLoopi(
   WidgetTester tester, {
   required FakeAuthApi api,
   MemoryKeyValueStore? store,
+  FakeLocationService? location,
   Locale locale = const Locale('en'),
 }) async {
+  // A phone-sized screen (iPhone 15), rather than the 800x600 default.
+  tester.view
+    ..physicalSize = const Size(1179, 2556)
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
   final kv = store ?? MemoryKeyValueStore();
   await tester.pumpWidget(
     ProviderScope(
@@ -136,6 +185,11 @@ Future<void> pumpLoopi(
         authProvidersProvider.overrideWith(
           (ref) async => const AuthProviders(),
         ),
+        locationServiceProvider.overrideWithValue(
+          location ?? FakeLocationService(),
+        ),
+        clockProvider.overrideWithValue(() => testNow),
+        nowProvider.overrideWith((ref) => Stream.value(testNow)),
       ],
       child: LoopiApp(locale: locale),
     ),

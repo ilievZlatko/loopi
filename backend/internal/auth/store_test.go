@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"testing"
@@ -37,52 +36,35 @@ func testStore(t *testing.T, s Store, newUser func() uuid.UUID) {
 	ctx := context.Background()
 	t0 := time.Date(2026, 12, 4, 9, 0, 0, 0, time.UTC)
 
-	t.Run("codes", func(t *testing.T) {
-		email := "codes@example.com"
-		if _, err := s.LatestCode(ctx, email); !errors.Is(err, ErrNotFound) {
-			t.Fatalf("no codes: err = %v", err)
+	t.Run("passwords", func(t *testing.T) {
+		user := newUser()
+		if _, err := s.FindPassword(ctx, user); !errors.Is(err, ErrNotFound) {
+			t.Fatalf("none yet: err = %v", err)
 		}
-		sent, first, err := s.CodeWindow(ctx, email, t0)
-		if err != nil || sent != 0 || !first.Equal(t0) {
-			t.Fatalf("empty window: %d, %v, %v", sent, first, err)
-		}
-
-		for i, at := range []time.Time{t0.Add(time.Minute), t0.Add(3 * time.Minute)} {
-			if err := s.InsertCode(ctx, Code{Email: email, Hash: []byte{byte(i)}, CreatedAt: at, ExpiresAt: at.Add(10 * time.Minute)}); err != nil {
-				t.Fatal(err)
-			}
-		}
-		latest, err := s.LatestCode(ctx, email)
-		if err != nil || !bytes.Equal(latest.Hash, []byte{1}) || latest.Attempts != 0 || latest.ConsumedAt != nil {
-			t.Fatalf("latest: %+v, %v", latest, err)
-		}
-		sent, first, err = s.CodeWindow(ctx, email, t0)
-		if err != nil || sent != 2 || !first.Equal(t0.Add(time.Minute)) {
-			t.Fatalf("window: %d, %v, %v", sent, first, err)
-		}
-
-		for want := 1; want <= 2; want++ {
-			if n, err := s.IncrementAttempts(ctx, latest.ID); err != nil || n != want {
-				t.Fatalf("attempts: %d, %v; want %d", n, err, want)
-			}
-		}
-
-		at := t0.Add(4 * time.Minute)
-		if ok, err := s.ConsumeCode(ctx, latest.ID, at); err != nil || !ok {
-			t.Fatalf("consume: %v, %v", ok, err)
-		}
-		if ok, err := s.ConsumeCode(ctx, latest.ID, at); err != nil || ok {
-			t.Fatalf("consume twice: %v, %v", ok, err)
-		}
-		if got, _ := s.LatestCode(ctx, email); got.ConsumedAt == nil || !got.ConsumedAt.Equal(at) {
-			t.Errorf("consumed at = %v", got.ConsumedAt)
-		}
-
-		if err := s.DeleteCodesBefore(ctx, t0.Add(2*time.Minute)); err != nil {
+		if err := s.InsertPassword(ctx, user, "$argon2id$hash", t0); err != nil {
 			t.Fatal(err)
 		}
-		if sent, _, _ := s.CodeWindow(ctx, email, t0); sent != 1 {
-			t.Errorf("after delete: %d codes, want 1", sent)
+		if err := s.InsertPassword(ctx, user, "$argon2id$other", t0); err == nil {
+			t.Error("a second password for one account should fail")
+		}
+		got, err := s.FindPassword(ctx, user)
+		if err != nil || got.UserID != user || got.Hash != "$argon2id$hash" || got.FailedAttempts != 0 || got.LockedUntil != nil {
+			t.Fatalf("find: %+v, %v", got, err)
+		}
+
+		until := t0.Add(15 * time.Minute)
+		if err := s.SetPasswordFailures(ctx, user, 3, &until, t0); err != nil {
+			t.Fatal(err)
+		}
+		got, _ = s.FindPassword(ctx, user)
+		if got.FailedAttempts != 3 || got.LockedUntil == nil || !got.LockedUntil.Equal(until) {
+			t.Errorf("after failures: %+v", got)
+		}
+		if err := s.SetPasswordFailures(ctx, user, 0, nil, t0); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ = s.FindPassword(ctx, user); got.FailedAttempts != 0 || got.LockedUntil != nil {
+			t.Errorf("after reset: %+v", got)
 		}
 	})
 

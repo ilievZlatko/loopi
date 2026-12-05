@@ -59,10 +59,10 @@ Screens: #1, #2, #3, #6 (layout only), tab shell
 - [ ] Colour, type, spacing, radius and motion tokens; light and dark themes
 - [ ] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states
 - [ ] Logo, app icon, splash animation
-- [ ] `go_router` tab shell with four tabs
-- [ ] English and Bulgarian localisation wired in
+- [x] `go_router` tab shell with four tabs
+- [x] English and Bulgarian localisation wired in
 - [ ] Reduce motion support and haptics helper
-- [ ] Map on the home screen with OpenFreeMap and attribution
+- [ ] Map on the home screen with OpenFreeMap and attribution. Until `maplibre_gl` is added, home draws a placeholder sketch of central Varna with labelled sample departures, and `geolocator` finds the rider only when they tap "My location"
 - [ ] Debug-only component gallery
 
 **Done when:** you can click through onboarding to a themed map home in both languages and themes.
@@ -73,14 +73,14 @@ Screens: #4, #5, #25, #26, #28
 
 - [x] Service skeleton: config, logging, health check, error format
 - [x] Migrations, `sqlc`, `oapi-codegen`
-- [x] Email code sign-in, tokens, refresh and logout
+- [x] Email and password sign-in (replaced emailed codes), tokens, refresh and logout
 - [x] Guest mode: "Continue as guest" lasts one launch; with no session (first launch, sign-out, expired session) the app opens on sign-in
 - [ ] "Sign in when needed" prompts at checkout, claim and save (with those features)
 - [ ] Profile, saved places, settings, account deletion
 - [ ] Seed command: demo rider, demo inspector
 - [x] Google and Apple sign-in, off until configured ([setup](docs/sign-in-providers.md))
 
-**Done when:** a new user signs in with a code caught by Mailpit, stays signed in after restart and can delete the account.
+**Done when:** a new user creates an account with an email and a password, stays signed in after restart and can delete the account.
 
 ### Phase 3: Transit data, lines and stops
 

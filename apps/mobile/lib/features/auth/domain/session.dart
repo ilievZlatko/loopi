@@ -47,16 +47,3 @@ class AuthProviders {
   final bool google;
   final bool apple;
 }
-
-/// The answer to a code request.
-class CodeSent {
-  const CodeSent({required this.resendAfter, required this.expiresIn});
-
-  factory CodeSent.fromJson(Map<String, dynamic> json) => CodeSent(
-    resendAfter: Duration(seconds: json['resend_after_seconds'] as int),
-    expiresIn: Duration(seconds: json['expires_in_seconds'] as int),
-  );
-
-  final Duration resendAfter;
-  final Duration expiresIn;
-}

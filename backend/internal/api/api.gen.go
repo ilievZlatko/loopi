@@ -94,6 +94,12 @@ type Health struct {
 // Locale defines model for Locale.
 type Locale string
 
+// LoginRequest defines model for LoginRequest.
+type LoginRequest struct {
+	Email    openapi_types.Email `json:"email"`
+	Password string              `json:"password"`
+}
+
 // OAuthProvider defines model for OAuthProvider.
 type OAuthProvider string
 
@@ -116,6 +122,14 @@ type RefreshTokenBody struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
+// RegisterRequest defines model for RegisterRequest.
+type RegisterRequest struct {
+	DisplayName *string             `json:"display_name,omitempty"`
+	Email       openapi_types.Email `json:"email"`
+	Locale      *Locale             `json:"locale,omitempty"`
+	Password    string              `json:"password"`
+}
+
 // Session defines model for Session.
 type Session struct {
 	AccessToken           string    `json:"access_token"`
@@ -124,33 +138,6 @@ type Session struct {
 	RefreshToken          string    `json:"refresh_token"`
 	RefreshTokenExpiresAt time.Time `json:"refresh_token_expires_at"`
 	User                  User      `json:"user"`
-}
-
-// SignInCodeRequest defines model for SignInCodeRequest.
-type SignInCodeRequest struct {
-	Email  openapi_types.Email `json:"email"`
-	Locale *Locale             `json:"locale,omitempty"`
-}
-
-// SignInCodeSent defines model for SignInCodeSent.
-type SignInCodeSent struct {
-	// ExpiresInSeconds Example: 600
-	ExpiresInSeconds int `json:"expires_in_seconds"`
-
-	// ResendAfterSeconds Example: 60
-	ResendAfterSeconds int `json:"resend_after_seconds"`
-}
-
-// SignInCodeVerify defines model for SignInCodeVerify.
-type SignInCodeVerify struct {
-	// Code Example: 042137
-	Code string `json:"code"`
-
-	// DisplayName The name from the create-account form. Used only when this code
-	// creates the account; an existing account keeps its name.
-	DisplayName *string             `json:"display_name,omitempty"`
-	Email       openapi_types.Email `json:"email"`
-	Locale      *Locale             `json:"locale,omitempty"`
 }
 
 // User defines model for User.
@@ -177,41 +164,41 @@ type RateLimited = Error
 // Unauthorized defines model for Unauthorized.
 type Unauthorized = Error
 
+// LoginJSONRequestBody defines body for Login for application/json ContentType.
+type LoginJSONRequestBody = LoginRequest
+
 // LogoutJSONRequestBody defines body for Logout for application/json ContentType.
 type LogoutJSONRequestBody = RefreshTokenBody
 
 // SignInWithProviderJSONRequestBody defines body for SignInWithProvider for application/json ContentType.
 type SignInWithProviderJSONRequestBody = ProviderSignIn
 
-// RequestSignInCodeJSONRequestBody defines body for RequestSignInCode for application/json ContentType.
-type RequestSignInCodeJSONRequestBody = SignInCodeRequest
-
-// VerifySignInCodeJSONRequestBody defines body for VerifySignInCode for application/json ContentType.
-type VerifySignInCodeJSONRequestBody = SignInCodeVerify
-
 // RefreshSessionJSONRequestBody defines body for RefreshSession for application/json ContentType.
 type RefreshSessionJSONRequestBody = RefreshTokenBody
 
+// RegisterJSONRequestBody defines body for Register for application/json ContentType.
+type RegisterJSONRequestBody = RegisterRequest
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// Login Sign in with an email and a password
+	// (POST /auth/login)
+	Login(w http.ResponseWriter, r *http.Request)
 	// Logout End the session that the refresh token belongs to
 	// (POST /auth/logout)
 	Logout(w http.ResponseWriter, r *http.Request)
 	// SignInWithProvider Sign in with a Google or Apple ID token
 	// (POST /auth/oauth/{provider})
 	SignInWithProvider(w http.ResponseWriter, r *http.Request, provider OAuthProvider)
-	// RequestSignInCode Email a 6-digit sign-in code
-	// (POST /auth/otp/request)
-	RequestSignInCode(w http.ResponseWriter, r *http.Request)
-	// VerifySignInCode Exchange a sign-in code for a session
-	// (POST /auth/otp/verify)
-	VerifySignInCode(w http.ResponseWriter, r *http.Request)
 	// GetAuthProviders List the sign-in methods this server has turned on
 	// (GET /auth/providers)
 	GetAuthProviders(w http.ResponseWriter, r *http.Request)
 	// RefreshSession Swap a refresh token for a new session
 	// (POST /auth/refresh)
 	RefreshSession(w http.ResponseWriter, r *http.Request)
+	// Register Create an account with an email and a password
+	// (POST /auth/register)
+	Register(w http.ResponseWriter, r *http.Request)
 	// GetHealth Check that the API is running
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
@@ -222,6 +209,12 @@ type ServerInterface interface {
 
 // Unimplemented server implementation that returns http.StatusNotImplemented for each endpoint.
 type Unimplemented struct{}
+
+// Login Sign in with an email and a password
+// (POST /auth/login)
+func (_ Unimplemented) Login(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
 
 // Logout End the session that the refresh token belongs to
 // (POST /auth/logout)
@@ -235,18 +228,6 @@ func (_ Unimplemented) SignInWithProvider(w http.ResponseWriter, r *http.Request
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// RequestSignInCode Email a 6-digit sign-in code
-// (POST /auth/otp/request)
-func (_ Unimplemented) RequestSignInCode(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusNotImplemented)
-}
-
-// VerifySignInCode Exchange a sign-in code for a session
-// (POST /auth/otp/verify)
-func (_ Unimplemented) VerifySignInCode(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusNotImplemented)
-}
-
 // GetAuthProviders List the sign-in methods this server has turned on
 // (GET /auth/providers)
 func (_ Unimplemented) GetAuthProviders(w http.ResponseWriter, r *http.Request) {
@@ -256,6 +237,12 @@ func (_ Unimplemented) GetAuthProviders(w http.ResponseWriter, r *http.Request) 
 // RefreshSession Swap a refresh token for a new session
 // (POST /auth/refresh)
 func (_ Unimplemented) RefreshSession(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// Register Create an account with an email and a password
+// (POST /auth/register)
+func (_ Unimplemented) Register(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -279,6 +266,20 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// Login operation middleware
+func (siw *ServerInterfaceWrapper) Login(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Login(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // Logout operation middleware
 func (siw *ServerInterfaceWrapper) Logout(w http.ResponseWriter, r *http.Request) {
@@ -320,34 +321,6 @@ func (siw *ServerInterfaceWrapper) SignInWithProvider(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
-// RequestSignInCode operation middleware
-func (siw *ServerInterfaceWrapper) RequestSignInCode(w http.ResponseWriter, r *http.Request) {
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.RequestSignInCode(w, r)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// VerifySignInCode operation middleware
-func (siw *ServerInterfaceWrapper) VerifySignInCode(w http.ResponseWriter, r *http.Request) {
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.VerifySignInCode(w, r)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
 // GetAuthProviders operation middleware
 func (siw *ServerInterfaceWrapper) GetAuthProviders(w http.ResponseWriter, r *http.Request) {
 
@@ -367,6 +340,20 @@ func (siw *ServerInterfaceWrapper) RefreshSession(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RefreshSession(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Register operation middleware
+func (siw *ServerInterfaceWrapper) Register(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Register(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -525,10 +512,10 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Get(options.BaseURL+"/auth/providers", wrapper.GetAuthProviders)
 	})
 	r.Group(func(r chi.Router) {
-		r.Post(options.BaseURL+"/auth/otp/request", wrapper.RequestSignInCode)
+		r.Post(options.BaseURL+"/auth/register", wrapper.Register)
 	})
 	r.Group(func(r chi.Router) {
-		r.Post(options.BaseURL+"/auth/otp/verify", wrapper.VerifySignInCode)
+		r.Post(options.BaseURL+"/auth/login", wrapper.Login)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/auth/oauth/{provider}", wrapper.SignInWithProvider)

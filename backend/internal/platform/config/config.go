@@ -13,11 +13,7 @@ type Config struct {
 	HTTPAddr string
 	// DatabaseURL is the PostgreSQL connection string.
 	DatabaseURL string
-	// SMTPAddr is the mail server, host:port. Mailpit locally.
-	SMTPAddr string
-	// MailFrom is the sender of sign-in emails.
-	MailFrom string
-	// AuthSecret signs access tokens and hashes sign-in codes. When empty, a
+	// AuthSecret signs access tokens. When empty, a
 	// random one is made at start-up, so sessions don't survive a restart.
 	AuthSecret []byte
 	// GoogleClientIDs are the OAuth client IDs whose Google ID tokens are
@@ -36,8 +32,6 @@ func Load() (Config, error) {
 	cfg := Config{
 		HTTPAddr:        envOr("LOOPI_HTTP_ADDR", "127.0.0.1:8080"),
 		DatabaseURL:     envOr("LOOPI_DATABASE_URL", "postgres://loopi:loopi_local_dev@127.0.0.1:5432/loopi?sslmode=disable"),
-		SMTPAddr:        envOr("LOOPI_SMTP_ADDR", "127.0.0.1:1025"),
-		MailFrom:        envOr("LOOPI_MAIL_FROM", "Loopi <no-reply@loopi.local>"),
 		AuthSecret:      []byte(os.Getenv("LOOPI_AUTH_SECRET")),
 		GoogleClientIDs: list(os.Getenv("LOOPI_GOOGLE_CLIENT_IDS")),
 		AppleClientIDs:  list(os.Getenv("LOOPI_APPLE_CLIENT_IDS")),

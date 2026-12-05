@@ -32,21 +32,23 @@ class AuthController extends AsyncNotifier<AuthState> {
     return const SignedOut(isGuest: false);
   }
 
-  /// Emails a sign-in code. Throws ApiException.
-  Future<CodeSent> requestCode(String email, String locale) =>
-      ref.read(authApiProvider).requestCode(email, locale);
-
-  /// Signs in with a code, creating the account with [displayName] if it is
-  /// new. Throws ApiException.
-  Future<Session> verifyCode(
+  /// Creates an account and signs it in. Throws ApiException.
+  Future<Session> register(
     String email,
-    String code,
+    String password,
     String locale, {
     String? displayName,
   }) async {
     final session = await ref
         .read(authApiProvider)
-        .verifyCode(email, code, locale, displayName: displayName);
+        .register(email, password, locale, displayName: displayName);
+    await ref.read(sessionManagerProvider).save(session);
+    return session;
+  }
+
+  /// Signs in with an email and a password. Throws ApiException.
+  Future<Session> login(String email, String password) async {
+    final session = await ref.read(authApiProvider).login(email, password);
     await ref.read(sessionManagerProvider).save(session);
     return session;
   }

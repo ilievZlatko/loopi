@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart' show TextInput;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -16,10 +17,8 @@ import 'auth_errors.dart';
 enum AuthMode { signIn, createAccount }
 
 /// Screens 4 and 4b: sign in, or create an account, with Apple, Google or an
-/// emailed code. Guests can skip it.
-///
-/// Both tabs end in the same code step: the server creates the account on
-/// the first verified code either way. Create account also asks for a name.
+/// email and a password. Guests can skip it. Create account also asks for a
+/// name.
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key, this.initialMode = AuthMode.signIn});
 
@@ -37,7 +36,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _password = TextEditingController();
   late AuthMode _mode = widget.initialMode;
+  bool _showPassword = false;
   _Busy _busy = _Busy.none;
   String? _error;
 
@@ -45,6 +46,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -57,6 +59,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     setState(() {
       _mode = mode;
       _error = null;
+      _password.clear();
     });
   }
 
@@ -64,22 +67,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     setState(() => _error = null);
     if (!_formKey.currentState!.validate()) return;
     final email = _email.text.trim().toLowerCase();
-    final name = _creating ? _name.text.trim() : null;
+    final password = _password.text;
     await _run(_Busy.email, () async {
-      final sent = await ref
-          .read(authControllerProvider.notifier)
-          .requestCode(email, _locale);
-      if (!mounted) return;
-      context.push(
-        Uri(
-          path: '${SignInScreen.path}/code',
-          queryParameters: {
-            'email': email,
-            'resend': '${sent.resendAfter.inSeconds}',
-            'name': ?name,
-          },
-        ).toString(),
-      );
+      final controller = ref.read(authControllerProvider.notifier);
+      final session = _creating
+          ? await controller.register(
+              email,
+              password,
+              _locale,
+              displayName: _name.text.trim(),
+            )
+          : await controller.login(email, password);
+      // Lets the system offer to save the new password.
+      TextInput.finishAutofillContext();
+      if (mounted) showWelcome(context, session);
     });
   }
 
@@ -245,7 +246,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           controller: _email,
                           enabled: idle,
                           keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.go,
+                          textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.email],
                           autocorrect: false,
                           decoration: InputDecoration(
@@ -258,21 +259,65 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           validator: (value) => _looksLikeEmail(value ?? '')
                               ? null
                               : l10n.emailInvalid,
-                          onFieldSubmitted: (_) => _continueWithEmail(),
                         ),
                       ),
                       const SizedBox(height: LoopiSpacing.m),
+                      _LabeledField(
+                        label: l10n.passwordLabel,
+                        child: TextFormField(
+                          controller: _password,
+                          enabled: idle,
+                          obscureText: !_showPassword,
+                          textInputAction: TextInputAction.go,
+                          autofillHints: [
+                            _creating
+                                ? AutofillHints.newPassword
+                                : AutofillHints.password,
+                          ],
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          decoration: InputDecoration(
+                            helperText: _creating ? l10n.passwordRule : null,
+                            prefixIcon: const Icon(
+                              PhosphorIconsRegular.lockSimple,
+                              size: 20,
+                            ),
+                            suffixIcon: IconButton(
+                              tooltip: _showPassword
+                                  ? l10n.hidePassword
+                                  : l10n.showPassword,
+                              icon: Icon(
+                                _showPassword
+                                    ? PhosphorIconsRegular.eyeSlash
+                                    : PhosphorIconsRegular.eye,
+                                size: 20,
+                              ),
+                              onPressed: () => setState(
+                                () => _showPassword = !_showPassword,
+                              ),
+                            ),
+                          ),
+                          validator: (value) {
+                            final password = value ?? '';
+                            if (password.isEmpty) return l10n.passwordRequired;
+                            if (_creating && password.characters.length < 8) {
+                              return l10n.passwordTooShort;
+                            }
+                            return null;
+                          },
+                          onFieldSubmitted: (_) => _continueWithEmail(),
+                        ),
+                      ),
+                      const SizedBox(height: LoopiSpacing.l),
                       LoopiButton.primary(
-                        label: _creating
-                            ? l10n.createAccount
-                            : l10n.sendMeACode,
+                        label: _creating ? l10n.createAccount : l10n.signIn,
                         loading: _busy == _Busy.email,
                         onPressed: _continueWithEmail,
                       ),
                       _ErrorText(_error),
                       const SizedBox(height: LoopiSpacing.m),
                       Text(
-                        _creating ? l10n.demoNotice : l10n.codeNote,
+                        l10n.demoNotice,
                         textAlign: TextAlign.center,
                         style: caption,
                       ),

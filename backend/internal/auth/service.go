@@ -2,51 +2,46 @@ package auth
 
 import (
 	"context"
-	"crypto/hmac"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
-	"fmt"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
 
 	"loopi/backend/internal/platform/clock"
-	"loopi/backend/internal/platform/mail"
 	"loopi/backend/internal/users"
 )
 
 // Config sets the auth rules. DefaultConfig holds the values from the
 // security checklist in tech-stack.md.
 type Config struct {
-	Secret          []byte
-	AccessTTL       time.Duration
-	RefreshTTL      time.Duration
-	CodeTTL         time.Duration
-	ResendAfter     time.Duration
-	MaxCodesPerHour int
-	MaxAttempts     int
+	Secret     []byte
+	AccessTTL  time.Duration
+	RefreshTTL time.Duration
+	Password   PasswordParams
+	// MaxPasswordFailures wrong passwords in a row lock the account for LockFor.
+	MaxPasswordFailures int
+	LockFor             time.Duration
 }
 
 // DefaultConfig returns the standard rules with the given secret.
 func DefaultConfig(secret []byte) Config {
 	return Config{
-		Secret:          secret,
-		AccessTTL:       15 * time.Minute,
-		RefreshTTL:      30 * 24 * time.Hour,
-		CodeTTL:         10 * time.Minute,
-		ResendAfter:     60 * time.Second,
-		MaxCodesPerHour: 5,
-		MaxAttempts:     5,
+		Secret:              secret,
+		AccessTTL:           15 * time.Minute,
+		RefreshTTL:          30 * 24 * time.Hour,
+		Password:            DefaultPasswordParams,
+		MaxPasswordFailures: 10,
+		LockFor:             15 * time.Minute,
 	}
 }
-
-// codeRetention is how long used and expired codes are kept.
-const codeRetention = 24 * time.Hour
 
 // Users is what auth needs from the users module.
 type Users interface {
 	Get(ctx context.Context, id uuid.UUID) (users.User, error)
 	FindOrCreateByEmail(ctx context.Context, email string, displayName *string, locale string) (users.User, bool, error)
+	CreateWithEmail(ctx context.Context, email string, displayName *string, locale string) (users.User, error)
 	CreateWithoutEmail(ctx context.Context, displayName *string, locale string) (users.User, error)
 }
 
@@ -60,40 +55,42 @@ type Session struct {
 	IsNewUser        bool
 }
 
-// CodeSent tells the app when it may ask again and how long the code lasts.
-type CodeSent struct {
-	ResendAfter time.Duration
-	ExpiresIn   time.Duration
-}
-
 // Service is the auth module's entry point.
 type Service struct {
 	cfg       Config
 	store     Store
 	users     Users
-	mailer    mail.Sender
 	clock     clock.Clock
 	providers map[string]IDTokenVerifier
 
 	accessKey []byte
-	codeKey   []byte
+	// dummyHash is checked when an email has no account, so a login takes
+	// as long whether or not the email is registered.
+	dummyHash string
 }
 
 // NewService returns an auth service. providers maps "google" and "apple" to
 // their verifiers; a missing entry means that provider is off.
-func NewService(cfg Config, store Store, u Users, mailer mail.Sender, c clock.Clock, providers map[string]IDTokenVerifier) (*Service, error) {
+func NewService(cfg Config, store Store, u Users, c clock.Clock, providers map[string]IDTokenVerifier) (*Service, error) {
 	if len(cfg.Secret) == 0 {
 		return nil, errEmptySecret
+	}
+	random := make([]byte, 16)
+	if _, err := rand.Read(random); err != nil {
+		return nil, err
+	}
+	dummy, err := hashPassword(hex.EncodeToString(random), cfg.Password)
+	if err != nil {
+		return nil, err
 	}
 	return &Service{
 		cfg:       cfg,
 		store:     store,
 		users:     u,
-		mailer:    mailer,
 		clock:     c,
 		providers: providers,
 		accessKey: deriveKey(cfg.Secret, "access-token"),
-		codeKey:   deriveKey(cfg.Secret, "sign-in-code"),
+		dummyHash: dummy,
 	}, nil
 }
 
@@ -102,103 +99,103 @@ func (s *Service) ProviderEnabled(provider string) bool {
 	return s.providers[provider] != nil
 }
 
-// RequestCode emails a sign-in code. It behaves the same for known and
-// unknown emails.
-func (s *Service) RequestCode(ctx context.Context, rawEmail, locale string) (CodeSent, error) {
+// Register creates an account that signs in with an email and a password,
+// and signs it in. displayName is optional.
+func (s *Service) Register(ctx context.Context, rawEmail, password string, displayName *string, locale string) (Session, error) {
 	email, err := NormaliseEmail(rawEmail)
 	if err != nil {
-		return CodeSent{}, err
+		return Session{}, err
+	}
+	if err := checkPassword(password); err != nil {
+		return Session{}, err
+	}
+	if _, err := s.store.FindIdentity(ctx, ProviderEmail, email); err == nil {
+		return Session{}, ErrEmailTaken
+	} else if !errors.Is(err, ErrNotFound) {
+		return Session{}, err
+	}
+	hash, err := hashPassword(password, s.cfg.Password)
+	if err != nil {
+		return Session{}, err
+	}
+
+	// The users module refuses an email that already has an account, also
+	// one made with Google or Apple, and settles two sign-ups at once.
+	user, err := s.users.CreateWithEmail(ctx, email, displayName, locale)
+	if errors.Is(err, users.ErrEmailTaken) {
+		return Session{}, ErrEmailTaken
+	}
+	if err != nil {
+		return Session{}, err
 	}
 	now := s.clock.Now()
-
-	latest, err := s.store.LatestCode(ctx, email)
-	switch {
-	case err == nil:
-		if wait := latest.CreatedAt.Add(s.cfg.ResendAfter).Sub(now); wait > 0 {
-			return CodeSent{}, &RateLimitError{RetryAfter: wait}
-		}
-	case !errors.Is(err, ErrNotFound):
-		return CodeSent{}, err
+	if err := s.store.InsertIdentity(ctx, user.ID, ProviderEmail, email, now); err != nil {
+		return Session{}, err
 	}
-
-	sent, firstSentAt, err := s.store.CodeWindow(ctx, email, now.Add(-time.Hour))
-	if err != nil {
-		return CodeSent{}, err
+	if err := s.store.InsertPassword(ctx, user.ID, hash, now); err != nil {
+		return Session{}, err
 	}
-	if sent >= s.cfg.MaxCodesPerHour {
-		return CodeSent{}, &RateLimitError{RetryAfter: firstSentAt.Add(time.Hour).Sub(now)}
-	}
-
-	code, err := newCode()
-	if err != nil {
-		return CodeSent{}, err
-	}
-	if err := s.store.InsertCode(ctx, Code{
-		Email:     email,
-		Hash:      hashCode(s.codeKey, email, code),
-		CreatedAt: now,
-		ExpiresAt: now.Add(s.cfg.CodeTTL),
-	}); err != nil {
-		return CodeSent{}, err
-	}
-	if err := s.mailer.Send(ctx, codeEmail(email, code, users.NormaliseLocale(locale), s.cfg.CodeTTL)); err != nil {
-		return CodeSent{}, fmt.Errorf("send sign-in code: %w", err)
-	}
-	// Housekeeping; a failure here doesn't affect this sign-in.
-	_ = s.store.DeleteCodesBefore(ctx, now.Add(-codeRetention))
-
-	return CodeSent{ResendAfter: s.cfg.ResendAfter, ExpiresIn: s.cfg.CodeTTL}, nil
+	return s.startSession(ctx, user, true, uuid.Must(uuid.NewV7()))
 }
 
-// VerifyCode checks the latest code sent to the email and signs the user in,
-// creating the account on first sign-in. displayName is used only when the
-// account is created.
-func (s *Service) VerifyCode(ctx context.Context, rawEmail, code string, displayName *string, locale string) (Session, error) {
+// Login checks an email and password. A wrong password and an unknown email
+// fail the same way. Too many wrong passwords in a row lock the account.
+func (s *Service) Login(ctx context.Context, rawEmail, password string) (Session, error) {
 	email, err := NormaliseEmail(rawEmail)
 	if err != nil {
 		return Session{}, err
 	}
-	now := s.clock.Now()
-
-	stored, err := s.store.LatestCode(ctx, email)
+	cred, err := s.passwordFor(ctx, email)
 	if errors.Is(err, ErrNotFound) {
-		return Session{}, ErrCodeExpired
+		_, _ = verifyPassword(password, s.dummyHash)
+		return Session{}, ErrInvalidCredentials
 	}
 	if err != nil {
 		return Session{}, err
 	}
-	if stored.ConsumedAt != nil || !now.Before(stored.ExpiresAt) {
-		return Session{}, ErrCodeExpired
+
+	now := s.clock.Now()
+	if cred.LockedUntil != nil && now.Before(*cred.LockedUntil) {
+		return Session{}, &RateLimitError{RetryAfter: cred.LockedUntil.Sub(now)}
 	}
-	if stored.Attempts >= s.cfg.MaxAttempts {
-		return Session{}, ErrTooManyAttempts
-	}
-	if !hmac.Equal(stored.Hash, hashCode(s.codeKey, email, strings.TrimSpace(code))) {
-		attempts, err := s.store.IncrementAttempts(ctx, stored.ID)
-		if err != nil {
-			return Session{}, err
-		}
-		if attempts >= s.cfg.MaxAttempts {
-			return Session{}, ErrTooManyAttempts
-		}
-		return Session{}, ErrCodeInvalid
-	}
-	// Only one of two simultaneous requests with the right code wins.
-	ok, err := s.store.ConsumeCode(ctx, stored.ID, now)
+	ok, err := verifyPassword(password, cred.Hash)
 	if err != nil {
 		return Session{}, err
 	}
 	if !ok {
-		return Session{}, ErrCodeExpired
+		failures, lock := cred.FailedAttempts+1, (*time.Time)(nil)
+		if failures >= s.cfg.MaxPasswordFailures {
+			until := now.Add(s.cfg.LockFor)
+			failures, lock = 0, &until
+		}
+		if err := s.store.SetPasswordFailures(ctx, cred.UserID, failures, lock, now); err != nil {
+			return Session{}, err
+		}
+		return Session{}, ErrInvalidCredentials
+	}
+	if cred.FailedAttempts > 0 || cred.LockedUntil != nil {
+		if err := s.store.SetPasswordFailures(ctx, cred.UserID, 0, nil, now); err != nil {
+			return Session{}, err
+		}
 	}
 
-	user, isNew, err := s.userForIdentity(ctx, ProviderEmail, email, func() (users.User, bool, error) {
-		return s.users.FindOrCreateByEmail(ctx, email, displayName, locale)
-	})
+	user, err := s.users.Get(ctx, cred.UserID)
+	if errors.Is(err, users.ErrNotFound) {
+		return Session{}, ErrInvalidCredentials
+	}
 	if err != nil {
 		return Session{}, err
 	}
-	return s.startSession(ctx, user, isNew, uuid.Must(uuid.NewV7()))
+	return s.startSession(ctx, user, false, uuid.Must(uuid.NewV7()))
+}
+
+// passwordFor returns the password of the account that signs in with email.
+func (s *Service) passwordFor(ctx context.Context, email string) (PasswordCredential, error) {
+	userID, err := s.store.FindIdentity(ctx, ProviderEmail, email)
+	if err != nil {
+		return PasswordCredential{}, err
+	}
+	return s.store.FindPassword(ctx, userID)
 }
 
 // SignInWithProvider verifies a Google or Apple ID token and signs the user

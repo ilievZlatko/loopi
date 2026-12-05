@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app talks to the Loopi API and the map tile server. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Nearby stops and departures, asked for only when the user taps "my location". -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
         android:label="loopi"
         android:name="${applicationName}"
