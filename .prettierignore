@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+**/dist/
+**/coverage/
+**/.expo/
+apps/mobile/ios/
+apps/mobile/android/
+apps/api/drizzle/meta/
+packages/api-client/src/schema.d.ts
+apps/api/openapi.json
+*.md
+deploy/
+.mcp.json

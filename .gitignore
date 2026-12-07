@@ -12,12 +12,12 @@
 *.pbf
 *gtfs*.zip
 
-# Build output
-/backend/bin/
-coverage.out
-
-# Generated translations (recreated by `flutter pub get`)
-/apps/mobile/lib/l10n/app_localizations*.dart
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.expo/
+*.tsbuildinfo
 
 # OS and editors
 .DS_Store

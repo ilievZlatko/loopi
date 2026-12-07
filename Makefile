@@ -1,11 +1,15 @@
-FLUTTER ?= flutter
 COMPOSE := docker compose -f deploy/docker-compose.yml $(if $(wildcard .env),--env-file .env)
+# Commands that need the settings in .env.
+WITH_ENV := set -a; [ -f .env ] && . ./.env; set +a;
 
 .DEFAULT_GOAL := help
-.PHONY: help up down dev api app generate test test-api test-app lint fmt
+.PHONY: help install up down db-reset dev api app ios android generate migration test test-api test-app lint fmt
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
+
+install: ## Install dependencies (pnpm)
+	pnpm install
 
 up: ## Start PostgreSQL and Mailpit
 	$(COMPOSE) up -d --wait
@@ -13,18 +17,31 @@ up: ## Start PostgreSQL and Mailpit
 down: ## Stop local services
 	$(COMPOSE) down
 
-dev: ## Run the API and the app on iOS and Android together
+db-reset: ## Delete the local database and start it empty (asks first)
+	@read -p "Delete all local Loopi data? [y/N] " answer; [ "$$answer" = y ]
+	$(COMPOSE) down -v
+	$(COMPOSE) up -d --wait
+
+dev: ## Run the API and the Expo dev server together
 	./scripts/dev.sh
 
-api: ## Run the Go API (needs `make up`)
-	set -a; [ -f .env ] && . ./.env; set +a; cd backend && go run ./cmd/api
+api: ## Run the NestJS API (needs `make up`)
+	$(WITH_ENV) cd apps/api && pnpm exec nest start --watch
 
-generate: ## Regenerate API types (oapi-codegen) and queries (sqlc)
-	cd backend && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -config api/oapi-codegen.yaml api/openapi.yaml
-	cd backend && go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate
+app: ## Start the Expo dev server
+	$(WITH_ENV) cd apps/mobile && pnpm exec expo start --dev-client
 
-app: ## Run the Flutter app
-	cd apps/mobile && $(FLUTTER) run
+ios: ## Build and open the app on the iOS simulator
+	$(WITH_ENV) cd apps/mobile && pnpm exec expo run:ios
+
+android: ## Build and open the app on the Android emulator
+	$(WITH_ENV) cd apps/mobile && pnpm exec expo run:android
+
+generate: ## Regenerate openapi.json and the app's API types after an API change
+	pnpm generate
+
+migration: ## Write a migration from the Drizzle schema: make migration name=...
+	cd apps/api && pnpm exec drizzle-kit generate --name $(name)
 
 test: test-api test-app ## Run all tests
 
@@ -33,15 +50,14 @@ test: test-api test-app ## Run all tests
 TEST_DATABASE_URL ?= postgres://loopi:loopi_local_dev@127.0.0.1:5432/loopi?sslmode=disable
 
 test-api:
-	cd backend && LOOPI_TEST_DATABASE_URL="$(TEST_DATABASE_URL)" go test ./...
+	cd apps/api && LOOPI_TEST_DATABASE_URL="$(TEST_DATABASE_URL)" pnpm test
 
 test-app:
-	cd apps/mobile && $(FLUTTER) test
+	cd apps/mobile && pnpm test
 
-lint: ## Analyse both sides
-	cd backend && go vet ./... && golangci-lint run ./...
-	cd apps/mobile && $(FLUTTER) analyze
+lint: ## ESLint, Prettier check and typecheck
+	pnpm lint
+	pnpm fmt:check
 
-fmt: ## Format both sides
-	cd backend && gofmt -w .
-	cd apps/mobile && dart format lib test
+fmt: ## Format everything
+	pnpm fmt

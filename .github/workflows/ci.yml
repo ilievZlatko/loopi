@@ -13,18 +13,11 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  FLUTTER_VERSION: 3.50.1
-  GOLANGCI_LINT_VERSION: v2.15.0
-
 jobs:
-  backend:
-    name: Backend
+  check:
+    name: Lint, typecheck and test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: backend
+    timeout-minutes: 20
     services:
       # Same image as deploy/docker-compose.yml. Database tests each create
       # and drop their own database on it.
@@ -41,118 +34,53 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
-    env:
-      LOOPI_TEST_DATABASE_URL: postgres://loopi:loopi_ci@127.0.0.1:5432/loopi?sslmode=disable
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
+      - uses: pnpm/action-setup@v6
 
-      - name: Check formatting
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the API contract and client are up to date
         run: |
-          unformatted=$(gofmt -l .)
-          if [ -n "$unformatted" ]; then
-            echo "Run 'make fmt'. Not formatted:"
-            echo "$unformatted"
+          pnpm generate
+          if ! git diff --exit-code -- apps/api/openapi.json packages/api-client/src/schema.d.ts; then
+            echo "openapi.json or the app's API types differ from the code. Run 'make generate' and commit."
             exit 1
           fi
 
-      - name: Check generated code is up to date
+      - name: Check migrations match the schema
+        working-directory: apps/api
         run: |
-          go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -config api/oapi-codegen.yaml api/openapi.yaml
-          go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate
-          if ! git diff --exit-code -- internal/; then
-            echo "Generated code differs from the contract or queries. Run 'make generate' and commit."
+          pnpm exec drizzle-kit check
+          pnpm exec drizzle-kit generate --name ci-check | tee /tmp/generate.txt
+          if ! grep -q "No schema changes" /tmp/generate.txt; then
+            echo "The Drizzle schema has changes without a migration. Run 'make migration name=...' and commit."
             exit 1
           fi
 
-      - name: Vet
-        run: go vet ./...
+      - name: Lint and typecheck
+        run: pnpm lint
 
-      - name: Lint
-        uses: golangci/golangci-lint-action@v9
-        with:
-          version: ${{ env.GOLANGCI_LINT_VERSION }}
-          working-directory: backend
+      - name: Formatting
+        run: pnpm fmt:check
 
-      - name: Build
-        run: go build ./...
+      - name: Test the API
+        working-directory: apps/api
+        env:
+          LOOPI_TEST_DATABASE_URL: postgres://loopi:loopi_ci@127.0.0.1:5432/loopi?sslmode=disable
+        run: pnpm test
 
-      - name: Test
-        run: go test -race ./...
-
-  mobile:
-    name: Mobile checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
+      - name: Test the app
         working-directory: apps/mobile
-    steps:
-      - uses: actions/checkout@v7
+        run: pnpm test --ci
 
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      - name: Get packages
-        run: flutter pub get
-
-      - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
-
-      - name: Analyse
-        run: flutter analyze
-
-      - name: Test
-        run: flutter test
-
-  android:
-    name: Android build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
+      - name: Bundle the app
         working-directory: apps/mobile
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      - name: Build debug APK
-        run: flutter build apk --debug
-
-  ios:
-    name: iOS build
-    runs-on: macos-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: apps/mobile
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      # A simulator build needs no signing certificate.
-      - name: Build for the simulator
-        run: flutter build ios --simulator --debug
+        run: pnpm exec expo export --platform ios --platform android --output-dir /tmp/expo-export

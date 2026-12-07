@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Loopi",
+    "slug": "loopi",
+    "scheme": "loopi",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "dev.loopi.loopi",
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "android": {
+      "package": "dev.loopi.loopi",
+      "adaptiveIcon": {
+        "backgroundColor": "#B6E08E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "locales": {
+      "en": "./locales/native/en.json",
+      "bg": "./locales/native/bg.json"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-localization",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#B6E08E",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 150,
+          "dark": {
+            "backgroundColor": "#1A2B11",
+            "image": "./assets/splash-icon-dark.png"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

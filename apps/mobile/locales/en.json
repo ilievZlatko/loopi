@@ -1,0 +1,82 @@
+{
+  "tagline": "Hop on. Loop in.",
+  "tabs": {
+    "plan": "Plan",
+    "tickets": "Tickets",
+    "schedule": "Schedule",
+    "settings": "Settings"
+  },
+  "common": {
+    "close": "Close",
+    "back": "Back",
+    "retry": "Try again"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "createAccount": "Create account",
+    "signInTitle": "Welcome back",
+    "signInSubtitle": "Sign in to buy tickets and see the ones you have.",
+    "registerTitle": "Hop on",
+    "registerSubtitle": "Make an account to buy tickets and save your places.",
+    "nameHint": "Your name (optional)",
+    "emailHint": "Email",
+    "passwordHint": "Password",
+    "passwordRule": "At least 8 characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotPassword": "Forgot password?",
+    "orSignInWith": "or sign in with",
+    "orSignUpWith": "or sign up with",
+    "continueWithApple": "Continue with Apple",
+    "continueWithGoogle": "Continue with Google",
+    "newToLoopi": "New to Loopi?",
+    "haveAccount": "Already have an account?",
+    "continueAsGuest": "Continue as guest",
+    "emailInvalid": "Enter a valid email address.",
+    "passwordRequired": "Enter your password.",
+    "passwordTooShort": "Use at least 8 characters.",
+    "wrongEmailOrPassword": "That email or password isn't right.",
+    "emailTaken": "This email already has an account. Sign in instead.",
+    "providerFailed": "Sign-in didn't finish. Try again or use your email.",
+    "resetTitle": "New password",
+    "resetSubtitle": "Enter your email and we'll send you a 6-digit code.",
+    "sendCode": "Send code",
+    "resetCodeSent": "We sent a code to {{email}}. It works for 15 minutes.",
+    "codeHint": "6-digit code",
+    "codeFormat": "Enter the 6 digits from the email.",
+    "newPasswordHint": "New password",
+    "setNewPassword": "Set password and sign in",
+    "resendCode": "Send a new code",
+    "resetCodeResent": "If the email has an account, a new code is on its way. Check spam too.",
+    "useAnotherEmail": "Use another email",
+    "resetCodeInvalid": "That code is wrong or has expired. Ask for a new one.",
+    "backToSignIn": "Back to sign in"
+  },
+  "errors": {
+    "offline": "You're offline. Check your connection and try again.",
+    "server": "Something went wrong on our side. Try again.",
+    "rateLimited": "Too many tries. Wait {{seconds}} s and try again.",
+    "locked": "Too many wrong passwords. Try again in {{minutes}} min."
+  },
+  "plan": {
+    "whereTo": "Where to?",
+    "comingTitle": "Journey planning is on its way",
+    "comingBody": "Soon you'll pick a place and see the best way there by bus."
+  },
+  "tickets": {
+    "emptyTitle": "No tickets yet",
+    "emptyBody": "Tickets you buy will show up here, ready to use offline."
+  },
+  "schedule": {
+    "emptyTitle": "Lines are on their way",
+    "emptyBody": "Lines, stops and timetables arrive soon."
+  },
+  "settings": {
+    "account": "Account",
+    "guestTitle": "You're browsing as a guest",
+    "guestBody": "Sign in to buy tickets and keep them on all your devices.",
+    "signedInAs": "Signed in as {{name}}",
+    "version": "Version {{version}}"
+  }
+}

@@ -1,9 +1,0 @@
-# Generates request and response types plus chi routing from openapi.yaml.
-# Run `make generate` after changing the contract.
-package: api
-output: internal/api/api.gen.go
-generate:
-  models: true
-  chi-server: true
-output-options:
-  skip-prune: false

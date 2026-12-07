@@ -9,7 +9,7 @@ Screen numbers (#) refer to section 5 of the scope document.
 ## 1. Approach
 
 - **Vertical slices:** each phase delivers something you can run and show, backend and app together.
-- **Contract first:** update `openapi.yaml` before writing either side of an endpoint.
+- **Contract first:** write the request and response DTOs and the controller signature (they generate `openapi.json` and the app's typed client) before the logic on either side.
 - **Quality as you go:** both languages, both themes, empty and error states belong to the feature, not to a final cleanup.
 - **Estimates** are rough working days for one developer and should be revised after Phase 2.
 
@@ -23,11 +23,12 @@ Screen numbers (#) refer to section 5 of the scope document.
 | 3 | Transit data, lines and stops | 6–8 d | 2 | **M1: Browse Varna** |
 | 4 | Journey planning | 7–10 d | 3 | **M2: Plan a route** |
 | 5 | Tickets and checkout | 6–8 d | 2 | |
-| 6 | Wallet, QR and inspector | 6–8 d | 5 | **M3: Buy, show, check** |
+| 6 | Wallet and QR | 5–7 d | 5 | **M3: Buy and show** |
 | 7 | Best ticket and sharing | 6–8 d | 4, 6 | |
 | 8 | Live trip tracking | 8–11 d | 4, 6 | **M4: Full journey** |
-| 9 | Polish and portfolio | 7–10 d | all | **M5: v1** |
-| | **Total** | **57–79 d** | | |
+| 8b | iPhone Duo and Apple Watch | 8–12 d | 6, 8 | |
+| 9 | Polish and launch prep | 7–10 d | all | **M5: v1** |
+| | **Total** | **64–90 d** | | |
 
 Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 
@@ -37,18 +38,17 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 
 ### Phase 0: Setup
 
-- [x] Upgrade Flutter and Go
 - [x] Set up the Android SDK and an emulator (`Loopi_Pixel`, API 36)
-- [ ] Update CocoaPods (see tech stack, section 12)
-- [x] Create the monorepo layout, `README`, `CLAUDE.md`, `Makefile`, `.gitignore`, `.env.example`
-- [x] Create the Flutter app and Go module
-- [ ] Docker Compose with PostgreSQL and Mailpit (file written, not yet started)
-- [x] CI: lint, test and build for both sides (`.github/workflows/ci.yml`; required before merging to `main`)
-- [x] `make dev`: API plus the app on the iOS simulator and Android emulator
+- [x] Docker Compose with PostgreSQL (PostGIS) and Mailpit
+- [x] **Stack switch (7 Dec 2026):** Flutter and Go replaced by Expo (React Native), NativeWind, NestJS and Drizzle in a pnpm workspace; the old code was removed
+- [x] pnpm workspace: `apps/mobile`, `apps/api`, `packages/api-client`; shared TypeScript, ESLint and Prettier settings
+- [x] `Makefile` and `scripts/dev.sh` for the new stack
+- [x] CI: lint, typecheck, test and the generated client check (`.github/workflows/ci.yml`; required before merging to `main`)
+- [ ] First development build of the app on the iOS simulator and the Android emulator (`expo run:ios`, `expo run:android`)
 - [ ] Fetch the GTFS feed and OSM extract with a script, into git-ignored `data/`
 - [ ] **Spike:** load both into OpenTripPlanner and get one real Varna route
 
-**Done when:** `make up` starts the services, the empty app runs on iOS and Android, CI is green, and the spike returns a sensible route.
+**Done when:** `make up` starts the services, the app's development build runs on iOS and Android, CI is green, and the spike returns a sensible route.
 
 > The spike comes first on purpose. It tests the biggest technical risk before anything depends on it.
 
@@ -56,13 +56,15 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 
 Screens: #1, #2, #3, #6 (layout only), tab shell
 
-- [ ] Colour, type, spacing, radius and motion tokens; light and dark themes
+- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (soft lime, glass, Nunito) as NativeWind theme tokens; light and dark themes. Colours, radii, Nunito and the brand gradient are in; spacing and motion are not
 - [ ] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states
-- [ ] Logo, app icon, splash animation
-- [x] `go_router` tab shell with four tabs
+- [x] Bus logo, splash with the brand gradient and street pattern, splash animation
+- [ ] App icon (green gradient)
+- [x] Expo Router tab shell: **Plan · Tickets · Schedule · Settings** (scope, section 4)
+- [ ] The map-first Plan home and the profile avatar (or "Sign in" for guests) in the top right corner
 - [x] English and Bulgarian localisation wired in
 - [ ] Reduce motion support and haptics helper
-- [ ] Map on the home screen with OpenFreeMap and attribution. Until `maplibre_gl` is added, home draws a placeholder sketch of central Varna with labelled sample departures, and `geolocator` finds the rider only when they tap "My location"
+- [ ] Map on the Plan home with MapLibre React Native, OpenFreeMap tiles and attribution; the rider's location only after they allow it
 - [ ] Debug-only component gallery
 
 **Done when:** you can click through onboarding to a themed map home in both languages and themes.
@@ -72,12 +74,16 @@ Screens: #1, #2, #3, #6 (layout only), tab shell
 Screens: #4, #5, #25, #26, #28
 
 - [x] Service skeleton: config, logging, health check, error format
-- [x] Migrations, `sqlc`, `oapi-codegen`
+- [x] Drizzle schema and migrations (run at start-up); OpenAPI document generated from the NestJS controllers, typed client generated from it
 - [x] Email and password sign-in (replaced emailed codes), tokens, refresh and logout
+- [x] "Forgot password?": a 6-digit code by email (Mailpit in development), then a new password
+- [x] Sign in and Create account as two separate screens on the green gradient, from the designs
 - [x] Guest mode: "Continue as guest" lasts one launch; with no session (first launch, sign-out, expired session) the app opens on sign-in
 - [ ] "Sign in when needed" prompts at checkout, claim and save (with those features)
 - [ ] Profile, saved places, settings, account deletion
-- [ ] Seed command: demo rider, demo inspector
+- [ ] Profile photo: pick from camera or gallery, resize on the phone, `PUT /me/photo`; initials until there is one
+- [ ] Google and Apple fill in the new account's name and, from Google, the photo
+- [ ] Seed command: test rider
 - [x] Google and Apple sign-in, off until configured ([setup](docs/sign-in-providers.md))
 
 **Done when:** a new user creates an account with an email and a password, stays signed in after restart and can delete the account.
@@ -90,7 +96,7 @@ Screens: #6, #13, #14, #15
 - [ ] **Date fallback:** the current feed ends 2026-12-31; check for a newer one, otherwise map today to a matching weekday inside the feed
 - [ ] Endpoints for lines, stops, departures
 - [ ] Scheduled vehicle positions, interpolated along shapes
-- [ ] Line list, line detail, stop detail, nearby stops on the map
+- [ ] Line picker, line schedule with a day picker (today by default), stop detail, nearby stops on the map
 - [ ] Favourites and offline cache
 
 **Done when:** all lines in the feed can be browsed, a stop shows correct next departures against the timetable, and the list opens offline.
@@ -102,8 +108,8 @@ Screens: #7, #8, #9, #10, #29
 - [ ] Add OpenTripPlanner to Docker Compose with a graph build script
 - [ ] Planner module: call OpenTripPlanner and return our own journey format
 - [ ] Place search and reverse lookup through Photon, with cache and rate limit
-- [ ] A and B fields, recents, saved places, pick on map
-- [ ] Route options with sorting and time choice
+- [ ] A and B fields over the full-screen map, A set to current location, recents, saved places, pick on map
+- [ ] Route options list with the Best route first (scope, section 6.3), sorting and time choice
 - [ ] Route details with timeline and animated polyline
 - [ ] Attributions screen
 
@@ -113,7 +119,7 @@ Screens: #7, #8, #9, #10, #29
 
 Screens: #16, #17, #18, #19, #24, #27
 
-- [ ] Ticket products seeded with demo prices
+- [ ] Ticket products seeded with placeholder prices
 - [ ] Orders with idempotency; `fake` payment provider with success and decline
 - [ ] Group purchase (1–8), personal passes limited to 1
 - [ ] Shop, options, checkout, success animation, history and receipts
@@ -121,19 +127,20 @@ Screens: #16, #17, #18, #19, #24, #27
 
 **Done when:** every ticket type can be bought, a double tap or retry never charges twice, and declined payments recover cleanly.
 
-### Phase 6: Wallet, QR and inspector
+### Phase 6: Wallet and QR
 
-Screens: #20, #21, #30, #31
+Screens: #20, #21
 
 - [ ] Ticket lifecycle and activation
 - [ ] Device keys, server signing, credentials
-- [ ] QR frame format with shared Go and Dart test vectors
+- [ ] QR frame format with shared test vectors for the API and the app
 - [ ] Wallet tabs, active ticket with rotating QR, countdown ring, brightness boost
 - [ ] Active ticket pill across tabs
-- [ ] Inspector scanner with offline checks and scan sync
+- [ ] Active ticket Live Activity (Dynamic Island and Lock Screen; scope, section 5.7) with the `live_activities` plugin and a SwiftUI widget extension
+- [ ] Command-line QR verifier for development, and a written QR format and key endpoint for the operator's checking tools
 - [ ] Expiry notifications
 
-**Done when:** in airplane mode a ticket still displays and a second phone, also offline, accepts it. A stale screenshot and an expired ticket are rejected with the right reason.
+**Done when:** in airplane mode a ticket still displays and the verifier, also offline, accepts a frame read from the screen. A stale screenshot and an expired ticket are rejected with the right reason.
 
 ### Phase 7: Best ticket and sharing
 
@@ -141,6 +148,7 @@ Screens: #10 (ticket card), #22, #23
 
 - [ ] Recommendation engine (scope, section 6.4) with table-driven tests for every example
 - [ ] Best ticket card with reason and saving; "Coming back today?"
+- [ ] Buy ticket straight from a route option
 - [ ] "You're covered" state and pass tip
 - [ ] Transfers: create, claim, revoke, expire
 - [ ] Group QR that shrinks correctly after tickets are sent
@@ -159,12 +167,25 @@ Screens: #11, #12
 - [ ] Foreground and background location on both platforms
 - [ ] Alerts: bus due, get off next, arrived
 - [ ] Off route re-planning, weak GPS estimate, "I'm on board" button
-- [ ] **Demo mode** with 1×, 5× and 20× speed
+- [ ] **Simulated trip** (developer builds) with 1×, 5× and 20× speed
 - [ ] Live trip bar and arrival summary
+- [ ] Live trip Live Activity: next stop, progress, "Get off next" alert; push updates if needed when the app is suspended
 
-**Done when:** recorded location tracks replay correctly in tests, demo mode completes a trip with a transfer, and one real walk test works with the screen locked. Anything that can only be confirmed by riding in Varna is listed in the README as untested.
+**Done when:** recorded location tracks replay correctly in tests, a simulated trip completes with a transfer, and one real walk test works with the screen locked. Anything that can only be confirmed by riding in Varna is listed in the README as untested.
 
-### Phase 9: Polish and portfolio
+### Phase 8b: iPhone Duo and Apple Watch
+
+Screens: Duo layouts (scope, section 7.2), W1–W6
+
+- [ ] Two-pane layout for the iPhone Duo inner screen: tab rail, list on the left, map or detail on the right, nothing on the fold
+- [ ] Reflow checks on the closed outer screen (466 × 678)
+- [ ] watchOS target with SwiftUI screens W1–W6 and WatchConnectivity
+- [ ] Watch device key and a second ticket credential for the watch
+- [ ] Complications and Smart Stack widget (WidgetKit)
+
+**Done when:** every phone screen works on both Duo screens without anything tappable on the fold, and the watch shows the active ticket and its QR with the phone switched off.
+
+### Phase 9: Polish and launch prep
 
 - [ ] Animation pass against the motion table
 - [ ] Performance profiling on a mid-range Android phone
@@ -172,8 +193,9 @@ Screens: #11, #12
 - [ ] Review all Bulgarian text with a native reader
 - [ ] Security checklist
 - [ ] End-to-end test of the success story
-- [ ] README with setup, architecture picture, screenshots and demo video
-- [ ] Clear "demo project, tickets not valid" notice
+- [ ] README with setup, architecture picture and screenshots
+- [ ] Terms of use, privacy policy, store listings
+- [ ] Launch checklist (scope, section 10, "Before launch"): operator agreement, feed permission, live payments, hosting. Until it's done, test-mode payments are labelled in checkout
 
 **Done when:** every item in scope section 12 is true on a clean checkout.
 
@@ -194,16 +216,14 @@ Screens: #11, #12
 - Small commits with clear messages.
 - Each phase ends with a tag and a short note on what works.
 
-## 6. Planned commands
+## 6. Commands
+
+The full list is in `CLAUDE.md`. Still to come:
 
 | Command | Does |
 |---|---|
-| `make up` / `make down` | Start or stop local services |
 | `make data` | Fetch GTFS and OSM, import, build the routing graph |
-| `make migrate` / `make seed` | Prepare the database |
-| `make api` | Run the Go API |
-| `make app` | Run the Flutter app |
-| `make test` / `make lint` | Check everything |
+| `make seed` | A test rider and sample data |
 
 ## 7. If time runs short
 
@@ -212,14 +232,14 @@ Cut in this order, from first to drop:
 1. Stripe test mode
 2. Google and Apple sign-in
 3. Scheduled vehicle markers
-4. Rive animations (keep simple Flutter ones)
+4. Rive animations (keep simple Reanimated ones)
 5. Pass saving tips and ride stats
 
-**Never cut:** route planning, buying, offline QR, inspector check, demo trip. They make the story.
+**Never cut:** route planning, buying, offline QR, live trip. They make the story.
 
-## 8. First week
+## 8. Next
 
-1. Upgrade tools.
-2. Create the repository and layout.
-3. Run the OpenTripPlanner spike.
-4. Build theme tokens and the tab shell.
+1. Run the OpenTripPlanner spike.
+2. First development builds on iOS and Android.
+3. The map on the Plan home.
+4. Components: cards, chips, line badge, bottom sheet, skeleton.

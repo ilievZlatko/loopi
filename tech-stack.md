@@ -2,132 +2,131 @@
 
 Related documents: [project-scope.md](project-scope.md) · [implementation-plan.md](implementation-plan.md)
 
-Versions below were checked on **2026-12-04**. Pin exact versions when the project is set up.
+Versions below were checked on **2026-12-07**, when the app moved from Flutter and Go to Expo and NestJS. Exact versions are pinned in each `package.json` and `pnpm-lock.yaml`.
 
 ---
 
 ## 1. Architecture
 
 ```
-┌──────────────────────────┐
-│   Flutter app            │
-│   (iOS + Android)        │──── map tiles ────▶ OpenFreeMap
-│   local DB + secure keys │
-└────────────┬─────────────┘
-             │ HTTPS / JSON (local network in development)
-┌────────────▼─────────────┐
-│   Go API (one service)   │──── place search ─▶ Photon
-│   auth · transit · fares │
-│   orders · tickets       │──── GraphQL ──────▶ OpenTripPlanner
-└────┬──────────────┬──────┘                         ▲
-     │              │                                │
- PostgreSQL       Mailpit                   GTFS feed + OSM extract
- + PostGIS      (dev email)
+┌──────────────────────────────┐
+│   Expo app (React Native)    │
+│   iOS + Android              │──── map tiles ────▶ OpenFreeMap
+│   secure store + device keys │
+└──────────────┬───────────────┘
+               │ HTTPS / JSON, typed client from openapi.json
+┌──────────────▼───────────────┐
+│   NestJS API (one service)   │──── place search ─▶ Photon
+│   auth · transit · fares     │
+│   orders · tickets           │──── GraphQL ──────▶ OpenTripPlanner
+└────┬───────────────┬─────────┘                         ▲
+     │               │                                   │
+ PostgreSQL        Mailpit                      GTFS feed + OSM extract
+ + PostGIS       (dev email)
 ```
 
 **Key choices**
 
 | Decision | Choice | Why |
 |---|---|---|
-| Backend shape | One modular Go service | Simple to run and review; modules can be split later |
-| Routing | OpenTripPlanner, behind the Go API | Mature transit routing; writing a good router is a project of its own |
+| Language | TypeScript on both sides | One language for the app, the API and the shared client |
+| Backend shape | One modular NestJS service (a modular monolith) | Simple to run and review; modules can be split later |
+| Routing | OpenTripPlanner, behind our API | Mature transit routing; writing a good router is a project of its own |
 | App talks to | Only our API (plus map tiles) | Providers can be swapped without an app change |
-| API style | REST with an OpenAPI contract | One source of truth for both sides |
+| API style | REST; the OpenAPI document is generated from the NestJS controllers and DTOs | The code is the contract; the app's typed client is generated from it, and CI fails if it drifts |
+| Repository | pnpm workspace | `apps/mobile`, `apps/api`, `packages/api-client` |
 | Cache or queue | None in v1 | Not needed at this size |
 
 ---
 
-## 2. Mobile (Flutter)
+## 2. Mobile (Expo)
 
-The project uses Flutter **3.50.1** (Dart 3.14.0). On this version Material comes from the `material_ui` package, so import `package:material_ui/material_ui.dart`.
-
-Installed and checked on 3.50: `material_ui`, `flutter_riverpod`, `go_router`, `phosphoricons_flutter`, localisation, `dio`, `flutter_secure_storage`, `google_sign_in`, `sign_in_with_apple`, `crypto`. The others below still need to be tried on 3.50 as they are added.
-
-| Concern | Package | Version | Note |
+| Area | Package | Version | Note |
 |---|---|---|---|
-| State | `flutter_riverpod` | 3.5.0 | Testable, little boilerplate |
-| Navigation | `go_router` | 18.1.5 | Deep links, tab shell |
-| HTTP | `dio` | 5.11.1 | Interceptors for auth and retry |
-| Models | `freezed` + `json_serializable` | freezed 4.0.3 | Immutable models |
-| Local database | `drift` | 2.35.4 | Offline cache |
-| Secure storage | `flutter_secure_storage` | 11.2.0 | Refresh token and device key; the access token stays in memory |
-| Google sign-in | `google_sign_in` | 7.2.0 | Returns an ID token the API verifies |
-| Apple sign-in | `sign_in_with_apple` | 8.2.0 | iOS only; nonce hashed with `crypto` |
-| Map | `maplibre_gl` | 0.28.1 | Open source, no map key. The newer `maplibre` package (0.4.1) is worth watching. |
-| Location | `geolocator` | 14.1.2 | Foreground and background updates |
-| Notifications | `flutter_local_notifications` | 23.0.4 | No push server needed |
-| QR display | `pretty_qr_code` | 3.6.0 | Chosen over `qr_flutter`, last released in 2023 |
-| QR scanning | `mobile_scanner` | 7.5.0 | Inspector mode |
-| Signatures | `cryptography` | 2.9.0 | Ed25519 |
-| Animation | `flutter_animate` | 4.5.2 | Small effects; last release 2024 |
-| Rich animation | `rive` | 0.14.11 | Logo and success moments only |
-| Icons | `phosphoricons_flutter` | 1.1.1 | Third-party Phosphor package with Duotone. The older `phosphor_flutter` 2.1.0 extends `IconData`, which is now `final`. |
-| Localisation | `flutter_localizations` + `intl` (ARB files) | SDK | English and Bulgarian |
-| Fonts | Inter | bundled | One family for the whole app; no runtime font download |
-| Payments (optional) | `flutter_stripe` | 15.0.0 | Test mode only |
+| Framework | `expo`, `react-native`, `react` | SDK 58 (RN 0.88, React 19.3) | Development builds (`expo-dev-client`), not Expo Go: the app has native modules and Apple targets |
+| Navigation | `expo-router` | 58 | File-based routes; tabs Plan · Tickets · Schedule · Settings |
+| Styling | `nativewind` + `tailwindcss` 3 | 4.2 | Tokens in `tailwind.config.js` as CSS variables, switched for dark mode in `global.css` |
+| Server state | `@tanstack/react-query` | 5 | Caching, retries, offline-friendly |
+| Local state | `zustand` | 5 | Session and small app state |
+| API client | `openapi-fetch` + generated types | 0.17 | From `packages/api-client` |
+| Localisation | `i18next`, `react-i18next`, `expo-localization` | | English and Bulgarian JSON files |
+| Icons | `phosphor-react-native` | 3 | Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states |
+| Font | `@expo-google-fonts/nunito` | | Loaded at start with `expo-font` |
+| Secure storage | `expo-secure-store` | | Refresh token and device keys |
+| Sign-in | `expo-apple-authentication`, `@react-native-google-signin/google-signin` | | Off until configured |
+| Map | `@maplibre/maplibre-react-native` | 11 | OpenFreeMap style |
+| Location | `expo-location`, `expo-task-manager` | | Foreground first; background for the live trip |
+| QR | `react-native-qrcode-svg`; `expo-camera` for the claim QR | | |
+| Signatures | `@noble/ed25519` | | Device signatures for the ticket QR frames |
+| Animation | `react-native-reanimated` | | Respects reduce motion |
+| Notifications | `expo-notifications` | | Local notifications only |
+| Apple targets | `@bacons/apple-targets`, `expo-live-activity` | | Watch app, widgets, Live Activities (Phase 8b) |
+| Tests | `jest-expo`, `@testing-library/react-native` | | |
 
 ### 2.1 App structure
 
-Feature-first, with three layers inside each feature.
+```
+apps/mobile/
+  app/                    # Expo Router routes
+    _layout.tsx           # fonts, theme, providers, auth gate
+    (auth)/               # splash, sign-in, create-account, forgot-password
+    (tabs)/               # plan, tickets, schedule, settings
+  src/
+    core/                 # api client, config, session, i18n, theme
+    design/               # components: buttons, cards, brand background, logo
+    features/<name>/      # feature code: api, hooks, components
+  locales/                # en.json, bg.json
+  global.css  tailwind.config.js
+```
 
-```
-apps/mobile/lib/
-  app/            # bootstrap, router, theme
-  core/           # api client, storage, location, errors, utils
-  design/         # tokens, components, icons, motion
-  features/
-    onboarding/  auth/  explore/  planner/  trip/
-    lines/  tickets/  sharing/  inspector/  profile/
-      data/        # DTOs, repositories
-      domain/      # entities, logic
-      presentation/# screens, widgets, providers
-  l10n/
-```
+The app is feature-first. Screens stay thin; logic lives in hooks and plain functions that are tested without rendering.
 
 ### 2.2 Performance practices
 
-- Impeller renderer (Flutter default on supported devices), `const` widgets, narrow rebuilds.
-- Map overlays updated through map layers, not Flutter widgets on top.
-- Location update rate adapts: frequent near stops, slower on long rides, off when no trip runs.
-- Heavy parsing off the UI thread.
-- Profile on a real mid-range Android phone, not only a simulator.
+- Lists use `FlatList` (or FlashList where long) with stable keys.
+- Map annotations are batched in one source, not one view per stop.
+- Animations run on the UI thread with Reanimated.
+- Images and fonts are bundled; nothing blocks the first frame except the font load.
 
 ---
 
-## 3. Backend (Go)
+## 3. Backend (NestJS)
 
-Latest stable Go: **1.27.4** ([source](https://go.dev/VERSION?m=text)).
-
-| Concern | Choice |
-|---|---|
-| HTTP router | `chi` on `net/http` |
-| API contract | OpenAPI 3, server stubs with `oapi-codegen` |
-| Database access | `pgx` + `sqlc` (typed queries from SQL) |
-| Migrations | `goose` |
-| Config | Environment variables, `.env.example` in the repo |
-| Auth | 15-minute JWT access token (HS256), 30-day rotating refresh token; see section 9 |
-| Logging | `log/slog`, JSON, request IDs |
-| Validation | From the OpenAPI schema plus domain checks |
-| Rate limiting | Per account in the database (wrong passwords); per IP in memory |
-| Tests | `testing`; database tests against PostgreSQL in Docker (a CI service in GitHub Actions) |
-| Lint | `golangci-lint` |
+| Area | Package | Version | Note |
+|---|---|---|---|
+| Framework | `@nestjs/core` on Express | 12 | |
+| Database | `drizzle-orm` + `pg` | 0.45 | Schema in TypeScript; SQL migrations from `drizzle-kit`, run at start-up |
+| OpenAPI | `@nestjs/swagger` | 12 | Writes `apps/api/openapi.json`; `openapi-typescript` turns it into the app's types |
+| Validation | `class-validator`, `class-transformer` | | Global `ValidationPipe`; bad input is `invalid_request` |
+| Config | `@nestjs/config` + `zod` | | Environment checked at start-up |
+| Rate limits | `@nestjs/throttler` | | Per IP |
+| Passwords | `@node-rs/argon2` | | argon2id |
+| Tokens and ID tokens | `jose` | | HS256 access tokens; Google and Apple JWKS checks |
+| Email | `nodemailer` | | Mailpit in development |
+| Tests | `jest`, `supertest` | | Database tests use the Docker PostgreSQL. NestJS 12 ships ES modules, so Jest runs with `--experimental-vm-modules` |
 
 ### 3.1 Service structure
 
 ```
-backend/
-  cmd/api/            # server
-  cmd/gtfsimport/     # timetable import
-  cmd/seed/           # demo users, products, inspector
-  internal/
-    auth/  users/  transit/  planner/  fares/
-    orders/  payments/  tickets/  transfers/  inspection/
-    platform/         # db, http, config, mail, clock
-  api/openapi.yaml
-  db/migrations/  db/queries/
+apps/api/
+  src/
+    main.ts  app.module.ts
+    common/               # error filter, clock, config, guards
+    database/             # Drizzle client, schema, migrator
+    health/
+    users/                # users table, profile
+    auth/                 # passwords, sessions, resets, providers
+    mail/                 # Mailer interface; SMTP and in-memory versions
+  drizzle/                # generated SQL migrations
+  openapi.json            # generated, committed
+  test/                   # e2e tests
 ```
 
-Rules: handlers stay thin; business logic lives in the module; modules call each other only through interfaces and never query each other's tables; external services sit behind interfaces; time comes from an injectable clock so expiry is testable.
+- Modules call each other only through exported services and never query each other's tables.
+- Controllers stay thin; logic lives in services.
+- External services (OpenTripPlanner, Photon, payments, mail) sit behind interfaces, provided by Nest's dependency injection.
+- Time comes from an injectable `Clock`, so expiry is testable.
+- Errors always have the shape `{ "error": { "code", "message" } }`.
 
 ---
 
@@ -140,23 +139,23 @@ Rules: handlers stay thin; business logic lives in the module; modules call each
 | Street data | OpenStreetMap Bulgaria extract, cut to the Varna area | |
 | Map tiles | [OpenFreeMap](https://openfreemap.org/) | Free, no key, attribution required |
 | Place search | Public [Photon](https://github.com/komoot/photon) API through our backend | Fair use only, no uptime promise. Bulgarian is not a listed language: request local names for BG and `en` for English, then verify. Cache and rate limit. Stops are searched in our own database. |
-| Email (dev) | Mailpit | Catches email locally. Nothing sends email yet; kept for password reset and receipts |
+| Email (dev) | Mailpit | Catches email locally: password reset codes now, receipts later |
 | Local run | Docker Compose | `postgres`, `mailpit` |
-| CI | GitHub Actions | Lint, test, build |
+| CI | GitHub Actions | Lint, typecheck, test, generated client check |
 
 ### 4.1 Repository layout (monorepo)
 
 ```
 loopi/
-  apps/mobile/
-  backend/
-  deploy/             # docker-compose.yml
-  scripts/            # fetch GTFS and OSM, build graph
-  data/               # git-ignored
+  apps/mobile/          # Expo app
+  apps/api/             # NestJS API
+  packages/api-client/  # types generated from apps/api/openapi.json
+  deploy/               # docker-compose.yml
+  scripts/              # dev.sh; later: fetch GTFS and OSM, build graph
+  data/                 # git-ignored
+  package.json  pnpm-workspace.yaml  tsconfig.base.json
   project-scope.md  implementation-plan.md  tech-stack.md
-  CLAUDE.md
-  Makefile
-  README.md
+  CLAUDE.md  Makefile  README.md
 ```
 
 ---
@@ -170,7 +169,7 @@ loopi/
 | Transit | `feed_versions`, `routes`, `trips`, `stops`, `stop_times`, `shapes`, `calendar`, `calendar_dates` | mirrors GTFS; geometry columns |
 | Sales | `ticket_products`, `orders`, `payments` | code, duration, price in cents; idempotency key |
 | Tickets | `tickets`, `ticket_groups`, `activations`, `transfers` | owner, status, valid_from, valid_until; claim code hash, expiry |
-| Control | `inspections`, `signing_keys` | result, scanned_at; key ID and public key |
+| Keys | `signing_keys` | key ID and public key |
 
 Money is stored as integer cents. Times are stored in UTC and shown in `Europe/Sofia`.
 
@@ -182,7 +181,7 @@ Base path `/v1`.
 
 | Area | Endpoints |
 |---|---|
-| Auth | `GET /auth/providers` · `POST /auth/register` · `POST /auth/login` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
+| Auth | `GET /auth/providers` · `POST /auth/register` · `POST /auth/login` · `POST /auth/password/forgot` · `POST /auth/password/reset` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
 | Me | `GET, PATCH, DELETE /me` · `/me/places` · `/me/favourites` · `PUT /me/device` |
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?near=` · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` |
@@ -190,7 +189,7 @@ Base path `/v1`.
 | Sales | `GET /products` · `POST /orders` · `POST /orders/{id}/pay` · `GET /orders` |
 | Tickets | `GET /tickets` · `POST /tickets/activate` |
 | Sharing | `POST /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
-| Inspector | `GET /inspector/keys` · `POST /inspector/scans` |
+| Keys | `GET /ticket-keys`: public signing keys for the operator's checking tools |
 
 `POST /orders` and `POST /tickets/activate` require an idempotency key, so a retry never buys or activates twice.
 
@@ -201,14 +200,15 @@ Base path `/v1`.
 1. The app creates an Ed25519 key pair once and registers the public key.
 2. On activation the server signs a **credential**: ticket IDs, type, rider count, valid from and until, device public key, signing key ID.
 3. Every 30 seconds the app builds a **frame**: the credential, the current time, and a device signature over both. The frame becomes the QR.
-4. The inspector app checks, offline:
+4. A checker (the operator's tools; in development, our command-line verifier) checks, offline:
    - the server signature, using the cached server public key,
    - the device signature,
    - the frame age (45 seconds at most),
    - the validity period.
-5. Scans sync later, when repeats and revoked credentials are flagged.
 
-**Known limits:** a copied QR works for up to 45 seconds; a wrong phone clock is corrected using the last known server time offset; moving a ticket to a new phone issues a new credential, which an offline inspector can't compare with the old one, so moves are rate limited.
+**Apple Watch:** the watch has its own Ed25519 device key, registered through the phone. On activation the server signs a second credential for the watch key, so the watch can show the QR without the phone. Each credential is a device of the same ticket; using both at once shows up as two devices for one ticket.
+
+**Known limits:** a copied QR works for up to 45 seconds; a wrong phone clock is corrected using the last known server time offset; moving a ticket to a new phone issues a new credential, which an offline checker can't compare with the old one, so moves are rate limited.
 
 ---
 
@@ -235,7 +235,7 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 | Google | Free Google Cloud OAuth client | Off until configured | `LOOPI_GOOGLE_CLIENT_IDS` |
 | Apple | Paid Apple Developer Program membership | Off until configured | `LOOPI_APPLE_CLIENT_IDS` |
 
-**Email and password:** passwords are 8 to 128 characters and stored as argon2id hashes (19 MiB, 2 passes, 1 thread; the parameters live in each hash, so they can be raised later). A wrong password and an unknown email get the same answer and take as long. 10 wrong passwords in a row lock the account for 15 minutes; on top of that each IP gets 10 sign-ups and 30 sign-ins a minute. An email that already has an account, Google and Apple included, can't register again. There is no password reset yet. Sign-in used emailed codes until December 2026; migration 00003 removed accounts that only had a code sign-in.
+**Email and password:** passwords are 8 to 128 characters and stored as argon2id hashes (19 MiB, 2 passes, 1 thread; the parameters live in each hash, so they can be raised later). A wrong password and an unknown email get the same answer and take as long. 10 wrong passwords in a row lock the account for 15 minutes; on top of that each IP gets 10 sign-ups and 30 sign-ins a minute. An email that already has an account, Google and Apple included, can't register again. "Forgot password?" emails a 6-digit code (`LOOPI_SMTP_ADDR`, Mailpit locally): one email a minute per account, a new request replaces the old code, and a code works for 15 minutes and 5 tries. Only an HMAC of it is stored. Unknown emails get the same answer. Setting the new password signs the rider in, ends the account's other sessions and lifts a lock. 
 
 **Google and Apple:** the app sends the provider's ID token; the server checks its signature against the provider's published keys, the issuer, the audience (the client IDs above), expiry, and for Apple the nonce. A verified email joins an existing account with that email; an unverified one gets its own account.
 
@@ -254,7 +254,6 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 - Claim codes: random, hashed, single use, rate limited.
 - Server signing key kept outside the repository.
 - Authorisation checked on every ticket by owner.
-- Inspector endpoints require the inspector role.
 - `.env`, keys, GTFS and map data are git-ignored.
 
 ---
@@ -263,29 +262,26 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 | Level | Tool | Focus |
 |---|---|---|
-| Go unit | `testing` | Fare recommendation, ticket lifecycle, signatures |
-| Go integration | PostgreSQL from `make up`, or a CI service; each test package migrates a throwaway database (`dbtest`) | Stores meet the same contract as the in-memory fakes; HTTP flows run through the real router |
-| Flutter unit | `flutter_test` | Providers, trip state machine, QR frames |
-| Flutter golden | `flutter_test` | Components in both themes and languages |
-| End to end | `integration_test` | Plan → buy → activate → scan |
-| Contract | OpenAPI validation | App and server agree |
+| API unit | Jest | Fare recommendation, ticket lifecycle, signatures, auth rules with a fake clock |
+| API integration | Jest + supertest against PostgreSQL from `make up` (or a CI service); each test file migrates a throwaway database | HTTP flows through the real app; skipped when the database isn't running |
+| App unit | `jest-expo` | Session logic, API client refresh, trip state machine, QR frames |
+| App components | `@testing-library/react-native` | Screens in both themes and languages |
+| End to end | Maestro (later) | Plan → buy → activate → show QR |
+| Contract | `openapi.json` and the generated client are committed; CI regenerates and fails on a difference | App and server agree |
 
-Go and Dart share test vectors for the QR format, so both sides are checked against the same bytes.
+The API and the app share test vectors for the QR format, so both sides are checked against the same bytes.
 
 ---
 
 ## 12. Development machine
 
-Checked on this Mac on 2026-12-04:
+Checked on this Mac on 2026-12-07:
 
-| Tool | Found | Action |
+| Tool | Found | Note |
 |---|---|---|
-| Flutter | 3.50.1 (upgraded from 3.16.9) | OK |
-| Go | 1.27.4 installed with goenv | Pinned by `.go-version` |
-| Docker | 29.10.1 | OK |
-| Xcode | 27.2 | The app builds and runs on an iOS 26.0 simulator. `flutter doctor` reports the iOS 27.2 simulator is not installed. |
-| CocoaPods | 1.14.3 | Update to 1.16.2 or newer before adding native plugins |
-| Android SDK | API 36, build tools 36.1.0, emulator `Loopi_Pixel` | Android Studio 2026.2.2 |
-| Simulator app | Not in Xcode 27.2; `make dev` opens DeviceHub instead | iOS 27.2 simulator runtime not installed (Xcode → Settings → Components) |
-
-A physical phone is needed to test the camera scanner and real background location. It must reach the backend over the local network.
+| Node | 24.13.1 | Pinned by `.nvmrc` |
+| pnpm | 11.10.0 | Pinned by `packageManager` in `package.json` |
+| TypeScript | 6.0 | Not 7: the Nest CLI and its Swagger plugin need the 6.x compiler |
+| Docker | 29.10.1 | PostgreSQL and Mailpit |
+| Xcode | 27.2 | iOS development builds (`expo run:ios`) |
+| Android SDK | API 36, emulator `Loopi_Pixel` | Android Studio 2026.2.2 |

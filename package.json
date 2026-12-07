@@ -1,0 +1,25 @@
+{
+  "name": "loopi",
+  "private": true,
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=24.13"
+  },
+  "scripts": {
+    "generate": "pnpm --filter @loopi/api openapi && pnpm --filter @loopi/api-client generate",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "lint": "eslint . && pnpm -r typecheck",
+    "fmt": "prettier --write .",
+    "fmt:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "prettier": "^3.10.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.50.0"
+  }
+}
