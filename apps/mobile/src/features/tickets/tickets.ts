@@ -1,0 +1,111 @@
+import type { Journey, Product, Ticket } from '@loopi/api-client';
+
+/** Most riders on one group ticket (project-scope.md, section 6.2). */
+export const MAX_RIDERS = 8;
+
+/** Minutes added to a ride so a late bus doesn't outlast the ticket (section 6.4). */
+export const DELAY_BUFFER_MINUTES = 5;
+
+/** Euro cents as a price in the rider's language: €0.80 or 0,80 €. */
+export function formatPrice(cents: number, language: string): string {
+  return new Intl.NumberFormat(language === 'bg' ? 'bg-BG' : 'en-IE', {
+    style: 'currency',
+    currency: 'EUR',
+  }).format(cents / 100);
+}
+
+/**
+ * How long a ticket must last for this journey, in minutes: from the first
+ * boarding to the last stop, plus the delay buffer. Undefined for a walk.
+ */
+export function rideWindowMinutes(journey: Journey): number | undefined {
+  const rides = journey.legs.filter((leg) => leg.mode !== 'walk');
+  const first = rides[0];
+  const last = rides.at(-1);
+  if (!first || !last) return undefined;
+  const ms = Date.parse(last.arrival_time) - Date.parse(first.departure_time);
+  return Math.ceil(ms / 60_000) + DELAY_BUFFER_MINUTES;
+}
+
+/**
+ * The cheapest ticket that lasts the whole window for this many riders.
+ * On equal price the longer one wins. Passes are left out for groups.
+ */
+export function bestProduct(
+  products: Product[],
+  windowMinutes: number,
+  riders: number,
+): Product | undefined {
+  return products
+    .filter((p) => p.duration_minutes >= windowMinutes && (riders === 1 || p.group))
+    .sort((a, b) => a.price_cents - b.price_cents || b.duration_minutes - a.duration_minutes)[0];
+}
+
+/** A rider count kept between 1 and the most a ticket allows. */
+export function clampRiders(riders: number, product?: Pick<Product, 'group'>): number {
+  const most = product && !product.group ? 1 : MAX_RIDERS;
+  return Math.min(Math.max(Math.round(riders), 1), most);
+}
+
+/** Ready tickets bought together, shown as one stack. */
+export interface TicketStack {
+  orderId: string;
+  productCode: string;
+  tickets: Ticket[];
+}
+
+export interface Wallet {
+  active: Ticket[];
+  ready: TicketStack[];
+  /** The last few used or expired tickets, newest first. */
+  recent: Ticket[];
+}
+
+/** How many used or expired tickets My tickets shows. */
+export const RECENT_COUNT = 5;
+
+/**
+ * Sorts the rider's tickets for My tickets (screen 20): active ones ending
+ * soonest first, ready ones stacked by order (newest first), then recent ones.
+ */
+export function sortWallet(tickets: Ticket[]): Wallet {
+  const active = tickets
+    .filter((t) => t.status === 'active')
+    .sort((a, b) => Date.parse(a.valid_until!) - Date.parse(b.valid_until!));
+
+  const stacks = new Map<string, TicketStack>();
+  for (const t of tickets) {
+    if (t.status !== 'ready') continue;
+    const stack = stacks.get(t.order_id);
+    if (stack) stack.tickets.push(t);
+    else stacks.set(t.order_id, { orderId: t.order_id, productCode: t.product_code, tickets: [t] });
+  }
+  const ready = [...stacks.values()].sort(
+    (a, b) => Date.parse(b.tickets[0]!.created_at) - Date.parse(a.tickets[0]!.created_at),
+  );
+
+  const ended = (t: Ticket) => Date.parse(t.valid_until ?? t.ready_until);
+  const recent = tickets
+    .filter((t) => t.status === 'expired')
+    .sort((a, b) => ended(b) - ended(a))
+    .slice(0, RECENT_COUNT);
+
+  return { active, ready, recent };
+}
+
+/** Whole minutes left on an active ticket, never below 0. */
+export function minutesLeft(validUntil: string, now: Date): number {
+  return Math.max(0, Math.ceil((Date.parse(validUntil) - now.getTime()) / 60_000));
+}
+
+/** The time left as words-ready parts: days, hours or minutes. */
+export function timeLeftParts(
+  minutes: number,
+):
+  | { unit: 'days'; count: number }
+  | { unit: 'hours'; count: number }
+  | { unit: 'minutes'; count: number } {
+  if (minutes >= 48 * 60) return { unit: 'days', count: Math.floor(minutes / (24 * 60)) };
+  if (minutes >= 120) return { unit: 'hours', count: Math.floor(minutes / 60) };
+  return { unit: 'minutes', count: minutes };
+}

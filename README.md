@@ -43,7 +43,8 @@ See [Status](#status) for what's built so far.
 | Accounts: sign in, create account, password reset by email code, guest mode | Done |
 | Plan map: your location, the map of Varna in light and dark | Done |
 | Journey search: place search, route options with the Best route, route details | Done |
-| Tickets, payments and offline QR | Planned |
+| Tickets: shop, checkout with test payments, My tickets, activation, the best ticket in route details | Done |
+| Offline ticket QR and sharing with friends | Planned |
 | Schedule | Planned |
 
 The full plan is in [implementation-plan.md](implementation-plan.md).

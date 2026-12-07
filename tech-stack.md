@@ -167,8 +167,8 @@ loopi/
 | Identity | `users`, `auth_identities`, `password_credentials`, `refresh_tokens`, `devices` | role, locale; password and token hashes; device public key |
 | Personal | `saved_places`, `favourite_stops`, `favourite_lines` | label, point |
 | Transit | `feed_versions`, `routes`, `trips`, `stops`, `stop_times`, `shapes`, `calendar`, `calendar_dates` | mirrors GTFS; geometry columns |
-| Sales | `ticket_products`, `orders`, `payments` | code, duration, price in cents; idempotency key |
-| Tickets | `tickets`, `ticket_groups`, `activations`, `transfers` | owner, status, valid_from, valid_until; claim code hash, expiry |
+| Sales | `ticket_products`, `orders` | code, duration, price in cents, group or personal; riders, total, status (pending, paid, declined), idempotency key unique per rider, and the payment's provider, reference and label (no separate payments table: one order is paid once) |
+| Tickets | `tickets` (built), `transfers` | owner, order (the group), duration, ready until, activated at, valid until; status is worked out from the times. Claim code hash and expiry for transfers |
 | Keys | `signing_keys` | key ID and public key |
 
 Money is stored as integer cents. Times are stored in UTC and shown in `Europe/Sofia`.
@@ -186,12 +186,12 @@ Base path `/v1`.
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?near=` · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` (built: Photon, `LOOPI_PHOTON_URL`) |
 | Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`) · `POST /fares/recommend` |
-| Sales | `GET /products` · `POST /orders` · `POST /orders/{id}/pay` · `GET /orders` |
-| Tickets | `GET /tickets` · `POST /tickets/activate` |
+| Sales | `GET /products` · `POST /orders` (pays at once) · `GET /orders` (built) |
+| Tickets | `GET /tickets` · `POST /tickets/activate` (built) |
 | Sharing | `POST /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
 | Keys | `GET /ticket-keys`: public signing keys for the operator's checking tools |
 
-`POST /orders` and `POST /tickets/activate` require an idempotency key, so a retry never buys or activates twice.
+`POST /orders` requires an `Idempotency-Key` header, so a retry never pays twice: the same key returns the same order (or the same refusal), and a key reused for a different order is refused. After a declined payment the app sends a new key. `POST /tickets/activate` is idempotent by state: activating an active ticket returns it unchanged, and it activates every ticket the rider still holds from the same order. A week or month pass bought or activated while another is running stays ready.
 
 ---
 
@@ -218,7 +218,7 @@ A `PaymentProvider` interface with two implementations:
 
 | Provider | Use |
 |---|---|
-| `fake` (default) | Always available; test cards can force success or decline |
+| `fake` (default, built) | Always available; the `test_card` method pays and `test_card_declined` is declined |
 | `stripe` (optional) | Test mode keys only, from local environment variables |
 
 No card data touches our server. No live keys, ever.

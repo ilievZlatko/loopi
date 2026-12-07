@@ -1,0 +1,146 @@
+import type { Journey, Product, Ticket } from '@loopi/api-client';
+
+import {
+  bestProduct,
+  clampRiders,
+  formatPrice,
+  minutesLeft,
+  rideWindowMinutes,
+  sortWallet,
+  timeLeftParts,
+} from '../tickets';
+
+const product = (code: string, minutes: number, cents: number, group = true): Product => ({
+  code,
+  duration_minutes: minutes,
+  price_cents: cents,
+  group,
+  shareable: group,
+});
+
+const products = [
+  product('M30', 30, 80),
+  product('H1', 60, 120),
+  product('HALF', 360, 200),
+  product('DAY', 1440, 300),
+  product('WEEK', 10080, 1000, false),
+  product('MONTH', 43200, 2800, false),
+];
+
+describe('bestProduct', () => {
+  it.each([
+    [22, 'M30'],
+    [25, 'M30'],
+    [31, 'H1'],
+    [75, 'HALF'],
+    [400, 'DAY'],
+  ])('picks the cheapest ticket covering %i minutes', (minutes, code) => {
+    expect(bestProduct(products, minutes, 1)?.code).toBe(code);
+  });
+
+  it('leaves passes out for a group', () => {
+    expect(bestProduct(products, 2000, 1)?.code).toBe('WEEK');
+    expect(bestProduct(products, 2000, 2)).toBeUndefined();
+  });
+
+  it('prefers the longer ticket at the same price', () => {
+    expect(bestProduct([product('A', 30, 100), product('B', 60, 100)], 20, 1)?.code).toBe('B');
+  });
+});
+
+describe('rideWindowMinutes', () => {
+  const leg = (mode: 'walk' | 'bus', from: string, to: string) =>
+    ({ mode, departure_time: from, arrival_time: to }) as Journey['legs'][number];
+
+  it('runs from the first boarding to the last stop, plus 5 minutes', () => {
+    const journey = {
+      legs: [
+        leg('walk', '2026-12-08T07:00:00Z', '2026-12-08T07:05:00Z'),
+        leg('bus', '2026-12-08T07:05:00Z', '2026-12-08T07:20:00Z'),
+        leg('bus', '2026-12-08T07:25:00Z', '2026-12-08T07:31:30Z'),
+        leg('walk', '2026-12-08T07:31:30Z', '2026-12-08T07:40:00Z'),
+      ],
+    } as Journey;
+    expect(rideWindowMinutes(journey)).toBe(27 + 5);
+  });
+
+  it('is undefined for a walk', () => {
+    const journey = { legs: [leg('walk', '2026-12-08T07:00:00Z', '2026-12-08T07:05:00Z')] };
+    expect(rideWindowMinutes(journey as Journey)).toBeUndefined();
+  });
+});
+
+describe('clampRiders', () => {
+  it('keeps riders between 1 and 8, and passes at 1', () => {
+    expect(clampRiders(0)).toBe(1);
+    expect(clampRiders(12)).toBe(8);
+    expect(clampRiders(3, { group: false })).toBe(1);
+  });
+});
+
+describe('formatPrice', () => {
+  it('writes euros the way each language does', () => {
+    expect(formatPrice(80, 'en')).toBe('€0.80');
+    expect(formatPrice(160, 'bg').replace(/\s/g, ' ')).toBe('1,60 €');
+  });
+});
+
+describe('sortWallet', () => {
+  const ticket = (over: Partial<Ticket>): Ticket => ({
+    id: 't',
+    order_id: 'o1',
+    product_code: 'M30',
+    duration_minutes: 30,
+    status: 'ready',
+    created_at: '2026-12-07T10:00:00Z',
+    ready_until: '2027-12-07T10:00:00Z',
+    activated_at: null,
+    valid_until: null,
+    ...over,
+  });
+
+  it('stacks ready tickets by purchase and orders each section', () => {
+    const wallet = sortWallet([
+      ticket({ id: 'a', order_id: 'o1' }),
+      ticket({ id: 'b', order_id: 'o1' }),
+      ticket({ id: 'c', order_id: 'o2', created_at: '2026-12-07T11:00:00Z' }),
+      ticket({
+        id: 'd',
+        status: 'active',
+        activated_at: '2026-12-07T10:00:00Z',
+        valid_until: '2026-12-07T11:00:00Z',
+      }),
+      ticket({
+        id: 'e',
+        status: 'active',
+        activated_at: '2026-12-07T10:00:00Z',
+        valid_until: '2026-12-07T10:30:00Z',
+      }),
+      ticket({
+        id: 'f',
+        status: 'expired',
+        activated_at: '2026-12-06T10:00:00Z',
+        valid_until: '2026-12-06T10:30:00Z',
+      }),
+    ]);
+    expect(wallet.active.map((t) => t.id)).toEqual(['e', 'd']);
+    expect(wallet.ready.map((s) => [s.orderId, s.tickets.length])).toEqual([
+      ['o2', 1],
+      ['o1', 2],
+    ]);
+    expect(wallet.recent.map((t) => t.id)).toEqual(['f']);
+  });
+});
+
+describe('time left', () => {
+  const now = new Date('2026-12-07T10:00:00Z');
+  it('rounds up to whole minutes and stops at 0', () => {
+    expect(minutesLeft('2026-12-07T10:12:10Z', now)).toBe(13);
+    expect(minutesLeft('2026-12-07T09:00:00Z', now)).toBe(0);
+  });
+  it('switches to hours, then days', () => {
+    expect(timeLeftParts(119)).toEqual({ unit: 'minutes', count: 119 });
+    expect(timeLeftParts(300)).toEqual({ unit: 'hours', count: 5 });
+    expect(timeLeftParts(6 * 24 * 60 + 5)).toEqual({ unit: 'days', count: 6 });
+  });
+});
