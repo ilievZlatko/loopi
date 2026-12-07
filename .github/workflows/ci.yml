@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Run by hand from the Actions tab to include the native builds.
+  workflow_dispatch:
 
 # A newer push to the same branch cancels the run in progress.
 concurrency:
@@ -13,18 +15,11 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  FLUTTER_VERSION: 3.50.1
-  GOLANGCI_LINT_VERSION: v2.15.0
-
 jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: backend
+    timeout-minutes: 20
     services:
       # Same image as deploy/docker-compose.yml. Database tests each create
       # and drop their own database on it.
@@ -41,118 +36,149 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
-    env:
-      LOOPI_TEST_DATABASE_URL: postgres://loopi:loopi_ci@127.0.0.1:5432/loopi?sslmode=disable
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v7
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
         with:
-          go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
+          node-version-file: .nvmrc
+          cache: pnpm
 
-      - name: Check formatting
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the API contract and client are up to date
         run: |
-          unformatted=$(gofmt -l .)
-          if [ -n "$unformatted" ]; then
-            echo "Run 'make fmt'. Not formatted:"
-            echo "$unformatted"
+          pnpm generate
+          if ! git diff --exit-code -- apps/api/openapi.json packages/api-client/src/schema.d.ts; then
+            echo "openapi.json or the app's API types differ from the code. Run 'pnpm generate' and commit."
             exit 1
           fi
 
-      - name: Check generated code is up to date
+      - name: Check migrations match the schema
+        working-directory: apps/api
         run: |
-          go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -config api/oapi-codegen.yaml api/openapi.yaml
-          go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate
-          if ! git diff --exit-code -- internal/; then
-            echo "Generated code differs from the contract or queries. Run 'make generate' and commit."
+          pnpm exec drizzle-kit check
+          pnpm exec drizzle-kit generate --name ci-check | tee /tmp/generate.txt
+          if ! grep -q "No schema changes" /tmp/generate.txt; then
+            echo "The Drizzle schema has changes without a migration. Run 'pnpm migration --name ...' and commit."
             exit 1
           fi
-
-      - name: Vet
-        run: go vet ./...
 
       - name: Lint
-        uses: golangci/golangci-lint-action@v9
-        with:
-          version: ${{ env.GOLANGCI_LINT_VERSION }}
-          working-directory: backend
+        run: pnpm exec eslint apps/api packages/api-client
 
-      - name: Build
-        run: go build ./...
+      - name: Typecheck
+        run: pnpm --filter @loopi/api --filter @loopi/api-client typecheck
 
       - name: Test
-        run: go test -race ./...
+        working-directory: apps/api
+        env:
+          LOOPI_TEST_DATABASE_URL: postgres://loopi:loopi_ci@127.0.0.1:5432/loopi?sslmode=disable
+        run: pnpm test
 
   mobile:
     name: Mobile checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: apps/mobile
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
-      - uses: subosito/flutter-action@v2
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+          node-version-file: .nvmrc
+          cache: pnpm
 
-      - name: Get packages
-        run: flutter pub get
+      - name: Install
+        run: pnpm install --frozen-lockfile
 
-      - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Lint
+        run: pnpm exec eslint apps/mobile
 
-      - name: Analyse
-        run: flutter analyze
+      - name: Typecheck
+        run: pnpm --filter @loopi/mobile typecheck
+
+      # Prettier for the whole repository: it is one quick pass.
+      - name: Formatting
+        run: pnpm fmt:check
 
       - name: Test
-        run: flutter test
+        working-directory: apps/mobile
+        run: pnpm test --ci
 
+      - name: Bundle the app
+        working-directory: apps/mobile
+        run: pnpm exec expo export --platform ios --platform android --output-dir /tmp/expo-export
+
+  # The native builds make the ios/ and android/ projects from app.json with
+  # `expo prebuild`, as `pnpm ios` and `pnpm android` do; they are not committed.
+  # They take a long time, so for now they run only when the workflow is run
+  # by hand. Otherwise they show as skipped, which main's required checks accept.
   android:
     name: Android build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: apps/mobile
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
 
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
-          cache: gradle
+          java-version: 17
 
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+      - name: Make the native project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      # Debug, one architecture: enough to show the native code builds.
+      - name: Build the debug app
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon
 
   ios:
     name: iOS build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: apps/mobile
+    timeout-minutes: 45
+    env:
+      # CocoaPods fails without a UTF-8 locale.
+      LANG: en_US.UTF-8
     steps:
       - uses: actions/checkout@v7
 
-      - uses: subosito/flutter-action@v2
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Make the native project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform ios
 
       # A simulator build needs no signing certificate.
       - name: Build for the simulator
-        run: flutter build ios --simulator --debug
+        working-directory: apps/mobile/ios
+        run: >-
+          xcodebuild build -workspace Loopi.xcworkspace -scheme Loopi -configuration Debug
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO -quiet

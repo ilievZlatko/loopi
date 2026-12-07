@@ -1,8 +1,8 @@
 # Loopi
 
-*Hop on. Loop in.* A public transport tickets and journey app for young people in Varna, Bulgaria. Flutter app, Go backend.
+*Hop on. Loop in.* A public transport tickets and journey app for young people in Varna, Bulgaria. Expo (React Native) app, NestJS API, all TypeScript in one pnpm workspace.
 
-**This is a portfolio project.** It runs locally, uses demo fares and simulated payments, and its tickets are not valid on real vehicles. Do not use any transport operator's name, logo or branding.
+**Loopi is meant to become a real app.** For now it runs locally with placeholder fares and test payments, and its tickets aren't valid on vehicles until there is an agreement with the operator (`project-scope.md` §10, "Before launch"). Don't use a transport operator's name, logo or branding without its written permission.
 
 ## Planning documents
 
@@ -17,48 +17,57 @@ If a decision changes, update the affected documents in the same change.
 ## Layout
 
 ```
-apps/mobile/   Flutter app (iOS and Android)
-backend/       Go API: cmd/, internal/<module>/, api/openapi.yaml, db/
-deploy/        docker-compose.yml
-data/          timetable and street data (git-ignored)
+apps/mobile/          Expo app: src/app/ (routes), src/core/, src/design/, src/features/<name>/, locales/
+apps/api/             NestJS API: src/<module>/, drizzle/ (migrations), openapi.json (generated)
+packages/api-client/  The app's typed API client, generated from openapi.json
+deploy/               docker-compose.yml
+data/                 timetable and street data (git-ignored)
 ```
 
 ## Commands
 
 | Command | Does |
 |---|---|
-| `make up` / `make down` | PostgreSQL and Mailpit |
-| `make dev` | API plus the app on an iOS simulator and an Android emulator; `r` reloads both, `q` quits. Settings: `PLATFORMS`, `IOS_SIM`, `ANDROID_AVD`. The app gets the API address as `--dart-define=LOOPI_API_URL` (`10.0.2.2` on Android) |
-| `make api` | Run the API on `127.0.0.1:8080` (needs `make up`). `make api`, `make up` and `make dev` read `.env` |
-| `make generate` | Regenerate API types and routes (`oapi-codegen`) and queries (`sqlc`) after changing `openapi.yaml`, a migration or a query |
-| `make app` | Run the Flutter app |
-| `make test` | Go and Flutter tests. Database tests use the Docker PostgreSQL and are skipped when it isn't running |
-| `make lint` | `go vet`, `golangci-lint`, `flutter analyze` |
-| `make fmt` | Format both sides |
+| `pnpm install` | Install dependencies |
+| `pnpm services` / `pnpm services:stop` | PostgreSQL and Mailpit (inbox at http://127.0.0.1:8025) |
+| `pnpm dev` | Services, the API (restarts on change) and the Expo dev server; in it `i` opens iOS, `a` Android, `r` reloads |
+| `pnpm ios` / `pnpm android` | Build the development app and open it on the simulator or emulator (`pnpm ios --device` for a connected iPhone). Needed once, and after adding a native package |
+| `pnpm api` / `pnpm app` | Just the API (needs `pnpm services`), or just the Expo dev server. These and `pnpm dev` read `.env` through `scripts/with-env.sh` |
+| `pnpm generate` | After changing a controller or DTO: rewrite `apps/api/openapi.json` and the app's types. CI fails if they drift |
+| `pnpm migration --name …` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
+| `pnpm test` | API and app tests (`pnpm test:api`, `pnpm test:app`). Database tests use the Docker PostgreSQL and are skipped when it isn't running |
+| `pnpm check` | ESLint, typecheck for every package, Prettier check (`pnpm lint` is the first two) |
+| `pnpm fmt` | Prettier |
+| `pnpm db:reset` | Delete the local database and start empty (asks first) |
+| `pnpm data` | Fetch the Varna GTFS feed and the OpenStreetMap extract into `data/otp/`, cut to Varna (needs `brew install osmium-tool`) |
+| `pnpm routing:build` / `pnpm routing` | Build the OpenTripPlanner graph, then run OpenTripPlanner (GraphQL at http://127.0.0.1:8180/otp/gtfs/v1). `pnpm routing:stop` stops it |
 
-Go is pinned by `.go-version` (goenv). Flutter is 3.50.1.
+Node is pinned by `.nvmrc`, pnpm by `packageManager` in `package.json`. TypeScript is 6.0 (the Nest CLI and its Swagger plugin need it).
 
 ## Library docs
 
-Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages and tools (Flutter packages, Go libraries, OpenTripPlanner, sqlc, oapi-codegen) instead of relying on memory.
+Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages and tools (Expo, Expo Router, NativeWind, NestJS, Drizzle, OpenTripPlanner) instead of relying on memory. For Expo, also read the versioned docs for the SDK in `apps/mobile/package.json` (see `apps/mobile/AGENTS.md`).
 
-## Backend notes
+## API notes
 
-- Never edit generated code: `internal/api/api.gen.go`, `internal/*/*db/`. Change the contract or the SQL and run `make generate`; CI fails if they drift.
-- Each module owns its tables and its queries file in `db/queries/`. Migrations run at API start-up.
-- The signed-in user comes from `authn.FromContext`; endpoints that need one return 401 without it.
-- A module's `MemoryStore` must pass the same store contract test as its `PostgresStore`.
+- Never edit generated files: `apps/api/openapi.json`, `packages/api-client/src/schema.d.ts`, `apps/api/drizzle/`. Change the code or the schema and run `pnpm generate` or `pnpm migration`.
+- The OpenAPI document comes from the controllers and DTOs through the `@nestjs/swagger` CLI plugin: DTOs live in `*.dto.ts` files, doc comments become descriptions, the method name is the `operationId`. Document error answers with `@Api…Response({ type: ErrorDto })`.
+- Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
+- Each module owns its tables (`src/database/schema.ts` marks which) and is the only one that queries them. Others use its exported service.
+- Endpoints that need a rider use `@UseGuards(AccessTokenGuard)` and `@CurrentUser()`; they answer 401 without one.
+- Injected classes must be value imports (not `import type`): Nest reads them at runtime.
+- Time comes from the injected `Clock`; tests use `FakeClock`. Mail goes through `Mailer`; tests use `MemoryMailer`.
+- Tests: `*.spec.ts` beside the code; HTTP and database tests in `test/*.e2e.ts` with `createTestApp()`, which migrates a throwaway database.
 
-## Flutter notes
+## App notes
 
-- Import Material from `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
-- Localisation delegates: `AppLocalizations.delegate` plus `GlobalMaterialLocalizations.delegates` from `material_ui`.
-- Icons come from `phosphoricons_flutter` (use the `PhosphorIcon` widget for Duotone). Don't add `phosphor_flutter`; it doesn't compile on this Flutter.
-- Generated `app_localizations*.dart` files are git-ignored. Edit the `.arb` files.
-- The Inter font is not bundled yet (Phase 1).
-- Call the API through `apiDioProvider` (adds the access token, refreshes once on 401) and wrap calls in `guardApi`, which throws `ApiException` with the API's error code.
-- Build settings come from `--dart-define`: `LOOPI_API_URL`, `LOOPI_GOOGLE_IOS_CLIENT_ID`, `LOOPI_GOOGLE_SERVER_CLIENT_ID`. See `core/config/app_config.dart`.
-- Widget tests use `pumpLoopi` from `test/helpers/fakes.dart`, which swaps the network and secure storage for fakes.
+- Routes live in `src/app/` (Expo Router); nothing else goes there, tests included. Signed-out riders only see `(auth)`, guarded by `Stack.Protected` in the root layout.
+- Style with NativeWind classes and the theme tokens (`bg-surface`, `text-text-muted`, `bg-primary`, `rounded-card`). Raw values only where a class can't go (SVG, gradients, icon colours), through `useTheme()`. Colours are in `src/design/tokens.ts` and `global.css`; a test keeps them in step.
+- Text goes through the `Text` component, which picks the Nunito file for the weight (`weight="black"`).
+- Strings live in `locales/en.json` and `locales/bg.json`; a test checks both have the same keys.
+- Call the API through `api` (signed-in, refreshes once on 401) or `publicApi` from `src/core/api/api.ts`, wrapped in `guardApi`, which throws `ApiException` with the API's error code (`offline` without a connection).
+- Build settings come from `EXPO_PUBLIC_*` variables in `.env`; see `src/core/config.ts`. Google and Apple sign-in are added to the native build only when set up (`app.config.ts`).
+- Add packages with `npx expo install` (in `apps/mobile`) so versions match the SDK. A package with native code needs `pnpm ios` / `pnpm android` again.
 
 ## Architecture rules
 
@@ -67,28 +76,29 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - HTTP handlers stay thin; logic lives in the module.
 - External services (OpenTripPlanner, Photon, payments, mail) sit behind interfaces.
 - Time comes from an injectable clock so ticket expiry is testable.
-- Update `backend/api/openapi.yaml` before changing either side of an endpoint.
+- Write the DTOs and the controller signature first; `pnpm generate` then gives the app its types.
 - The app talks only to our API, plus the map tile server.
 - Money is integer euro cents. Times are stored in UTC and shown in `Europe/Sofia`.
-- The app is feature-first: `lib/features/<name>/{data,domain,presentation}`.
+- The app is feature-first: `src/features/<name>/` holds its components, hooks and plain logic; screens stay thin.
 
 ## Design rules
 
-- Font: **Inter**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states).
-- Colours are pastel: lavender `#B5A8FF`, lime `#DCF2A4`, peach `#FFC2B8`, all with ink `#2A2738` text; cloud `#F8F6FB` and night `#17151F` backgrounds. Pastels are fills only; accent text and icons use lavender deep `#5A4BC2` (`#CFC6FF` on dark). Full table in `project-scope.md` §7.2.
-- Use colour sparingly: neutral screens and white cards; colour only for the main action, line badges and status (e.g. active ticket). No decorative tinted backgrounds.
+- Font: **Nunito**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states). Apple and Google buttons use their own logos.
+- Brand colour is soft lime `#B6E08E` with ink `#1E211D` text on it; accent text and icons use `primaryText` (`#41701C`, `#CFEBB2` on dark). Backgrounds `#F5F7F2` and `#121411`. Full token table in `project-scope.md` §7.2.
+- Style: soft and rounded, modern. Frosted-glass cards and menus over the map, a floating pill tab bar, radii 16–32.
+- Use colour sparingly inside the app: neutral screens, white or glass cards; green only for the main action, selected tab, line badges and status (e.g. active ticket). Only the brand screens (splash, sign in, create account) use the lime gradient background.
 - Designs live in the Figma file "Loopi mobile app" (core screens, variables, components).
-- Use theme tokens, not hard-coded colours in widgets.
+- Use theme tokens, not hard-coded colours in components.
 - Motion explains change. Respect reduce motion.
 
 ## Every feature
 
-- English and Bulgarian strings (ARB files), light and dark themes.
+- English and Bulgarian strings (`locales/*.json`), light and dark themes.
 - Loading, empty, error and offline states.
-- Tests for the logic. Run `make test` and `make lint` before calling it done.
+- Tests for the logic. Run `pnpm test` and `pnpm check` before calling it done.
 
 ## Safety
 
-- Never commit `.env`, keys, or anything in `data/`. The timetable feed's license is unconfirmed.
-- Payments use the fake provider or Stripe **test** keys only. Never live keys.
+- Never commit `.env`, keys, or anything in `data/`. The timetable feed's license is unconfirmed; it must be confirmed before release.
+- Until launch, payments use the fake provider or Stripe **test** keys only. Live keys never go in the repository or a development setup.
 - Don't log tokens, passwords or locations.

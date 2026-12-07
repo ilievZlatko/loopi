@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Install scripts that may run. esbuild is used by drizzle-kit, the watcher
+# by Metro. @scarf/scarf only sends install analytics.
+allowBuilds:
+  '@parcel/watcher': true
+  '@scarf/scarf': false
+  esbuild: true

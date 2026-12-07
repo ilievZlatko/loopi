@@ -1,0 +1,47 @@
+import { DynamicModule, Global, Module } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
+
+import { AuthModule } from './auth/auth.module';
+import { AuthnModule } from './authn/authn.module';
+import { Clock, SystemClock } from './common/clock';
+import { CONFIG, type Config } from './common/config';
+import { DatabaseModule } from './database/database.module';
+import { HealthController } from './health/health.controller';
+import { MailModule } from './mail/mail.module';
+import { UsersModule } from './users/users.module';
+
+@Global()
+@Module({})
+class CoreModule {
+  static forRoot(config: Config): DynamicModule {
+    return {
+      module: CoreModule,
+      providers: [
+        { provide: CONFIG, useValue: config },
+        { provide: Clock, useClass: SystemClock },
+      ],
+      exports: [CONFIG, Clock],
+    };
+  }
+}
+
+/** The whole API. A modular monolith: one module per area. */
+@Module({})
+export class AppModule {
+  static forRoot(config: Config): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        CoreModule.forRoot(config),
+        // Limits are set per route; this is the fallback.
+        ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
+        DatabaseModule,
+        MailModule,
+        AuthnModule,
+        UsersModule,
+        AuthModule,
+      ],
+      controllers: [HealthController],
+    };
+  }
+}

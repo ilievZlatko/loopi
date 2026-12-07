@@ -1,0 +1,148 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, eq, isNull, sql } from 'drizzle-orm';
+
+import { DATABASE, type Database } from '../database/database';
+import {
+  authIdentities,
+  passwordCredentials,
+  passwordResets,
+  refreshTokens,
+} from '../database/schema';
+
+export type IdentityProvider = 'email' | 'google' | 'apple';
+export type PasswordCredential = typeof passwordCredentials.$inferSelect;
+export type RefreshToken = typeof refreshTokens.$inferSelect;
+export type PasswordReset = typeof passwordResets.$inferSelect;
+
+/** The auth module's tables. */
+@Injectable()
+export class AuthStore {
+  constructor(@Inject(DATABASE) private readonly db: Database) {}
+
+  async findIdentity(provider: IdentityProvider, subject: string): Promise<string | undefined> {
+    const [row] = await this.db
+      .select({ userId: authIdentities.userId })
+      .from(authIdentities)
+      .where(and(eq(authIdentities.provider, provider), eq(authIdentities.subject, subject)));
+    return row?.userId;
+  }
+
+  /** Links a sign-in method; does nothing when it is already linked. */
+  async insertIdentity(userId: string, provider: IdentityProvider, subject: string, at: Date) {
+    await this.db
+      .insert(authIdentities)
+      .values({ userId, provider, subject, createdAt: at })
+      .onConflictDoNothing();
+  }
+
+  async findPassword(userId: string): Promise<PasswordCredential | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(passwordCredentials)
+      .where(eq(passwordCredentials.userId, userId));
+    return row;
+  }
+
+  async insertPassword(userId: string, passwordHash: string, at: Date) {
+    await this.db
+      .insert(passwordCredentials)
+      .values({ userId, passwordHash, createdAt: at, updatedAt: at });
+  }
+
+  /** Sets a new password and clears wrong tries and a lock. */
+  async setPassword(userId: string, passwordHash: string, at: Date) {
+    await this.db
+      .insert(passwordCredentials)
+      .values({ userId, passwordHash, createdAt: at, updatedAt: at })
+      .onConflictDoUpdate({
+        target: passwordCredentials.userId,
+        set: { passwordHash, failedAttempts: 0, lockedUntil: null, updatedAt: at },
+      });
+  }
+
+  async setPasswordFailures(
+    userId: string,
+    failedAttempts: number,
+    lockedUntil: Date | null,
+    at: Date,
+  ) {
+    await this.db
+      .update(passwordCredentials)
+      .set({ failedAttempts, lockedUntil, updatedAt: at })
+      .where(eq(passwordCredentials.userId, userId));
+  }
+
+  async insertRefreshToken(token: Omit<RefreshToken, 'id' | 'revokedAt'>) {
+    await this.db.insert(refreshTokens).values(token);
+  }
+
+  async findRefreshToken(tokenHash: string): Promise<RefreshToken | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(refreshTokens)
+      .where(eq(refreshTokens.tokenHash, tokenHash));
+    return row;
+  }
+
+  /** Revokes one token. False when it was already revoked. */
+  async revokeRefreshToken(id: string, at: Date): Promise<boolean> {
+    const rows = await this.db
+      .update(refreshTokens)
+      .set({ revokedAt: at })
+      .where(and(eq(refreshTokens.id, id), isNull(refreshTokens.revokedAt)))
+      .returning({ id: refreshTokens.id });
+    return rows.length === 1;
+  }
+
+  async revokeRefreshFamily(familyId: string, at: Date) {
+    await this.db
+      .update(refreshTokens)
+      .set({ revokedAt: at })
+      .where(and(eq(refreshTokens.familyId, familyId), isNull(refreshTokens.revokedAt)));
+  }
+
+  async revokeUserRefreshTokens(userId: string, at: Date) {
+    await this.db
+      .update(refreshTokens)
+      .set({ revokedAt: at })
+      .where(and(eq(refreshTokens.userId, userId), isNull(refreshTokens.revokedAt)));
+  }
+
+  async findPasswordReset(userId: string): Promise<PasswordReset | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(passwordResets)
+      .where(eq(passwordResets.userId, userId));
+    return row;
+  }
+
+  /** Stores a new code, replacing an older one. */
+  async upsertPasswordReset(reset: Omit<PasswordReset, 'attempts'>) {
+    await this.db
+      .insert(passwordResets)
+      .values({ ...reset, attempts: 0 })
+      .onConflictDoUpdate({
+        target: passwordResets.userId,
+        set: {
+          codeHash: reset.codeHash,
+          attempts: 0,
+          createdAt: reset.createdAt,
+          expiresAt: reset.expiresAt,
+        },
+      });
+  }
+
+  /** Counts one try and returns the tries so far; undefined without a code. */
+  async countPasswordResetAttempt(userId: string): Promise<number | undefined> {
+    const [row] = await this.db
+      .update(passwordResets)
+      .set({ attempts: sql`${passwordResets.attempts} + 1` })
+      .where(eq(passwordResets.userId, userId))
+      .returning({ attempts: passwordResets.attempts });
+    return row?.attempts;
+  }
+
+  async deletePasswordReset(userId: string) {
+    await this.db.delete(passwordResets).where(eq(passwordResets.userId, userId));
+  }
+}

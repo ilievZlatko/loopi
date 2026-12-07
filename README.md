@@ -1,46 +1,149 @@
-# Loopi
+<p align="center">
+  <img src="docs/screenshots/hero.jpg" alt="Loopi: the sign-in, map and create account screens on four phones, in light and dark" width="100%">
+</p>
 
-*Hop on. Loop in.*
+<h1 align="center">Loopi</h1>
 
-A public transport tickets and journey app for Varna, Bulgaria, built with Flutter and Go.
+<p align="center">
+  <strong>Hop on. Loop in.</strong><br>
+  Bus tickets and journeys for young people in Varna, Bulgaria.
+</p>
 
-> **Demo project.** Fares are invented, payments are simulated and tickets are not valid on real vehicles. Loopi is not affiliated with any transport operator.
+<p align="center">
+  <a href="https://github.com/ilievZlatko/loopi/actions"><img src="https://github.com/ilievZlatko/loopi/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo" alt="Expo SDK 58">
+  <img src="https://img.shields.io/badge/NestJS-API-E0234E?logo=nestjs&logoColor=white" alt="NestJS">
+  <img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6.0">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20Android-B6E08E" alt="iOS and Android">
+</p>
+
+> Loopi is in development. Until launch, fares are placeholders, payments use test mode and tickets are not valid on vehicles. Loopi is not affiliated with any transport operator.
+
+## What Loopi is for
+
+- **Plan a journey** on a map of Varna: from where you are to where you're going, by bus.
+- **Buy tickets** on your phone and show them on board, even offline.
+- **Check the schedule** for your stop and line.
+- **Your account** with email and password, Apple or Google, or carry on as a guest.
+- **English and Bulgarian**, light and dark, with support for screen readers and reduced motion.
+
+See [Status](#status) for what's built so far.
+
+## Screenshots
+
+|                       Sign in                        |                     Create account                      |                       Plan                        |                        Tickets                         |
+| :--------------------------------------------------: | :-----------------------------------------------------: | :-----------------------------------------------: | :----------------------------------------------------: |
+| <img src="docs/screenshots/signin-light.png" width="200" alt="Sign in, light"> | <img src="docs/screenshots/create-light.png" width="200" alt="Create account, light"> | <img src="docs/screenshots/map-light.png" width="200" alt="Plan map, light"> | <img src="docs/screenshots/tickets-light.png" width="200" alt="Tickets, light"> |
+| <img src="docs/screenshots/signin-dark.png" width="200" alt="Sign in, dark"> | <img src="docs/screenshots/create-dark.png" width="200" alt="Create account, dark"> | <img src="docs/screenshots/map-dark.png" width="200" alt="Plan map, dark"> | <img src="docs/screenshots/tickets-dark.png" width="200" alt="Tickets, dark"> |
 
 ## Status
 
-Project setup. The API has a health check and the app shows a placeholder screen. See [implementation-plan.md](implementation-plan.md).
+| Area | State |
+| --- | --- |
+| Accounts: sign in, create account, password reset by email code, guest mode | Done |
+| Plan map: your location, the map of Varna in light and dark | Done |
+| Journey search with OpenTripPlanner and Varna's timetable | Spike works; screens next |
+| Tickets, payments and offline QR | Planned |
+| Schedule | Planned |
 
-## Requirements
+The full plan is in [implementation-plan.md](implementation-plan.md).
 
-- Flutter (current stable)
-- Go 1.27.4 (see `.go-version`)
+## Stack
+
+| Part | Built with |
+| --- | --- |
+| App | Expo (React Native), Expo Router, NativeWind, MapLibre with OpenFreeMap tiles, i18next |
+| API | NestJS modular monolith, Drizzle ORM, PostgreSQL, OpenAPI |
+| Journeys | OpenTripPlanner 2 with the Varna GTFS feed and OpenStreetMap |
+| Tooling | pnpm workspace, TypeScript 6, Jest, ESLint, Prettier, GitHub Actions |
+
+The app gets its types from the API's OpenAPI document (`packages/api-client`), so the two stay in step. More in [tech-stack.md](tech-stack.md).
+
+## Getting started
+
+You need:
+
+- Node 24.13 (`.nvmrc`) and pnpm 11 (`corepack enable`)
 - Docker
 - Xcode for iOS; Android Studio and the Android SDK for Android
 
-## Run
-
 ```bash
-make up
+cp .env.example .env
 ```
 
 ```bash
-make api
+pnpm install
 ```
 
 ```bash
-make app
+pnpm services
 ```
 
-The API answers at <http://127.0.0.1:8080/v1/health>. Mailpit's inbox is at <http://127.0.0.1:8025> (nothing sends email yet).
-
-## Check
+The first time, and after adding a package with native code, build the development app on a simulator or emulator:
 
 ```bash
-make test
+pnpm ios
 ```
 
 ```bash
-make lint
+pnpm android
+```
+
+Then day to day, the API and the Expo dev server together:
+
+```bash
+pnpm dev
+```
+
+The API answers at <http://127.0.0.1:8080/v1/health>. Mailpit catches email (password codes) at <http://127.0.0.1:8025>.
+
+### On your iPhone
+
+The map uses native code, so the app runs as a development build rather than in Expo Go. Put your Mac's network address in `.env` as `EXPO_PUBLIC_LOOPI_API_URL=http://<address>:8080` and set `LOOPI_HTTP_ADDR=0.0.0.0:8080`, connect the phone, then:
+
+```bash
+pnpm ios --device
+```
+
+Phone and Mac must be on the same Wi-Fi.
+
+### Journey search (optional)
+
+Journeys come from OpenTripPlanner running locally. Fetch Varna's timetable and streets (needs `brew install osmium-tool`), build the graph once, then run it:
+
+```bash
+pnpm data
+```
+
+```bash
+pnpm routing:build
+```
+
+```bash
+pnpm routing
+```
+
+Its GraphQL endpoint is at <http://127.0.0.1:8180/otp/gtfs/v1>. The data goes in `data/`, which is never committed.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev` | Services, the API and the Expo dev server |
+| `pnpm test` | API and app tests |
+| `pnpm check` | ESLint, typecheck and Prettier |
+| `pnpm generate` | Rewrite `openapi.json` and the app's API types after changing a controller or DTO |
+| `pnpm migration --name …` | Write a migration after changing the database schema |
+| `pnpm db:reset` | Start with an empty local database |
+
+## Layout
+
+```
+apps/mobile/          Expo app: routes in src/app/, features in src/features/
+apps/api/             NestJS API, Drizzle migrations, openapi.json
+packages/api-client/  The app's typed API client, generated from openapi.json
+deploy/               Docker Compose: PostgreSQL, Mailpit, OpenTripPlanner
+docs/                 Guides and screenshots
 ```
 
 ## Documents
@@ -48,3 +151,8 @@ make lint
 - [Project scope](project-scope.md)
 - [Implementation plan](implementation-plan.md)
 - [Tech stack](tech-stack.md)
+- [Turning on Google and Apple sign-in](docs/sign-in-providers.md)
+
+## Credits
+
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Font: [Nunito](https://fonts.google.com/specimen/Nunito). Icons: [Phosphor](https://phosphoricons.com).

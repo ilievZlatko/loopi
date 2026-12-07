@@ -1,0 +1,21 @@
+// Native modules the tests touch.
+jest.mock('expo-secure-store', () => {
+  const values = new Map();
+  return {
+    getItemAsync: jest.fn(async (key) => values.get(key) ?? null),
+    setItemAsync: jest.fn(async (key, value) => void values.set(key, value)),
+    deleteItemAsync: jest.fn(async (key) => void values.delete(key)),
+  };
+});
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(),
+  selectionAsync: jest.fn(),
+  ImpactFeedbackStyle: { Light: 'light' },
+}));
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'en', languageTag: 'en-US' }],
+}));
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
