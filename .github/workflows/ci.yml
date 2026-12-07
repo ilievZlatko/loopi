@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Lint, typecheck and test
+  backend:
+    name: Backend
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -65,22 +65,114 @@ jobs:
             exit 1
           fi
 
-      - name: Lint and typecheck
-        run: pnpm lint
+      - name: Lint
+        run: pnpm exec eslint apps/api packages/api-client
 
-      - name: Formatting
-        run: pnpm fmt:check
+      - name: Typecheck
+        run: pnpm --filter @loopi/api --filter @loopi/api-client typecheck
 
-      - name: Test the API
+      - name: Test
         working-directory: apps/api
         env:
           LOOPI_TEST_DATABASE_URL: postgres://loopi:loopi_ci@127.0.0.1:5432/loopi?sslmode=disable
         run: pnpm test
 
-      - name: Test the app
+  mobile:
+    name: Mobile checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm exec eslint apps/mobile
+
+      - name: Typecheck
+        run: pnpm --filter @loopi/mobile typecheck
+
+      # Prettier for the whole repository: it is one quick pass.
+      - name: Formatting
+        run: pnpm fmt:check
+
+      - name: Test
         working-directory: apps/mobile
         run: pnpm test --ci
 
       - name: Bundle the app
         working-directory: apps/mobile
         run: pnpm exec expo export --platform ios --platform android --output-dir /tmp/expo-export
+
+  # The native builds make the ios/ and android/ projects from app.json with
+  # `expo prebuild`, as `pnpm ios` and `pnpm android` do; they are not committed.
+  android:
+    name: Android build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Make the native project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install
+
+      # Debug, one architecture: enough to show the native code builds.
+      - name: Build the debug app
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon
+
+  ios:
+    name: iOS build
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      # CocoaPods fails without a UTF-8 locale.
+      LANG: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Make the native project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform ios
+
+      # A simulator build needs no signing certificate.
+      - name: Build for the simulator
+        working-directory: apps/mobile/ios
+        run: >-
+          xcodebuild build -workspace Loopi.xcworkspace -scheme Loopi -configuration Debug
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO -quiet
