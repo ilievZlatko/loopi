@@ -15,6 +15,13 @@
       "when": 1796656739999,
       "tag": "0001_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796676411331,
+      "tag": "0002_tickets",
+      "breakpoints": true
     }
   ]
 }

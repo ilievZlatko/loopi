@@ -778,6 +778,274 @@
           "places"
         ]
       }
+    },
+    "/v1/tickets": {
+      "get": {
+        "operationId": "listTickets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rider's tickets: ready, active and expired, newest first.",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/v1/tickets/activate": {
+      "post": {
+        "operationId": "activateTicket",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivateTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`ticket_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`ticket_expired`, or `pass_running`: another week or month pass is still running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a ticket's time, and that of every ready ticket the rider holds\nfrom the same purchase. Safe to retry: an active ticket stays as it is.\nAnswers with the purchase's tickets.",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/v1/products": {
+      "get": {
+        "operationId": "listProducts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The ticket types and their prices. No sign-in needed.",
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/v1/orders": {
+      "post": {
+        "operationId": "createOrder",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "8 to 128 letters, digits, - or _. A retry with the same key never pays twice.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad field or key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "`payment_declined`: nothing was charged. Retry with a new key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`product_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`order_in_progress`: the first try with this key is still running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`personal_ticket` (more than 1 rider on a pass) or `idempotency_key_reused` (the key bought something else).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Buy tickets: one per rider, paid at once. Send a new `Idempotency-Key`\nfor each purchase and the same one when retrying it.",
+        "tags": [
+          "sales"
+        ]
+      },
+      "get": {
+        "operationId": "listOrders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdersDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rider's purchases, newest first.",
+        "tags": [
+          "sales"
+        ]
+      }
     }
   },
   "info": {
@@ -1357,6 +1625,290 @@
         },
         "required": [
           "places"
+        ]
+      },
+      "TicketDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string",
+            "description": "The order that bought it. Tickets bought together share it."
+          },
+          "product_code": {
+            "type": "string",
+            "example": "M30"
+          },
+          "duration_minutes": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "active",
+              "expired"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ready_until": {
+            "format": "date-time",
+            "type": "string",
+            "description": "A ticket not activated by then expires."
+          },
+          "activated_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "valid_until": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When an active ticket runs out."
+          }
+        },
+        "required": [
+          "id",
+          "order_id",
+          "product_code",
+          "duration_minutes",
+          "status",
+          "created_at",
+          "ready_until",
+          "activated_at",
+          "valid_until"
+        ]
+      },
+      "TicketsDto": {
+        "type": "object",
+        "properties": {
+          "tickets": {
+            "description": "Newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketDto"
+            }
+          }
+        },
+        "required": [
+          "tickets"
+        ]
+      },
+      "ActivateTicketDto": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "A ticket of the group to activate: every ready ticket the rider holds in it starts.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ]
+      },
+      "ProductDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "M30"
+          },
+          "duration_minutes": {
+            "type": "number",
+            "description": "How long a ticket lasts once activated.",
+            "example": 30
+          },
+          "price_cents": {
+            "type": "number",
+            "description": "Price for one rider, in euro cents.",
+            "example": 80
+          },
+          "group": {
+            "type": "boolean",
+            "description": "Can be bought for up to 8 riders. False for week and month passes."
+          },
+          "shareable": {
+            "type": "boolean",
+            "description": "Can be sent to a friend before it's activated."
+          }
+        },
+        "required": [
+          "code",
+          "duration_minutes",
+          "price_cents",
+          "group",
+          "shareable"
+        ]
+      },
+      "ProductsDto": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "description": "In the shop's order: shortest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductDto"
+            }
+          }
+        },
+        "required": [
+          "products"
+        ]
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": {
+          "product_code": {
+            "type": "string",
+            "example": "M30",
+            "maxLength": 16
+          },
+          "riders": {
+            "type": "number",
+            "description": "1 to 8; only 1 for a personal pass.",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "activate_now": {
+            "type": "boolean",
+            "description": "Start the tickets' time now, or keep them ready for later."
+          },
+          "payment_method": {
+            "type": "string",
+            "description": "Test methods only until launch.",
+            "enum": [
+              "test_card",
+              "test_card_declined"
+            ]
+          }
+        },
+        "required": [
+          "product_code",
+          "riders",
+          "activate_now",
+          "payment_method"
+        ]
+      },
+      "CreatedOrderDto": {
+        "type": "object",
+        "properties": {
+          "tickets": {
+            "description": "The tickets this order bought, one per rider.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketDto"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "riders": {
+            "type": "number"
+          },
+          "unit_price_cents": {
+            "type": "number"
+          },
+          "total_cents": {
+            "type": "number"
+          },
+          "activate_now": {
+            "type": "boolean"
+          },
+          "payment_label": {
+            "type": "string",
+            "description": "What paid, such as \"Test card ·· 4242\"."
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paid_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tickets",
+          "id",
+          "product_code",
+          "riders",
+          "unit_price_cents",
+          "total_cents",
+          "activate_now",
+          "payment_label",
+          "created_at",
+          "paid_at"
+        ]
+      },
+      "OrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "riders": {
+            "type": "number"
+          },
+          "unit_price_cents": {
+            "type": "number"
+          },
+          "total_cents": {
+            "type": "number"
+          },
+          "activate_now": {
+            "type": "boolean"
+          },
+          "payment_label": {
+            "type": "string",
+            "description": "What paid, such as \"Test card ·· 4242\"."
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paid_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "product_code",
+          "riders",
+          "unit_price_cents",
+          "total_cents",
+          "activate_now",
+          "payment_label",
+          "created_at",
+          "paid_at"
+        ]
+      },
+      "OrdersDto": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "description": "Paid orders, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDto"
+            }
+          }
+        },
+        "required": [
+          "orders"
         ]
       }
     }

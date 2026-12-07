@@ -238,6 +238,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rider's tickets: ready, active and expired, newest first. */
+        get: operations["listTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tickets/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a ticket's time, and that of every ready ticket the rider holds
+         *     from the same purchase. Safe to retry: an active ticket stays as it is.
+         *     Answers with the purchase's tickets.
+         */
+        post: operations["activateTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ticket types and their prices. No sign-in needed. */
+        get: operations["listProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rider's purchases, newest first. */
+        get: operations["listOrders"];
+        put?: never;
+        /**
+         * Buy tickets: one per rider, paid at once. Send a new `Idempotency-Key`
+         *     for each purchase and the same one when retrying it.
+         */
+        post: operations["createOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -438,6 +514,110 @@ export interface components {
         };
         PlacesDto: {
             places: components["schemas"]["PlaceDto"][];
+        };
+        TicketDto: {
+            id: string;
+            /** @description The order that bought it. Tickets bought together share it. */
+            order_id: string;
+            /** @example M30 */
+            product_code: string;
+            duration_minutes: number;
+            /** @enum {string} */
+            status: "ready" | "active" | "expired";
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description A ticket not activated by then expires.
+             */
+            ready_until: string;
+            /** Format: date-time */
+            activated_at: string | null;
+            /**
+             * Format: date-time
+             * @description When an active ticket runs out.
+             */
+            valid_until: string | null;
+        };
+        TicketsDto: {
+            /** @description Newest first. */
+            tickets: components["schemas"]["TicketDto"][];
+        };
+        ActivateTicketDto: {
+            /**
+             * Format: uuid
+             * @description A ticket of the group to activate: every ready ticket the rider holds in it starts.
+             */
+            ticket_id: string;
+        };
+        ProductDto: {
+            /** @example M30 */
+            code: string;
+            /**
+             * @description How long a ticket lasts once activated.
+             * @example 30
+             */
+            duration_minutes: number;
+            /**
+             * @description Price for one rider, in euro cents.
+             * @example 80
+             */
+            price_cents: number;
+            /** @description Can be bought for up to 8 riders. False for week and month passes. */
+            group: boolean;
+            /** @description Can be sent to a friend before it's activated. */
+            shareable: boolean;
+        };
+        ProductsDto: {
+            /** @description In the shop's order: shortest first. */
+            products: components["schemas"]["ProductDto"][];
+        };
+        CreateOrderDto: {
+            /** @example M30 */
+            product_code: string;
+            /** @description 1 to 8; only 1 for a personal pass. */
+            riders: number;
+            /** @description Start the tickets' time now, or keep them ready for later. */
+            activate_now: boolean;
+            /**
+             * @description Test methods only until launch.
+             * @enum {string}
+             */
+            payment_method: "test_card" | "test_card_declined";
+        };
+        CreatedOrderDto: {
+            /** @description The tickets this order bought, one per rider. */
+            tickets: components["schemas"]["TicketDto"][];
+            id: string;
+            product_code: string;
+            riders: number;
+            unit_price_cents: number;
+            total_cents: number;
+            activate_now: boolean;
+            /** @description What paid, such as "Test card ·· 4242". */
+            payment_label: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            paid_at: string;
+        };
+        OrderDto: {
+            id: string;
+            product_code: string;
+            riders: number;
+            unit_price_cents: number;
+            total_cents: number;
+            activate_now: boolean;
+            /** @description What paid, such as "Test card ·· 4242". */
+            payment_label: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            paid_at: string;
+        };
+        OrdersDto: {
+            /** @description Paid orders, newest first. */
+            orders: components["schemas"]["OrderDto"][];
         };
     };
     responses: never;
@@ -1009,6 +1189,211 @@ export interface operations {
             };
             /** @description `geocoder_unavailable`: place search is down. Try again later. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listTickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketsDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    activateTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivateTicketDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketsDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `ticket_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `ticket_expired`, or `pass_running`: another week or month pass is still running. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductsDto"];
+                };
+            };
+        };
+    };
+    listOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 8 to 128 letters, digits, - or _. A retry with the same key never pays twice. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedOrderDto"];
+                };
+            };
+            /** @description `invalid_request`: a bad field or key. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `payment_declined`: nothing was charged. Retry with a new key. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `product_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `order_in_progress`: the first try with this key is still running. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `personal_ticket` (more than 1 rider on a pass) or `idempotency_key_reused` (the key bought something else). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
