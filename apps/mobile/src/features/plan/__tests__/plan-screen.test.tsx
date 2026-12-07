@@ -20,6 +20,7 @@ jest.mock('@maplibre/maplibre-react-native', () => {
 jest.mock('../RouteSheet', () => {
   const { View } = jest.requireActual<typeof ReactNative>('react-native');
   return {
+    useSheetBottomSpace: () => 0,
     RouteSheet: ({ header, children }: { header?: React.ReactNode; children: React.ReactNode }) => (
       <View>
         {header}
@@ -120,13 +121,24 @@ describe('Plan home', () => {
 
   it('shows the routes once B is set, and opens one', async () => {
     Object.assign(permission, { granted: true, status: 'granted' });
-    fetchMock.mockImplementation(async () => json(plan));
+    fetchMock.mockImplementation(async (request: Request) =>
+      request.url.endsWith('/v1/products')
+        ? json({
+            products: [
+              { code: 'M30', duration_minutes: 30, price_cents: 80, group: true, shareable: true },
+              { code: 'H1', duration_minutes: 60, price_cents: 120, group: true, shareable: true },
+            ],
+          })
+        : json(plan),
+    );
     useTrip.getState().setEndpoint('to', { kind: 'place', place: seaGarden });
     await render(wrap(<PlanScreen />));
 
     expect(await screen.findByText('13 min')).toBeTruthy();
     expect(screen.getAllByText('Best').length).toBeGreaterThan(0);
-    const request = fetchMock.mock.calls[0]![0] as Request;
+    const request = fetchMock.mock.calls
+      .map(([r]) => r as Request)
+      .find((r) => r.url.includes('/v1/journeys/plan'))!;
     expect(request.url).toContain('/v1/journeys/plan');
     expect(await request.json()).toMatchObject({
       from: { lat: 43.2, lon: 27.92 },
@@ -139,6 +151,11 @@ describe('Plan home', () => {
     expect(screen.getByText('Kozirkata')).toBeTruthy();
     // In the top card and at the end of the timeline.
     expect(screen.getAllByText('Sea Garden')).toHaveLength(2);
+
+    // The ride takes 10 min, so with the delay buffer 30 minutes covers it.
+    expect(await screen.findByText('30 minutes')).toBeTruthy();
+    expect(screen.getByText('Covers this ride · €0.80 each')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sign in to buy' })).toBeTruthy();
   });
 
   it('says when there is no route, or the phone is offline', async () => {

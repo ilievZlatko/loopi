@@ -13,6 +13,7 @@ import { createPool, runMigrations } from '../src/database/database';
 import { TripPlanner } from '../src/journeys/trip-planner';
 import { Mailer, MemoryMailer } from '../src/mail/mailer';
 import { Geocoder } from '../src/places/geocoder';
+import { FakePaymentProvider, PaymentProvider } from '../src/sales/payments';
 import { FakeGeocoder, FakeTripPlanner } from './fakes';
 
 /**
@@ -29,6 +30,7 @@ export interface TestApp {
   mailer: MemoryMailer;
   planner: FakeTripPlanner;
   geocoder: FakeGeocoder;
+  payments: FakePaymentProvider;
   close(): Promise<void>;
 }
 
@@ -51,6 +53,7 @@ export async function createTestApp(verifiers: IdTokenVerifiers = {}): Promise<T
   // Never the real OpenTripPlanner or Photon: tests set what these answer.
   const planner = new FakeTripPlanner();
   const geocoder = new FakeGeocoder();
+  const payments = new FakePaymentProvider();
   const config = loadConfig({
     LOOPI_DATABASE_URL: url.toString(),
     LOOPI_AUTH_SECRET: randomBytes(32).toString('hex'),
@@ -66,6 +69,8 @@ export async function createTestApp(verifiers: IdTokenVerifiers = {}): Promise<T
     .useValue(planner)
     .overrideProvider(Geocoder)
     .useValue(geocoder)
+    .overrideProvider(PaymentProvider)
+    .useValue(payments)
     .compile();
   const app = moduleRef.createNestApplication({ logger: false });
   setUpApp(app);
@@ -77,6 +82,7 @@ export async function createTestApp(verifiers: IdTokenVerifiers = {}): Promise<T
     mailer,
     planner,
     geocoder,
+    payments,
     async close() {
       await app.close();
       const cleanup = new Client({ connectionString: adminUrl.toString() });

@@ -105,9 +105,11 @@ export default function PlanScreen() {
         ) : null}
       </Map>
 
+      {/* The collapsed route pill and the avatar share a centre line; beside
+          the taller place card the avatar stays at the top. */}
       <View
         pointerEvents="box-none"
-        className="absolute inset-x-0 top-0 flex-row items-start px-4"
+        className={`absolute inset-x-0 top-0 flex-row px-4 ${planning ? 'items-center' : 'items-start'}`}
         style={{ paddingTop: top, gap: 12 }}
       >
         {planning ? (

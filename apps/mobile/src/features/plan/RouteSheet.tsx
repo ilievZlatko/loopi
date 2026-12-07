@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -11,6 +11,16 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useTheme } from '@/design/theme';
+
+const TabBarSpace = createContext(0);
+
+/**
+ * Space to leave under the sheet's scrolling content, so its end can scroll
+ * above the floating tab bar while the rest runs behind it.
+ */
+export function useSheetBottomSpace(): number {
+  return useContext(TabBarSpace);
+}
 
 /**
  * The bottom sheet for routes (screens 9 and 10): opens at half height and
@@ -60,8 +70,9 @@ export function RouteSheet({
   const tap = Gesture.Tap().onEnd(() => runOnJS(toggle)());
 
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  // Keeps the end of the list above the tab bar at either height.
-  const bodyStyle = useAnimatedStyle(() => ({ paddingBottom: bottom + y.value }));
+  // The body ends at the screen's edge at either height; the content itself
+  // leaves room for the tab bar (useSheetBottomSpace).
+  const bodyStyle = useAnimatedStyle(() => ({ paddingBottom: y.value }));
 
   return (
     <Animated.View
@@ -95,7 +106,7 @@ export function RouteSheet({
         </View>
       </GestureDetector>
       <Animated.View className="flex-1" style={bodyStyle}>
-        {children}
+        <TabBarSpace.Provider value={bottom}>{children}</TabBarSpace.Provider>
       </Animated.View>
     </Animated.View>
   );

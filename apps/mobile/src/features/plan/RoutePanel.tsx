@@ -12,6 +12,7 @@ import { JourneyCard } from './JourneyCard';
 import { JourneyDetails } from './JourneyDetails';
 import { formatClock, journeySorts, sortJourneys } from './journeys';
 import { useJourneys } from './queries';
+import { useSheetBottomSpace } from './RouteSheet';
 import { TimeChooser } from './TimeChooser';
 import { type TravelTime, useTrip } from './trip-store';
 
@@ -113,9 +114,13 @@ export function RoutePanel({
   const now = useNow();
   const { when, open, setOpen } = useTrip();
   const { query, journeys } = useSortedJourneys();
+  const bottomSpace = useSheetBottomSpace();
 
   const scroll = (children: React.ReactNode) => (
-    <ScrollView contentContainerClassName="px-4 pb-6" contentContainerStyle={{ gap: 10 }}>
+    <ScrollView
+      contentContainerClassName="px-4"
+      contentContainerStyle={{ gap: 10, paddingBottom: bottomSpace + 24 }}
+    >
       {children}
     </ScrollView>
   );

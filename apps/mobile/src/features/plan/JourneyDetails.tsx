@@ -6,13 +6,14 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
+import { TicketCard } from '../tickets/TicketCard';
 import { formatClock, formatDuration, minutes } from './journeys';
 import { useDurationWords } from './JourneyCard';
 import { LineBadge } from './LineBadge';
 
 /**
- * Route details (screen 10): the timeline of walks and rides. The ticket card
- * and "Buy and start trip" come with tickets and live trips (phases 5 to 8).
+ * Route details (screen 10): the timeline of walks and rides, then the ticket
+ * card. Starting a trip comes with live trips (phase 7).
  */
 export function JourneyDetails({
   journey,
@@ -68,6 +69,8 @@ export function JourneyDetails({
           clock={clock}
         />
       ))}
+
+      <TicketCard journey={journey} />
     </View>
   );
 }

@@ -1,0 +1,163 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { and, desc, eq, gt, isNull } from 'drizzle-orm';
+
+import { ApiError } from '../common/api-error';
+import { Clock } from '../common/clock';
+import { DATABASE, type Database } from '../database/database';
+import { tickets } from '../database/schema';
+import { type TicketDto, TicketStatus } from './tickets.dto';
+
+export type Ticket = typeof tickets.$inferSelect;
+
+/** A database or a transaction: issuing tickets runs inside the order's. */
+export type Executor = Database | Parameters<Parameters<Database['transaction']>[0]>[0];
+
+const minute = 60_000;
+/** Unactivated tickets expire 12 months after purchase (scope 6.1). */
+const READY_MONTHS = 12;
+
+/** What a ticket is at a moment: ready, active or expired. */
+export function ticketStatus(
+  t: Pick<Ticket, 'readyUntil' | 'activatedAt' | 'validUntil'>,
+  now: Date,
+): TicketStatus {
+  if (t.activatedAt && t.validUntil) {
+    return t.validUntil > now ? TicketStatus.Active : TicketStatus.Expired;
+  }
+  return t.readyUntil > now ? TicketStatus.Ready : TicketStatus.Expired;
+}
+
+export function readyUntil(now: Date): Date {
+  const d = new Date(now);
+  d.setUTCMonth(d.getUTCMonth() + READY_MONTHS);
+  return d;
+}
+
+export interface IssueRequest {
+  ownerId: string;
+  orderId: string;
+  productCode: string;
+  durationMinutes: number;
+  count: number;
+  activateNow: boolean;
+  /** Week and month passes: one runs at a time, so a second waits as ready. */
+  personal: boolean;
+}
+
+/** Owns the `tickets` table: issuing, listing and activating. */
+@Injectable()
+export class TicketsService {
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly clock: Clock,
+  ) {}
+
+  /** Creates the tickets for a paid order, inside its transaction. */
+  async issue(tx: Executor, req: IssueRequest): Promise<Ticket[]> {
+    const now = this.clock.now();
+    const start =
+      req.activateNow && !(req.personal && (await this.hasRunningPass(tx, req.ownerId, now)));
+    const rows = Array.from({ length: req.count }, () => ({
+      ownerId: req.ownerId,
+      orderId: req.orderId,
+      productCode: req.productCode,
+      durationMinutes: req.durationMinutes,
+      personal: req.personal,
+      createdAt: now,
+      readyUntil: readyUntil(now),
+      activatedAt: start ? now : null,
+      validUntil: start ? new Date(now.getTime() + req.durationMinutes * minute) : null,
+    }));
+    return tx.insert(tickets).values(rows).returning();
+  }
+
+  async listForOwner(ownerId: string): Promise<TicketDto[]> {
+    const rows = await this.db
+      .select()
+      .from(tickets)
+      .where(eq(tickets.ownerId, ownerId))
+      .orderBy(desc(tickets.createdAt), desc(tickets.id));
+    const now = this.clock.now();
+    return rows.map((t) => toDto(t, now));
+  }
+
+  async forOrder(tx: Executor, orderId: string): Promise<Ticket[]> {
+    return tx.select().from(tickets).where(eq(tickets.orderId, orderId));
+  }
+
+  /**
+   * Starts a ticket and every other ready ticket the rider holds from the
+   * same purchase (scope 6.2). Activating an active ticket again changes
+   * nothing, so a retry is safe.
+   */
+  async activate(ownerId: string, ticketId: string): Promise<TicketDto[]> {
+    const now = this.clock.now();
+    return this.db.transaction(async (tx) => {
+      const [ticket] = await tx
+        .select()
+        .from(tickets)
+        .where(and(eq(tickets.id, ticketId), eq(tickets.ownerId, ownerId)))
+        .for('update');
+      if (!ticket) throw new ApiError(HttpStatus.NOT_FOUND, 'ticket_not_found', 'No such ticket.');
+      const status = ticketStatus(ticket, now);
+      if (status === TicketStatus.Expired) {
+        throw new ApiError(HttpStatus.CONFLICT, 'ticket_expired', 'This ticket has expired.');
+      }
+      if (status === TicketStatus.Ready) {
+        if (ticket.personal && (await this.hasRunningPass(tx, ownerId, now))) {
+          throw new ApiError(
+            HttpStatus.CONFLICT,
+            'pass_running',
+            'Another pass is still running. Activate this one when it ends.',
+          );
+        }
+        await tx
+          .update(tickets)
+          .set({
+            activatedAt: now,
+            validUntil: new Date(now.getTime() + ticket.durationMinutes * minute),
+          })
+          .where(
+            and(
+              eq(tickets.orderId, ticket.orderId),
+              eq(tickets.ownerId, ownerId),
+              isNull(tickets.activatedAt),
+              gt(tickets.readyUntil, now),
+            ),
+          );
+      }
+      const group = await tx
+        .select()
+        .from(tickets)
+        .where(and(eq(tickets.orderId, ticket.orderId), eq(tickets.ownerId, ownerId)))
+        .orderBy(tickets.id);
+      return group.map((t) => toDto(t, now));
+    });
+  }
+
+  /** Whether the rider has a week or month pass running now. */
+  private async hasRunningPass(tx: Executor, ownerId: string, now: Date): Promise<boolean> {
+    const [running] = await tx
+      .select({ id: tickets.id })
+      .from(tickets)
+      .where(
+        and(eq(tickets.ownerId, ownerId), eq(tickets.personal, true), gt(tickets.validUntil, now)),
+      )
+      .limit(1);
+    return running !== undefined;
+  }
+}
+
+export function toDto(t: Ticket, now: Date): TicketDto {
+  return {
+    id: t.id,
+    order_id: t.orderId,
+    product_code: t.productCode,
+    duration_minutes: t.durationMinutes,
+    status: ticketStatus(t, now),
+    created_at: t.createdAt,
+    ready_until: t.readyUntil,
+    activated_at: t.activatedAt,
+    valid_until: t.validUntil,
+  };
+}

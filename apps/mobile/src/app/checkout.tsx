@@ -1,0 +1,52 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { WarningCircleIcon } from 'phosphor-react-native';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button } from '@/design/components/Button';
+import { EmptyState } from '@/design/components/EmptyState';
+import { useTheme } from '@/design/theme';
+import { Checkout } from '@/features/tickets/Checkout';
+import { useProducts } from '@/features/tickets/queries';
+
+/** Screens 17 to 19: riders and options, checkout and success. */
+export default function CheckoutScreen() {
+  const { product: code, riders } = useLocalSearchParams<{ product?: string; riders?: string }>();
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const products = useProducts();
+  const product = products.data?.find((p) => p.code === code);
+
+  return (
+    <SafeAreaView className="flex-1 bg-bg" edges={['top', 'bottom']}>
+      {product ? (
+        <Checkout
+          product={product}
+          initialRiders={Number(riders) || 1}
+          onClose={() => router.back()}
+          onViewTickets={() => {
+            router.back();
+            router.navigate({ pathname: '/tickets', params: { view: 'mine' } });
+          }}
+        />
+      ) : products.isPending ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color={colors.textMuted} />
+        </View>
+      ) : (
+        <View className="flex-1 pb-6">
+          <EmptyState
+            icon={WarningCircleIcon}
+            title={t('tickets.loadErrorTitle')}
+            body={t('tickets.loadErrorBody')}
+          />
+          <View className="px-5" style={{ gap: 10 }}>
+            <Button label={t('common.retry')} onPress={() => void products.refetch()} />
+            <Button label={t('common.close')} variant="quiet" onPress={() => router.back()} />
+          </View>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+}

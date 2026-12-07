@@ -119,10 +119,11 @@ Screens: #7, #8, #9, #10, #29
 
 Screens: #16, #17, #18, #19, #24, #27
 
-- [ ] Ticket products seeded with placeholder prices
-- [ ] Orders with idempotency; `fake` payment provider with success and decline
-- [ ] Group purchase (1–8), personal passes limited to 1
-- [ ] Shop, options, checkout, success animation, history and receipts
+- [x] Ticket products seeded with placeholder prices
+- [x] Orders with idempotency; `fake` payment provider with success and decline
+- [x] Group purchase (1–8), personal passes limited to 1
+- [x] Shop, options, checkout and success (one modal with three steps), My tickets with activation, and the ticket card in route details (best ticket, riders stepper, Buy)
+- [ ] Success animation, history and receipts (#24), payment methods (#27)
 - [ ] Optional: Stripe test mode
 
 **Done when:** every ticket type can be bought, a double tap or retry never charges twice, and declined payments recover cleanly.
