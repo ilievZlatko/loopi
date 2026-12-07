@@ -47,7 +47,7 @@ export class PhotonGeocoder extends Geocoder {
       params.set('lat', near.lat.toFixed(4));
       params.set('lon', near.lon.toFixed(4));
     }
-    return (await this.get('/api', params)).map(toPlace).filter((p) => p !== null);
+    return distinctPlaces((await this.get('/api', params)).map(toPlace));
   }
 
   async reverse(point: GeoPoint, locale: Locale): Promise<GeoPlace | null> {
@@ -76,6 +76,21 @@ export class PhotonGeocoder extends Geocoder {
     const body = (await response.json()) as { features?: PhotonFeature[] };
     return body.features ?? [];
   }
+}
+
+/**
+ * Drops repeats: OpenStreetMap splits a long street into many pieces, and
+ * Photon returns each as its own result with the same name and address.
+ */
+export function distinctPlaces(places: (GeoPlace | null)[]): GeoPlace[] {
+  const seen = new Set<string>();
+  return places.filter((p): p is GeoPlace => {
+    if (!p) return false;
+    const key = `${p.name}|${p.address}`.toLocaleLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 const language = (locale: Locale) => (locale === Locale.En ? 'en' : 'default');

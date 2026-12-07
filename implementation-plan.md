@@ -93,7 +93,7 @@ Screens: #4, #5, #25, #26, #28
 Screens: #6, #13, #14, #15
 
 - [ ] GTFS importer: validate, load into a new feed version, switch over in one step
-- [ ] **Date fallback:** the current feed ends 2026-12-31; check for a newer one, otherwise map today to a matching weekday inside the feed
+- [x] **Date fallback:** outside the feed's dates the planner plans on the same weekday and local time in the feed's nearest week, moves the times back and says so (`timetable_estimated`). Still to do: check for a newer feed
 - [ ] Endpoints for lines, stops, departures
 - [ ] Scheduled vehicle positions, interpolated along shapes
 - [ ] Line picker, line schedule with a day picker (today by default), stop detail, nearby stops on the map
@@ -106,11 +106,11 @@ Screens: #6, #13, #14, #15
 Screens: #7, #8, #9, #10, #29
 
 - [x] Add OpenTripPlanner to Docker Compose with a graph build script (`pnpm routing:build`, `pnpm routing`)
-- [ ] Planner module: call OpenTripPlanner and return our own journey format
-- [ ] Place search and reverse lookup through Photon, with cache and rate limit
-- [ ] A and B fields over the full-screen map, A set to current location, recents, saved places, pick on map
-- [ ] Route options list with the Best route first (scope, section 6.3), sorting and time choice
-- [ ] Route details with timeline and animated polyline
+- [x] Planner module: `POST /v1/journeys/plan` calls OpenTripPlanner and returns our own journey format: Best first (scope 6.3), stop names in the rider's language, line colours, leg paths, later departures
+- [x] Place search and reverse lookup through Photon (`/v1/places/search`, `/v1/places/reverse`), inside the Varna area, cached a day, 4 calls a second, points rounded first. Stops come from our own database with phase 3
+- [ ] A and B fields over the full-screen map, A set to current location, recents, saved places, pick on map. Done: the fields, current location and place search (screen 7); still to do: recents, saved places and pick on map (screen 8)
+- [x] Route options list with the Best route first (scope, section 6.3), sorting and time choice: a sheet over the map that drags from half to full height, every route on the map, later departures; loading, no route, offline and outside-the-area states
+- [ ] Route details with timeline and animated polyline. Done: the timeline and the route drawn on the map; still to do: the line drawing in (motion table)
 - [ ] Attributions screen
 
 **Done when:** 10 hand-picked Varna trips give believable routes, and "no route", "outside area" and offline cases are handled.
@@ -240,6 +240,6 @@ Cut in this order, from first to drop:
 ## 8. Next
 
 1. First development builds on iOS and Android (the map needs one; Expo Go can't run it). iOS works on the simulator; the Android build fails and needs a look.
-2. Phase 4: the planner module in the API, then place search and route options in the app.
+2. Phase 4, what's left: recents, saved places and "Choose on map" (screen 8), the route's draw-in animation, the attributions screen.
 3. The location permission screen (#3) before the map.
 4. Components: cards, chips, line badge, bottom sheet, skeleton.

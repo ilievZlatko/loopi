@@ -4,6 +4,7 @@ import { AppState, Linking } from 'react-native';
 
 import { type LocationStatus, locationStatus } from './location-status';
 import type { LngLat } from './map-view';
+import { useRiderPosition } from './trip-store';
 
 /**
  * The rider's location while the map is open. Asks once, the first time the
@@ -63,5 +64,10 @@ export function useRiderLocation() {
   }, [status]);
 
   // A position from before the rider turned location off is not shown.
-  return { status, position: status === 'granted' ? position : undefined, askAgain };
+  const shown = status === 'granted' ? position : undefined;
+  // Place search and planning read it from here.
+  useEffect(() => {
+    useRiderPosition.setState({ position: shown });
+  }, [shown]);
+  return { status, position: shown, askAgain };
 }

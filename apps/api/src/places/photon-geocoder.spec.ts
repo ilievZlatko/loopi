@@ -1,4 +1,4 @@
-import { toPlace } from './photon-geocoder';
+import { distinctPlaces, toPlace } from './photon-geocoder';
 
 const feature = (properties: object, lon = 27.93, lat = 43.21) => ({
   geometry: { coordinates: [lon, lat] as [number, number] },
@@ -41,5 +41,25 @@ describe('toPlace', () => {
 
   it('skips a place with nothing to call it', () => {
     expect(toPlace(feature({ osm_type: 'N', osm_id: 10, city: 'Варна' }))).toBeNull();
+  });
+});
+
+describe('distinctPlaces', () => {
+  it('keeps one of each street piece and drops empty ones', () => {
+    const piece = (id: string, address: string) => ({
+      id,
+      name: 'Mir',
+      address,
+      lat: 43.2,
+      lon: 27.9,
+    });
+    expect(
+      distinctPlaces([
+        piece('W:1', 'Levski'),
+        piece('W:2', 'Levski'),
+        null,
+        piece('W:3', 'Sotira'),
+      ]).map((p) => p.id),
+    ).toEqual(['W:1', 'W:3']);
   });
 });
