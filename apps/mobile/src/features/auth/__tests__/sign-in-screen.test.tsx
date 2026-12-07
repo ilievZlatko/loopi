@@ -57,4 +57,19 @@ describe('Sign in', () => {
       expect(screen.getByText("That email or password isn't right.")).toBeTruthy(),
     );
   });
+
+  it('shows Google and Apple before they are set up, and says so on tap', async () => {
+    fetchMock.mockResolvedValue(
+      new Response('{"email":true,"google":false,"apple":false}', { status: 200 }),
+    );
+    await renderScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue with Apple' }));
+    expect(
+      await screen.findByText("Signing in with Apple isn't available yet. Use your email for now."),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy();
+    expect(
+      fetchMock.mock.calls.every(([req]) => !String((req as Request).url).includes('/oauth/')),
+    ).toBe(true);
+  });
 });

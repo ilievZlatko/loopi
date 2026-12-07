@@ -31,13 +31,23 @@ export function useAvailableProviders(): Provider[] {
   return data ?? [];
 }
 
-/** Signs in with Google or Apple; the message is set when it fails. */
-export function useProviderSignIn() {
+/** The Google and Apple buttons, shown even before they're set up. */
+export const shownProviders: Provider[] = ['apple', 'google'];
+
+/**
+ * Signs in with Google or Apple; the message is set when it fails, or when
+ * the provider isn't in `available` (not set up on the API or in this build).
+ */
+export function useProviderSignIn(available: Provider[]) {
   const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState<Provider>();
   const [error, setError] = useState<string | null>(null);
 
   async function signIn(provider: Provider) {
+    if (!available.includes(provider)) {
+      setError(t('auth.providerUnavailable', { provider: providerName(provider) }));
+      return;
+    }
     setBusy(provider);
     setError(null);
     try {
@@ -62,6 +72,10 @@ export function useProviderSignIn() {
   }
 
   return { busy, error, signIn };
+}
+
+function providerName(provider: Provider): string {
+  return provider === 'apple' ? 'Apple' : 'Google';
 }
 
 /** A sign-in call that saves the session; `message` is set when it fails. */

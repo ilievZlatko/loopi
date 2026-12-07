@@ -21,9 +21,10 @@ import { useTranslation } from 'react-i18next';
 import type { Provider } from './providers';
 
 /**
- * The sign-in screens' layout: the brand gradient, the logo on top, a frosted
- * card, then whatever goes under it. The bottom part sits at the foot of the
- * screen and scrolls up with the rest when the keyboard needs room.
+ * The sign-in screens' layout: the brand gradient and the logo on top; the
+ * frosted card and whatever goes under it centred in the space below. The
+ * bottom part sits at the foot of the screen and scrolls up with the rest
+ * when the keyboard needs room.
  */
 export function AuthLayout({
   card,
@@ -54,12 +55,12 @@ export function AuthLayout({
                 <Lockup />
                 {leading ? <View className="absolute left-0">{leading}</View> : null}
               </View>
-              <View className="mt-5">
+              {/* The card and what's under it sit in the middle of the space left. */}
+              <View className="flex-1 justify-center py-5">
                 <BrandCard>{card}</BrandCard>
+                {belowCard ? <View className="mt-6">{belowCard}</View> : null}
               </View>
-              {belowCard ? <View className="mt-6">{belowCard}</View> : null}
-              <View className="flex-1" />
-              {bottom ? <View className="mt-8">{bottom}</View> : null}
+              {bottom ? <View className="mt-3">{bottom}</View> : null}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

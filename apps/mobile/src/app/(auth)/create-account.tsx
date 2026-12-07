@@ -14,6 +14,7 @@ import { TextField, type TextFieldRef } from '@/design/components/TextField';
 import { AuthHeading, AuthLayout, ProviderButtons, SwitchLink } from '@/features/auth/AuthLayout';
 import {
   useAvailableProviders,
+  shownProviders,
   useProviderSignIn,
   useSessionMutation,
 } from '@/features/auth/hooks';
@@ -29,7 +30,7 @@ export default function CreateAccountScreen() {
   const emailRef = useRef<TextFieldRef>(null);
   const passwordRef = useRef<TextFieldRef>(null);
   const providers = useAvailableProviders();
-  const provider = useProviderSignIn();
+  const provider = useProviderSignIn(providers);
   const register = useSessionMutation(
     (body: { email: string; password: string; display_name?: string; locale: Language }) =>
       guardApi(() => publicApi.POST('/v1/auth/register', { body })),
@@ -112,7 +113,7 @@ export default function CreateAccountScreen() {
       belowCard={
         <ProviderButtons
           label={t('auth.orSignUpWith')}
-          providers={providers}
+          providers={shownProviders}
           busy={provider.busy}
           onPress={(p) => void provider.signIn(p)}
         />

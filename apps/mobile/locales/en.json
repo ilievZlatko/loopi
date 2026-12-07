@@ -38,6 +38,7 @@
     "passwordTooShort": "Use at least 8 characters.",
     "wrongEmailOrPassword": "That email or password isn't right.",
     "emailTaken": "This email already has an account. Sign in instead.",
+    "providerUnavailable": "Signing in with {{provider}} isn't available yet. Use your email for now.",
     "providerFailed": "Sign-in didn't finish. Try again or use your email.",
     "resetTitle": "New password",
     "resetSubtitle": "Enter your email and we'll send you a 6-digit code.",

@@ -1,6 +1,6 @@
 # Turning on Google and Apple sign-in
 
-Email and password sign-in works out of the box. Google and Apple stay off until the steps below are done: the server reports them as off, and the app hides their buttons.
+Email and password sign-in works out of the box. Google and Apple stay off until the steps below are done: the server reports them as off. The app still shows their buttons, and a tap says the provider isn't available yet.
 
 Settings go in your local `.env`, for the server and (as `EXPO_PUBLIC_*` values) for the app. None of these IDs are secret, but keep them out of commits anyway, so the repository stays free of personal account details.
 
@@ -35,6 +35,6 @@ Apple shares the user's name only on the first sign-in, and may give a private r
 
 ## Checking it
 
-`GET http://127.0.0.1:8080/v1/auth/providers` shows which providers the server has on. The app shows a provider's button only when the server has it on and the build was set up for it.
+`GET http://127.0.0.1:8080/v1/auth/providers` shows which providers the server has on. A provider's button signs in only when the server has it on and the build was set up for it; otherwise a tap says it isn't available yet.
 
 Neither works in Expo Go: they need the development build.

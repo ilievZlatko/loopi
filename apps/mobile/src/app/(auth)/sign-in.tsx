@@ -19,6 +19,7 @@ import {
 } from '@/features/auth/AuthLayout';
 import {
   useAvailableProviders,
+  shownProviders,
   useProviderSignIn,
   useSessionMutation,
 } from '@/features/auth/hooks';
@@ -32,7 +33,7 @@ export default function SignInScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const passwordRef = useRef<TextFieldRef>(null);
   const providers = useAvailableProviders();
-  const provider = useProviderSignIn();
+  const provider = useProviderSignIn(providers);
   const signIn = useSessionMutation((input: { email: string; password: string }) =>
     guardApi(() => publicApi.POST('/v1/auth/login', { body: input })),
   );
@@ -97,7 +98,7 @@ export default function SignInScreen() {
       belowCard={
         <ProviderButtons
           label={t('auth.orSignInWith')}
-          providers={providers}
+          providers={shownProviders}
           busy={provider.busy}
           onPress={(p) => void provider.signIn(p)}
         />
