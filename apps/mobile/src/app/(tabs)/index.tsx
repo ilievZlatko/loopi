@@ -15,7 +15,7 @@ import { useRiderLocation } from '@/features/plan/useRiderLocation';
 /** Screen 6, the Plan home: the map with the A and B fields over it. */
 export default function PlanScreen() {
   const { t } = useTranslation();
-  const { scheme } = useTheme();
+  const { scheme, colors } = useTheme();
   const insets = useSafeAreaInsets();
   const camera = useRef<CameraRef>(null);
   const { status, position, askAgain } = useRiderLocation();
@@ -42,6 +42,7 @@ export default function PlanScreen() {
         mapStyle={mapStyleUrl(scheme)}
         accessibilityLabel={t('plan.map')}
         attribution
+        tintColor={colors.primaryText}
         attributionPosition={{ bottom: aboveTabBar - 8, left: 12 }}
         logo={false}
         compass={false}
