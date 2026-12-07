@@ -184,6 +184,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/journeys/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find journeys from A to B by bus, trolleybus and on foot. Guests can plan
+         *     too, so no sign-in is needed.
+         */
+        post: operations["planJourneys"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/places/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find addresses and places in Varna as the rider types. */
+        get: operations["searchPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/places/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Name the place at a point, such as the pin in "Choose on map". */
+        get: operations["reversePlace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -273,6 +327,117 @@ export interface components {
         };
         RefreshTokenDto: {
             refresh_token: string;
+        };
+        PointDto: {
+            /** @example 43.2045 */
+            lat: number;
+            /** @example 27.91 */
+            lon: number;
+        };
+        PlanJourneysDto: {
+            from: components["schemas"]["PointDto"];
+            to: components["schemas"]["PointDto"];
+            /**
+             * @description When to leave, or to arrive by. Now when left out.
+             * @example 2026-12-08T07:00:00Z
+             */
+            time?: string;
+            /**
+             * @description Whether `time` is when to leave or when to arrive by. Defaults to `depart`.
+             * @enum {string}
+             */
+            time_mode?: "depart" | "arrive";
+            /**
+             * @description The language for stop names and headsigns. Defaults to `bg`.
+             * @enum {string}
+             */
+            locale?: "en" | "bg";
+            /** @description `next_page` from an earlier answer, for later departures. */
+            page?: string;
+        };
+        LegPlaceDto: {
+            /** @description The stop's name. Null for the rider's own start and end points. */
+            name: string | null;
+            lat: number;
+            lon: number;
+        };
+        LineDto: {
+            /**
+             * @description The line number.
+             * @example 31
+             */
+            name: string;
+            /**
+             * @description The line's colour.
+             * @example #5C8B00
+             */
+            color: string;
+            /**
+             * @description A text colour that reads on `color`.
+             * @example #FFFFFF
+             */
+            text_color: string;
+        };
+        LegDto: {
+            /** @enum {string} */
+            mode: "walk" | "bus" | "trolleybus";
+            /** Format: date-time */
+            departure_time: string;
+            /** Format: date-time */
+            arrival_time: string;
+            duration_seconds: number;
+            distance_meters: number;
+            from: components["schemas"]["LegPlaceDto"];
+            to: components["schemas"]["LegPlaceDto"];
+            /** @description The bus or trolleybus line. Only on rides. */
+            line?: components["schemas"]["LineDto"];
+            /** @description Where the bus is going. Only on rides. */
+            headsign?: string;
+            /** @description The stops passed between `from` and `to`. Empty on walks. */
+            stops: components["schemas"]["LegPlaceDto"][];
+            /** @description The leg's path as an encoded polyline (precision 5). */
+            geometry: string;
+        };
+        JourneyDto: {
+            /** Format: date-time */
+            departure_time: string;
+            /** Format: date-time */
+            arrival_time: string;
+            duration_seconds: number;
+            /** @description Changes between rides. */
+            transfers: number;
+            walk_distance_meters: number;
+            walk_seconds: number;
+            /** @description The most convenient journey: the first in the list. */
+            best: boolean;
+            legs: components["schemas"]["LegDto"][];
+        };
+        JourneysDto: {
+            /** @description The best first, then by arrival. Empty when there's no way to get there. */
+            journeys: components["schemas"]["JourneyDto"][];
+            /** @description Pass as `page` for later departures. */
+            next_page?: string;
+            /**
+             * @description True when the timetable doesn't cover the day asked for and the times
+             *     come from the same weekday in the timetable's nearest week.
+             */
+            timetable_estimated: boolean;
+        };
+        PlaceDto: {
+            /**
+             * @description Stable for the same place.
+             * @example W:38862723
+             */
+            id: string;
+            /** @description The place's name, or its street and number. */
+            name: string;
+            /** @description The rest of the address. Empty when there's nothing to add. */
+            address: string;
+            lat: number;
+            lon: number;
+        };
+        PlacesDto: {
+            places: components["schemas"]["PlaceDto"][];
         };
     };
     responses: never;
@@ -662,6 +827,188 @@ export interface operations {
             };
             /** @description `invalid_request`: a field is missing or malformed. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    planJourneys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanJourneysDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneysDto"];
+                };
+            };
+            /** @description `invalid_request`: a field is missing or malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `outside_service_area`: A or B is outside the area the timetable covers. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `rate_limited`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `planner_unavailable`: the trip planner is down. Try again later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    searchPlaces: {
+        parameters: {
+            query: {
+                /** @description What the rider typed: 2 to 100 characters. */
+                q: string;
+                /** @description Rank places near this point first. Give with `lon`. */
+                lat?: number;
+                lon?: number;
+                /** @description Defaults to `bg`. */
+                locale?: "en" | "bg";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacesDto"];
+                };
+            };
+            /** @description `invalid_request`: `q` is not 2 to 100 characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `rate_limited`: try again in a moment. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `geocoder_unavailable`: place search is down. Try again later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    reversePlace: {
+        parameters: {
+            query: {
+                lat: number;
+                lon: number;
+                /** @description Defaults to `bg`. */
+                locale?: "en" | "bg";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceDto"];
+                };
+            };
+            /** @description `invalid_request`: a bad point. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `place_not_found`: nothing named close by. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `outside_service_area`: the point is outside the area Loopi serves. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `rate_limited`: try again in a moment. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `geocoder_unavailable`: place search is down. Try again later. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -7,7 +7,9 @@ import { Clock, SystemClock } from './common/clock';
 import { CONFIG, type Config } from './common/config';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
+import { JourneysModule } from './journeys/journeys.module';
 import { MailModule } from './mail/mail.module';
+import { PlacesModule } from './places/places.module';
 import { UsersModule } from './users/users.module';
 
 @Global()
@@ -40,6 +42,8 @@ export class AppModule {
         AuthnModule,
         UsersModule,
         AuthModule,
+        JourneysModule,
+        PlacesModule,
       ],
       controllers: [HealthController],
     };
