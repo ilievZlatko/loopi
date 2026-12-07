@@ -1,4 +1,4 @@
-import { Ticket } from 'phosphor-react-native';
+import { TicketIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ export default function TicketsScreen() {
   const { t } = useTranslation();
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
-      <EmptyState icon={Ticket} title={t('tickets.emptyTitle')} body={t('tickets.emptyBody')} />
+      <EmptyState icon={TicketIcon} title={t('tickets.emptyTitle')} body={t('tickets.emptyBody')} />
     </SafeAreaView>
   );
 }

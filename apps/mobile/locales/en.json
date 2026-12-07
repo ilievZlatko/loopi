@@ -62,8 +62,13 @@
   },
   "plan": {
     "whereTo": "Where to?",
-    "comingTitle": "Journey planning is on its way",
-    "comingBody": "Soon you'll pick a place and see the best way there by bus."
+    "from": "From",
+    "to": "To",
+    "currentLocation": "Current location",
+    "chooseStart": "Choose a start",
+    "swap": "Swap start and destination",
+    "locateMe": "Show my location",
+    "map": "Map"
   },
   "tickets": {
     "emptyTitle": "No tickets yet",

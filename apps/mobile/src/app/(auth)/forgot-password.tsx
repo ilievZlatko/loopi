@@ -1,5 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, EnvelopeSimple, LockSimple, Password } from 'phosphor-react-native';
+import {
+  ArrowLeftIcon,
+  EnvelopeSimpleIcon,
+  LockSimpleIcon,
+  PasswordIcon,
+} from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -60,7 +65,7 @@ export default function ForgotPasswordScreen() {
 
   const back = (
     <RoundIconButton
-      icon={ArrowLeft}
+      icon={ArrowLeftIcon}
       label={t('auth.backToSignIn')}
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/sign-in'))}
     />
@@ -74,7 +79,7 @@ export default function ForgotPasswordScreen() {
           <>
             <AuthHeading title={t('auth.resetTitle')} subtitle={t('auth.resetSubtitle')} />
             <TextField
-              icon={EnvelopeSimple}
+              icon={EnvelopeSimpleIcon}
               placeholder={t('auth.emailHint')}
               value={email}
               onChangeText={setEmail}
@@ -103,7 +108,7 @@ export default function ForgotPasswordScreen() {
             />
             <View style={{ gap: 12 }}>
               <TextField
-                icon={Password}
+                icon={PasswordIcon}
                 placeholder={t('auth.codeHint')}
                 value={code}
                 onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, 6))}
@@ -114,7 +119,7 @@ export default function ForgotPasswordScreen() {
                 editable={!reset.isPending}
               />
               <TextField
-                icon={LockSimple}
+                icon={LockSimpleIcon}
                 placeholder={t('auth.newPasswordHint')}
                 value={password}
                 onChangeText={setPassword}

@@ -23,27 +23,27 @@ cp .env.example .env
 ```
 
 ```bash
-make install
+pnpm install
 ```
 
 ```bash
-make up
+pnpm services
 ```
 
 The first time, and after adding a package with native code, build the app on a simulator or emulator:
 
 ```bash
-make ios
+pnpm ios
 ```
 
 ```bash
-make android
+pnpm android
 ```
 
 Then day to day, the API and the Expo dev server together:
 
 ```bash
-make dev
+pnpm dev
 ```
 
 The API answers at <http://127.0.0.1:8080/v1/health>. Mailpit catches email (password codes) at <http://127.0.0.1:8025>.
@@ -61,11 +61,11 @@ Scan the QR code with the phone's camera (iPhone) or with Expo Go (Android). Pho
 ## Check
 
 ```bash
-make test
+pnpm test
 ```
 
 ```bash
-make lint
+pnpm check
 ```
 
 ## Layout

@@ -13,7 +13,7 @@ import { createPool, runMigrations } from '../src/database/database';
 import { Mailer, MemoryMailer } from '../src/mail/mailer';
 
 /**
- * Database tests run against the Docker PostgreSQL from `make up` (or the CI
+ * Database tests run against the Docker PostgreSQL from `pnpm services` (or the CI
  * service). Each test file gets its own throwaway database. Without
  * LOOPI_TEST_DATABASE_URL they are skipped.
  */

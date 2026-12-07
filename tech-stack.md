@@ -140,7 +140,7 @@ apps/api/
 | Map tiles | [OpenFreeMap](https://openfreemap.org/) | Free, no key, attribution required |
 | Place search | Public [Photon](https://github.com/komoot/photon) API through our backend | Fair use only, no uptime promise. Bulgarian is not a listed language: request local names for BG and `en` for English, then verify. Cache and rate limit. Stops are searched in our own database. |
 | Email (dev) | Mailpit | Catches email locally: password reset codes now, receipts later |
-| Local run | Docker Compose | `postgres`, `mailpit` |
+| Local run | Docker Compose | `postgres`, `mailpit`; `otp` in the `routing` profile, on port 8180 |
 | CI | GitHub Actions | Lint, typecheck, test, generated client check |
 
 ### 4.1 Repository layout (monorepo)
@@ -151,11 +151,11 @@ loopi/
   apps/api/             # NestJS API
   packages/api-client/  # types generated from apps/api/openapi.json
   deploy/               # docker-compose.yml
-  scripts/              # dev.sh; later: fetch GTFS and OSM, build graph
+  scripts/              # dev.sh, with-env.sh (loads .env), db-reset.sh, fetch-data.sh (GTFS and OSM)
   data/                 # git-ignored
   package.json  pnpm-workspace.yaml  tsconfig.base.json
   project-scope.md  implementation-plan.md  tech-stack.md
-  CLAUDE.md  Makefile  README.md
+  CLAUDE.md  README.md
 ```
 
 ---
@@ -263,7 +263,7 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 | Level | Tool | Focus |
 |---|---|---|
 | API unit | Jest | Fare recommendation, ticket lifecycle, signatures, auth rules with a fake clock |
-| API integration | Jest + supertest against PostgreSQL from `make up` (or a CI service); each test file migrates a throwaway database | HTTP flows through the real app; skipped when the database isn't running |
+| API integration | Jest + supertest against PostgreSQL from `pnpm services` (or a CI service); each test file migrates a throwaway database | HTTP flows through the real app; skipped when the database isn't running |
 | App unit | `jest-expo` | Session logic, API client refresh, trip state machine, QR frames |
 | App components | `@testing-library/react-native` | Screens in both themes and languages |
 | End to end | Maestro (later) | Plan → buy → activate → show QR |

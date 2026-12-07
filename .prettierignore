@@ -10,3 +10,8 @@ apps/api/openapi.json
 *.md
 deploy/
 .mcp.json
+
+# Written by Expo and git-ignored (apps/mobile/.gitignore)
+apps/mobile/expo-env.d.ts
+apps/mobile/ios/
+apps/mobile/android/

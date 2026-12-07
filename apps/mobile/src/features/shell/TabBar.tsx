@@ -18,6 +18,12 @@ const tabs: Record<string, { icon: Icon; label: string }> = {
   settings: { icon: GearSix, label: 'tabs.settings' },
 };
 
+/**
+ * The pill's height without the safe-area padding under it: 22 icon, label,
+ * padding and border. Floating buttons such as Locate sit above it.
+ */
+export const TAB_BAR_HEIGHT = 70;
+
 /** The floating frosted pill tab bar. The selected tab is a lime pill with a filled icon. */
 export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();

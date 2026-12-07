@@ -6,11 +6,27 @@
     "node": ">=24.13"
   },
   "scripts": {
+    "dev": "scripts/dev.sh",
+    "services": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml up -d --wait",
+    "services:stop": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml down",
+    "db:reset": "scripts/db-reset.sh",
+    "data": "scripts/fetch-data.sh",
+    "routing:build": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml --profile routing run --rm otp --build --save",
+    "routing": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml --profile routing up -d --wait otp",
+    "routing:stop": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml --profile routing stop otp",
+    "api": "scripts/with-env.sh pnpm --filter @loopi/api dev",
+    "app": "scripts/with-env.sh pnpm --filter @loopi/mobile exec expo start --dev-client",
+    "ios": "scripts/with-env.sh pnpm --filter @loopi/mobile exec expo run:ios",
+    "android": "scripts/with-env.sh pnpm --filter @loopi/mobile exec expo run:android",
     "generate": "pnpm --filter @loopi/api openapi && pnpm --filter @loopi/api-client generate",
-    "test": "pnpm -r --workspace-concurrency=1 test",
+    "migration": "pnpm --filter @loopi/api exec drizzle-kit generate",
+    "test": "pnpm test:api && pnpm test:app",
+    "test:api": "LOOPI_TEST_DATABASE_URL=${LOOPI_TEST_DATABASE_URL:-postgres://loopi:loopi_local_dev@127.0.0.1:5432/loopi?sslmode=disable} pnpm --filter @loopi/api test",
+    "test:app": "pnpm --filter @loopi/mobile test",
     "lint": "eslint . && pnpm -r typecheck",
     "fmt": "prettier --write .",
-    "fmt:check": "prettier --check ."
+    "fmt:check": "prettier --check .",
+    "check": "pnpm lint && pnpm fmt:check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

@@ -42,13 +42,13 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 - [x] Docker Compose with PostgreSQL (PostGIS) and Mailpit
 - [x] **Stack switch (7 Dec 2026):** Flutter and Go replaced by Expo (React Native), NativeWind, NestJS and Drizzle in a pnpm workspace; the old code was removed
 - [x] pnpm workspace: `apps/mobile`, `apps/api`, `packages/api-client`; shared TypeScript, ESLint and Prettier settings
-- [x] `Makefile` and `scripts/dev.sh` for the new stack
+- [x] pnpm scripts and `scripts/dev.sh` for the new stack
 - [x] CI: lint, typecheck, test and the generated client check (`.github/workflows/ci.yml`; required before merging to `main`)
 - [ ] First development build of the app on the iOS simulator and the Android emulator (`expo run:ios`, `expo run:android`)
-- [ ] Fetch the GTFS feed and OSM extract with a script, into git-ignored `data/`
-- [ ] **Spike:** load both into OpenTripPlanner and get one real Varna route
+- [x] Fetch the GTFS feed and OSM extract with a script, into git-ignored `data/` (`pnpm data`; the map is cut to the box around the feed's stops with osmium)
+- [x] **Spike (7 Dec 2026):** both load into OpenTripPlanner 2.10.0 (32 lines, graph built in about 5 s); railway station → Golden Sands gives bus 9 in 48 min, Cathedral → VAMO gives bus 18 or 22 in about 18 min. Notes for phase 4: stop names come as "Bulgarian / Latin" with direction hints ("ЗА КК") to clean up, and the feed ends on 2026-12-31
 
-**Done when:** `make up` starts the services, the app's development build runs on iOS and Android, CI is green, and the spike returns a sensible route.
+**Done when:** `pnpm services` starts the services, the app's development build runs on iOS and Android, CI is green, and the spike returns a sensible route.
 
 > The spike comes first on purpose. It tests the biggest technical risk before anything depends on it.
 
@@ -61,10 +61,10 @@ Screens: #1, #2, #3, #6 (layout only), tab shell
 - [x] Bus logo, splash with the brand gradient and street pattern, splash animation
 - [ ] App icon (green gradient)
 - [x] Expo Router tab shell: **Plan · Tickets · Schedule · Settings** (scope, section 4)
-- [ ] The map-first Plan home and the profile avatar (or "Sign in" for guests) in the top right corner
+- [x] The map-first Plan home and the profile avatar (or "Sign in" for guests) in the top right corner: the A and B card, Locate me, and Varna without location permission. Saved place chips come with saved places (phase 2), place search with phase 4
 - [x] English and Bulgarian localisation wired in
 - [ ] Reduce motion support and haptics helper
-- [ ] Map on the Plan home with MapLibre React Native, OpenFreeMap tiles and attribution; the rider's location only after they allow it
+- [x] Map on the Plan home with MapLibre React Native, OpenFreeMap tiles (Positron, Dark) and attribution; the rider's location only after they allow it (`expo-location`, asked when the map first opens)
 - [ ] Debug-only component gallery
 
 **Done when:** you can click through onboarding to a themed map home in both languages and themes.
@@ -105,7 +105,7 @@ Screens: #6, #13, #14, #15
 
 Screens: #7, #8, #9, #10, #29
 
-- [ ] Add OpenTripPlanner to Docker Compose with a graph build script
+- [x] Add OpenTripPlanner to Docker Compose with a graph build script (`pnpm routing:build`, `pnpm routing`)
 - [ ] Planner module: call OpenTripPlanner and return our own journey format
 - [ ] Place search and reverse lookup through Photon, with cache and rate limit
 - [ ] A and B fields over the full-screen map, A set to current location, recents, saved places, pick on map
@@ -222,8 +222,8 @@ The full list is in `CLAUDE.md`. Still to come:
 
 | Command | Does |
 |---|---|
-| `make data` | Fetch GTFS and OSM, import, build the routing graph |
-| `make seed` | A test rider and sample data |
+| `pnpm import` | Import the GTFS feed into our database (phase 3) |
+| `pnpm seed` | A test rider and sample data |
 
 ## 7. If time runs short
 
@@ -239,7 +239,7 @@ Cut in this order, from first to drop:
 
 ## 8. Next
 
-1. Run the OpenTripPlanner spike.
-2. First development builds on iOS and Android.
-3. The map on the Plan home.
+1. First development builds on iOS and Android (the map needs one; Expo Go can't run it). iOS works on the simulator; the Android build fails and needs a look.
+2. Phase 4: the planner module in the API, then place search and route options in the app.
+3. The location permission screen (#3) before the map.
 4. Components: cards, chips, line badge, bottom sheet, skeleton.

@@ -27,8 +27,20 @@ services:
       - "127.0.0.1:1025:1025" # SMTP
       - "127.0.0.1:8025:8025" # web inbox
 
-  # OpenTripPlanner joins in the routing spike, once the timetable and street
-  # data can be fetched.
+  # Journey planning. Not started by `pnpm services`: fetch the data with
+  # `pnpm data`, build the graph with `pnpm routing:build`, then run it with
+  # `pnpm routing`. GraphQL at http://127.0.0.1:8180/otp/gtfs/v1
+  otp:
+    image: opentripplanner/opentripplanner:2.10.0
+    profiles: ["routing"]
+    environment:
+      JAVA_OPTS: -Xmx2G
+    command: ["--load", "--serve"]
+    volumes:
+      # varna.gtfs.zip, varna.osm.pbf, build-config.json and the built graph.obj
+      - ../data/otp:/var/opentripplanner
+    ports:
+      - "127.0.0.1:${LOOPI_OTP_PORT:-8180}:8080"
 
 volumes:
   postgres-data:

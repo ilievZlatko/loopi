@@ -28,17 +28,19 @@ data/                 timetable and street data (git-ignored)
 
 | Command | Does |
 |---|---|
-| `make install` | `pnpm install` |
-| `make up` / `make down` | PostgreSQL and Mailpit (inbox at http://127.0.0.1:8025) |
-| `make dev` | API (restarts on change) plus the Expo dev server; in it `i` opens iOS, `a` Android, `r` reloads |
-| `make ios` / `make android` | Build the development app and open it on the simulator or emulator. Needed once, and after adding a native package |
-| `make api` / `make app` | Just the API on `127.0.0.1:8080` (needs `make up`), or just the Expo dev server. These and `make dev` read `.env` |
-| `make generate` | After changing a controller or DTO: rewrite `apps/api/openapi.json` and the app's types. CI fails if they drift |
-| `make migration name=…` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
-| `make test` | API and app tests. Database tests use the Docker PostgreSQL and are skipped when it isn't running |
-| `make lint` | ESLint, typecheck for every package, Prettier check |
-| `make fmt` | Prettier |
-| `make db-reset` | Delete the local database and start empty (asks first) |
+| `pnpm install` | Install dependencies |
+| `pnpm services` / `pnpm services:stop` | PostgreSQL and Mailpit (inbox at http://127.0.0.1:8025) |
+| `pnpm dev` | Services, the API (restarts on change) and the Expo dev server; in it `i` opens iOS, `a` Android, `r` reloads |
+| `pnpm ios` / `pnpm android` | Build the development app and open it on the simulator or emulator (`pnpm ios --device` for a connected iPhone). Needed once, and after adding a native package |
+| `pnpm api` / `pnpm app` | Just the API (needs `pnpm services`), or just the Expo dev server. These and `pnpm dev` read `.env` through `scripts/with-env.sh` |
+| `pnpm generate` | After changing a controller or DTO: rewrite `apps/api/openapi.json` and the app's types. CI fails if they drift |
+| `pnpm migration --name …` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
+| `pnpm test` | API and app tests (`pnpm test:api`, `pnpm test:app`). Database tests use the Docker PostgreSQL and are skipped when it isn't running |
+| `pnpm check` | ESLint, typecheck for every package, Prettier check (`pnpm lint` is the first two) |
+| `pnpm fmt` | Prettier |
+| `pnpm db:reset` | Delete the local database and start empty (asks first) |
+| `pnpm data` | Fetch the Varna GTFS feed and the OpenStreetMap extract into `data/otp/`, cut to Varna (needs `brew install osmium-tool`) |
+| `pnpm routing:build` / `pnpm routing` | Build the OpenTripPlanner graph, then run OpenTripPlanner (GraphQL at http://127.0.0.1:8180/otp/gtfs/v1). `pnpm routing:stop` stops it |
 
 Node is pinned by `.nvmrc`, pnpm by `packageManager` in `package.json`. TypeScript is 6.0 (the Nest CLI and its Swagger plugin need it).
 
@@ -48,7 +50,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 ## API notes
 
-- Never edit generated files: `apps/api/openapi.json`, `packages/api-client/src/schema.d.ts`, `apps/api/drizzle/`. Change the code or the schema and run `make generate` or `make migration`.
+- Never edit generated files: `apps/api/openapi.json`, `packages/api-client/src/schema.d.ts`, `apps/api/drizzle/`. Change the code or the schema and run `pnpm generate` or `pnpm migration`.
 - The OpenAPI document comes from the controllers and DTOs through the `@nestjs/swagger` CLI plugin: DTOs live in `*.dto.ts` files, doc comments become descriptions, the method name is the `operationId`. Document error answers with `@Api…Response({ type: ErrorDto })`.
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
 - Each module owns its tables (`src/database/schema.ts` marks which) and is the only one that queries them. Others use its exported service.
@@ -65,7 +67,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Strings live in `locales/en.json` and `locales/bg.json`; a test checks both have the same keys.
 - Call the API through `api` (signed-in, refreshes once on 401) or `publicApi` from `src/core/api/api.ts`, wrapped in `guardApi`, which throws `ApiException` with the API's error code (`offline` without a connection).
 - Build settings come from `EXPO_PUBLIC_*` variables in `.env`; see `src/core/config.ts`. Google and Apple sign-in are added to the native build only when set up (`app.config.ts`).
-- Add packages with `npx expo install` (in `apps/mobile`) so versions match the SDK. A package with native code needs `make ios` / `make android` again.
+- Add packages with `npx expo install` (in `apps/mobile`) so versions match the SDK. A package with native code needs `pnpm ios` / `pnpm android` again.
 
 ## Architecture rules
 
@@ -74,7 +76,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - HTTP handlers stay thin; logic lives in the module.
 - External services (OpenTripPlanner, Photon, payments, mail) sit behind interfaces.
 - Time comes from an injectable clock so ticket expiry is testable.
-- Write the DTOs and the controller signature first; `make generate` then gives the app its types.
+- Write the DTOs and the controller signature first; `pnpm generate` then gives the app its types.
 - The app talks only to our API, plus the map tile server.
 - Money is integer euro cents. Times are stored in UTC and shown in `Europe/Sofia`.
 - The app is feature-first: `src/features/<name>/` holds its components, hooks and plain logic; screens stay thin.
@@ -93,7 +95,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 - English and Bulgarian strings (`locales/*.json`), light and dark themes.
 - Loading, empty, error and offline states.
-- Tests for the logic. Run `make test` and `make lint` before calling it done.
+- Tests for the logic. Run `pnpm test` and `pnpm check` before calling it done.
 
 ## Safety
 

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { EnvelopeSimple, LockSimple } from 'phosphor-react-native';
+import { EnvelopeSimpleIcon, LockSimpleIcon } from 'phosphor-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -53,7 +53,7 @@ export default function SignInScreen() {
           <AuthHeading title={t('auth.signInTitle')} subtitle={t('auth.signInSubtitle')} />
           <View style={{ gap: 12 }}>
             <TextField
-              icon={EnvelopeSimple}
+              icon={EnvelopeSimpleIcon}
               placeholder={t('auth.emailHint')}
               value={email}
               onChangeText={setEmail}
@@ -67,7 +67,7 @@ export default function SignInScreen() {
             />
             <TextField
               ref={passwordRef}
-              icon={LockSimple}
+              icon={LockSimpleIcon}
               placeholder={t('auth.passwordHint')}
               value={password}
               onChangeText={setPassword}

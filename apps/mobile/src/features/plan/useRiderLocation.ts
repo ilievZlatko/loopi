@@ -1,0 +1,67 @@
+import * as Location from 'expo-location';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Linking } from 'react-native';
+
+import { type LocationStatus, locationStatus } from './location-status';
+import type { LngLat } from './map-view';
+
+/**
+ * The rider's location while the map is open. Asks once, the first time the
+ * map opens; after a "no", the Locate button asks again or opens Settings.
+ * The position stays on the phone and is never logged.
+ */
+export function useRiderLocation() {
+  const [status, setStatus] = useState<LocationStatus>('unknown');
+  const [position, setPosition] = useState<LngLat>();
+
+  useEffect(() => {
+    let cancelled = false;
+    async function check(askIfUnknown: boolean) {
+      let response = await Location.getForegroundPermissionsAsync();
+      if (askIfUnknown && locationStatus(response) === 'unknown') {
+        response = await Location.requestForegroundPermissionsAsync();
+      }
+      if (!cancelled) setStatus(locationStatus(response));
+    }
+    void check(true).catch(() => undefined);
+    // The rider may have changed it in Settings.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void check(false).catch(() => undefined);
+    });
+    return () => {
+      cancelled = true;
+      sub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (status !== 'granted') return;
+    let subscription: Location.LocationSubscription | undefined;
+    let cancelled = false;
+    void Location.watchPositionAsync(
+      { accuracy: Location.Accuracy.Balanced, distanceInterval: 10 },
+      ({ coords }) => setPosition([coords.longitude, coords.latitude]),
+    )
+      .then((sub) => {
+        if (cancelled) sub.remove();
+        else subscription = sub;
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      subscription?.remove();
+    };
+  }, [status]);
+
+  /** Asks again, or opens Settings when only Settings can change it. */
+  const askAgain = useCallback(async () => {
+    if (status === 'blocked') {
+      await Linking.openSettings();
+      return;
+    }
+    setStatus(locationStatus(await Location.requestForegroundPermissionsAsync()));
+  }, [status]);
+
+  // A position from before the rider turned location off is not shown.
+  return { status, position: status === 'granted' ? position : undefined, askAgain };
+}

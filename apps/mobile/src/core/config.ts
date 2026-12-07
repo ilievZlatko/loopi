@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 
 /**
  * Build settings from `EXPO_PUBLIC_*` variables (`.env` at the repository
- * root, passed on by `make dev`). None of them are secret.
+ * root, passed on by `pnpm dev`). None of them are secret.
  */
 export const config = {
   /** Our API. The Android emulator reaches this Mac at 10.0.2.2. */

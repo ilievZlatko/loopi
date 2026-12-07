@@ -16,7 +16,7 @@ Settings go in your local `.env`, for the server and (as `EXPO_PUBLIC_*` values)
    ```
    LOOPI_GOOGLE_CLIENT_IDS=<web client ID>,<iOS client ID>
    ```
-4. App, in `.env`. With the iOS client ID set, the app's build adds Google's URL scheme itself (`apps/mobile/app.config.ts`); rebuild with `make ios` and `make android`.
+4. App, in `.env`. With the iOS client ID set, the app's build adds Google's URL scheme itself (`apps/mobile/app.config.ts`); rebuild with `pnpm ios` and `pnpm android`.
    ```
    EXPO_PUBLIC_LOOPI_GOOGLE_IOS_CLIENT_ID=<iOS client ID>
    EXPO_PUBLIC_LOOPI_GOOGLE_WEB_CLIENT_ID=<web client ID>
@@ -24,7 +24,7 @@ Settings go in your local `.env`, for the server and (as `EXPO_PUBLIC_*` values)
 
 ## Apple (paid Apple Developer membership)
 
-1. In `.env`, set `LOOPI_APPLE_SIGN_IN=1`, which adds the **Sign in with Apple** capability to the iOS build, then `make ios`. Xcode needs a team with a paid membership to sign it.
+1. In `.env`, set `LOOPI_APPLE_SIGN_IN=1`, which adds the **Sign in with Apple** capability to the iOS build, then `pnpm ios`. Xcode needs a team with a paid membership to sign it.
 2. Server, in `.env`:
    ```
    LOOPI_APPLE_CLIENT_IDS=dev.loopi.loopi

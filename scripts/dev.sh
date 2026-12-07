@@ -3,8 +3,8 @@
 # the Expo dev server. In the Expo terminal: i opens the iOS simulator, a the
 # Android emulator, r reloads the app, q or Ctrl-C stops everything.
 #
-# The first time, build the app on each platform with `make ios` and
-# `make android`; after that the dev server is enough.
+# The first time, build the app on each platform with `pnpm ios` and
+# `pnpm android`; after that the dev server is enough.
 #
 # Settings (environment variables, or .env):
 #   LOOPI_HTTP_ADDR             API address (default 127.0.0.1:8080)
@@ -23,7 +23,7 @@ export LOOPI_HTTP_ADDR=${LOOPI_HTTP_ADDR:-127.0.0.1:8080}
 
 if [ -t 1 ]; then C_API=$'\033[36m' RESET=$'\033[0m'; else C_API='' RESET=''; fi
 
-make -C "$ROOT" --no-print-directory up
+pnpm --dir "$ROOT" services
 
 API_PID=
 cleanup() {
