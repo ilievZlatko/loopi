@@ -99,7 +99,7 @@ describe('sortWallet', () => {
     ...over,
   });
 
-  it('stacks ready tickets by purchase and orders each section', () => {
+  it('stacks tickets by purchase and orders each section', () => {
     const wallet = sortWallet([
       ticket({ id: 'a', order_id: 'o1' }),
       ticket({ id: 'b', order_id: 'o1' }),
@@ -123,7 +123,7 @@ describe('sortWallet', () => {
         valid_until: '2026-12-06T10:30:00Z',
       }),
     ]);
-    expect(wallet.active.map((t) => t.id)).toEqual(['e', 'd']);
+    expect(wallet.active.map((s) => s.tickets.map((t) => t.id))).toEqual([['e', 'd']]);
     expect(wallet.ready.map((s) => [s.orderId, s.tickets.length])).toEqual([
       ['o2', 1],
       ['o1', 2],

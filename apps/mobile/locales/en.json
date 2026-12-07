@@ -250,8 +250,8 @@
     "activateGroup_other": "Activate all {{count}}",
     "activateTitle_one": "Activate this ticket?",
     "activateTitle_other": "Activate {{count}} tickets?",
-    "activateBody_one": "Your {{name}} ticket starts now and can't be stopped.",
-    "activateBody_other": "All {{count}} {{name}} tickets start now and can't be stopped."
+    "activateBody_one": "The time starts now and can't be stopped.",
+    "activateBody_other": "The time starts now on all {{count}} tickets and can't be stopped."
   },
   "schedule": {
     "emptyTitle": "Lines are on their way",

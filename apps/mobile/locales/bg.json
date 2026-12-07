@@ -250,8 +250,8 @@
     "activateGroup_other": "Активирай всички {{count}}",
     "activateTitle_one": "Да активирам ли билета?",
     "activateTitle_other": "Да активирам ли {{count}} билета?",
-    "activateBody_one": "Билетът „{{name}}“ започва сега и не може да бъде спрян.",
-    "activateBody_other": "Всички {{count}} билета „{{name}}“ започват сега и не могат да бъдат спрени."
+    "activateBody_one": "Времето тръгва сега и не може да бъде спряно.",
+    "activateBody_other": "Времето на всички {{count}} билета тръгва сега и не може да бъде спряно."
   },
   "schedule": {
     "emptyTitle": "Линиите идват скоро",

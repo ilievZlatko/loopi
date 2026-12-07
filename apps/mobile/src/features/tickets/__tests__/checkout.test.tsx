@@ -107,7 +107,7 @@ describe('Checkout', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Pay €0.80' }));
     expect(await screen.findByText(/No connection/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Pay €0.80' }));
-    expect(await screen.findByText(/declined/)).toBeTruthy();
+    expect(await screen.findByText(/was declined/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Pay €0.80' }));
     expect(await screen.findByText("You're all set")).toBeTruthy();
 

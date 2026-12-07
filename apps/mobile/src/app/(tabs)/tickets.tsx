@@ -68,7 +68,7 @@ function Switch({ value, onChange }: { value: TicketsView; onChange: (v: Tickets
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(o.key)}
-            className={`h-10 flex-1 items-center justify-center rounded-full ${selected ? 'bg-surface' : ''}`}
+            className={`h-10 flex-1 items-center justify-center rounded-full ${selected ? 'bg-primary' : ''}`}
           >
             <Text
               weight={selected ? 'extrabold' : 'bold'}

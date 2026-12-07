@@ -78,8 +78,8 @@ export function MyTickets({ onBuy }: { onBuy: () => void }) {
   return (
     <View style={{ gap: 10 }}>
       {active.length > 0 ? <Section title={t('tickets.activeSection')} /> : null}
-      {active.map((ticket) => (
-        <ActiveCard key={ticket.id} ticket={ticket} />
+      {active.map((stack) => (
+        <ActiveCard key={stack.orderId} stack={stack} />
       ))}
       {ready.length > 0 ? <Section title={t('tickets.readySection')} /> : null}
       {ready.map((stack) => (
@@ -105,24 +105,26 @@ function Section({ title }: { title: string }) {
   );
 }
 
-function ActiveCard({ ticket }: { ticket: Ticket }) {
+function ActiveCard({ stack }: { stack: TicketStack }) {
   const { t } = useTranslation();
   const { shadow } = useTheme();
   const now = useNow();
-  const { name } = useProductText()(ticket.product_code);
-  const left = timeLeftParts(minutesLeft(ticket.valid_until!, now));
+  const { name } = useProductText()(stack.productCode);
+  const count = stack.tickets.length;
+  const left = timeLeftParts(minutesLeft(stack.tickets[0]!.valid_until!, now));
   return (
     <View
       className="flex-row items-center rounded-card border-2 border-primary bg-surface p-4"
       style={[shadow, { gap: 12 }]}
     >
-      <ProductIcon code={ticket.product_code} />
+      <ProductIcon code={stack.productCode} />
       <View className="flex-1">
         <Text weight="extrabold" className="text-base">
           {name}
         </Text>
         <Text weight="semibold" className="text-[13px] text-text-muted">
           {t(`tickets.left.${left.unit}`, { count: left.count })}
+          {count > 1 ? ` · ${t('tickets.ridersCount', { count })}` : ''}
         </Text>
       </View>
       <View className="rounded-full bg-primary px-3 py-1">

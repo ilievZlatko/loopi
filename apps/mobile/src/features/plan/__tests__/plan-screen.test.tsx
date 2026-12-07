@@ -20,6 +20,7 @@ jest.mock('@maplibre/maplibre-react-native', () => {
 jest.mock('../RouteSheet', () => {
   const { View } = jest.requireActual<typeof ReactNative>('react-native');
   return {
+    useSheetBottomSpace: () => 0,
     RouteSheet: ({ header, children }: { header?: React.ReactNode; children: React.ReactNode }) => (
       <View>
         {header}

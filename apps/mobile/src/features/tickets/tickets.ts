@@ -47,7 +47,7 @@ export function clampRiders(riders: number, product?: Pick<Product, 'group'>): n
   return Math.min(Math.max(Math.round(riders), 1), most);
 }
 
-/** Ready tickets bought together, shown as one stack. */
+/** Tickets bought together and in the same state, shown as one card. */
 export interface TicketStack {
   orderId: string;
   productCode: string;
@@ -55,7 +55,9 @@ export interface TicketStack {
 }
 
 export interface Wallet {
-  active: Ticket[];
+  /** Running groups, ending soonest first. */
+  active: TicketStack[];
+  /** Groups waiting to be activated, newest purchase first. */
   ready: TicketStack[];
   /** The last few used or expired tickets, newest first. */
   recent: Ticket[];
@@ -64,24 +66,31 @@ export interface Wallet {
 /** How many used or expired tickets My tickets shows. */
 export const RECENT_COUNT = 5;
 
-/**
- * Sorts the rider's tickets for My tickets (screen 20): active ones ending
- * soonest first, ready ones stacked by order (newest first), then recent ones.
- */
-export function sortWallet(tickets: Ticket[]): Wallet {
-  const active = tickets
-    .filter((t) => t.status === 'active')
-    .sort((a, b) => Date.parse(a.valid_until!) - Date.parse(b.valid_until!));
-
+/** Groups tickets by purchase, keeping the order they come in. */
+function stackByOrder(tickets: Ticket[]): TicketStack[] {
   const stacks = new Map<string, TicketStack>();
   for (const t of tickets) {
-    if (t.status !== 'ready') continue;
     const stack = stacks.get(t.order_id);
     if (stack) stack.tickets.push(t);
     else stacks.set(t.order_id, { orderId: t.order_id, productCode: t.product_code, tickets: [t] });
   }
-  const ready = [...stacks.values()].sort(
-    (a, b) => Date.parse(b.tickets[0]!.created_at) - Date.parse(a.tickets[0]!.created_at),
+  return [...stacks.values()];
+}
+
+/**
+ * Sorts the rider's tickets for My tickets (screen 20). Tickets of one
+ * purchase in the same state share a card: one group QR covers them all.
+ */
+export function sortWallet(tickets: Ticket[]): Wallet {
+  const active = stackByOrder(
+    tickets
+      .filter((t) => t.status === 'active')
+      .sort((a, b) => Date.parse(a.valid_until!) - Date.parse(b.valid_until!)),
+  );
+  const ready = stackByOrder(
+    tickets
+      .filter((t) => t.status === 'ready')
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)),
   );
 
   const ended = (t: Ticket) => Date.parse(t.valid_until ?? t.ready_until);
