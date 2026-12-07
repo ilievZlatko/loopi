@@ -26,6 +26,10 @@ export const configSchema = z.object({
   /** host:port of an SMTP server. Mailpit locally. */
   LOOPI_SMTP_ADDR: z.string().optional(),
   LOOPI_MAIL_FROM: z.string().default('Loopi <no-reply@loopi.localhost>'),
+  /** OpenTripPlanner's GTFS GraphQL endpoint (`pnpm routing`). */
+  LOOPI_OTP_URL: z.string().url().default('http://127.0.0.1:8180/otp/gtfs/v1'),
+  /** A Photon server for place search. The public one is fair use only. */
+  LOOPI_PHOTON_URL: z.string().url().default('https://photon.komoot.io'),
 });
 
 export type Config = z.infer<typeof configSchema>;

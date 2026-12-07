@@ -184,8 +184,8 @@ Base path `/v1`.
 | Auth | `GET /auth/providers` · `POST /auth/register` · `POST /auth/login` · `POST /auth/password/forgot` · `POST /auth/password/reset` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
 | Me | `GET, PATCH, DELETE /me` · `/me/places` · `/me/favourites` · `PUT /me/device` |
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?near=` · `GET /stops/{id}/departures` |
-| Places | `GET /places/search` · `GET /places/reverse` |
-| Planning | `POST /journeys/plan` · `POST /fares/recommend` |
+| Places | `GET /places/search` · `GET /places/reverse` (built: Photon, `LOOPI_PHOTON_URL`) |
+| Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`) · `POST /fares/recommend` |
 | Sales | `GET /products` · `POST /orders` · `POST /orders/{id}/pay` · `GET /orders` |
 | Tickets | `GET /tickets` · `POST /tickets/activate` |
 | Sharing | `POST /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |

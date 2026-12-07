@@ -1,38 +1,83 @@
 import { Camera, type CameraRef, Map, Marker } from '@maplibre/maplibre-react-native';
-import { useEffect, useRef } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/design/theme';
-import { AccountButton } from '@/features/shell/AccountButton';
-import { TAB_BAR_HEIGHT } from '@/features/shell/TabBar';
+import { journeyBounds } from '@/features/plan/journeys';
 import { LocateButton, RiderDot } from '@/features/plan/MapButtons';
 import { initialView, mapStyleUrl, STREET_ZOOM } from '@/features/plan/map-view';
-import { PlaceCard } from '@/features/plan/PlaceCard';
+import { PlaceCard, RouteSummary } from '@/features/plan/PlaceCard';
+import { RouteLines } from '@/features/plan/RouteLines';
+import { RouteOptionsHeader, RoutePanel, useSortedJourneys } from '@/features/plan/RoutePanel';
+import { RouteSheet } from '@/features/plan/RouteSheet';
+import { endpointLabel, type Field, useTrip } from '@/features/plan/trip-store';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
+import { AccountButton } from '@/features/shell/AccountButton';
+import { TAB_BAR_HEIGHT } from '@/features/shell/TabBar';
 
-/** Screen 6, the Plan home: the map with the A and B fields over it. */
+const SUMMARY_HEIGHT = 52;
+
+/**
+ * Screens 6, 9 and 10: the map with the A and B fields; once B is set, the
+ * routes on the map and in a sheet, and one route's details.
+ */
 export default function PlanScreen() {
   const { t } = useTranslation();
   const { scheme, colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const camera = useRef<CameraRef>(null);
   const { status, position, askAgain } = useRiderLocation();
+  const { from, to, swap, clear, open, setWhen } = useTrip();
+  const [choosingTime, setChoosingTime] = useState(false);
+  const { journeys } = useSortedJourneys();
+
+  const hasLocation = status === 'granted' && position !== undefined;
+  const fromLabel = endpointLabel(from, hasLocation, t('plan.currentLocation'));
+  const toLabel = endpointLabel(to, hasLocation, t('plan.currentLocation'));
+  const planning = to !== undefined;
 
   // Move to the rider once, when their location first comes in.
   const centred = useRef(false);
   useEffect(() => {
-    if (!position || centred.current) return;
+    if (!position || centred.current || planning) return;
     centred.current = true;
     camera.current?.easeTo({ center: position, zoom: STREET_ZOOM, duration: 600 });
-  }, [position]);
+  }, [position, planning]);
 
-  const aboveTabBar = Math.max(insets.bottom, 12) + TAB_BAR_HEIGHT + 16;
+  const tabSpace = Math.max(insets.bottom, 12) + TAB_BAR_HEIGHT + 8;
+  const aboveTabBar = tabSpace + 8;
+  const top = insets.top + 8;
+  const sheetFull = height - top - SUMMARY_HEIGHT - 16 - tabSpace;
+  const sheetHalf = Math.round(height * 0.44);
+
+  // Fit the selected route between the top card and the half-open sheet.
+  const selected = open ?? 0;
+  const shown = journeys[selected];
+  useEffect(() => {
+    const bounds = shown && journeyBounds(shown);
+    if (!bounds) return;
+    camera.current?.fitBounds(bounds, {
+      padding: {
+        top: top + SUMMARY_HEIGHT + 24,
+        bottom: tabSpace + sheetHalf + 24,
+        left: 40,
+        right: 40,
+      },
+      duration: 500,
+    });
+  }, [shown, top, tabSpace, sheetHalf]);
 
   function locate() {
     if (position) camera.current?.easeTo({ center: position, zoom: STREET_ZOOM, duration: 400 });
     else void askAgain();
+  }
+
+  function search(field: Field) {
+    router.push({ pathname: '/place-search', params: { field } });
   }
 
   return (
@@ -43,12 +88,16 @@ export default function PlanScreen() {
         accessibilityLabel={t('plan.map')}
         attribution
         tintColor={colors.primaryText}
-        attributionPosition={{ bottom: aboveTabBar - 8, left: 12 }}
+        attributionPosition={{
+          bottom: (planning ? tabSpace + sheetHalf : aboveTabBar) - 8,
+          left: 12,
+        }}
         logo={false}
         compass={false}
         touchPitch={false}
       >
         <Camera ref={camera} initialViewState={initialView(position)} />
+        {planning ? <RouteLines journeys={journeys} selected={selected} /> : null}
         {position ? (
           <Marker id="rider" lngLat={position} anchor="center">
             <RiderDot />
@@ -59,15 +108,54 @@ export default function PlanScreen() {
       <View
         pointerEvents="box-none"
         className="absolute inset-x-0 top-0 flex-row items-start px-4"
-        style={{ paddingTop: insets.top + 8, gap: 12 }}
+        style={{ paddingTop: top, gap: 12 }}
       >
-        <PlaceCard hasLocation={status === 'granted' && position !== undefined} />
+        {planning ? (
+          <RouteSummary
+            fromLabel={fromLabel ?? t('plan.chooseStart')}
+            toLabel={toLabel ?? t('plan.whereTo')}
+            onEdit={() => search('to')}
+            onSwap={swap}
+            onClose={() => {
+              setChoosingTime(false);
+              clear();
+            }}
+          />
+        ) : (
+          <PlaceCard
+            fromLabel={fromLabel}
+            fromIsCurrent={from?.kind !== 'place'}
+            toLabel={toLabel}
+            onField={search}
+            onSwap={swap}
+          />
+        )}
         <AccountButton />
       </View>
 
-      <View pointerEvents="box-none" className="absolute right-4" style={{ bottom: aboveTabBar }}>
-        <LocateButton onPress={locate} active={position !== undefined} />
-      </View>
+      {planning ? (
+        <RouteSheet
+          fullHeight={sheetFull}
+          halfHeight={sheetHalf}
+          bottom={tabSpace}
+          header={<RouteOptionsHeader onTime={() => setChoosingTime((v) => !v)} />}
+        >
+          <RoutePanel
+            choosingTime={choosingTime}
+            onTimeChosen={(when) => {
+              setWhen(when);
+              setChoosingTime(false);
+            }}
+            fromLabel={fromLabel}
+            toLabel={toLabel ?? ''}
+            onChooseStart={() => search('from')}
+          />
+        </RouteSheet>
+      ) : (
+        <View pointerEvents="box-none" className="absolute right-4" style={{ bottom: aboveTabBar }}>
+          <LocateButton onPress={locate} active={position !== undefined} />
+        </View>
+      )}
     </View>
   );
 }

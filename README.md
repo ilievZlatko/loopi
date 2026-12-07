@@ -42,7 +42,7 @@ See [Status](#status) for what's built so far.
 | --- | --- |
 | Accounts: sign in, create account, password reset by email code, guest mode | Done |
 | Plan map: your location, the map of Varna in light and dark | Done |
-| Journey search with OpenTripPlanner and Varna's timetable | Spike works; screens next |
+| Journey search: place search, route options with the Best route, route details | Done |
 | Tickets, payments and offline QR | Planned |
 | Schedule | Planned |
 
@@ -107,7 +107,7 @@ pnpm ios --device
 
 Phone and Mac must be on the same Wi-Fi.
 
-### Journey search (optional)
+### Journey search
 
 Journeys come from OpenTripPlanner running locally. Fetch Varna's timetable and streets (needs `brew install osmium-tool`), build the graph once, then run it:
 
@@ -124,6 +124,8 @@ pnpm routing
 ```
 
 Its GraphQL endpoint is at <http://127.0.0.1:8180/otp/gtfs/v1>. The data goes in `data/`, which is never committed.
+
+Place search goes through the API to the public [Photon](https://photon.komoot.io) server, which is fair use only; the API caches answers and limits its calls. Set `LOOPI_PHOTON_URL` to use another one.
 
 ## Commands
 

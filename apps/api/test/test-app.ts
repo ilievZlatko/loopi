@@ -10,7 +10,10 @@ import { Clock, FakeClock } from '../src/common/clock';
 import { loadConfig } from '../src/common/config';
 import { setUpApp } from '../src/common/setup';
 import { createPool, runMigrations } from '../src/database/database';
+import { TripPlanner } from '../src/journeys/trip-planner';
 import { Mailer, MemoryMailer } from '../src/mail/mailer';
+import { Geocoder } from '../src/places/geocoder';
+import { FakeGeocoder, FakeTripPlanner } from './fakes';
 
 /**
  * Database tests run against the Docker PostgreSQL from `pnpm services` (or the CI
@@ -24,6 +27,8 @@ export interface TestApp {
   app: INestApplication;
   clock: FakeClock;
   mailer: MemoryMailer;
+  planner: FakeTripPlanner;
+  geocoder: FakeGeocoder;
   close(): Promise<void>;
 }
 
@@ -43,6 +48,9 @@ export async function createTestApp(verifiers: IdTokenVerifiers = {}): Promise<T
 
   const clock = new FakeClock();
   const mailer = new MemoryMailer();
+  // Never the real OpenTripPlanner or Photon: tests set what these answer.
+  const planner = new FakeTripPlanner();
+  const geocoder = new FakeGeocoder();
   const config = loadConfig({
     LOOPI_DATABASE_URL: url.toString(),
     LOOPI_AUTH_SECRET: randomBytes(32).toString('hex'),
@@ -54,6 +62,10 @@ export async function createTestApp(verifiers: IdTokenVerifiers = {}): Promise<T
     .useValue(mailer)
     .overrideProvider(ID_TOKEN_VERIFIERS)
     .useValue(verifiers)
+    .overrideProvider(TripPlanner)
+    .useValue(planner)
+    .overrideProvider(Geocoder)
+    .useValue(geocoder)
     .compile();
   const app = moduleRef.createNestApplication({ logger: false });
   setUpApp(app);
@@ -63,6 +75,8 @@ export async function createTestApp(verifiers: IdTokenVerifiers = {}): Promise<T
     app,
     clock,
     mailer,
+    planner,
+    geocoder,
     async close() {
       await app.close();
       const cleanup = new Client({ connectionString: adminUrl.toString() });
