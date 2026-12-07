@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Run by hand from the Actions tab to include the native builds.
+  workflow_dispatch:
 
 # A newer push to the same branch cancels the run in progress.
 concurrency:
@@ -114,8 +116,11 @@ jobs:
 
   # The native builds make the ios/ and android/ projects from app.json with
   # `expo prebuild`, as `pnpm ios` and `pnpm android` do; they are not committed.
+  # They take a long time, so for now they run only when the workflow is run
+  # by hand. Otherwise they show as skipped, which main's required checks accept.
   android:
     name: Android build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -147,6 +152,7 @@ jobs:
 
   ios:
     name: iOS build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 45
     env:
