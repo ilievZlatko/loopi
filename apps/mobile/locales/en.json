@@ -323,5 +323,26 @@
       "body": "Draws the map in the app."
     },
     "timesNote": "Times come from the published timetable, so buses can run early or late. Loopi doesn't show live bus positions yet."
+  },
+  "wallet": {
+    "title": "Your ticket",
+    "subtitle": "Show it when the inspector asks.",
+    "nextCode_one": "New code in {{count}} s",
+    "nextCode_other": "New code in {{count}} s",
+    "qrLabel": "Ticket QR code. It changes every 30 seconds.",
+    "codeLabel": "Code to read out: {{code}}",
+    "groupTicket_one": "Group ticket · {{count}} rider",
+    "groupTicket_other": "Group ticket · {{count}} riders",
+    "personal": "Personal",
+    "from": "From",
+    "until": "Until",
+    "brightness": "Brightness is up. Works offline.",
+    "offline": "Works offline.",
+    "noneTitle": "No active ticket",
+    "noneBody": "Activate a ticket in My tickets when you get on.",
+    "preparing": "Getting your ticket ready…",
+    "preparingFailed": "Couldn't get the QR code. Connect to the internet once, then it works offline.",
+    "show": "Show",
+    "pillLabel": "{{name}}, {{left}}. Opens the QR code."
   }
 }

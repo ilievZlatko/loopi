@@ -5,7 +5,9 @@ import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { DATABASE, type Database } from '../database/database';
 import { tickets } from '../database/schema';
-import { type TicketDto, TicketStatus } from './tickets.dto';
+import { SigningService } from '../signing/signing.service';
+import { UsersService } from '../users/users.service';
+import { type CredentialDto, type TicketDto, TicketStatus } from './tickets.dto';
 
 export type Ticket = typeof tickets.$inferSelect;
 
@@ -50,6 +52,8 @@ export class TicketsService {
   constructor(
     @Inject(DATABASE) private readonly db: Database,
     private readonly clock: Clock,
+    private readonly users: UsersService,
+    private readonly signing: SigningService,
   ) {}
 
   /** Creates the tickets for a paid order, inside its transaction. */
@@ -133,6 +137,58 @@ export class TicketsService {
         .orderBy(tickets.id);
       return group.map((t) => toDto(t, now));
     });
+  }
+
+  /**
+   * A signed credential for an active ticket and the rider's phone, covering
+   * every ticket the rider holds from the same purchase that started with it.
+   * The phone builds its QR from it, offline. Asking again issues a new one,
+   * for the phone registered now.
+   */
+  async credential(ownerId: string, ticketId: string): Promise<CredentialDto> {
+    const now = this.clock.now();
+    const [ticket] = await this.db
+      .select()
+      .from(tickets)
+      .where(and(eq(tickets.id, ticketId), eq(tickets.ownerId, ownerId)));
+    if (!ticket) throw new ApiError(HttpStatus.NOT_FOUND, 'ticket_not_found', 'No such ticket.');
+    if (ticketStatus(ticket, now) !== TicketStatus.Active || !ticket.activatedAt) {
+      throw new ApiError(HttpStatus.CONFLICT, 'ticket_not_active', 'Activate the ticket first.');
+    }
+    const devicePublicKey = await this.users.devicePublicKey(ownerId);
+    if (!devicePublicKey) {
+      throw new ApiError(HttpStatus.CONFLICT, 'no_device', 'Register this phone first.');
+    }
+    const group = await this.db
+      .select()
+      .from(tickets)
+      .where(
+        and(
+          eq(tickets.orderId, ticket.orderId),
+          eq(tickets.ownerId, ownerId),
+          eq(tickets.activatedAt, ticket.activatedAt),
+        ),
+      )
+      .orderBy(tickets.id)
+      .limit(8);
+    const validFrom = ticket.activatedAt;
+    const validUntil = ticket.validUntil!;
+    const ticketIds = group.map((t) => t.id);
+    const credential = this.signing.signCredential({
+      ticketIds,
+      productCode: ticket.productCode,
+      validFrom: Math.floor(validFrom.getTime() / 1000),
+      validUntil: Math.floor(validUntil.getTime() / 1000),
+      devicePublicKey: Buffer.from(devicePublicKey, 'base64url'),
+    });
+    return {
+      credential,
+      ticket_ids: ticketIds,
+      product_code: ticket.productCode,
+      valid_from: validFrom,
+      valid_until: validUntil,
+      server_time: now,
+    };
   }
 
   /** Whether the rider has a week or month pass running now. */

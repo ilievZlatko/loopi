@@ -38,6 +38,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Registers this phone's key for ticket QR codes. Tickets activated from
+         *     now on are issued to it; an earlier phone's key is replaced.
+         */
+        put: operations["putDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/providers": {
         parameters: {
             query?: never;
@@ -204,6 +224,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/stops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every bus and trolleybus stop in the timetable, for the map. The list
+         *     changes only with a new timetable, so the app keeps it. No sign-in needed.
+         */
+        get: operations["listStops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/places/search": {
         parameters: {
             query?: never;
@@ -230,6 +270,26 @@ export interface paths {
         };
         /** Name the place at a point, such as the pin in "Choose on map". */
         get: operations["reversePlace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ticket-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The public keys that sign ticket credentials, for the operator's
+         *     checking tools to cache and check QR codes offline (docs/ticket-qr.md).
+         */
+        get: operations["listTicketKeys"];
         put?: never;
         post?: never;
         delete?: never;
@@ -270,6 +330,27 @@ export interface paths {
          *     Answers with the purchase's tickets.
          */
         post: operations["activateTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tickets/{id}/credential": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A signed credential for an active ticket and this rider's registered
+         *     phone, covering every ticket the rider holds from the same purchase.
+         *     The app builds its QR codes from it, offline.
+         */
+        get: operations["getTicketCredential"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -343,6 +424,14 @@ export interface components {
         };
         ErrorDto: {
             error: components["schemas"]["ErrorBodyDto"];
+        };
+        DeviceDto: {
+            /**
+             * @description The phone's Ed25519 public key, 32 bytes in base64url. It signs the
+             *     ticket QR frames; the secret key never leaves the phone.
+             * @example 1JbjxP5Vf0XkxH4mAVTh6Yzp0Ii2E5lVpaSbzAN2ue8
+             */
+            public_key: string;
         };
         AuthProvidersDto: {
             email: boolean;
@@ -499,6 +588,22 @@ export interface components {
              */
             timetable_estimated: boolean;
         };
+        StopDto: {
+            /**
+             * @description The timetable's stop ID.
+             * @example 1:1000
+             */
+            id: string;
+            /** @example Devnya */
+            name: string;
+            /** @example 43.24562 */
+            lat: number;
+            /** @example 27.85674 */
+            lon: number;
+        };
+        StopsDto: {
+            stops: components["schemas"]["StopDto"][];
+        };
         PlaceDto: {
             /**
              * @description Stable for the same place.
@@ -514,6 +619,18 @@ export interface components {
         };
         PlacesDto: {
             places: components["schemas"]["PlaceDto"][];
+        };
+        TicketKeyDto: {
+            /** @description The first 8 bytes of the SHA-256 of the public key, hex. Credentials name their key by it. */
+            key_id: string;
+            /** @description Ed25519, 32 bytes, base64url. */
+            public_key: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        TicketKeysDto: {
+            /** @description Every key that has signed ticket credentials, oldest first. */
+            keys: components["schemas"]["TicketKeyDto"][];
         };
         TicketDto: {
             id: string;
@@ -549,6 +666,26 @@ export interface components {
              * @description A ticket of the group to activate: every ready ticket the rider holds in it starts.
              */
             ticket_id: string;
+        };
+        CredentialDto: {
+            /**
+             * @description The signed credential, base64url: what the phone keeps and builds its QR
+             *     frames from, offline (docs/ticket-qr.md).
+             */
+            credential: string;
+            /** @description The tickets it covers, one per rider. */
+            ticket_ids: string[];
+            /** @example M30 */
+            product_code: string;
+            /** Format: date-time */
+            valid_from: string;
+            /** Format: date-time */
+            valid_until: string;
+            /**
+             * Format: date-time
+             * @description The server's clock, so the phone can correct its own when it builds frames.
+             */
+            server_time: string;
         };
         ProductDto: {
             /** @example M30 */
@@ -662,6 +799,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    putDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceDto"];
+            };
+        };
+        responses: {
+            /** @description Registered. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `invalid_request`: not a 32-byte key. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
                 };
             };
             /** @description `unauthorized`: sign in again. */
@@ -1075,6 +1252,46 @@ export interface operations {
             };
         };
     };
+    listStops: {
+        parameters: {
+            query?: {
+                /** @description The language for stop names. Defaults to `bg`. */
+                locale?: "en" | "bg";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopsDto"];
+                };
+            };
+            /** @description `invalid_request`: a bad `locale`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `planner_unavailable`: the timetable service is down. Try again later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     searchPlaces: {
         parameters: {
             query: {
@@ -1198,6 +1415,25 @@ export interface operations {
             };
         };
     };
+    listTicketKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketKeysDto"];
+                };
+            };
+        };
+    };
     listTickets: {
         parameters: {
             query?: never;
@@ -1266,6 +1502,54 @@ export interface operations {
                 };
             };
             /** @description `ticket_expired`, or `pass_running`: another week or month pass is still running. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getTicketCredential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CredentialDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `ticket_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `ticket_not_active`, or `no_device`: register the phone with `PUT /me/device`. */
             409: {
                 headers: {
                     [name: string]: unknown;

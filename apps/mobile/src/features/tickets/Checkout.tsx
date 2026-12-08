@@ -43,11 +43,16 @@ export function Checkout({
   initialRiders,
   onClose,
   onViewTickets,
+  forTrip = false,
+  onBought,
 }: {
   product: Product;
   initialRiders: number;
   onClose: () => void;
   onViewTickets: () => void;
+  /** Bought for a route the rider is about to take: the ticket starts now by default. */
+  forTrip?: boolean;
+  onBought?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -56,7 +61,7 @@ export function Checkout({
 
   const [step, setStep] = useState<Step>('options');
   const [riders, setRiders] = useState(() => clampRiders(initialRiders, product));
-  const [activateNow, setActivateNow] = useState(false);
+  const [activateNow, setActivateNow] = useState(forTrip);
   const [method, setMethod] = useState<PaymentMethod>('test_card');
   const [order, setOrder] = useState<CreatedOrder>();
   const key = useRef<string | undefined>(undefined);
@@ -80,6 +85,7 @@ export function Checkout({
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           setOrder(created);
           setStep('done');
+          onBought?.();
         },
         onError: (error) => {
           // The API answered: this key is spent. A lost connection keeps it, so

@@ -6,6 +6,7 @@ import {
   type PlannerPlace,
   type PlannerQuery,
   type PlannerResult,
+  type PlannerStop,
   PlannerUnavailableError,
   TripPlanner,
 } from './trip-planner';
@@ -33,6 +34,8 @@ query Plan($from: PlanLabeledLocationInput!, $to: PlanLabeledLocationInput!,
 }`;
 
 const SERVICE_RANGE = `{ serviceTimeRange { start end } }`;
+
+const STOPS = `{ stops { gtfsId name lat lon } }`;
 
 interface OtpPlace {
   name: string;
@@ -125,6 +128,13 @@ export class OtpTripPlanner extends TripPlanner {
     };
     this.range = { value, fetchedAt: now };
     return value;
+  }
+
+  async stops(): Promise<PlannerStop[]> {
+    const data = await this.request<{
+      stops: { gtfsId: string; name: string; lat: number; lon: number }[] | null;
+    }>(STOPS, {});
+    return (data.stops ?? []).map((s) => ({ id: s.gtfsId, name: s.name, lat: s.lat, lon: s.lon }));
   }
 
   private async request<T>(query: string, variables: object): Promise<T> {

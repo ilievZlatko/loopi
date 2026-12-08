@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 
 import { Clock } from '../common/clock';
 import { DATABASE, type Database } from '../database/database';
-import { users } from '../database/schema';
+import { devices, users } from '../database/schema';
 import { Locale, Role, type UserDto } from './user.dto';
 
 export type User = typeof users.$inferSelect;
@@ -75,6 +75,24 @@ export class UsersService {
       if (!user) throw error;
       return { user, created: false };
     }
+  }
+
+  /** Records the rider's phone key, replacing an earlier phone's. */
+  async setDevice(userId: string, publicKey: string): Promise<void> {
+    const now = this.clock.now();
+    await this.db
+      .insert(devices)
+      .values({ userId, publicKey, createdAt: now, updatedAt: now })
+      .onConflictDoUpdate({ target: devices.userId, set: { publicKey, updatedAt: now } });
+  }
+
+  /** The rider's phone key, base64url; undefined before the app has sent one. */
+  async devicePublicKey(userId: string): Promise<string | undefined> {
+    const [device] = await this.db
+      .select({ publicKey: devices.publicKey })
+      .from(devices)
+      .where(eq(devices.userId, userId));
+    return device?.publicKey;
   }
 
   static toDto(user: User): UserDto {

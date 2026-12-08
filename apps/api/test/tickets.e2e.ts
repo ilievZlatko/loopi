@@ -1,4 +1,8 @@
+import { generateKeyPairSync } from 'node:crypto';
+
 import request from 'supertest';
+
+import { buildFrame, checkFrame } from '../src/signing/ticket-qr';
 
 import { createTestApp, describeWithDatabase, type TestApp } from './test-app';
 
@@ -179,5 +183,85 @@ describeWithDatabase('tickets and orders', () => {
     );
     const theirs = await myTickets(other);
     expect(theirs.every((x) => !mine.some((m) => m.id === x.id))).toBe(true);
+  });
+
+  describe('credentials for the offline QR', () => {
+    const phone = generateKeyPairSync('ed25519');
+    const phoneKey = phone.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
+    const credential = (ticketId: string, as = token) =>
+      http().get(`/v1/tickets/${ticketId}/credential`).set('Authorization', `Bearer ${as}`);
+    const registerPhone = (publicKey: string, as = token) =>
+      http()
+        .put('/v1/me/device')
+        .set('Authorization', `Bearer ${as}`)
+        .send({ public_key: publicKey });
+    const serverKeys = async () => {
+      const res = await http().get('/v1/ticket-keys').expect(200);
+      return new Map(
+        (res.body.keys as { key_id: string; public_key: string }[]).map((k) => [
+          k.key_id,
+          Buffer.from(k.public_key, 'base64url'),
+        ]),
+      );
+    };
+
+    it('refuses a key that is not 32 bytes', async () => {
+      await registerPhone('too-short').expect(400);
+    });
+
+    it('asks for the phone first, and for an active ticket', async () => {
+      const ready = (await buy({ product_code: 'H1' }).expect(201)).body.tickets[0].id as string;
+      expect((await credential(ready).expect(409)).body.error.code).toBe('ticket_not_active');
+      await activate(ready).expect(200);
+      const third = await http()
+        .post('/v1/auth/register')
+        .send({ email: 'third@example.com', password: 'correct horse' })
+        .expect(201);
+      const thirdToken = third.body.access_token as string;
+      const theirs = (
+        await buy({ product_code: 'M30', activate_now: true }, key(), thirdToken).expect(201)
+      ).body.tickets[0].id as string;
+      expect((await credential(theirs, thirdToken).expect(409)).body.error.code).toBe('no_device');
+    });
+
+    it('signs a credential a checker accepts offline, covering every rider', async () => {
+      await registerPhone(phoneKey.toString('base64url')).expect(204);
+      const bought = await buy({ product_code: 'M30', riders: 3, activate_now: true }).expect(201);
+      const res = await credential(bought.body.tickets[1].id).expect(200);
+      expect(res.body.ticket_ids).toHaveLength(3);
+      expect(res.body).toMatchObject({ product_code: 'M30' });
+
+      const keys = await serverKeys();
+      const now = Math.floor(t.clock.now().getTime() / 1000);
+      const frame = buildFrame(res.body.credential, phone.privateKey, now);
+      expect(checkFrame(frame, keys, now + 5)).toMatchObject({
+        ok: true,
+        credential: { productCode: 'M30', ticketIds: res.body.ticket_ids },
+      });
+      expect(checkFrame(frame, keys, now + 46)).toMatchObject({ ok: false, reason: 'stale_frame' });
+      const end = Math.floor(Date.parse(res.body.valid_until) / 1000);
+      expect(
+        checkFrame(buildFrame(res.body.credential, phone.privateKey, end), keys, end),
+      ).toMatchObject({
+        ok: false,
+        reason: 'expired',
+      });
+    });
+
+    it("refuses a frame signed by a phone the credential wasn't issued to", async () => {
+      const bought = await buy({ product_code: 'H1', activate_now: true }).expect(201);
+      const res = await credential(bought.body.tickets[0].id).expect(200);
+      const thief = generateKeyPairSync('ed25519');
+      const now = Math.floor(t.clock.now().getTime() / 1000);
+      expect(
+        checkFrame(buildFrame(res.body.credential, thief.privateKey, now), await serverKeys(), now),
+      ).toMatchObject({ ok: false, reason: 'bad_device_signature' });
+    });
+
+    it("doesn't sign another rider's ticket", async () => {
+      const mine = (await buy({ product_code: 'H1', activate_now: true }).expect(201)).body
+        .tickets[0].id as string;
+      expect((await credential(mine, other).expect(404)).body.error.code).toBe('ticket_not_found');
+    });
   });
 });

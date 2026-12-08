@@ -6,17 +6,18 @@ import type { StyleSpecification, SymbolLayerSpecification } from '@maplibre/map
  * names, in the app's palette, so the routes drawn on top stand out.
  */
 
-// A shade darker than the app's background, so the white and glass cards
-// over the map stand out; roads stay white.
+// In the look of a workout map: slate-blue land, streets as lighter bands
+// with a pale edge, deep navy water, quiet blue-grey names, so the green
+// stops and the dark glass cards stand out.
 const colors = {
-  land: '#DFE3EA',
-  water: '#BFCEE8',
-  park: '#CFDDC6',
-  majorRoad: '#FFFFFF',
-  minorRoad: '#F5F7FA',
-  roadEdge: '#C8CFDB',
-  label: '#606A7D',
-  halo: '#DFE3EA',
+  land: '#36455C',
+  water: '#243149',
+  park: '#33485A',
+  majorRoad: '#4A5A72',
+  minorRoad: '#475770',
+  roadEdge: '#5D6D86',
+  label: '#A7B2C3',
+  halo: '#36455C',
 } as const;
 
 const majorRoads = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];

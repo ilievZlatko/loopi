@@ -60,6 +60,56 @@
         ]
       }
     },
+    "/v1/me/device": {
+      "put": {
+        "operationId": "putDevice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Registered."
+          },
+          "400": {
+            "description": "`invalid_request`: not a 32-byte key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registers this phone's key for ticket QR codes. Tickets activated from\nnow on are issued to it; an earlier phone's key is replaced.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/v1/auth/providers": {
       "get": {
         "operationId": "getAuthProviders",
@@ -583,6 +633,62 @@
         ]
       }
     },
+    "/v1/stops": {
+      "get": {
+        "operationId": "listStops",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for stop names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every bus and trolleybus stop in the timetable, for the map. The list\nchanges only with a new timetable, so the app keeps it. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
     "/v1/places/search": {
       "get": {
         "operationId": "searchPlaces",
@@ -779,6 +885,28 @@
         ]
       }
     },
+    "/v1/ticket-keys": {
+      "get": {
+        "operationId": "listTicketKeys",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketKeysDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The public keys that sign ticket credentials, for the operator's\nchecking tools to cache and check QR codes offline (docs/ticket-qr.md).",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/v1/tickets": {
       "get": {
         "operationId": "listTickets",
@@ -878,6 +1006,72 @@
           }
         ],
         "summary": "Start a ticket's time, and that of every ready ticket the rider holds\nfrom the same purchase. Safe to retry: an active ticket stays as it is.\nAnswers with the purchase's tickets.",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/v1/tickets/{id}/credential": {
+      "get": {
+        "operationId": "getTicketCredential",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`ticket_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`ticket_not_active`, or `no_device`: register the phone with `PUT /me/device`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A signed credential for an active ticket and this rider's registered\nphone, covering every ticket the rider holds from the same purchase.\nThe app builds its QR codes from it, offline.",
         "tags": [
           "tickets"
         ]
@@ -1150,6 +1344,20 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "DeviceDto": {
+        "type": "object",
+        "properties": {
+          "public_key": {
+            "type": "string",
+            "description": "The phone's Ed25519 public key, 32 bytes in base64url. It signs the\nticket QR frames; the secret key never leaves the phone.",
+            "example": "1JbjxP5Vf0XkxH4mAVTh6Yzp0Ii2E5lVpaSbzAN2ue8",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          }
+        },
+        "required": [
+          "public_key"
         ]
       },
       "AuthProvidersDto": {
@@ -1582,6 +1790,48 @@
           "timetable_estimated"
         ]
       },
+      "StopDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The timetable's stop ID.",
+            "example": "1:1000"
+          },
+          "name": {
+            "type": "string",
+            "example": "Devnya"
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.24562
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.85674
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon"
+        ]
+      },
+      "StopsDto": {
+        "type": "object",
+        "properties": {
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StopDto"
+            }
+          }
+        },
+        "required": [
+          "stops"
+        ]
+      },
       "PlaceDto": {
         "type": "object",
         "properties": {
@@ -1625,6 +1875,43 @@
         },
         "required": [
           "places"
+        ]
+      },
+      "TicketKeyDto": {
+        "type": "object",
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "description": "The first 8 bytes of the SHA-256 of the public key, hex. Credentials name their key by it."
+          },
+          "public_key": {
+            "type": "string",
+            "description": "Ed25519, 32 bytes, base64url."
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "public_key",
+          "created_at"
+        ]
+      },
+      "TicketKeysDto": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "description": "Every key that has signed ticket credentials, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketKeyDto"
+            }
+          }
+        },
+        "required": [
+          "keys"
         ]
       },
       "TicketDto": {
@@ -1711,6 +1998,47 @@
         },
         "required": [
           "ticket_id"
+        ]
+      },
+      "CredentialDto": {
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "string",
+            "description": "The signed credential, base64url: what the phone keeps and builds its QR\nframes from, offline (docs/ticket-qr.md)."
+          },
+          "ticket_ids": {
+            "description": "The tickets it covers, one per rider.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "product_code": {
+            "type": "string",
+            "example": "M30"
+          },
+          "valid_from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "valid_until": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "server_time": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The server's clock, so the phone can correct its own when it builds frames."
+          }
+        },
+        "required": [
+          "credential",
+          "ticket_ids",
+          "product_code",
+          "valid_from",
+          "valid_until",
+          "server_time"
         ]
       },
       "ProductDto": {

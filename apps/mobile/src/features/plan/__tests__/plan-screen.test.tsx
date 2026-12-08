@@ -2,6 +2,7 @@ import type { Journeys } from '@loopi/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import type * as React from 'react';
 import type * as ReactNative from 'react-native';
 
 import PlanScreen from '@/app/(tabs)/index';
@@ -10,7 +11,11 @@ import { PlaceSearch } from '../PlaceSearch';
 import { useRecentPlaces } from '../recent-places';
 import { useRiderPosition, useTrip } from '../trip-store';
 
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn(), push: jest.fn() },
+  useFocusEffect: (effect: () => void) =>
+    jest.requireActual<typeof React>('react').useEffect(effect, [effect]),
+}));
 // The route draws in place under test: reduce motion on.
 jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => true }));
 jest.mock('@maplibre/maplibre-react-native', () => {

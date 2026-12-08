@@ -45,7 +45,7 @@ Versions below were checked on **2026-12-07**, when the app moved from Flutter a
 |---|---|---|---|
 | Framework | `expo`, `react-native`, `react` | SDK 58 (RN 0.88, React 19.3) | Development builds (`expo-dev-client`), not Expo Go: the app has native modules and Apple targets |
 | Navigation | `expo-router` | 58 | File-based routes; tabs Plan · Tickets · Schedule · Settings |
-| Styling | `nativewind` + `tailwindcss` 3 | 4.2 | Tokens in `tailwind.config.js` as CSS variables in `global.css`; light only |
+| Styling | `nativewind` + `tailwindcss` 3 | 4.2 | Tokens in `tailwind.config.js` as CSS variables in `global.css`; dark only |
 | Server state | `@tanstack/react-query` | 5 | Caching, retries, offline-friendly |
 | Local state | `zustand` | 5 | Session and small app state |
 | API client | `openapi-fetch` + generated types | 0.17 | From `packages/api-client` |
@@ -185,13 +185,13 @@ Base path `/v1`.
 |---|---|
 | Auth | `GET /auth/providers` · `POST /auth/register` · `POST /auth/login` · `POST /auth/password/forgot` · `POST /auth/password/reset` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
 | Me | `GET, PATCH, DELETE /me` · `/me/places` · `/me/favourites` · `PUT /me/device` |
-| Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?near=` · `GET /stops/{id}/departures` |
+| Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops` (built: every stop, from OpenTripPlanner, kept an hour; the map draws them from street zoom) · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` (built: Photon, `LOOPI_PHOTON_URL`) |
 | Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`) · `POST /fares/recommend` |
 | Sales | `GET /products` · `POST /orders` (pays at once) · `GET /orders` (built) |
-| Tickets | `GET /tickets` · `POST /tickets/activate` (built) |
+| Tickets | `GET /tickets` · `POST /tickets/activate` · `GET /tickets/{id}/credential` (built) |
 | Sharing | `POST /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
-| Keys | `GET /ticket-keys`: public signing keys for the operator's checking tools |
+| Keys | `GET /ticket-keys` (built): public signing keys for the operator's checking tools |
 
 `POST /orders` requires an `Idempotency-Key` header, so a retry never pays twice: the same key returns the same order (or the same refusal), and a key reused for a different order is refused. After a declined payment the app sends a new key. `POST /tickets/activate` is idempotent by state: activating an active ticket returns it unchanged, and it activates every ticket the rider still holds from the same order. A week or month pass bought or activated while another is running stays ready.
 
@@ -210,7 +210,9 @@ Base path `/v1`.
 
 **Apple Watch:** the watch has its own Ed25519 device key, registered through the phone. On activation the server signs a second credential for the watch key, so the watch can show the QR without the phone. Each credential is a device of the same ticket; using both at once shows up as two devices for one ticket.
 
-**Known limits:** a copied QR works for up to 45 seconds; a wrong phone clock is corrected using the last known server time offset; moving a ticket to a new phone issues a new credential, which an offline checker can't compare with the old one, so moves are rate limited.
+The byte layout, the signatures and the rejection reasons are in `docs/ticket-qr.md`; `docs/ticket-qr-vectors.json` holds test vectors that the API and the app both pass. Built: `PUT /me/device` keeps one key per rider (a new phone replaces it), `GET /tickets/{id}/credential` signs one credential for every ticket of a purchase activated together, and the app keeps credentials in secure storage so the ticket shows with no connection. The server signing key comes from `LOOPI_TICKET_SIGNING_KEY`; `signing_keys` keeps every public key ever used, so older credentials still check. `pnpm verify-ticket` is the development checker.
+
+**Known limits:** a copied QR works for up to 45 seconds; a wrong phone clock is corrected using the last known server time offset; moving a ticket to a new phone issues a new credential, which an offline checker can't compare with the old one, so moves are rate limited (not built yet: before launch).
 
 ---
 

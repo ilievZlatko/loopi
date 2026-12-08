@@ -47,13 +47,24 @@ export interface PlannerResult {
   nextPage?: string;
 }
 
+/** A stop in the timetable. */
+export interface PlannerStop {
+  id: string;
+  /** As the feed has it: Bulgarian and Latin, see `feedName`. */
+  name: string;
+  lat: number;
+  lon: number;
+}
+
 /** Why a plan has no answer, beyond simply finding no route. */
 export class OutsideServiceAreaError extends Error {}
 export class PlannerUnavailableError extends Error {}
 
-/** Finds journeys. OpenTripPlanner in development and production. */
+/** Finds journeys and knows the timetable's stops. OpenTripPlanner in development and production. */
 export abstract class TripPlanner {
   abstract plan(query: PlannerQuery): Promise<PlannerResult>;
+  /** Every bus and trolleybus stop. */
+  abstract stops(): Promise<PlannerStop[]>;
   /** The dates the timetable covers. */
   abstract serviceRange(): Promise<ServiceRange>;
 }

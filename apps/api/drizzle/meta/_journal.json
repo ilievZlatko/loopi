@@ -22,6 +22,13 @@
       "when": 1796676411331,
       "tag": "0002_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796735594193,
+      "tag": "0003_ticket_credentials",
+      "breakpoints": true
     }
   ]
 }

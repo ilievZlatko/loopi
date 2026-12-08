@@ -35,3 +35,19 @@ export class ActivateTicketDto {
   @IsUUID()
   ticket_id: string;
 }
+
+export class CredentialDto {
+  /**
+   * The signed credential, base64url: what the phone keeps and builds its QR
+   * frames from, offline (docs/ticket-qr.md).
+   */
+  credential: string;
+  /** The tickets it covers, one per rider. */
+  ticket_ids: string[];
+  /** @example M30 */
+  product_code: string;
+  valid_from: Date;
+  valid_until: Date;
+  /** The server's clock, so the phone can correct its own when it builds frames. */
+  server_time: Date;
+}

@@ -23,8 +23,8 @@ import { useTheme } from '@/design/theme';
 import { AnimatedSplash } from '@/features/splash/AnimatedSplash';
 
 void SplashScreen.preventAutoHideAsync();
-// Loopi is light only; native controls (switches, keyboard, glass) follow.
-Appearance.setColorScheme('light');
+// Loopi is dark only; native controls (switches, keyboard, glass) follow.
+Appearance.setColorScheme('dark');
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -60,7 +60,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           {ready ? (
             <Stack
               screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
@@ -71,6 +71,7 @@ export default function RootLayout() {
                 <Stack.Screen name="pick-on-map" options={{ presentation: 'fullScreenModal' }} />
                 <Stack.Screen name="data-sources" />
                 <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="active-ticket" options={{ presentation: 'fullScreenModal' }} />
               </Stack.Protected>
               <Stack.Protected guard={!signedIn}>
                 <Stack.Screen name="(auth)" />

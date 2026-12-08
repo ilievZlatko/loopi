@@ -10,10 +10,11 @@ import { TicketCard } from '../tickets/TicketCard';
 import { formatClock, formatDuration, minutes } from './journeys';
 import { useDurationWords } from './JourneyCard';
 import { LineBadge } from './LineBadge';
+import { lineColor } from './line-colors';
 
 /**
  * Route details (screen 10): the timeline of walks and rides, then the ticket
- * card. Starting a trip comes with live trips (phase 7).
+ * card. Buying the ticket, or tapping Start trip with one held, starts the trip.
  */
 export function JourneyDetails({
   journey,
@@ -72,7 +73,7 @@ export function JourneyDetails({
         />
       ))}
 
-      <TicketCard journey={journey} now={now} />
+      <TicketCard journey={journey} toLabel={toLabel} now={now} />
     </View>
   );
 }
@@ -96,7 +97,7 @@ function LegRow({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const walk = leg.mode === 'walk';
-  const lineColor = leg.line?.color ?? colors.textMuted;
+  const lineTint = leg.line ? lineColor(leg.line.color).color : colors.textMuted;
   const stopCount = leg.stops.length + 1;
 
   return (
@@ -110,7 +111,7 @@ function LegRow({
             style={
               walk
                 ? { borderLeftWidth: 3, borderStyle: 'dotted', borderColor: colors.textMuted }
-                : { width: 6, borderRadius: 3, backgroundColor: lineColor }
+                : { width: 6, borderRadius: 3, backgroundColor: lineTint }
             }
           />
         </View>
