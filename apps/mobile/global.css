@@ -5,19 +5,19 @@
 /* Colour tokens as "r g b", so classes can add opacity (bg-primary/50).
    Keep in step with src/design/tokens.ts; a test checks. */
 :root {
-  --color-primary: 36 87 245;
-  --color-primary-text: 36 87 245;
-  --color-primary-soft: 230 237 254;
-  --color-lime: 200 245 96;
-  --color-on-lime: 21 34 56;
-  --color-coral: 255 181 158;
-  --color-danger: 194 54 43;
-  --color-ink: 255 255 255;
-  --color-text: 21 34 56;
-  --color-text-muted: 91 100 120;
-  --color-bg: 244 246 250;
-  --color-surface: 255 255 255;
-  --color-field: 238 241 246;
-  --color-line: 225 230 238;
+  --color-primary: 166 242 58;
+  --color-primary-text: 180 255 60;
+  --color-primary-soft: 31 46 16;
+  --color-lime: 180 255 60;
+  --color-on-lime: 0 0 0;
+  --color-coral: 255 55 95;
+  --color-danger: 255 69 58;
+  --color-ink: 0 0 0;
+  --color-text: 255 255 255;
+  --color-text-muted: 142 142 147;
+  --color-bg: 0 0 0;
+  --color-surface: 28 28 30;
+  --color-field: 44 44 46;
+  --color-line: 56 56 58;
   --color-logo: 255 255 255;
 }

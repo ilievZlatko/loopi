@@ -1,6 +1,7 @@
 import type { Journey, Leg } from '@loopi/api-client';
 
 import type { LngLat } from './map-view';
+import { lineColor } from './line-colors';
 
 /** The sort chips on Route options (scope, section 6.3). */
 export type JourneySort = 'best' | 'fastest' | 'fewestChanges' | 'leastWalking';
@@ -105,7 +106,7 @@ export function journeyLines(journeys: readonly Journey[], selected: number, wal
         properties: {
           selected: ji === selected,
           walk: leg.mode === 'walk',
-          color: leg.line?.color ?? walkColor,
+          color: leg.line ? lineColor(leg.line.color).color : walkColor,
         },
         geometry: { type: 'LineString' as const, coordinates: decodePolyline(leg.geometry) },
       })),

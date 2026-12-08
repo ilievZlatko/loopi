@@ -14,12 +14,14 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, TextInput, View } from 'react-native';
 
 import { ApiException } from '@/core/api/errors';
-import { Text } from '@/design/components/Text';
+import { fontFor, Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import { usePlaceSearch } from './queries';
 import { useRecentPlaces } from './recent-places';
 import { type Endpoint, useRiderPosition } from './trip-store';
+
+const inputFont = fontFor('semibold');
 
 /**
  * Place search (screen 7): a search field, "Current location" when we know
@@ -88,7 +90,8 @@ export function PlaceSearch({
             placeholderTextColor={colors.textMuted}
             autoCorrect={false}
             returnKeyType="search"
-            className="h-full flex-1 font-nunito-semibold text-[16px] text-text"
+            className={`h-full flex-1 ${inputFont.className} text-[16px] text-text`}
+            style={inputFont.style}
           />
           {text ? (
             <Pressable

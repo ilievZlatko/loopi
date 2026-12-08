@@ -7,18 +7,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { useTabBottomSpace } from '@/features/wallet/pill';
 
 /**
  * Screen 28, Settings: app settings, apart from the account (Profile tab).
  * Help and about for now; preferences come with their features.
  */
 export default function SettingsScreen() {
+  const bottomSpace = useTabBottomSpace();
   const { t } = useTranslation();
   const { colors, shadow } = useTheme();
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
-      <ScrollView contentContainerClassName="px-4 pb-32 pt-4">
+      <ScrollView
+        contentContainerClassName="px-4 pt-4"
+        contentContainerStyle={{ paddingBottom: bottomSpace }}
+      >
         <Text weight="black" accessibilityRole="header" className="mb-4 text-[28px]">
           {t('tabs.settings')}
         </Text>

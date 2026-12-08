@@ -61,10 +61,7 @@ function CoveredCard({ ticket, onBuyMore }: { ticket: Ticket; onBuyMore: () => v
           </Text>
         </View>
       </View>
-      <Button
-        label={t('tickets.showTicket')}
-        onPress={() => router.navigate({ pathname: '/tickets', params: { view: 'mine' } })}
-      />
+      <Button label={t('tickets.showTicket')} onPress={() => router.push('/active-ticket')} />
       <Pressable
         accessibilityRole="button"
         onPress={onBuyMore}

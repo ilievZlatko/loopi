@@ -9,6 +9,7 @@ import { Button } from '@/design/components/Button';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { initials } from '@/features/shell/initials';
+import { useTabBottomSpace } from '@/features/wallet/pill';
 
 /**
  * Screen 25, Profile: the rider's account (initials, name, email, sign
@@ -16,6 +17,7 @@ import { initials } from '@/features/shell/initials';
  * methods and ticket history come with their features.
  */
 export default function ProfileScreen() {
+  const bottomSpace = useTabBottomSpace();
   const { t } = useTranslation();
   const { status, user } = useSession();
   const { colors, shadow } = useTheme();
@@ -24,7 +26,10 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
-      <ScrollView contentContainerClassName="px-4 pb-32 pt-4">
+      <ScrollView
+        contentContainerClassName="px-4 pt-4"
+        contentContainerStyle={{ paddingBottom: bottomSpace }}
+      >
         <Text weight="black" accessibilityRole="header" className="mb-4 text-[28px]">
           {t('tabs.profile')}
         </Text>

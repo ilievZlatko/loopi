@@ -10,6 +10,7 @@ import { TicketCard } from '../tickets/TicketCard';
 import { formatClock, formatDuration, minutes } from './journeys';
 import { useDurationWords } from './JourneyCard';
 import { LineBadge } from './LineBadge';
+import { lineColor } from './line-colors';
 
 /**
  * Route details (screen 10): the timeline of walks and rides, then the ticket
@@ -96,7 +97,7 @@ function LegRow({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const walk = leg.mode === 'walk';
-  const lineColor = leg.line?.color ?? colors.textMuted;
+  const lineTint = leg.line ? lineColor(leg.line.color).color : colors.textMuted;
   const stopCount = leg.stops.length + 1;
 
   return (
@@ -110,7 +111,7 @@ function LegRow({
             style={
               walk
                 ? { borderLeftWidth: 3, borderStyle: 'dotted', borderColor: colors.textMuted }
-                : { width: 6, borderRadius: 3, backgroundColor: lineColor }
+                : { width: 6, borderRadius: 3, backgroundColor: lineTint }
             }
           />
         </View>

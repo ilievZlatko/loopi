@@ -7,14 +7,16 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import { minutes, rides } from './journeys';
+import { lineColor } from './line-colors';
 import type { Journey } from '@loopi/api-client';
 
-/** A ride's line: a bus icon and the number on the line's colour. */
+/** A ride's line: a bus icon and the number on the line's colour, as an Apple system colour. */
 export function LineBadge({ leg, size = 'md' }: { leg: Leg; size?: 'sm' | 'md' }) {
   const { t } = useTranslation();
   const line = leg.line;
   if (!line) return null;
   const small = size === 'sm';
+  const { color, text } = lineColor(line.color);
   return (
     <View
       accessible
@@ -22,13 +24,13 @@ export function LineBadge({ leg, size = 'md' }: { leg: Leg; size?: 'sm' | 'md' }
         line: line.name,
       })}
       className={`flex-row items-center rounded-full ${small ? 'h-6 px-2' : 'h-7 px-2.5'}`}
-      style={{ backgroundColor: line.color, gap: 4 }}
+      style={{ backgroundColor: color, gap: 4 }}
     >
-      <BusIcon size={small ? 13 : 15} weight="fill" color={line.text_color} />
+      <BusIcon size={small ? 13 : 15} weight="fill" color={text} />
       <Text
         weight="black"
         className={small ? 'text-[12px]' : 'text-[13px]'}
-        style={{ color: line.text_color }}
+        style={{ color: text }}
       >
         {line.name}
       </Text>

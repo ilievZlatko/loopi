@@ -12,11 +12,13 @@ import { initialView, STREET_ZOOM } from '@/features/plan/map-view';
 import { minimalMapStyle } from '@/features/plan/map-style';
 import { PlaceCard, RouteSummary } from '@/features/plan/PlaceCard';
 import { RouteLines } from '@/features/plan/RouteLines';
+import { StopMarkers } from '@/features/plan/StopMarkers';
 import { RouteOptionsHeader, RoutePanel, useSortedJourneys } from '@/features/plan/RoutePanel';
 import { RouteSheet } from '@/features/plan/RouteSheet';
 import { endpointLabel, type Field, useTrip } from '@/features/plan/trip-store';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
 import { TAB_BAR_HEIGHT, tabBarGap } from '@/features/shell/TabBar';
+import { PILL_HEIGHT, useHidePill, usePillShown } from '@/features/wallet/pill';
 
 const SUMMARY_HEIGHT = 52;
 /** The sheet at its lowest: the handle and the routes header, or a route's title. */
@@ -41,6 +43,9 @@ export default function PlanScreen() {
   const fromLabel = endpointLabel(from, hasLocation, t('plan.currentLocation'));
   const toLabel = endpointLabel(to, hasLocation, t('plan.currentLocation'));
   const planning = to !== undefined;
+  // The route sheet takes the bottom of the screen, so the ticket pill steps aside.
+  useHidePill(planning);
+  const pillShown = usePillShown();
 
   // Move to the rider once, when their location first comes in.
   const centred = useRef(false);
@@ -51,7 +56,7 @@ export default function PlanScreen() {
   }, [position, planning]);
 
   const tabSpace = tabBarGap(insets.bottom) + TAB_BAR_HEIGHT + 8;
-  const aboveTabBar = tabSpace + 8;
+  const aboveTabBar = tabSpace + 8 + (pillShown ? PILL_HEIGHT + 8 : 0);
   const top = insets.top + 8;
   const sheetFull = height - top - SUMMARY_HEIGHT - 16 - tabSpace;
   const sheetHalf = Math.round(height * 0.44);
@@ -99,7 +104,8 @@ export default function PlanScreen() {
         touchPitch={false}
       >
         <Camera ref={camera} initialViewState={initialView(position)} />
-        {planning ? <RouteLines journeys={journeys} selected={selected} /> : null}
+        {/* The stops step aside while routes show: each route marks its own. */}
+        {planning ? <RouteLines journeys={journeys} selected={selected} /> : <StopMarkers />}
         {position ? (
           <Marker id="rider" lngLat={position} anchor="center">
             <RiderDot />

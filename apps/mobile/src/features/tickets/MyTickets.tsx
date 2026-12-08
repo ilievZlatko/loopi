@@ -2,7 +2,8 @@ import type { Ticket } from '@loopi/api-client';
 import { TicketIcon, WarningCircleIcon, WifiSlashIcon } from 'phosphor-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { router } from 'expo-router';
+import { Alert, Pressable, View } from 'react-native';
 
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
@@ -113,8 +114,11 @@ function ActiveCard({ stack }: { stack: TicketStack }) {
   const count = stack.tickets.length;
   const left = timeLeftParts(minutesLeft(stack.tickets[0]!.valid_until!, now));
   return (
-    <View
-      className="flex-row items-center rounded-card border-2 border-primary bg-surface p-4"
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={t('wallet.qrLabel')}
+      onPress={() => router.push('/active-ticket')}
+      className="flex-row items-center rounded-card border-2 border-primary bg-surface p-4 active:opacity-90"
       style={[shadow, { gap: 12 }]}
     >
       <ProductIcon code={stack.productCode} />
@@ -132,7 +136,7 @@ function ActiveCard({ stack }: { stack: TicketStack }) {
           {t('tickets.activeTag')}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
