@@ -21,6 +21,16 @@ export const configSchema = z.object({
     .refine((value) => !value || Buffer.byteLength(value) >= 32, {
       message: 'must be at least 32 bytes',
     }),
+  /**
+   * Signs ticket credentials: an Ed25519 seed, 32 bytes in base64 or
+   * base64url. Kept outside the repository.
+   */
+  LOOPI_TICKET_SIGNING_KEY: z
+    .string()
+    .optional()
+    .refine((value) => !value || Buffer.from(value, 'base64url').length === 32, {
+      message: 'must be 32 bytes in base64',
+    }),
   LOOPI_GOOGLE_CLIENT_IDS: csv,
   LOOPI_APPLE_CLIENT_IDS: csv,
   /** host:port of an SMTP server. Mailpit locally. */

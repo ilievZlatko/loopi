@@ -10,9 +10,9 @@ describe('map view', () => {
     expect(initialView([27.92, 43.2])).toEqual({ center: [27.92, 43.2], zoom: STREET_ZOOM });
   });
 
-  it('draws the land a shade darker than the app background', () => {
+  it('draws the land slate blue, as a workout map does', () => {
     const land = minimalMapStyle('en').layers.find((l) => l.id === 'land');
-    expect(land).toMatchObject({ paint: { 'background-color': '#DFE3EA' } });
+    expect(land).toMatchObject({ paint: { 'background-color': '#36455C' } });
   });
 
   it('names places in Cyrillic for Bulgarian and in Latin otherwise', () => {

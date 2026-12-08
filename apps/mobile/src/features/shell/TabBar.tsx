@@ -2,12 +2,11 @@ import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Tabs } from 'expo-router';
-import { type ComponentProps, type ReactNode, useEffect } from 'react';
+import { type ComponentProps, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
-  type SharedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -15,9 +14,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
-import { pillFrame, tabWidth } from './tab-layout';
+import { BAR_MAX_WIDTH, BAR_SIDE_MARGIN, pillFrame } from './tab-layout';
 import {
   CalendarIcon,
   MapIcon,
@@ -29,7 +29,7 @@ import {
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-// Solar Bold: rounded solid icons, white on the dark bar. The label is spoken, not shown.
+// Solar Bold: rounded solid icons, white on the dark bar, each over its label.
 const tabs: Record<string, { icon: TabIcon; label: string }> = {
   index: { icon: MapIcon, label: 'tabs.plan' },
   schedule: { icon: CalendarIcon, label: 'tabs.schedule' },
@@ -39,10 +39,11 @@ const tabs: Record<string, { icon: TabIcon; label: string }> = {
 };
 
 /**
- * The bar's height without the safe-area padding under it: a 48 tab and the
- * padding round it. Floating buttons such as Locate sit above it.
+ * The bar's height without the safe-area padding under it: a 52 tab (icon
+ * and label) and the padding round it. Floating buttons such as Locate sit
+ * above it.
  */
-export const TAB_BAR_HEIGHT = 56;
+export const TAB_BAR_HEIGHT = 60;
 
 /**
  * The gap under the floating tab bar. It sits a little into the home
@@ -55,17 +56,17 @@ export function tabBarGap(safeBottom: number): number {
 /** The icons' size: a little under the 24 grid, so they sit light in the bar. */
 const ICON_SIZE = 22;
 
-/** Tabs are 48 circles, 8 apart, easy to hit; the selected one widens into a 72 pill under the glass. */
-const SIZES = { tab: 48, pill: 72, gap: 8 };
+/** A tab's height: the icon over its label. */
+const TAB_HEIGHT = 52;
 
 /** How long the selection takes to slide to the tapped tab (motion table: 200–300 ms). */
 const SLIDE_MS = 280;
 
 /**
- * The floating tab bar, centred and only as wide as its tabs: near-black and
- * see-through, with solid white icons and no labels. The selected tab widens
- * into a pill under clear glass, which slides to a newly selected tab while
- * the tabs make room. With reduce motion it moves at once.
+ * The floating tab bar, as wide as the ticket pill above it: dark grey and
+ * see-through, five equal tabs with a solid white icon over a short label.
+ * The selected tab sits under a pill of clear glass, which slides to a newly
+ * selected tab. With reduce motion it moves at once.
  *
  * On iOS 26 the pill is Apple's Liquid Glass; elsewhere it is drawn by
  * hand: a see-through fill with a sheen and a bright rim.
@@ -79,6 +80,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const count = state.routes.length;
   // Where the selection is: a tab index, or between two while it slides.
   const position = useSharedValue(state.index);
+  const width = useSharedValue(0);
 
   useEffect(() => {
     position.set(
@@ -89,7 +91,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   }, [state.index, reduceMotion, position]);
 
   const lensStyle = useAnimatedStyle(() => {
-    const frame = pillFrame(position.value, count, SIZES);
+    const frame = pillFrame(position.value, count, width.value);
     return { left: frame.x, width: frame.width };
   });
 
@@ -97,26 +99,33 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
     <View
       pointerEvents="box-none"
       className="absolute inset-x-0 bottom-0 items-center"
-      style={{ paddingBottom: tabBarGap(insets.bottom) }}
+      style={{ paddingBottom: tabBarGap(insets.bottom), paddingHorizontal: BAR_SIDE_MARGIN }}
     >
-      <View className="rounded-full p-1" style={[{ backgroundColor: tabBar.fill }, shadow]}>
-        <View accessibilityRole="tablist" className="flex-row" style={{ gap: SIZES.gap }}>
+      <View
+        className="w-full rounded-full p-1"
+        style={[{ backgroundColor: tabBar.fill, maxWidth: BAR_MAX_WIDTH }, shadow]}
+      >
+        <View
+          accessibilityRole="tablist"
+          className="flex-row"
+          onLayout={(e) => width.set(e.nativeEvent.layout.width)}
+        >
           <Animated.View
             pointerEvents="none"
             className="absolute left-0 top-0"
-            style={[{ height: SIZES.tab }, lensStyle]}
+            style={[{ height: TAB_HEIGHT }, lensStyle]}
           >
             {liquid ? (
               // The bar is plain, so the lens can be real glass (glass can't sit in glass).
               <GlassView
                 glassEffectStyle="clear"
-                style={{ flex: 1, borderRadius: SIZES.tab / 2 }}
+                style={{ flex: 1, borderRadius: TAB_HEIGHT / 2 }}
               />
             ) : (
               <View
                 style={{
                   flex: 1,
-                  borderRadius: SIZES.tab / 2,
+                  borderRadius: TAB_HEIGHT / 2,
                   overflow: 'hidden',
                   backgroundColor: tabBar.lens.fill,
                   borderColor: tabBar.lens.line,
@@ -135,47 +144,42 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
             if (!tab) return null;
             const selected = state.index === index;
             const TabIcon = tab.icon;
+            const color = selected ? tabBar.icon : tabBar.iconIdle;
             return (
-              <TabSlot key={route.key} index={index} position={position}>
-                <Pressable
-                  accessibilityRole="tab"
-                  accessibilityLabel={t(tab.label)}
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    const event = emitter.emit({
-                      type: 'tabPress',
-                      target: route.key,
-                      canPreventDefault: true,
-                    });
-                    if (!selected && !event.defaultPrevented) {
-                      void Haptics.selectionAsync();
-                      navigateToTab(route.key);
-                    }
-                  }}
-                  className="items-center justify-center rounded-full"
-                  style={{ height: SIZES.tab }}
+              <Pressable
+                key={route.key}
+                accessibilityRole="tab"
+                accessibilityLabel={t(tab.label)}
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  const event = emitter.emit({
+                    type: 'tabPress',
+                    target: route.key,
+                    canPreventDefault: true,
+                  });
+                  if (!selected && !event.defaultPrevented) {
+                    void Haptics.selectionAsync();
+                    navigateToTab(route.key);
+                  }
+                }}
+                className="flex-1 items-center justify-center rounded-full"
+                style={{ height: TAB_HEIGHT, gap: 2 }}
+              >
+                <TabIcon size={ICON_SIZE} color={color} />
+                <Text
+                  weight="bold"
+                  numberOfLines={1}
+                  importantForAccessibility="no"
+                  className="text-[11px]"
+                  style={{ color }}
                 >
-                  <TabIcon size={ICON_SIZE} color={selected ? tabBar.icon : tabBar.iconIdle} />
-                </Pressable>
-              </TabSlot>
+                  {t(tab.label)}
+                </Text>
+              </Pressable>
             );
           })}
         </View>
       </View>
     </View>
   );
-}
-
-/** One tab's slot, its width following the sliding selection. */
-function TabSlot({
-  index,
-  position,
-  children,
-}: {
-  index: number;
-  position: SharedValue<number>;
-  children: ReactNode;
-}) {
-  const style = useAnimatedStyle(() => ({ width: tabWidth(index, position.value, SIZES) }));
-  return <Animated.View style={style}>{children}</Animated.View>;
 }

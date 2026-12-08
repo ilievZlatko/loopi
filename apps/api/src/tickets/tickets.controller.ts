@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiConflictResponse,
@@ -10,7 +20,7 @@ import {
 import { AccessTokenGuard, CurrentUser } from '../authn/access-token.guard';
 import type { Principal } from '../authn/tokens.service';
 import { ErrorDto } from '../common/error.dto';
-import { ActivateTicketDto, TicketsDto } from './tickets.dto';
+import { ActivateTicketDto, CredentialDto, TicketsDto } from './tickets.dto';
 import { TicketsService } from './tickets.service';
 
 @ApiTags('tickets')
@@ -45,5 +55,23 @@ export class TicketsController {
     @Body() body: ActivateTicketDto,
   ): Promise<TicketsDto> {
     return { tickets: await this.tickets.activate(principal.userId, body.ticket_id) };
+  }
+
+  /**
+   * A signed credential for an active ticket and this rider's registered
+   * phone, covering every ticket the rider holds from the same purchase.
+   * The app builds its QR codes from it, offline.
+   */
+  @Get(':id/credential')
+  @ApiNotFoundResponse({ type: ErrorDto, description: '`ticket_not_found`.' })
+  @ApiConflictResponse({
+    type: ErrorDto,
+    description: '`ticket_not_active`, or `no_device`: register the phone with `PUT /me/device`.',
+  })
+  async getTicketCredential(
+    @CurrentUser() principal: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CredentialDto> {
+    return this.tickets.credential(principal.userId, id);
   }
 }

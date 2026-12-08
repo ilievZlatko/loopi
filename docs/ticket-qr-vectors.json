@@ -1,0 +1,70 @@
+{
+  "about": "Test vectors for the offline ticket QR (docs/ticket-qr.md). The API (apps/api/src/signing/ticket-qr.ts) and the app (apps/mobile/src/features/wallet/qr.ts) must both reproduce them. Keys are test keys, never used for real tickets.",
+  "server_seed": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+  "server_public_key": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+  "key_id": "21fe31dfa154a261",
+  "device_seed": "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+  "device_public_key": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw",
+  "other_device_seed": "c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7",
+  "credential_fields": {
+    "ticket_ids": ["019b0c4e-2a10-7c3e-8f21-5d6a7b8c9d01", "019b0c4e-2a10-7c3e-8f21-5d6a7b8c9d02"],
+    "product_code": "M30",
+    "valid_from": 1796731200,
+    "valid_until": 1796733000
+  },
+  "credential_hex": "0121fe31dfa154a26102019b0c4e2a107c3e8f215d6a7b8c9d01019b0c4e2a107c3e8f215d6a7b8c9d02034d33306b17f1406b17f8483d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+  "signed_credential": "ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73rU5FhZY1_9EkE",
+  "short_code": "8TAW4Z",
+  "frame_time": 1796731800,
+  "frame": "LP1:ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73rU5FhZY1_9EkEaxfzmAvhSjrVL2o2QDv213Rt6Id3XEe3EZYAwlNles37CdThEW7KwXOwaHPJK87QYjVEC08GkeeeNqehJ9pUV01HPg0",
+  "checks": [
+    {
+      "name": "fresh frame",
+      "frame": "LP1:ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73rU5FhZY1_9EkEaxfzmAvhSjrVL2o2QDv213Rt6Id3XEe3EZYAwlNles37CdThEW7KwXOwaHPJK87QYjVEC08GkeeeNqehJ9pUV01HPg0",
+      "now": 1796731810,
+      "expect": "ok"
+    },
+    {
+      "name": "stale screenshot",
+      "frame": "LP1:ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73rU5FhZY1_9EkEaxfzmAvhSjrVL2o2QDv213Rt6Id3XEe3EZYAwlNles37CdThEW7KwXOwaHPJK87QYjVEC08GkeeeNqehJ9pUV01HPg0",
+      "now": 1796731846,
+      "expect": "stale_frame"
+    },
+    {
+      "name": "frame from the future",
+      "frame": "LP1:ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73rU5FhZY1_9EkEaxfzmAvhSjrVL2o2QDv213Rt6Id3XEe3EZYAwlNles37CdThEW7KwXOwaHPJK87QYjVEC08GkeeeNqehJ9pUV01HPg0",
+      "now": 1796731754,
+      "expect": "future_frame"
+    },
+    {
+      "name": "expired ticket",
+      "frame": "LP1:ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73rU5FhZY1_9EkEaxf4TaCBBKJpVqPYPQYKYeRJwSt1VUtXKDwnpfCMI62932s-lJZTB6oOpTJXcwtimgn61eIIlVkDz2qwOrpZHy_rHA8",
+      "now": 1796733010,
+      "expect": "expired"
+    },
+    {
+      "name": "before the ticket starts",
+      "frame": "LP1:ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73rU5FhZY1_9EkEaxfxLK-3ud85SJHArH13xMLM6gnqLuTrASEC4vXFrMA7V-7gB8iGPhh_sn9ZaiIFUWKKy2OXntRKokYi2ZnuJcYgNQ4",
+      "now": 1796731190,
+      "expect": "not_yet_valid"
+    },
+    {
+      "name": "signed by another phone",
+      "frame": "LP1:ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73rU5FhZY1_9EkEaxfzmOk97cqk7wRCctQ1qcQ08GfQ8Q1_LqqLIy_ee1mfByQgr8xOb9SK35Sn2B9tHlH6C_C7rCm5AAN5j4ftbQmoIQo",
+      "now": 1796731810,
+      "expect": "bad_device_signature"
+    },
+    {
+      "name": "altered server signature",
+      "frame": "LP1:ASH-Md-hVKJhAgGbDE4qEHw-jyFdanuMnQEBmwxOKhB8Po8hXWp7jJ0CA00zMGsX8UBrF_hIPUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgz22AXvtWmPUHKcoKqKkBWJ4_OCMGAWFdgzUqBlFbhXgcrC3ahlLy89S4iolKNTMhAnE7dfK73qU5FhZY1_9EkEaxfzmAvhSjrVL2o2QDv213Rt6Id3XEe3EZYAwlNles37CdThEW7KwXOwaHPJK87QYjVEC08GkeeeNqehJ9pUV01HPg0",
+      "now": 1796731810,
+      "expect": "bad_server_signature"
+    },
+    {
+      "name": "not a Loopi code",
+      "frame": "https://example.com",
+      "now": 1796731800,
+      "expect": "bad_format"
+    }
+  ]
+}

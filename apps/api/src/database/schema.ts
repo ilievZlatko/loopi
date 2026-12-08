@@ -40,6 +40,21 @@ export const users = pgTable(
   ],
 );
 
+/**
+ * The rider's phone: its Ed25519 public key signs the ticket QR frames. One
+ * per rider; signing in on a new phone replaces it, and tickets activated
+ * after that are issued to the new key.
+ */
+export const devices = pgTable('devices', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** 32 bytes, base64url. */
+  publicKey: text('public_key').notNull(),
+  createdAt: createdAt(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ── auth module ─────────────────────────────────────────────────────────────
 
 /** How a user signs in: an email, a Google account or an Apple ID. */
@@ -203,3 +218,18 @@ export const tickets = pgTable(
     check('tickets_activation_check', sql`(${t.activatedAt} is null) = (${t.validUntil} is null)`),
   ],
 );
+
+// ── signing module ──────────────────────────────────────────────────────────
+
+/**
+ * Every key that has signed ticket credentials, so the operator's checking
+ * tools can verify any credential still running. The private keys never
+ * leave the API's environment.
+ */
+export const signingKeys = pgTable('signing_keys', {
+  /** The first 8 bytes of the SHA-256 of the public key, hex. */
+  keyId: text('key_id').primaryKey(),
+  /** 32 bytes, base64url. */
+  publicKey: text('public_key').notNull(),
+  createdAt: createdAt(),
+});

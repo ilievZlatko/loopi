@@ -115,9 +115,9 @@ describe('map lines', () => {
     expect(lines.features).toHaveLength(4);
     expect(lines.features.map((f) => f.properties)).toEqual([
       { selected: false, walk: true, color: '#666666' },
-      { selected: false, walk: false, color: '#5C8B00' },
+      { selected: false, walk: false, color: '#30D158' },
       { selected: true, walk: true, color: '#666666' },
-      { selected: true, walk: false, color: '#5C8B00' },
+      { selected: true, walk: false, color: '#30D158' },
     ]);
   });
 });

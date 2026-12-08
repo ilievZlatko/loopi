@@ -56,7 +56,7 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 
 Screens: #1, #2, #3, #6 (layout only), tab shell
 
-- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (electric blue and lime, glass, Nunito) as NativeWind theme tokens; light only. Colours, radii, Nunito and the brand gradient are in; spacing and motion are not
+- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (Activity-inspired dark: black, dark grey cards, neon green; glass, Nunito) as NativeWind theme tokens; dark only. Colours, radii, Nunito and the brand gradient are in; spacing and motion are not
 - [ ] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states
 - [x] Bus logo, splash with the brand gradient and street pattern, splash animation
 - [ ] App icon (green gradient)
@@ -133,12 +133,12 @@ Screens: #16, #17, #18, #19, #24, #27
 Screens: #20, #21
 
 - [ ] Ticket lifecycle and activation
-- [ ] Device keys, server signing, credentials
-- [ ] QR frame format with shared test vectors for the API and the app
-- [ ] Wallet tabs, active ticket with rotating QR, countdown ring, brightness boost
-- [ ] Active ticket pill across tabs
+- [x] Device keys, server signing, credentials
+- [x] QR frame format with shared test vectors for the API and the app
+- [x] Wallet tabs, active ticket with rotating QR, countdown ring, brightness boost
+- [x] Active ticket pill across tabs
 - [ ] Active ticket Live Activity (Dynamic Island and Lock Screen; scope, section 5.7) with the `live_activities` plugin and a SwiftUI widget extension
-- [ ] Command-line QR verifier for development, and a written QR format and key endpoint for the operator's checking tools
+- [x] Command-line QR verifier for development, and a written QR format and key endpoint for the operator's checking tools
 - [ ] Expiry notifications
 
 **Done when:** in airplane mode a ticket still displays and the verifier, also offline, accepts a frame read from the screen. A stale screenshot and an expired ticket are rejected with the right reason.

@@ -1,11 +1,23 @@
-import { brandGradient, cardShadow, glass, glassControl, palette, shadow, tabBar } from './tokens';
+import {
+  brandGradient,
+  splashGradient,
+  cardShadow,
+  glass,
+  glassControl,
+  palette,
+  ring,
+  shadow,
+  tabBar,
+} from './tokens';
 
 const theme = {
   colors: palette,
   glass,
   glassControl,
   tabBar,
+  ring,
   gradient: brandGradient,
+  splashGradient,
   shadow,
   cardShadow,
 } as const;

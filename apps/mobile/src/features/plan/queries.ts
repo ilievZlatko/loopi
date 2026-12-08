@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { publicApi } from '@/core/api/api';
 import { guardApi } from '@/core/api/errors';
 
+import type { Stop } from './stops';
 import { endpointPoint, useRiderPosition, useTrip } from './trip-store';
 
 type Locale = 'en' | 'bg';
@@ -110,5 +111,25 @@ export function useReversePlace(point: { lat: number; lon: number } | undefined)
           params: { query: { lat: at!.lat, lon: at!.lon, locale } },
         }),
       ),
+  });
+}
+
+/**
+ * Every stop, for the map. The list changes only with a new timetable, so
+ * it is kept for the session and asked for again after six hours.
+ */
+export function useStops() {
+  const { i18n } = useTranslation();
+  const locale = localeOf(i18n.language);
+  return useQuery({
+    queryKey: ['stops', locale],
+    staleTime: 6 * 60 * 60_000,
+    gcTime: 24 * 60 * 60_000,
+    queryFn: async (): Promise<Stop[]> => {
+      const res = await guardApi(() =>
+        publicApi.GET('/v1/stops', { params: { query: { locale } } }),
+      );
+      return res.stops;
+    },
   });
 }
