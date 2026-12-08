@@ -10,7 +10,7 @@ type Props = Omit<PressableProps, 'children'> & {
   variant?: 'primary' | 'quiet';
 };
 
-/** The main action: soft lime with ink text, 56 high. */
+/** The main action (buy, pay, continue): brand blue with white text, 56 high. */
 export function Button({
   label,
   loading = false,

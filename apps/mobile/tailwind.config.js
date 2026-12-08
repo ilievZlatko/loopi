@@ -11,6 +11,7 @@ module.exports = {
         'primary-text': color('primary-text'),
         'primary-soft': color('primary-soft'),
         lime: color('lime'),
+        'on-lime': color('on-lime'),
         coral: color('coral'),
         danger: color('danger'),
         ink: color('ink'),

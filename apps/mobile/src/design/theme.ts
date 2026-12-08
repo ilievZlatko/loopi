@@ -1,26 +1,19 @@
-import { useColorScheme } from 'react-native';
+import { brandGradient, cardShadow, glass, glassControl, palette, shadow, tabBar } from './tokens';
 
-import {
-  brandGradient,
+const theme = {
+  colors: palette,
   glass,
   glassControl,
-  glassPill,
-  palette,
+  tabBar,
+  gradient: brandGradient,
   shadow,
-  type ColorScheme,
-} from './tokens';
+  cardShadow,
+} as const;
 
-/** Raw token values for the current light or dark scheme. */
+/**
+ * Raw token values, for where a class can't go. Loopi is light only, so these
+ * never change; the hook keeps one way to reach them.
+ */
 export function useTheme() {
-  const scheme: ColorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  return {
-    scheme,
-    dark: scheme === 'dark',
-    colors: palette[scheme],
-    glass: glass[scheme],
-    glassPill: glassPill[scheme],
-    glassControl: glassControl[scheme],
-    gradient: brandGradient[scheme],
-    shadow: shadow[scheme],
-  };
+  return theme;
 }

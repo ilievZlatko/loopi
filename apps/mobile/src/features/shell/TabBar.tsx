@@ -1,18 +1,10 @@
-import { isLiquidGlassAvailable } from 'expo-glass-effect';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Tabs } from 'expo-router';
 import { type ComponentProps, type ReactNode, useEffect } from 'react';
-import {
-  Calendar03Icon,
-  CustomizeIcon,
-  MapsLocation02Icon,
-  Ticket01Icon,
-  User03Icon,
-} from '@hugeicons/core-free-icons';
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import { useTranslation } from 'react-i18next';
-import { type LayoutChangeEvent, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   type SharedValue,
@@ -23,28 +15,34 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassSurface } from '@/design/components/GlassSurface';
-import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
-import { pillFrame, tabFrame } from './tab-layout';
+import { pillFrame, tabWidth } from './tab-layout';
+import {
+  CalendarIcon,
+  MapIcon,
+  SettingsIcon,
+  type TabIcon,
+  TicketIcon,
+  UserIcon,
+} from './tab-icons';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-// Hugeicons Stroke Rounded: soft, rounded line icons for the tab bar.
-const tabs: Record<string, { icon: IconSvgElement; label: string }> = {
-  index: { icon: MapsLocation02Icon, label: 'tabs.plan' },
-  schedule: { icon: Calendar03Icon, label: 'tabs.schedule' },
-  tickets: { icon: Ticket01Icon, label: 'tabs.tickets' },
-  settings: { icon: CustomizeIcon, label: 'tabs.settings' },
-  profile: { icon: User03Icon, label: 'tabs.profile' },
+// Solar Bold: rounded solid icons, white on the dark bar. The label is spoken, not shown.
+const tabs: Record<string, { icon: TabIcon; label: string }> = {
+  index: { icon: MapIcon, label: 'tabs.plan' },
+  schedule: { icon: CalendarIcon, label: 'tabs.schedule' },
+  tickets: { icon: TicketIcon, label: 'tabs.tickets' },
+  settings: { icon: SettingsIcon, label: 'tabs.settings' },
+  profile: { icon: UserIcon, label: 'tabs.profile' },
 };
 
 /**
- * The pill's height without the safe-area padding under it: 28 icon box, label,
- * padding and border. Floating buttons such as Locate sit above it.
+ * The bar's height without the safe-area padding under it: a 48 tab and the
+ * padding round it. Floating buttons such as Locate sit above it.
  */
-export const TAB_BAR_HEIGHT = 72;
+export const TAB_BAR_HEIGHT = 56;
 
 /**
  * The gap under the floating tab bar. It sits a little into the home
@@ -54,32 +52,33 @@ export function tabBarGap(safeBottom: number): number {
   return Math.max(safeBottom - 14, 12);
 }
 
-/** Space between the tabs. */
-const GAP = 2;
+/** The icons' size: a little under the 24 grid, so they sit light in the bar. */
+const ICON_SIZE = 22;
 
-/** How long the pill takes to slide to the tapped tab (motion table: 200–300 ms). */
+/** Tabs are 48 circles, 8 apart, easy to hit; the selected one widens into a 72 pill under the glass. */
+const SIZES = { tab: 48, pill: 72, gap: 8 };
+
+/** How long the selection takes to slide to the tapped tab (motion table: 200–300 ms). */
 const SLIDE_MS = 280;
 
 /**
- * The floating pill tab bar, as wide as the cards over the map (16 in from
- * each edge). The selected tab is a wider lime pill (only the colour of its icon and label changes); the
- * pill slides to a newly selected tab, and the tabs make room as it goes.
- * With reduce motion it moves at once.
+ * The floating tab bar, centred and only as wide as its tabs: near-black and
+ * see-through, with solid white icons and no labels. The selected tab widens
+ * into a pill under clear glass, which slides to a newly selected tab while
+ * the tabs make room. With reduce motion it moves at once.
  *
- * On iOS 26 the bar is Apple's Liquid Glass with a see-through lime pill;
- * elsewhere the bar is frosted and the pill a lime glass gradient.
+ * On iOS 26 the pill is Apple's Liquid Glass; elsewhere it is drawn by
+ * hand: a see-through fill with a sheen and a bright rim.
  */
 export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { colors, glassPill } = useTheme();
+  const { tabBar, shadow } = useTheme();
   const reduceMotion = useReducedMotion();
   const liquid = isLiquidGlassAvailable();
   const count = state.routes.length;
   // Where the selection is: a tab index, or between two while it slides.
   const position = useSharedValue(state.index);
-  // The row's inner width, once laid out; 0 until then.
-  const rowWidth = useSharedValue(0);
 
   useEffect(() => {
     position.set(
@@ -89,80 +88,58 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
     );
   }, [state.index, reduceMotion, position]);
 
-  const pillStyle = useAnimatedStyle(() => {
-    if (rowWidth.value === 0) return { opacity: 0 };
-    const frame = pillFrame(position.value, count, rowWidth.value, GAP);
-    return { opacity: 1, left: frame.x, width: frame.width };
+  const lensStyle = useAnimatedStyle(() => {
+    const frame = pillFrame(position.value, count, SIZES);
+    return { left: frame.x, width: frame.width };
   });
 
   return (
     <View
       pointerEvents="box-none"
-      className="absolute inset-x-0 bottom-0 px-4"
+      className="absolute inset-x-0 bottom-0 items-center"
       style={{ paddingBottom: tabBarGap(insets.bottom) }}
     >
-      <GlassSurface className="rounded-full p-1.5">
-        <View
-          accessibilityRole="tablist"
-          className="flex-row"
-          style={{ gap: GAP }}
-          onLayout={(e: LayoutChangeEvent) => {
-            rowWidth.set(e.nativeEvent.layout.width);
-          }}
-        >
+      <View className="rounded-full p-1" style={[{ backgroundColor: tabBar.fill }, shadow]}>
+        <View accessibilityRole="tablist" className="flex-row" style={{ gap: SIZES.gap }}>
           <Animated.View
             pointerEvents="none"
-            className="absolute bottom-0 top-0 rounded-full"
-            style={[
-              !liquid && {
-                backgroundColor: glassPill.fill[1],
-                borderColor: glassPill.line,
-                borderWidth: 1,
-                shadowColor: glassPill.glow,
-                shadowOpacity: 0.35,
-                shadowRadius: 8,
-                shadowOffset: { width: 0, height: 2 },
-              },
-              pillStyle,
-            ]}
+            className="absolute left-0 top-0"
+            style={[{ height: SIZES.tab }, lensStyle]}
           >
             {liquid ? (
-              // Glass can't sit inside glass, so on the Liquid Glass bar the
-              // pill is see-through lime with a bright rim, as iOS draws its own.
+              // The bar is plain, so the lens can be real glass (glass can't sit in glass).
+              <GlassView
+                glassEffectStyle="clear"
+                style={{ flex: 1, borderRadius: SIZES.tab / 2 }}
+              />
+            ) : (
               <View
                 style={{
                   flex: 1,
-                  borderRadius: 999,
-                  backgroundColor: glassPill.fill[1],
-                  borderColor: glassPill.line,
+                  borderRadius: SIZES.tab / 2,
+                  overflow: 'hidden',
+                  backgroundColor: tabBar.lens.fill,
+                  borderColor: tabBar.lens.line,
                   borderWidth: 1,
                 }}
-              />
-            ) : (
-              // Lime glass by hand: a sheen into see-through lime.
-              <LinearGradient
-                colors={glassPill.fill}
-                locations={[0, 0.55, 1]}
-                style={{ flex: 1, borderRadius: 999 }}
-              />
+              >
+                <LinearGradient
+                  colors={tabBar.lens.sheen}
+                  style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '55%' }}
+                />
+              </View>
             )}
           </Animated.View>
           {state.routes.map((route, index) => {
             const tab = tabs[route.name];
             if (!tab) return null;
             const selected = state.index === index;
-            const label = t(tab.label);
+            const TabIcon = tab.icon;
             return (
-              <TabItem
-                key={route.key}
-                index={index}
-                count={count}
-                position={position}
-                rowWidth={rowWidth}
-              >
+              <TabSlot key={route.key} index={index} position={position}>
                 <Pressable
                   accessibilityRole="tab"
-                  accessibilityLabel={label}
+                  accessibilityLabel={t(tab.label)}
                   accessibilityState={{ selected }}
                   onPress={() => {
                     const event = emitter.emit({
@@ -175,58 +152,30 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
                       navigateToTab(route.key);
                     }
                   }}
-                  className="items-center rounded-full px-1 py-1.5"
+                  className="items-center justify-center rounded-full"
+                  style={{ height: SIZES.tab }}
                 >
-                  {/*
-                   * Apple's tab bar guidance: the same glyph and weight in both
-                   * states, only the colour changes. A 28 box draws Hugeicons at
-                   * about 24 pt, UIKit's custom tab icon size, and its 1.5 stroke
-                   * on a 24 grid comes out near SF Symbols Regular.
-                   */}
-                  <HugeiconsIcon
-                    icon={tab.icon}
-                    size={28}
-                    strokeWidth={1.5}
-                    color={selected ? colors.ink : colors.textMuted}
-                  />
-                  {/* Labels: 10 pt, one weight, 2 pt under the icon. */}
-                  <Text
-                    weight="bold"
-                    className="mt-0.5 text-[10px]"
-                    style={{ color: selected ? colors.ink : colors.textMuted }}
-                    numberOfLines={1}
-                  >
-                    {label}
-                  </Text>
+                  <TabIcon size={ICON_SIZE} color={selected ? tabBar.icon : tabBar.iconIdle} />
                 </Pressable>
-              </TabItem>
+              </TabSlot>
             );
           })}
         </View>
-      </GlassSurface>
+      </View>
     </View>
   );
 }
 
 /** One tab's slot, its width following the sliding selection. */
-function TabItem({
+function TabSlot({
   index,
-  count,
   position,
-  rowWidth,
   children,
 }: {
   index: number;
-  count: number;
   position: SharedValue<number>;
-  rowWidth: SharedValue<number>;
   children: ReactNode;
 }) {
-  // The row's width comes from the bar, not the tabs, so it is known from
-  // the first layout; until then (one frame) the tabs have no width.
-  const style = useAnimatedStyle(() => ({
-    width:
-      rowWidth.value === 0 ? 0 : tabFrame(index, position.value, count, rowWidth.value, GAP).width,
-  }));
+  const style = useAnimatedStyle(() => ({ width: tabWidth(index, position.value, SIZES) }));
   return <Animated.View style={style}>{children}</Animated.View>;
 }

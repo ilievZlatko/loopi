@@ -48,7 +48,7 @@ Real fares, live payments and tickets accepted on board are goals, but they depe
 ## 2. Brand
 
 - **Name:** Loopi, from "loop", as in a transit line.
-- **Brand colour:** soft lime `#B6E08E` (chosen 7 Dec 2026, a softer version of the earlier lime `#9BD464`; sage mint and pistachio were tried), so Loopi is recognisable at a glance.
+- **Brand colours:** electric blue `#2457F5` with lime `#C8F560` and navy `#152238` (chosen 8 Dec 2026, replacing the soft lime `#B6E08E`; turquoise and yellow were tried), so Loopi is recognisable at a glance.
 - **Logo ("Bus buddy", chosen 7 Dec 2026):** a friendly bus seen from the front, built from a few rounded shapes: body, big windscreen, side mirrors, wheels, two headlights and a small smile. Simple enough to read at app icon size.
   - Light and lime backgrounds: ink body, white windscreen, light-green lights and smile. Dark backgrounds: light body, ink windscreen, green lights and smile.
   - The wordmark is "loopi" in Nunito Black with a green i-dot (an ink dot on green backgrounds, where it would vanish).
@@ -95,7 +95,7 @@ Order on first launch: splash, onboarding, sign in, location permission, then th
 
 | # | Screen | Key elements | States and notes |
 |---|---|---|---|
-| 1 | Splash | Bus logo, wordmark and tagline on the green gradient with a faint street pattern; a deep green gradient in dark mode | Under 1.2 s; never blocks on network |
+| 1 | Splash | Bus logo, wordmark and tagline on the blue gradient with a faint street pattern | Under 1.2 s; never blocks on network |
 | 2 | Onboarding | 3 swipe cards (Plan, Pay, Ride), language switch, Skip | Shown once |
 | 3 | Location permission | Plain explanation, Allow, Not now | Asked after sign-in, before the map. The app works without location; the rider sets A by hand |
 | 4 | Sign in / Create account | Two separate full screens on the green gradient (not sheets). Logo on top; a frosted card with email and password (plus an optional name when creating, "Forgot password?" when signing in) and the main button; round Apple and Google buttons with their own logos under the card; a link to the other screen; "Continue as guest" on sign in. "Forgot password?" opens a screen in the same style: the email, then a 6-digit code from the email with a new password, which signs the rider in | Wrong password, email already taken, locked after 10 wrong tries, wrong or expired code. Google and Apple are optional, see [tech-stack.md](tech-stack.md), and fill in the profile from the provider (section 6.8) |
@@ -293,37 +293,41 @@ All are local notifications on the device: ticket expiring (5 min before for sho
 3. **Thumb friendly:** main actions sit in the lower half.
 4. **Motion explains change.** If it only decorates, cut it.
 5. **Never a blank wait:** skeletons, cached data and clear errors with a retry.
-6. **Colour only when it means something.** Inside the app, screens are neutral: soft off-white or near-black backgrounds with white or frosted cards. Green is kept for the main action, the selected tab, line badges and route lines, and status such as an active ticket. The brand screens (splash, sign in, create account) are the exception: they fill the screen with the green gradient.
+6. **Colour only when it means something.** Inside the app, screens are neutral: a soft off-white background with white or frosted cards. Blue is kept for the main action and accents, lime for selections, the Best route and switches that are on, and line colours for line badges and route lines. The brand screens (splash, sign in, create account) are the exception: they fill the screen with the blue gradient.
 
 ### 7.2 Visual language
 
-Soft, rounded and modern, slightly futuristic: frosted-glass cards and menus that float over the map, a floating pill tab bar (Apple's Liquid Glass on iOS 26, frosted elsewhere) whose see-through lime selection pill slides to the tapped tab and is wider than the other tabs, generous radii. Playful but not cartoonish.
+Soft, rounded and modern, slightly futuristic, and light only: frosted-glass cards that float over a quiet map, a solid white route sheet, and a small, centred, near-black tab bar whose clear Liquid Glass pill slides to the tapped tab. Generous radii. Playful but not cartoonish.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `primary` (soft lime) | `#B6E08E` | `#B6E08E` | Main action, selected tab, active states (ink text on it) |
-| `primaryText` | `#41701C` | `#CFEBB2` | Accent text, icons and focus borders on surfaces |
-| `primarySoft` | `#EBF6E0` | `#212E1A` | Chips, selected rows, info rows |
-| `lime` (light lime) | `#D3EFB6` | `#D3EFB6` | Glow behind the main action, logo lights |
-| `coral` | `#FFB59E` | `#FFB59E` | Warnings and expiry (ink text on it) |
-| `ink` | `#1E211D` | `#1E211D` | Text on green and on light surfaces |
-| `text` / `textMuted` | `#1E211D` / `#666B63` | `#F1F3EE` / `#A7ADA3` | Body text, secondary text |
-| `bg` | `#F5F7F2` | `#121411` | Screen background |
-| `surface` | `#FFFFFF` | `#1C1F1B` | Cards and sheets |
-| `field` | `#F1F3EE` | `#262A24` | Text fields |
-| `line` | `#E4E7E0` | `#2C302A` | Borders and dividers |
-| `glass` | white 72% | `#1E211D` 64% | Frosted cards, menus and the tab bar over the map |
-| `glassStrong` | white 90% | `#1E211D` 88% | Frosted cards on the green gradient |
+| Token | Value | Use |
+|---|---|---|
+| `primary` / `primaryText` (electric blue) | `#2457F5` | Main action (white text on it), accent text and icons |
+| `primarySoft` | `#E6EDFE` | Chips, selected rows, icon circles |
+| `lime` | `#C8F560` | Selections (sort chips), the Best route, switches that are on (navy `onLime` text on it) |
+| `onLime` | `#152238` | Text on lime |
+| `coral` | `#FFB59E` | Warnings and expiry |
+| `danger` | `#C2362B` | Errors |
+| `ink` | `#FFFFFF` | Text on blue |
+| `text` / `textMuted` | `#152238` / `#5B6478` | Body text, secondary text |
+| `bg` | `#F4F6FA` | Screen background |
+| `surface` | `#FFFFFF` | Cards and the route sheet |
+| `field` | `#EEF1F6` | Text fields, quiet buttons |
+| `line` | `#E1E6EE` | Borders and dividers |
+| `glass` | white 90% | Frosted cards over the map, where Liquid Glass isn't available |
+| `tabBar` | `#0A0B0E` 86%, white icons (50% when not selected) | The floating tab bar |
 
-- **Brand gradient** (splash, sign in, create account): light `#DFF3CA` top left → `#B6E08E` → `#7AB34A` bottom right; dark `#2C471E` → `#1A2B11` → `#0E170A`. A faint street pattern sits on top (white at 12% on lime, 4.5% on dark green).
-- **Glass:** a 24 px background blur with a soft shadow and a thin light border (`glassLine`).
+- **Brand gradient** (splash, sign in, create account): `#5A82FF` top left → `#2457F5` → `#1538C2` bottom right, with a faint street pattern on top.
+- **Glass:** Apple's Liquid Glass on iOS 26 (search card, the tab bar's selection pill); elsewhere white at 90% with a thin light rim and a soft shadow.
+- **Tab bar:** centred and only as wide as its five tabs (48 round tabs, 8 apart), near-black and see-through, icons only (labels are spoken by VoiceOver). The selected tab widens into a 72 pill under clear glass; the pill slides to a newly selected tab while the tabs make room, at once with reduce motion.
+- **Map:** Loopi's own minimal style on OpenFreeMap tiles: land a shade darker than the background (`#DFE3EA`) so cards stand out, white roads, soft water and parks, place names in the rider's language.
+- **Route cards** are white on the white sheet and lift off it on a soft neutral shadow; the Best card has a lime border.
 - **Nunito** for all text, with Cyrillic for Bulgarian: Black for display and titles, ExtraBold for headings and buttons, Bold and Medium for body. Countdowns, prices and departure times use tabular figures so digits don't jump.
-- **Phosphor** icons: *Regular* by default, *Fill* for active states, *Duotone* for ticket cards, onboarding and empty states. The tab bar uses **Hugeicons** *Stroke Rounded* (free set): a 1.5 stroke, 2 for the selected tab. Apple and Google sign-in buttons use those companies' own logos (Apple in the text colour, Google's four-colour G), as their guidelines ask.
-- Corner radius 16–32 (fields 16, cards 24–32, pills fully round). Soft, shallow shadows; the main button has a light-green glow.
-- Light and dark themes, following the system by default.
+- **Phosphor** icons: *Regular* by default, *Fill* for active states, *Duotone* for ticket cards, onboarding and empty states. The tab bar uses **Solar** *Bold* (rounded, solid) at 22. Apple and Google sign-in buttons use those companies' own logos (Apple in black, Google's four-colour G), as their guidelines ask.
+- Corner radius 16–32 (fields 16, cards 24–32, pills fully round). Soft, shallow, neutral shadows.
+- Light only: the app keeps its light look when the phone is in dark mode.
 - The active ticket looks like a paper ticket: white, notches on both sides, a dashed tear line, the QR on top and the details below.
 - **Line badges** show a bus icon and the line number on a soft version of the line's colour, with ink text, so a number always reads as a bus line. Colours come from the timetable feed (softened); when a feed colour is missing or two lines in one trip look alike, the app picks from a fixed palette so lines in one trip always differ. The ride bar in trip bars and the route line on the map use a deeper shade of the same colour.
-- Designs: the Figma file "Loopi mobile app" holds the core screens, the colour variables (light and dark), the Nunito text styles, the glass and glow effects and the components. The look was inspired by a Dribbble bus booking shot and the Structured app; the flow is our own.
+- Designs: the Figma file "Loopi mobile app" holds the core screens, the colour variables (still the earlier lime palette, to be updated to the blue one), the Nunito text styles, the glass and glow effects and the components. The look was inspired by a Dribbble bus booking shot and the Structured app; the flow is our own.
 - All designs live on the one "Core screens" page.
 - iPhone Duo (the "iPhone Duo" row on Core screens):
   - Open, the inner screen is 951 × 669 pt, held landscape. Screens split at the fold (x = 475): a floating vertical tab rail (Tab bar/Rail, the selected tab a lime vertical pill) on the far left, then the list or content column on the left half, and the map or details on the right half. The ticket pill sits at the bottom of the left column. Bottom sheets become a panel on the right half (Riders and options, Checkout, Success, Share, Claim), and a list item opens its detail there (a line's schedule, a receipt, Profile and the other Settings screens; My tickets shows the active ticket). Route options always show the full list. Nothing you can tap sits on the fold. The active ticket uses the fold as its tear line: QR on the left, details on the right. All 26 open layouts are drawn, light and dark.

@@ -72,7 +72,7 @@ function Switch({ value, onChange }: { value: TicketsView; onChange: (v: Tickets
           >
             <Text
               weight={selected ? 'extrabold' : 'bold'}
-              className={selected ? '' : 'text-text-muted'}
+              className={selected ? 'text-ink' : 'text-text-muted'}
             >
               {o.label}
             </Text>
