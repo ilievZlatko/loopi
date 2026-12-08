@@ -2,6 +2,7 @@ import type { Journey, Leg } from '@loopi/api-client';
 
 import {
   decodePolyline,
+  drawUpTo,
   formatClock,
   formatDuration,
   journeyBounds,
@@ -146,5 +147,55 @@ describe('trip store', () => {
     expect(endpointLabel({ kind: 'place', place }, false, 'x')).toBe('Морска градина');
     expect(endpointPoint({ kind: 'current' }, [27.9, 43.2])).toEqual({ lat: 43.2, lon: 27.9 });
     expect(endpointPoint({ kind: 'current' }, undefined)).toBeUndefined();
+  });
+});
+
+describe('drawUpTo', () => {
+  const line = (selected: boolean, coordinates: [number, number][]) => ({
+    type: 'Feature' as const,
+    id: String(Math.random()),
+    properties: { selected, walk: false, color: '#000' },
+    geometry: { type: 'LineString' as const, coordinates },
+  });
+  // Two legs on the equator, 1 and 3 units long, and a faint other route.
+  const data = {
+    type: 'FeatureCollection' as const,
+    features: [
+      line(true, [
+        [0, 0],
+        [1, 0],
+      ]),
+      line(true, [
+        [1, 0],
+        [4, 0],
+      ]),
+      line(false, [
+        [0, 1],
+        [4, 1],
+      ]),
+    ],
+  };
+
+  it('draws the selected legs in order, up to the share of their length', () => {
+    const half = drawUpTo(data, 0.5);
+    expect(half.features.map((f) => f.geometry.coordinates)).toEqual([
+      [
+        [0, 0],
+        [1, 0],
+      ],
+      [
+        [1, 0],
+        [2, 0],
+      ],
+      [
+        [0, 1],
+        [4, 1],
+      ],
+    ]);
+  });
+
+  it('shows only the other routes at the start, and everything at the end', () => {
+    expect(drawUpTo(data, 0).features).toHaveLength(1);
+    expect(drawUpTo(data, 1)).toBe(data);
   });
 });

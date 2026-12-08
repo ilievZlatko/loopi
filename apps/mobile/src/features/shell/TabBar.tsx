@@ -1,7 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import type { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { CalendarDots, GearSix, type Icon, MapTrifold, Ticket } from 'phosphor-react-native';
+import {
+  CalendarDots,
+  GearSix,
+  type Icon,
+  MapTrifold,
+  Ticket,
+  UserCircle,
+} from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,9 +20,10 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 
 const tabs: Record<string, { icon: Icon; label: string }> = {
   index: { icon: MapTrifold, label: 'tabs.plan' },
-  tickets: { icon: Ticket, label: 'tabs.tickets' },
   schedule: { icon: CalendarDots, label: 'tabs.schedule' },
+  tickets: { icon: Ticket, label: 'tabs.tickets' },
   settings: { icon: GearSix, label: 'tabs.settings' },
+  profile: { icon: UserCircle, label: 'tabs.profile' },
 };
 
 /**
@@ -32,7 +40,10 @@ export function tabBarGap(safeBottom: number): number {
   return Math.max(safeBottom - 14, 12);
 }
 
-/** The floating frosted pill tab bar. The selected tab is a lime pill with a filled icon. */
+/**
+ * The floating frosted pill tab bar, as wide as the cards over the map
+ * (16 in from each edge). The selected tab is a lime pill with a filled icon.
+ */
 export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -40,14 +51,14 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   return (
     <View
       pointerEvents="box-none"
-      className="absolute inset-x-0 bottom-0 items-center"
+      className="absolute inset-x-0 bottom-0 px-4"
       style={{ paddingBottom: tabBarGap(insets.bottom) }}
     >
       <View
         accessibilityRole="tablist"
         className="flex-row rounded-full p-1.5"
         style={[
-          { backgroundColor: glass.fill, borderColor: glass.line, borderWidth: 1, gap: 4 },
+          { backgroundColor: glass.fill, borderColor: glass.line, borderWidth: 1, gap: 2 },
           shadow,
         ]}
       >
@@ -74,7 +85,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
                   navigateToTab(route.key);
                 }
               }}
-              className={`min-w-[72px] items-center rounded-full px-3 py-2 ${selected ? 'bg-primary' : ''}`}
+              className={`flex-1 items-center rounded-full px-1 py-2 ${selected ? 'bg-primary' : ''}`}
             >
               <TabIcon
                 size={22}

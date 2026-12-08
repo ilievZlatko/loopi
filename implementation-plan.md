@@ -61,7 +61,7 @@ Screens: #1, #2, #3, #6 (layout only), tab shell
 - [x] Bus logo, splash with the brand gradient and street pattern, splash animation
 - [ ] App icon (green gradient)
 - [x] Expo Router tab shell: **Plan · Tickets · Schedule · Settings** (scope, section 4)
-- [x] The map-first Plan home and the profile avatar (or "Sign in" for guests) in the top right corner: the A and B card, Locate me, and Varna without location permission. Saved place chips come with saved places (phase 2), place search with phase 4
+- [x] The map-first Plan home: the A and B card across the top (the account moved to a Profile tab on 8 Dec 2026), Locate me, and Varna without location permission. Saved place chips come with saved places (phase 2), place search with phase 4
 - [x] English and Bulgarian localisation wired in
 - [ ] Reduce motion support and haptics helper
 - [x] Map on the Plan home with MapLibre React Native, OpenFreeMap tiles (Positron, Dark) and attribution; the rider's location only after they allow it (`expo-location`, asked when the map first opens)
@@ -108,10 +108,10 @@ Screens: #7, #8, #9, #10, #29
 - [x] Add OpenTripPlanner to Docker Compose with a graph build script (`pnpm routing:build`, `pnpm routing`)
 - [x] Planner module: `POST /v1/journeys/plan` calls OpenTripPlanner and returns our own journey format: Best first (scope 6.3), stop names in the rider's language, line colours, leg paths, later departures
 - [x] Place search and reverse lookup through Photon (`/v1/places/search`, `/v1/places/reverse`), inside the Varna area, cached a day, 4 calls a second, points rounded first. Stops come from our own database with phase 3
-- [ ] A and B fields over the full-screen map, A set to current location, recents, saved places, pick on map. Done: the fields, current location and place search (screen 7); still to do: recents, saved places and pick on map (screen 8)
-- [x] Route options list with the Best route first (scope, section 6.3), sorting and time choice: a sheet over the map that drags from half to full height, every route on the map, later departures; loading, no route, offline and outside-the-area states
-- [ ] Route details with timeline and animated polyline. Done: the timeline and the route drawn on the map; still to do: the line drawing in (motion table)
-- [ ] Attributions screen
+- [x] A and B fields over the full-screen map, A set to current location, place search (screen 7) with recent places kept on the phone, and pick on map (screen 8). Saved places come with accounts' saved places
+- [x] Route options list with the Best route first (scope, section 6.3), sorting and time choice: a sheet over the map that rests small, half or full height (full when a route opens), each card with its best ticket's price or "You're covered", every route on the map, later departures; loading, no route, offline and outside-the-area states
+- [x] Route details with timeline and animated polyline: the selected route draws along the map (still with reduce motion)
+- [x] Attributions: Map and data sources (part of screen 29), from Settings. Common questions, terms and privacy wait for their texts
 
 **Done when:** 10 hand-picked Varna trips give believable routes, and "no route", "outside area" and offline cases are handled.
 
@@ -148,9 +148,9 @@ Screens: #20, #21
 Screens: #10 (ticket card), #22, #23
 
 - [ ] Recommendation engine (scope, section 6.4) with table-driven tests for every example
-- [ ] Best ticket card with reason and saving; "Coming back today?"
+- [ ] Best ticket card with reason and saving; "Coming back today?". Done: "Coming back today?" compares a ticket each way with a day ticket (the way-back ticket is bought later, since tickets bought together start together)
 - [ ] Buy ticket straight from a route option
-- [ ] "You're covered" state and pass tip
+- [ ] "You're covered" state and pass tip. Done: "You're covered" on route cards and in route details (Show ticket, or buy for someone else); Start trip comes with live trips (phase 8)
 - [ ] Transfers: create, claim, revoke, expire
 - [ ] Group QR that shrinks correctly after tickets are sent
 - [ ] Claim by QR, short code and deep link
@@ -241,6 +241,6 @@ Cut in this order, from first to drop:
 ## 8. Next
 
 1. First development builds on iOS and Android (the map needs one; Expo Go can't run it). iOS works on the simulator; the Android build fails and needs a look.
-2. Phase 4, what's left: recents, saved places and "Choose on map" (screen 8), the route's draw-in animation, the attributions screen.
+2. Phase 4 is done apart from saved places (they come with accounts' saved places).
 3. The location permission screen (#3) before the map.
 4. Components: cards, chips, line badge, bottom sheet, skeleton.

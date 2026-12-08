@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { ApiException } from '@/core/api/errors';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { useRideTicket } from '@/features/tickets/useRideTicket';
 
 import { JourneyCard } from './JourneyCard';
 import { JourneyDetails } from './JourneyDetails';
@@ -115,6 +116,7 @@ export function RoutePanel({
   const { when, open, setOpen } = useTrip();
   const { query, journeys } = useSortedJourneys();
   const bottomSpace = useSheetBottomSpace();
+  const ticketFor = useRideTicket();
 
   const scroll = (children: React.ReactNode) => (
     <ScrollView
@@ -146,6 +148,7 @@ export function RoutePanel({
         fromLabel={fromLabel}
         toLabel={toLabel}
         onBack={() => setOpen(undefined)}
+        now={now}
       />,
     );
   }
@@ -199,6 +202,7 @@ export function RoutePanel({
           key={`${journey.departure_time}-${i}`}
           journey={journey}
           now={now}
+          ticket={ticketFor(journey, now)}
           onPress={() => setOpen(i)}
         />
       ))}

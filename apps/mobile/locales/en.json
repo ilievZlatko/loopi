@@ -4,7 +4,8 @@
     "plan": "Plan",
     "tickets": "Tickets",
     "schedule": "Schedule",
-    "settings": "Settings"
+    "settings": "Settings",
+    "profile": "Profile"
   },
   "common": {
     "close": "Close",
@@ -135,7 +136,26 @@
     "needStartTitle": "Where are you starting?",
     "needStartBody": "Allow location, or choose a start, to see routes.",
     "closeRoutes": "Close routes",
-    "editRoute": "From {{from}} to {{to}}. Change the destination"
+    "editRoute": "From {{from}} to {{to}}. Change the destination",
+    "chooseOnMap": "Choose on map",
+    "recent": "Recent",
+    "clearRecent": "Clear",
+    "clearRecentLabel": "Clear recent places",
+    "pick": {
+      "titleFrom": "Choose start on map",
+      "titleTo": "Choose destination on map",
+      "finding": "Finding the address…",
+      "unnamed": "Point on map",
+      "unnamedHint": "No address here, but you can still go there",
+      "confirm": "Use this place",
+      "outsideTitle": "Outside Varna",
+      "outsideBody": "Loopi plans trips in Varna and nearby. Move the pin closer.",
+      "offlineTitle": "You're offline",
+      "offlineBody": "Connect to the internet to choose a place.",
+      "errorTitle": "Couldn't find the address",
+      "errorBody": "Move the map a little to try again."
+    },
+    "covered": "You're covered"
   },
   "tickets": {
     "emptyTitle": "No tickets yet",
@@ -251,7 +271,15 @@
     "activateTitle_one": "Activate this ticket?",
     "activateTitle_other": "Activate {{count}} tickets?",
     "activateBody_one": "The time starts now and can't be stopped.",
-    "activateBody_other": "The time starts now on all {{count}} tickets and can't be stopped."
+    "activateBody_other": "The time starts now on all {{count}} tickets and can't be stopped.",
+    "coveredBody": "Your {{name}} ticket runs until {{time}}.",
+    "showTicket": "Show ticket",
+    "buyForOthers": "Buy for someone else",
+    "comingBack": "Coming back today?",
+    "coversBoth": "Covers both rides today · {{price}} each",
+    "eachWay": "One for each way · {{price}} each",
+    "twoOf": "2 × {{name}}",
+    "returnLater": "Both ways cost {{price}}. Buy the ticket for the way back when you head home, since tickets bought together start together."
   },
   "schedule": {
     "emptyTitle": "Lines are on their way",
@@ -262,6 +290,38 @@
     "guestTitle": "You're browsing as a guest",
     "guestBody": "Sign in to buy tickets and keep them on all your devices.",
     "signedInAs": "Signed in as {{name}}",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "help": "Help and about",
+    "dataSources": "Map and data sources"
+  },
+  "sources": {
+    "title": "Map and data sources",
+    "intro": "Loopi is built on open data and open-source software. Thank you to everyone who makes it.",
+    "opensBrowser": "Opens in your browser",
+    "osm": {
+      "name": "© OpenStreetMap contributors",
+      "body": "Streets, places and addresses on the map. Open data under the ODbL."
+    },
+    "tiles": {
+      "name": "OpenFreeMap",
+      "body": "The map tiles and their style."
+    },
+    "search": {
+      "name": "Photon",
+      "body": "Address search, from OpenStreetMap data."
+    },
+    "timetable": {
+      "name": "Mobility Database",
+      "body": "Varna's published public transport timetable (GTFS): lines, stops and times."
+    },
+    "routing": {
+      "name": "OpenTripPlanner",
+      "body": "Plans the routes, combining walking and the timetable."
+    },
+    "maplibre": {
+      "name": "MapLibre",
+      "body": "Draws the map in the app."
+    },
+    "timesNote": "Times come from the published timetable, so buses can run early or late. Loopi doesn't show live bus positions yet."
   }
 }

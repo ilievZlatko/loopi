@@ -3,8 +3,10 @@ import type { Journey, Product, Ticket } from '@loopi/api-client';
 import {
   bestProduct,
   clampRiders,
+  coveringTickets,
   formatPrice,
   minutesLeft,
+  returnPlan,
   rideWindowMinutes,
   sortWallet,
   timeLeftParts,
@@ -142,5 +144,71 @@ describe('time left', () => {
     expect(timeLeftParts(119)).toEqual({ unit: 'minutes', count: 119 });
     expect(timeLeftParts(300)).toEqual({ unit: 'hours', count: 5 });
     expect(timeLeftParts(6 * 24 * 60 + 5)).toEqual({ unit: 'days', count: 6 });
+  });
+});
+
+describe('returnPlan', () => {
+  it.each([
+    // Two rides of 25 min: 2 × 30 min (€1.60) beats a day (€3.00).
+    [25, 1, 'M30', 2],
+    [50, 1, 'H1', 2],
+    // A 75 min ride: 2 × half day (€4.00) loses to one day (€3.00).
+    [75, 1, 'DAY', 1],
+    [25, 3, 'M30', 2],
+  ])('for a %i min ride and %i riders picks %s × %i', (minutes, riders, code, perRider) => {
+    const plan = returnPlan(products, minutes, riders);
+    expect(plan?.product.code).toBe(code);
+    expect(plan?.perRider).toBe(perRider);
+  });
+
+  it('prefers one ticket on equal price', () => {
+    const even = [product('A', 30, 150), product('D', 1440, 300)];
+    expect(returnPlan(even, 20, 1)).toEqual({ product: even[1], perRider: 1 });
+  });
+});
+
+describe('coveringTickets', () => {
+  const now = new Date('2026-12-08T07:00:00Z');
+  const journey = {
+    legs: [
+      {
+        mode: 'walk',
+        departure_time: '2026-12-08T07:00:00Z',
+        arrival_time: '2026-12-08T07:05:00Z',
+      },
+      { mode: 'bus', departure_time: '2026-12-08T07:05:00Z', arrival_time: '2026-12-08T07:30:00Z' },
+      {
+        mode: 'walk',
+        departure_time: '2026-12-08T07:30:00Z',
+        arrival_time: '2026-12-08T07:40:00Z',
+      },
+    ],
+  } as Journey;
+  const held = (id: string, status: Ticket['status'], validUntil: string | null): Ticket => ({
+    id,
+    order_id: 'o',
+    product_code: 'H1',
+    duration_minutes: 60,
+    status,
+    created_at: '2026-12-08T06:00:00Z',
+    ready_until: '2027-12-08T06:00:00Z',
+    activated_at: validUntil ? '2026-12-08T06:50:00Z' : null,
+    valid_until: validUntil,
+  });
+
+  it('keeps active tickets lasting past the last stop plus 5 minutes, soonest ending first', () => {
+    const tickets = [
+      held('day', 'active', '2026-12-09T06:50:00Z'),
+      held('hour', 'active', '2026-12-08T07:35:00Z'),
+      held('short', 'active', '2026-12-08T07:34:00Z'),
+      held('ready', 'ready', null),
+      held('over', 'expired', '2026-12-08T06:59:00Z'),
+    ];
+    expect(coveringTickets(tickets, journey, now).map((t) => t.id)).toEqual(['hour', 'day']);
+  });
+
+  it('covers nothing on a walk', () => {
+    const walk = { legs: [journey.legs[0]!] } as Journey;
+    expect(coveringTickets([held('day', 'active', '2026-12-09T06:50:00Z')], walk, now)).toEqual([]);
   });
 });

@@ -118,3 +118,56 @@ export function timeLeftParts(
   if (minutes >= 120) return { unit: 'hours', count: Math.floor(minutes / 60) };
   return { unit: 'minutes', count: minutes };
 }
+
+/** When the journey's last ride ends, plus the delay buffer. Undefined for a walk. */
+function rideEnd(journey: Journey): number | undefined {
+  const last = journey.legs.filter((leg) => leg.mode !== 'walk').at(-1);
+  return last ? Date.parse(last.arrival_time) + DELAY_BUFFER_MINUTES * 60_000 : undefined;
+}
+
+/**
+ * The rider's active tickets that last the whole journey, ending soonest
+ * first: with one, the ride costs nothing (section 6.4, rule 1).
+ */
+export function coveringTickets(tickets: Ticket[], journey: Journey, now: Date): Ticket[] {
+  const end = rideEnd(journey);
+  if (end === undefined) return [];
+  return tickets
+    .filter(
+      (t) =>
+        t.status === 'active' &&
+        t.valid_until !== null &&
+        Date.parse(t.valid_until) > now.getTime() &&
+        Date.parse(t.valid_until) >= end,
+    )
+    .sort((a, b) => Date.parse(a.valid_until!) - Date.parse(b.valid_until!));
+}
+
+/** A ticket and how many of it each rider needs. */
+export interface TicketPlan {
+  product: Product;
+  perRider: 1 | 2;
+}
+
+/** Minutes a ticket must last to cover any return later the same day. */
+export const WHOLE_DAY_MINUTES = 24 * 60;
+
+/**
+ * The cheapest way to ride there and back today: one ticket each way, or
+ * one that lasts the day. On equal price, fewer tickets win.
+ */
+export function returnPlan(
+  products: Product[],
+  windowMinutes: number,
+  riders: number,
+): TicketPlan | undefined {
+  const single = bestProduct(products, windowMinutes, riders);
+  const day = bestProduct(products, WHOLE_DAY_MINUTES, riders);
+  const plans: TicketPlan[] = [
+    ...(day ? [{ product: day, perRider: 1 as const }] : []),
+    ...(single ? [{ product: single, perRider: 2 as const }] : []),
+  ];
+  return plans.sort(
+    (a, b) => a.product.price_cents * a.perRider - b.product.price_cents * b.perRider,
+  )[0];
+}

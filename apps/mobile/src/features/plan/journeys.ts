@@ -112,3 +112,53 @@ export function journeyLines(journeys: readonly Journey[], selected: number, wal
     ),
   };
 }
+
+type RouteLinesData = ReturnType<typeof journeyLines>;
+
+/** Distance between two points, in degrees scaled for latitude: only compared, never shown. */
+function segmentLength(a: LngLat, b: LngLat): number {
+  const dx = (b[0] - a[0]) * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180);
+  const dy = b[1] - a[1];
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * The route lines with the selected journey drawn only to `progress` (0 to
+ * 1) of its length, leg after leg, so it can draw along the map (motion
+ * table: "Route appears"). The other journeys stay whole.
+ */
+export function drawUpTo(data: RouteLinesData, progress: number): RouteLinesData {
+  if (progress >= 1) return data;
+  const selected = data.features.filter((f) => f.properties.selected);
+  const total = selected.reduce(
+    (sum, f) =>
+      sum +
+      f.geometry.coordinates.reduce(
+        (s, p, i, all) => (i === 0 ? s : s + segmentLength(all[i - 1]!, p)),
+        0,
+      ),
+    0,
+  );
+  let left = Math.max(0, progress) * total;
+  const features = data.features.flatMap((f) => {
+    if (!f.properties.selected) return [f];
+    const coords = f.geometry.coordinates;
+    const kept: LngLat[] = coords.length > 0 ? [coords[0]!] : [];
+    for (let i = 1; i < coords.length && left > 0; i++) {
+      const a = coords[i - 1]!;
+      const b = coords[i]!;
+      const length = segmentLength(a, b);
+      if (length <= left) {
+        kept.push(b);
+        left -= length;
+      } else {
+        const t = left / length;
+        kept.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        left = 0;
+      }
+    }
+    if (kept.length < 2) return [];
+    return [{ ...f, geometry: { ...f.geometry, coordinates: kept } }];
+  });
+  return { ...data, features };
+}
