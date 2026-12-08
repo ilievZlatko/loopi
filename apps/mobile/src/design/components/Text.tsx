@@ -1,42 +1,34 @@
-import { Platform, Text as RNText, type TextProps, type TextStyle } from 'react-native';
+import { Text as RNText, type TextProps } from 'react-native';
 
-import { palette } from '../tokens';
+import { palettes } from '../tokens';
 
+/**
+ * The weights, all Inter: light for big titles and numbers (the look of the
+ * design), regular for text, medium and semibold for labels and buttons.
+ * The old names stay so screens keep their hierarchy: `black` and
+ * `extrabold` are the display weights, drawn light.
+ */
 const weights = {
-  medium: 'font-nunito',
-  semibold: 'font-nunito-semibold',
-  bold: 'font-nunito-bold',
-  extrabold: 'font-nunito-extrabold',
-  black: 'font-nunito-black',
+  light: 'font-inter-light',
+  regular: 'font-inter',
+  medium: 'font-inter',
+  semibold: 'font-inter-medium',
+  bold: 'font-inter-semibold',
+  extrabold: 'font-inter',
+  black: 'font-inter-light',
+  /** Only the "loopi" wordmark: Nunito Black. */
+  wordmark: 'font-wordmark',
 } as const;
 
 export type Weight = keyof typeof weights;
 
-/**
- * On iOS, Apple's own type, as in the Activity app: SF Pro for text and SF Pro
- * Rounded for the heaviest weights (titles, big numbers, the wordmark). Both
- * come with the system, so nothing is bundled. Android keeps Nunito: Apple's
- * fonts may only be used on Apple's platforms.
- */
-const appleFonts: Record<Weight, TextStyle> = {
-  medium: { fontFamily: 'system-ui', fontWeight: '500' },
-  semibold: { fontFamily: 'system-ui', fontWeight: '600' },
-  bold: { fontFamily: 'system-ui', fontWeight: '700' },
-  extrabold: { fontFamily: 'ui-rounded', fontWeight: '800' },
-  black: { fontFamily: 'ui-rounded', fontWeight: '900' },
-};
-
-const useAppleFonts = Platform.OS === 'ios';
-
-/** The font for a weight: a style on iOS, a class elsewhere. For text inputs too. */
-export function fontFor(weight: Weight): { className: string; style?: TextStyle } {
-  return useAppleFonts
-    ? { className: '', style: appleFonts[weight] }
-    : { className: weights[weight] };
+/** The font for a weight, as a class. For text inputs too. */
+export function fontFor(weight: Weight): { className: string } {
+  return { className: weights[weight] };
 }
 
 const colorClasses = new Set(
-  Object.keys(palette).map(
+  Object.keys(palettes.light).map(
     (token) => `text-${token.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
   ),
 );
@@ -53,18 +45,15 @@ export function defaultColorClass(className: string): string {
   return hasColor ? '' : 'text-text';
 }
 
-/** Text in Apple's fonts on iOS and Nunito elsewhere; the weight picks the font. */
+/** Text in Inter; the weight picks the font file. */
 export function Text({
   weight = 'medium',
   className = '',
-  style,
   ...props
 }: TextProps & { weight?: Weight; className?: string }) {
-  const font = fontFor(weight);
   return (
     <RNText
-      className={`${font.className} ${defaultColorClass(className)} ${className}`}
-      style={font.style ? [font.style, style] : style}
+      className={`${fontFor(weight).className} ${defaultColorClass(className)} ${className}`}
       {...props}
     />
   );

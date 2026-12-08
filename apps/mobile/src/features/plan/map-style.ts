@@ -6,18 +6,31 @@ import type { StyleSpecification, SymbolLayerSpecification } from '@maplibre/map
  * names, in the app's palette, so the routes drawn on top stand out.
  */
 
-// In the look of a workout map: slate-blue land, streets as lighter bands
-// with a pale edge, deep navy water, quiet blue-grey names, so the green
-// stops and the dark glass cards stand out.
-const colors = {
-  land: '#36455C',
-  water: '#243149',
-  park: '#33485A',
-  majorRoad: '#4A5A72',
-  minorRoad: '#475770',
-  roadEdge: '#5D6D86',
-  label: '#A7B2C3',
-  halo: '#36455C',
+// A quiet grey map in light: light grey land with white streets and a soft
+// edge, blue-grey water and quiet names. In dark, a night map: slate-blue
+// land, streets as lighter bands, deep navy water and blue-grey names. The
+// chartreuse stops and the routes stand out on both.
+const schemes = {
+  light: {
+    land: '#ECECE9',
+    water: '#D8DBE2',
+    park: '#E2E4DD',
+    majorRoad: '#FFFFFF',
+    minorRoad: '#FAFAF8',
+    roadEdge: '#DCDCD8',
+    label: '#86868C',
+    halo: '#ECECE9',
+  },
+  dark: {
+    land: '#36455C',
+    water: '#243149',
+    park: '#33485A',
+    majorRoad: '#4A5A72',
+    minorRoad: '#475770',
+    roadEdge: '#5D6D86',
+    label: '#A7B2C3',
+    halo: '#36455C',
+  },
 } as const;
 
 const majorRoads = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];
@@ -35,15 +48,17 @@ function nameField(language: string): TextField {
     : ['coalesce', ['get', 'name_int'], ['get', 'name:latin'], ['get', 'name']];
 }
 
-/** Built once per language, so the map doesn't reload its style on every render. */
+/** Built once per language and appearance, so the map doesn't reload its style on every render. */
 const cache = new Map<string, StyleSpecification>();
 
-export function minimalMapStyle(language: string): StyleSpecification {
+export function minimalMapStyle(language: string, scheme: string = 'light'): StyleSpecification {
   const lang = language.startsWith('bg') ? 'bg' : 'latin';
-  const cached = cache.get(lang);
+  const look = scheme === 'dark' ? 'dark' : 'light';
+  const key = `${lang}-${look}`;
+  const cached = cache.get(key);
   if (cached) return cached;
 
-  const c = colors;
+  const c = schemes[look];
   const name = nameField(lang);
   const style: StyleSpecification = {
     version: 8,
@@ -136,6 +151,6 @@ export function minimalMapStyle(language: string): StyleSpecification {
       },
     ],
   };
-  cache.set(lang, style);
+  cache.set(key, style);
   return style;
 }

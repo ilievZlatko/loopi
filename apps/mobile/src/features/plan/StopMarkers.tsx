@@ -35,7 +35,7 @@ const PIN_DOT_OFFSET = 3.5;
 
 /**
  * The bus and trolleybus stops on the map, as pins in the style of a workout
- * map's: a green drop holding the Loopi bus, over a dot on the stop, with
+ * map's: a chartreuse drop holding the Loopi bus, over a dot on the stop, with
  * the stop's name once zoomed in. Drawn by the map itself, so hundreds stay
  * smooth; where pins would overlap the map shows fewer until you zoom in.
  * Nothing shows until the list has loaded, or when it can't.
@@ -69,7 +69,7 @@ export function StopMarkers() {
           }}
           paint={{
             'text-color': colors.text,
-            'text-halo-color': '#000000',
+            'text-halo-color': colors.bg,
             'text-halo-width': 1.5,
           }}
         />

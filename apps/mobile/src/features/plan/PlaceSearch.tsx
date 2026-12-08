@@ -21,7 +21,7 @@ import { usePlaceSearch } from './queries';
 import { useRecentPlaces } from './recent-places';
 import { type Endpoint, useRiderPosition } from './trip-store';
 
-const inputFont = fontFor('semibold');
+const inputFont = fontFor('regular');
 
 /**
  * Place search (screen 7): a search field, "Current location" when we know
@@ -91,7 +91,6 @@ export function PlaceSearch({
             autoCorrect={false}
             returnKeyType="search"
             className={`h-full flex-1 ${inputFont.className} text-[16px] text-text`}
-            style={inputFont.style}
           />
           {text ? (
             <Pressable

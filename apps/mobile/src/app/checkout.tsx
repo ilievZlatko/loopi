@@ -25,12 +25,16 @@ export default function CheckoutScreen() {
     activate?: string;
   }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, sheet } = useTheme();
   const products = useProducts();
   const product = products.data?.find((p) => p.code === code);
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={['top', 'bottom']}>
+    <SafeAreaView
+      className="flex-1"
+      edges={['top', 'bottom']}
+      style={{ backgroundColor: sheet.fill }}
+    >
       {product ? (
         <Checkout
           product={product}

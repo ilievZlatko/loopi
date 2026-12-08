@@ -10,9 +10,11 @@ describe('map view', () => {
     expect(initialView([27.92, 43.2])).toEqual({ center: [27.92, 43.2], zoom: STREET_ZOOM });
   });
 
-  it('draws the land slate blue, as a workout map does', () => {
-    const land = minimalMapStyle('en').layers.find((l) => l.id === 'land');
-    expect(land).toMatchObject({ paint: { 'background-color': '#36455C' } });
+  it('draws the land light grey, and slate blue in dark', () => {
+    const land = (scheme: 'light' | 'dark') =>
+      minimalMapStyle('en', scheme).layers.find((l) => l.id === 'land');
+    expect(land('light')).toMatchObject({ paint: { 'background-color': '#ECECE9' } });
+    expect(land('dark')).toMatchObject({ paint: { 'background-color': '#36455C' } });
   });
 
   it('names places in Cyrillic for Bulgarian and in Latin otherwise', () => {

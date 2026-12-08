@@ -56,10 +56,10 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 
 Screens: #1, #2, #3, #6 (layout only), tab shell
 
-- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (Activity-inspired dark: black, dark grey cards, neon green; glass, SF Pro on iOS and Nunito on Android) as NativeWind theme tokens; dark only. Colours, radii, fonts and the brand gradient are in; spacing and motion are not
+- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (off-white and white cards, lavender, chartreuse, black calls to action; Inter; light and dark plus the brand screens' theme) as NativeWind theme tokens. Colours, radii, fonts and the brand background are in; spacing and motion are not
 - [ ] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states
 - [x] Bus logo, splash with the brand gradient and street pattern, splash animation
-- [ ] App icon (green gradient)
+- [x] App icon: the black bus on chartreuse (iOS and Android adaptive, with a monochrome layer)
 - [x] Expo Router tab shell: **Plan · Tickets · Schedule · Settings** (scope, section 4)
 - [x] The map-first Plan home: the A and B card across the top (the account moved to a Profile tab on 8 Dec 2026), Locate me, and Varna without location permission. Saved place chips come with saved places (phase 2), place search with phase 4
 - [x] English and Bulgarian localisation wired in

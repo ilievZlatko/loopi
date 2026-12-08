@@ -9,7 +9,7 @@ export default function ActiveTicketScreen() {
   return (
     <SafeAreaView className="flex-1 bg-bg" edges={['top', 'bottom']}>
       {/* A full-screen modal sets its own status bar; keep it light on the black. */}
-      <StatusBar style="light" />
+      <StatusBar style="auto" />
       <ActiveTicket onClose={() => router.back()} />
     </SafeAreaView>
   );

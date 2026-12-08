@@ -21,7 +21,7 @@ const icons: Record<string, Icon> = {
   MONTH: CalendarBlankIcon,
 };
 
-/** A ticket type's Duotone icon in a soft lime circle. */
+/** A ticket type's Duotone icon in a soft lavender circle. */
 export function ProductIcon({ code, size = 44 }: { code: string; size?: number }) {
   const { colors } = useTheme();
   const ProductGlyph = icons[code] ?? TimerIcon;

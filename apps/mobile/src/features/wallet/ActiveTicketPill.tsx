@@ -69,8 +69,8 @@ export function ActiveTicketPill() {
             {left}
           </Text>
         </View>
-        <View className="h-12 items-center justify-center rounded-full bg-primary px-5">
-          <Text weight="extrabold" className="text-[15px] text-ink">
+        <View className="h-12 items-center justify-center rounded-full bg-cta px-5">
+          <Text weight="semibold" className="text-[15px] text-on-cta">
             {t('wallet.show')}
           </Text>
         </View>

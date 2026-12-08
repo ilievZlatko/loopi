@@ -22,7 +22,7 @@ export function useDurationWords() {
 /**
  * One route on Route options (screen 9): duration, times, a note, the trip
  * bar and the price of its best ticket, or "You're covered" when a held
- * ticket lasts the ride. It lifts off the sheet on a soft shadow; the Best one has a lime border. Opens Route details.
+ * ticket lasts the ride. It lifts off the sheet on a soft shadow; the Best one has a lavender border. Opens Route details.
  */
 export function JourneyCard({
   journey,
@@ -71,7 +71,7 @@ export function JourneyCard({
       style={[
         { gap: 12 },
         cardShadow,
-        journey.best ? { borderWidth: 2, borderColor: colors.lime } : null,
+        journey.best ? { borderWidth: 2, borderColor: colors.primary } : null,
       ]}
     >
       <View className="flex-1" style={{ gap: 8 }}>
@@ -80,8 +80,8 @@ export function JourneyCard({
             {duration}
           </Text>
           {journey.best ? (
-            <View className="rounded-full bg-lime px-2 py-0.5">
-              <Text weight="extrabold" className="text-[11px] uppercase text-on-lime">
+            <View className="rounded-full bg-primary px-2 py-0.5">
+              <Text weight="extrabold" className="text-[11px] uppercase text-ink">
                 {t('plan.best')}
               </Text>
             </View>

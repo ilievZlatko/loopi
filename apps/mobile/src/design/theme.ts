@@ -1,29 +1,19 @@
-import {
-  brandGradient,
-  cardShadow,
-  glass,
-  glassControl,
-  palette,
-  ring,
-  shadow,
-  tabBar,
-} from './tokens';
+import { createContext, useContext } from 'react';
+import { useColorScheme } from 'react-native';
 
-const theme = {
-  colors: palette,
-  glass,
-  glassControl,
-  tabBar,
-  ring,
-  gradient: brandGradient,
-  shadow,
-  cardShadow,
-} as const;
+import { type Theme, themes } from './tokens';
+
+/** True under the brand background, where everything takes the brand theme. */
+export const OnBrandContext = createContext(false);
 
 /**
- * Raw token values, for where a class can't go. Loopi is light only, so these
- * never change; the hook keeps one way to reach them.
+ * Raw token values for where a class can't go: the brand theme on the brand
+ * screens, else the device's appearance (light or dark). Classes follow
+ * by themselves.
  */
-export function useTheme() {
-  return theme;
+export function useTheme(): Theme {
+  const onBrand = useContext(OnBrandContext);
+  const scheme = useColorScheme();
+  if (onBrand) return themes.brand;
+  return scheme === 'dark' ? themes.dark : themes.light;
 }

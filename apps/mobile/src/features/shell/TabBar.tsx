@@ -1,7 +1,13 @@
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import type { Tabs } from 'expo-router';
+import {
+  CalendarBlankIcon,
+  GearSixIcon,
+  type Icon,
+  MapTrifoldIcon,
+  TicketIcon,
+  UserIcon,
+} from 'phosphor-react-native';
 import { type ComponentProps, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -14,33 +20,24 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import { BAR_MAX_WIDTH, BAR_SIDE_MARGIN, pillFrame } from './tab-layout';
-import {
-  CalendarIcon,
-  MapIcon,
-  SettingsIcon,
-  type TabIcon,
-  TicketIcon,
-  UserIcon,
-} from './tab-icons';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-// Solar Bold: rounded solid icons, white on the dark bar, each over its label.
-const tabs: Record<string, { icon: TabIcon; label: string }> = {
-  index: { icon: MapIcon, label: 'tabs.plan' },
-  schedule: { icon: CalendarIcon, label: 'tabs.schedule' },
+// Phosphor: thin outline icons, filled on the selected tab. The label is for screen readers.
+const tabs: Record<string, { icon: Icon; label: string }> = {
+  index: { icon: MapTrifoldIcon, label: 'tabs.plan' },
+  schedule: { icon: CalendarBlankIcon, label: 'tabs.schedule' },
   tickets: { icon: TicketIcon, label: 'tabs.tickets' },
-  settings: { icon: SettingsIcon, label: 'tabs.settings' },
+  settings: { icon: GearSixIcon, label: 'tabs.settings' },
   profile: { icon: UserIcon, label: 'tabs.profile' },
 };
 
 /**
- * The bar's height without the safe-area padding under it: a 52 tab (icon
- * and label) and the padding round it. Floating buttons such as Locate sit
+ * The bar's height without the safe-area padding under it: a 52 tab and the
+ * padding round it. Floating buttons such as Locate sit
  * above it.
  */
 export const TAB_BAR_HEIGHT = 60;
@@ -53,30 +50,26 @@ export function tabBarGap(safeBottom: number): number {
   return Math.max(safeBottom - 14, 12);
 }
 
-/** The icons' size: a little under the 24 grid, so they sit light in the bar. */
-const ICON_SIZE = 22;
+/** The icons' size, on the 24 grid. */
+const ICON_SIZE = 24;
 
-/** A tab's height: the icon over its label. */
+/** A tab's height, and the selection circle's size. */
 const TAB_HEIGHT = 52;
 
 /** How long the selection takes to slide to the tapped tab (motion table: 200–300 ms). */
 const SLIDE_MS = 280;
 
 /**
- * The floating tab bar, as wide as the ticket pill above it: dark grey and
- * see-through, five equal tabs with a solid white icon over a short label.
- * The selected tab sits under a pill of clear glass, which slides to a newly
+ * The floating tab bar, as wide as the ticket pill above it: a white pill
+ * (dark grey in dark) with equal tabs, icons only. The selected tab's icon
+ * is filled, in a solid black circle (white in dark) that slides to a newly
  * selected tab. With reduce motion it moves at once.
- *
- * On iOS 26 the pill is Apple's Liquid Glass; elsewhere it is drawn by
- * hand: a see-through fill with a sheen and a bright rim.
  */
 export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { tabBar, shadow } = useTheme();
   const reduceMotion = useReducedMotion();
-  const liquid = isLiquidGlassAvailable();
   const count = state.routes.length;
   // Where the selection is: a tab index, or between two while it slides.
   const position = useSharedValue(state.index);
@@ -112,32 +105,17 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
         >
           <Animated.View
             pointerEvents="none"
-            className="absolute left-0 top-0"
+            className="absolute left-0 top-0 items-center"
             style={[{ height: TAB_HEIGHT }, lensStyle]}
           >
-            {liquid ? (
-              // The bar is plain, so the lens can be real glass (glass can't sit in glass).
-              <GlassView
-                glassEffectStyle="clear"
-                style={{ flex: 1, borderRadius: TAB_HEIGHT / 2 }}
-              />
-            ) : (
-              <View
-                style={{
-                  flex: 1,
-                  borderRadius: TAB_HEIGHT / 2,
-                  overflow: 'hidden',
-                  backgroundColor: tabBar.lens.fill,
-                  borderColor: tabBar.lens.line,
-                  borderWidth: 1,
-                }}
-              >
-                <LinearGradient
-                  colors={tabBar.lens.sheen}
-                  style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '55%' }}
-                />
-              </View>
-            )}
+            <View
+              style={{
+                width: TAB_HEIGHT,
+                height: TAB_HEIGHT,
+                borderRadius: TAB_HEIGHT / 2,
+                backgroundColor: tabBar.selected,
+              }}
+            />
           </Animated.View>
           {state.routes.map((route, index) => {
             const tab = tabs[route.name];
@@ -163,18 +141,9 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
                   }
                 }}
                 className="flex-1 items-center justify-center rounded-full"
-                style={{ height: TAB_HEIGHT, gap: 2 }}
+                style={{ height: TAB_HEIGHT }}
               >
-                <TabIcon size={ICON_SIZE} color={color} />
-                <Text
-                  weight="bold"
-                  numberOfLines={1}
-                  importantForAccessibility="no"
-                  className="text-[11px]"
-                  style={{ color }}
-                >
-                  {t(tab.label)}
-                </Text>
+                <TabIcon size={ICON_SIZE} color={color} weight={selected ? 'fill' : 'light'} />
               </Pressable>
             );
           })}

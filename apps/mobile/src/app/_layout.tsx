@@ -2,19 +2,18 @@ import '../../global.css';
 import '@/core/i18n';
 
 import {
-  Nunito_500Medium,
-  Nunito_600SemiBold,
-  Nunito_700Bold,
-  Nunito_800ExtraBold,
-  Nunito_900Black,
+  Inter_300Light,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
   useFonts,
-} from '@expo-google-fonts/nunito';
+} from '@expo-google-fonts/inter';
+import { Nunito_900Black } from '@expo-google-fonts/nunito';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { Appearance } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -23,8 +22,6 @@ import { useTheme } from '@/design/theme';
 import { AnimatedSplash } from '@/features/splash/AnimatedSplash';
 
 void SplashScreen.preventAutoHideAsync();
-// Loopi is dark only; native controls (switches, keyboard, glass) follow.
-Appearance.setColorScheme('dark');
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -32,15 +29,21 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Nunito_500Medium,
-    Nunito_600SemiBold,
-    Nunito_700Bold,
-    Nunito_800ExtraBold,
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    // The wordmark only.
     Nunito_900Black,
   });
   const [splashDone, setSplashDone] = useState(false);
   const { status } = useSession();
   const { colors } = useTheme();
+  // The modal sheets are see-through glass; their screens paint it.
+  const sheetOptions = {
+    presentation: 'modal' as const,
+    contentStyle: { backgroundColor: 'transparent' },
+  };
 
   useEffect(() => {
     void session.restore();
@@ -60,17 +63,17 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <StatusBar style="light" />
+          <StatusBar style="auto" />
           {ready ? (
             <Stack
               screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
             >
               <Stack.Protected guard={signedIn}>
                 <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="place-search" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="place-search" options={sheetOptions} />
                 <Stack.Screen name="pick-on-map" options={{ presentation: 'fullScreenModal' }} />
                 <Stack.Screen name="data-sources" />
-                <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="checkout" options={sheetOptions} />
                 <Stack.Screen name="active-ticket" options={{ presentation: 'fullScreenModal' }} />
               </Stack.Protected>
               <Stack.Protected guard={!signedIn}>
