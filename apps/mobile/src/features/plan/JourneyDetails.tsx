@@ -14,7 +14,7 @@ import { lineColor } from './line-colors';
 
 /**
  * Route details (screen 10): the timeline of walks and rides, then the ticket
- * card. Starting a trip comes with live trips (phase 7).
+ * card. Buying the ticket, or tapping Start trip with one held, starts the trip.
  */
 export function JourneyDetails({
   journey,
@@ -73,7 +73,7 @@ export function JourneyDetails({
         />
       ))}
 
-      <TicketCard journey={journey} now={now} />
+      <TicketCard journey={journey} toLabel={toLabel} now={now} />
     </View>
   );
 }

@@ -7,12 +7,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/design/components/Button';
 import { EmptyState } from '@/design/components/EmptyState';
 import { useTheme } from '@/design/theme';
+import { useTrip } from '@/features/plan/trip-store';
 import { Checkout } from '@/features/tickets/Checkout';
 import { useProducts } from '@/features/tickets/queries';
 
-/** Screens 17 to 19: riders and options, checkout and success. */
+/** Screens 17 to 19: riders and options, checkout and success. Opened from a route, buying starts the trip. */
 export default function CheckoutScreen() {
-  const { product: code, riders } = useLocalSearchParams<{ product?: string; riders?: string }>();
+  const {
+    product: code,
+    riders,
+    trip,
+  } = useLocalSearchParams<{ product?: string; riders?: string; trip?: string }>();
   const { t } = useTranslation();
   const { colors } = useTheme();
   const products = useProducts();
@@ -24,6 +29,9 @@ export default function CheckoutScreen() {
         <Checkout
           product={product}
           initialRiders={Number(riders) || 1}
+          forTrip={trip === '1'}
+          // Bought from a route: the trip starts, so the map shows it once this closes.
+          onBought={trip === '1' ? () => useTrip.getState().startBought() : undefined}
           onClose={() => router.back()}
           onViewTickets={() => {
             router.back();

@@ -10,6 +10,7 @@ import { Button } from '@/design/components/Button';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { formatClock } from '@/features/plan/journeys';
+import { useTrip } from '@/features/plan/trip-store';
 
 import { ProductIcon, useProductText } from './ProductIcon';
 import { useMyTickets, useProducts } from './queries';
@@ -29,17 +30,40 @@ import {
  * this journey, "Coming back today?", the riders stepper, the total and
  * Buy. Hidden for a walk, and while the prices can't be loaded.
  */
-export function TicketCard({ journey, now }: { journey: Journey; now: Date }) {
+export function TicketCard({
+  journey,
+  toLabel,
+  now,
+}: {
+  journey: Journey;
+  /** What B is called, for the trip that starts once the ticket is bought. */
+  toLabel: string;
+  now: Date;
+}) {
   const held = useMyTickets().data;
   const [buyMore, setBuyMore] = useState(false);
   const covering = coveringTickets(held ?? [], journey, now)[0];
   if (covering && !buyMore) {
-    return <CoveredCard ticket={covering} onBuyMore={() => setBuyMore(true)} />;
+    return (
+      <CoveredCard
+        ticket={covering}
+        onStart={() => useTrip.setState({ travelling: { journey, toLabel }, open: undefined })}
+        onBuyMore={() => setBuyMore(true)}
+      />
+    );
   }
-  return <BuyCard journey={journey} />;
+  return <BuyCard journey={journey} toLabel={toLabel} />;
 }
 
-function CoveredCard({ ticket, onBuyMore }: { ticket: Ticket; onBuyMore: () => void }) {
+function CoveredCard({
+  ticket,
+  onStart,
+  onBuyMore,
+}: {
+  ticket: Ticket;
+  onStart: () => void;
+  onBuyMore: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const { name } = useProductText()(ticket.product_code);
@@ -61,7 +85,12 @@ function CoveredCard({ ticket, onBuyMore }: { ticket: Ticket; onBuyMore: () => v
           </Text>
         </View>
       </View>
-      <Button label={t('tickets.showTicket')} onPress={() => router.push('/active-ticket')} />
+      <Button label={t('trip.start')} onPress={onStart} />
+      <Button
+        label={t('tickets.showTicket')}
+        variant="quiet"
+        onPress={() => router.push('/active-ticket')}
+      />
       <Pressable
         accessibilityRole="button"
         onPress={onBuyMore}
@@ -76,7 +105,8 @@ function CoveredCard({ ticket, onBuyMore }: { ticket: Ticket; onBuyMore: () => v
   );
 }
 
-function BuyCard({ journey }: { journey: Journey }) {
+function BuyCard({ journey, toLabel }: { journey: Journey; toLabel: string }) {
+  const setBuyingFor = useTrip((s) => s.setBuyingFor);
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const { status } = useSession();
@@ -106,9 +136,10 @@ function BuyCard({ journey }: { journey: Journey }) {
       session.showSignIn();
       return;
     }
+    setBuyingFor({ journey, toLabel });
     router.push({
       pathname: '/checkout',
-      params: { product: product.code, riders: String(riders) },
+      params: { product: product.code, riders: String(riders), trip: '1' },
     });
   };
 
