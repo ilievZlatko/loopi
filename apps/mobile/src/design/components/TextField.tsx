@@ -5,6 +5,9 @@ import { Eye, EyeSlash } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '../theme';
+import { fontFor } from './Text';
+
+const inputFont = fontFor('semibold');
 
 type Props = TextInputProps & {
   icon: Icon;
@@ -54,7 +57,8 @@ export const TextField = forwardRef<TextFieldRef, Props>(function TextField(
           setFocused(false);
           props.onBlur?.(e);
         }}
-        className="ml-3 h-full flex-1 font-nunito-semibold text-[15px] text-text"
+        className={`ml-3 h-full flex-1 ${inputFont.className} text-[15px] text-text`}
+        style={inputFont.style}
         {...props}
       />
       {secret ? (

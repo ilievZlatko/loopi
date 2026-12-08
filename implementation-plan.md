@@ -56,7 +56,7 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 
 Screens: #1, #2, #3, #6 (layout only), tab shell
 
-- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (Activity-inspired dark: black, dark grey cards, neon green; glass, Nunito) as NativeWind theme tokens; dark only. Colours, radii, Nunito and the brand gradient are in; spacing and motion are not
+- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (Activity-inspired dark: black, dark grey cards, neon green; glass, SF Pro on iOS and Nunito on Android) as NativeWind theme tokens; dark only. Colours, radii, fonts and the brand gradient are in; spacing and motion are not
 - [ ] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states
 - [x] Bus logo, splash with the brand gradient and street pattern, splash animation
 - [ ] App icon (green gradient)
