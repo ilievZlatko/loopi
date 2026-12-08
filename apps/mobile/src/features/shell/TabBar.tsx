@@ -24,6 +24,14 @@ const tabs: Record<string, { icon: Icon; label: string }> = {
  */
 export const TAB_BAR_HEIGHT = 70;
 
+/**
+ * The gap under the floating tab bar. It sits a little into the home
+ * indicator's safe area, as floating bars do, but never closer than 12.
+ */
+export function tabBarGap(safeBottom: number): number {
+  return Math.max(safeBottom - 14, 12);
+}
+
 /** The floating frosted pill tab bar. The selected tab is a lime pill with a filled icon. */
 export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();
@@ -33,7 +41,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
     <View
       pointerEvents="box-none"
       className="absolute inset-x-0 bottom-0 items-center"
-      style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+      style={{ paddingBottom: tabBarGap(insets.bottom) }}
     >
       <View
         accessibilityRole="tablist"
