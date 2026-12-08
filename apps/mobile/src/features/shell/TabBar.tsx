@@ -1,4 +1,4 @@
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Tabs } from 'expo-router';
@@ -23,6 +23,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassSurface } from '@/design/components/GlassSurface';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
@@ -71,7 +72,7 @@ const SLIDE_MS = 280;
 export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { colors, glass, glassPill } = useTheme();
+  const { colors, glassPill } = useTheme();
   const reduceMotion = useReducedMotion();
   const liquid = isLiquidGlassAvailable();
   const count = state.routes.length;
@@ -100,7 +101,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
       className="absolute inset-x-0 bottom-0 px-4"
       style={{ paddingBottom: tabBarGap(insets.bottom) }}
     >
-      <Bar liquid={liquid} style={{ backgroundColor: glass.fill, borderColor: glass.line }}>
+      <GlassSurface className="rounded-full p-1.5">
         <View
           accessibilityRole="tablist"
           className="flex-row"
@@ -196,7 +197,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
             );
           })}
         </View>
-      </Bar>
+      </GlassSurface>
     </View>
   );
 }
@@ -222,29 +223,4 @@ function TabItem({
       rowWidth.value === 0 ? 0 : tabFrame(index, position.value, count, rowWidth.value, GAP).width,
   }));
   return <Animated.View style={style}>{children}</Animated.View>;
-}
-
-/** The bar itself: Liquid Glass where iOS has it, frosted glass with a shadow elsewhere. */
-function Bar({
-  liquid,
-  style,
-  children,
-}: {
-  liquid: boolean;
-  style: { backgroundColor: string; borderColor: string };
-  children: ReactNode;
-}) {
-  const { shadow } = useTheme();
-  if (liquid) {
-    return (
-      <GlassView glassEffectStyle="regular" style={{ borderRadius: 999, padding: 6 }}>
-        {children}
-      </GlassView>
-    );
-  }
-  return (
-    <View className="rounded-full p-1.5" style={[style, { borderWidth: 1 }, shadow]}>
-      {children}
-    </View>
-  );
 }

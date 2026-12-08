@@ -8,15 +8,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import { GlassSurface } from '@/design/components/GlassSurface';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import type { Field } from './trip-store';
-
-function useGlassCard() {
-  const { glass, shadow } = useTheme();
-  return [{ backgroundColor: glass.fill, borderColor: glass.line, borderWidth: 1 }, shadow];
-}
 
 /**
  * The A and B fields floating over the map (screen 6). Tapping one opens
@@ -37,11 +33,10 @@ export function PlaceCard({
   onSwap: () => void;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const card = useGlassCard();
+  const { colors, glassControl } = useTheme();
   const canSwap = fromLabel !== undefined && toLabel !== undefined;
   return (
-    <View className="flex-1 flex-row items-center rounded-card p-3" style={[card, { gap: 10 }]}>
+    <GlassSurface className="flex-1 flex-row items-center rounded-card p-3" style={{ gap: 10 }}>
       <View className="flex-1" style={{ gap: 8 }}>
         <FieldButton
           label={t('plan.from')}
@@ -70,12 +65,12 @@ export function PlaceCard({
         accessibilityState={{ disabled: !canSwap }}
         disabled={!canSwap}
         onPress={onSwap}
-        className={`h-11 w-11 items-center justify-center rounded-full bg-surface ${canSwap ? '' : 'opacity-50'}`}
-        style={{ borderColor: colors.line, borderWidth: 1 }}
+        className={`h-11 w-11 items-center justify-center rounded-full ${canSwap ? '' : 'opacity-50'}`}
+        style={{ backgroundColor: glassControl }}
       >
         <ArrowsDownUpIcon size={20} color={colors.text} />
       </Pressable>
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -92,13 +87,14 @@ function FieldButton({
   icon: React.ReactNode;
   onPress: () => void;
 }) {
+  const { glassControl } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${value}`}
       onPress={onPress}
-      className="h-14 flex-row items-center rounded-field bg-field px-3.5 active:opacity-70"
-      style={{ gap: 10 }}
+      className="h-14 flex-row items-center rounded-field px-3.5 active:opacity-70"
+      style={{ gap: 10, backgroundColor: glassControl }}
     >
       {icon}
       <View className="flex-1">
@@ -135,19 +131,20 @@ export function RouteSummary({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const card = useGlassCard();
-  const round = 'h-10 w-10 items-center justify-center rounded-full bg-field';
+  const { colors, glassControl } = useTheme();
+  const round = 'h-10 w-10 items-center justify-center rounded-full';
+  const roundStyle = { backgroundColor: glassControl };
   return (
-    <View
+    <GlassSurface
       className="flex-1 flex-row items-center rounded-full py-1.5 pl-1.5 pr-1.5"
-      style={[card, { gap: 6 }]}
+      style={{ gap: 6 }}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('plan.closeRoutes')}
         onPress={onClose}
         className={round}
+        style={roundStyle}
       >
         <XIcon size={18} color={colors.text} />
       </Pressable>
@@ -171,9 +168,10 @@ export function RouteSummary({
         accessibilityLabel={t('plan.swap')}
         onPress={onSwap}
         className={round}
+        style={roundStyle}
       >
         <ArrowsDownUpIcon size={18} color={colors.text} />
       </Pressable>
-    </View>
+    </GlassSurface>
   );
 }

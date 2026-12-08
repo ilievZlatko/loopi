@@ -49,6 +49,15 @@ export const glass = {
 } as const;
 
 /**
+ * Fields and round buttons on a glass card: a neutral see-through grey, so
+ * the card reads as clear glass like the tab bar, with no green tint.
+ */
+export const glassControl = {
+  light: 'rgba(120,120,128,0.12)',
+  dark: 'rgba(120,120,128,0.24)',
+} as const;
+
+/**
  * The tab bar's selection pill as lime glass: a gradient from a light sheen
  * at the top into see-through lime, a bright rim and a soft green glow.
  */
