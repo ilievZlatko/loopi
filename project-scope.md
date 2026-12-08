@@ -318,7 +318,7 @@ Soft, rounded and modern, slightly futuristic: frosted-glass cards and menus tha
 - **Brand gradient** (splash, sign in, create account): light `#DFF3CA` top left → `#B6E08E` → `#7AB34A` bottom right; dark `#2C471E` → `#1A2B11` → `#0E170A`. A faint street pattern sits on top (white at 12% on lime, 4.5% on dark green).
 - **Glass:** a 24 px background blur with a soft shadow and a thin light border (`glassLine`).
 - **Nunito** for all text, with Cyrillic for Bulgarian: Black for display and titles, ExtraBold for headings and buttons, Bold and Medium for body. Countdowns, prices and departure times use tabular figures so digits don't jump.
-- **Phosphor** icons: *Regular* by default, *Fill* for the selected tab and active states, *Duotone* for ticket cards, onboarding and empty states. Apple and Google sign-in buttons use those companies' own logos (Apple in the text colour, Google's four-colour G), as their guidelines ask.
+- **Phosphor** icons: *Regular* by default, *Fill* for active states, *Duotone* for ticket cards, onboarding and empty states. The tab bar uses **Hugeicons** *Stroke Rounded* (free set): a 1.5 stroke, 2 for the selected tab. Apple and Google sign-in buttons use those companies' own logos (Apple in the text colour, Google's four-colour G), as their guidelines ask.
 - Corner radius 16–32 (fields 16, cards 24–32, pills fully round). Soft, shallow shadows; the main button has a light-green glow.
 - Light and dark themes, following the system by default.
 - The active ticket looks like a paper ticket: white, notches on both sides, a dashed tear line, the QR on top and the details below.

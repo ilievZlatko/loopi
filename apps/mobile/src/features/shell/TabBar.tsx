@@ -2,13 +2,13 @@ import * as Haptics from 'expo-haptics';
 import type { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import {
-  CalendarDots,
-  GearSix,
-  type Icon,
-  MapTrifold,
-  Ticket,
-  UserCircle,
-} from 'phosphor-react-native';
+  Calendar03Icon,
+  MapsIcon,
+  Settings02Icon,
+  Ticket01Icon,
+  UserCircleIcon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,12 +18,13 @@ import { useTheme } from '@/design/theme';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-const tabs: Record<string, { icon: Icon; label: string }> = {
-  index: { icon: MapTrifold, label: 'tabs.plan' },
-  schedule: { icon: CalendarDots, label: 'tabs.schedule' },
-  tickets: { icon: Ticket, label: 'tabs.tickets' },
-  settings: { icon: GearSix, label: 'tabs.settings' },
-  profile: { icon: UserCircle, label: 'tabs.profile' },
+// Hugeicons Stroke Rounded: soft, rounded line icons for the tab bar.
+const tabs: Record<string, { icon: IconSvgElement; label: string }> = {
+  index: { icon: MapsIcon, label: 'tabs.plan' },
+  schedule: { icon: Calendar03Icon, label: 'tabs.schedule' },
+  tickets: { icon: Ticket01Icon, label: 'tabs.tickets' },
+  settings: { icon: Settings02Icon, label: 'tabs.settings' },
+  profile: { icon: UserCircleIcon, label: 'tabs.profile' },
 };
 
 /**
@@ -42,7 +43,7 @@ export function tabBarGap(safeBottom: number): number {
 
 /**
  * The floating frosted pill tab bar, as wide as the cards over the map
- * (16 in from each edge). The selected tab is a lime pill with a filled icon.
+ * (16 in from each edge). The selected tab is a lime pill with a bolder icon.
  */
 export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();
@@ -66,7 +67,6 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
           const tab = tabs[route.name];
           if (!tab) return null;
           const selected = state.index === index;
-          const TabIcon = tab.icon;
           const label = t(tab.label);
           return (
             <Pressable
@@ -87,9 +87,11 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
               }}
               className={`flex-1 items-center rounded-full px-1 py-2 ${selected ? 'bg-primary' : ''}`}
             >
-              <TabIcon
+              {/* The free set has no filled style: selected is a bolder stroke. */}
+              <HugeiconsIcon
+                icon={tab.icon}
                 size={22}
-                weight={selected ? 'fill' : 'regular'}
+                strokeWidth={selected ? 2 : 1.5}
                 color={selected ? colors.ink : colors.textMuted}
               />
               <Text
