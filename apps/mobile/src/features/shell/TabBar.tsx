@@ -8,7 +8,7 @@ import {
   CustomizeIcon,
   MapsLocation02Icon,
   Ticket01Icon,
-  UserCircleIcon,
+  User03Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import { useTranslation } from 'react-i18next';
@@ -37,11 +37,11 @@ const tabs: Record<string, { icon: IconSvgElement; label: string }> = {
   schedule: { icon: Calendar03Icon, label: 'tabs.schedule' },
   tickets: { icon: Ticket01Icon, label: 'tabs.tickets' },
   settings: { icon: CustomizeIcon, label: 'tabs.settings' },
-  profile: { icon: UserCircleIcon, label: 'tabs.profile' },
+  profile: { icon: User03Icon, label: 'tabs.profile' },
 };
 
 /**
- * The pill's height without the safe-area padding under it: 24 icon, label,
+ * The pill's height without the safe-area padding under it: 28 icon box, label,
  * padding and border. Floating buttons such as Locate sit above it.
  */
 export const TAB_BAR_HEIGHT = 72;
@@ -62,7 +62,7 @@ const SLIDE_MS = 280;
 
 /**
  * The floating pill tab bar, as wide as the cards over the map (16 in from
- * each edge). The selected tab is a wider lime pill with a bolder icon; the
+ * each edge). The selected tab is a wider lime pill (only the colour of its icon and label changes); the
  * pill slides to a newly selected tab, and the tabs make room as it goes.
  * With reduce motion it moves at once.
  *
@@ -175,18 +175,24 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
                       navigateToTab(route.key);
                     }
                   }}
-                  className="items-center rounded-full px-1 py-2"
+                  className="items-center rounded-full px-1 py-1.5"
                 >
-                  {/* The free set has no filled style: selected is a bolder stroke. */}
+                  {/*
+                   * Apple's tab bar guidance: the same glyph and weight in both
+                   * states, only the colour changes. A 28 box draws Hugeicons at
+                   * about 24 pt, UIKit's custom tab icon size, and its 1.5 stroke
+                   * on a 24 grid comes out near SF Symbols Regular.
+                   */}
                   <HugeiconsIcon
                     icon={tab.icon}
-                    size={24}
-                    strokeWidth={selected ? 2 : 1.5}
+                    size={28}
+                    strokeWidth={1.5}
                     color={selected ? colors.ink : colors.textMuted}
                   />
+                  {/* Labels: 10 pt, one weight, 2 pt under the icon. */}
                   <Text
-                    weight={selected ? 'extrabold' : 'bold'}
-                    className="mt-0.5 text-[11px]"
+                    weight="bold"
+                    className="mt-0.5 text-[10px]"
                     style={{ color: selected ? colors.ink : colors.textMuted }}
                     numberOfLines={1}
                   >
