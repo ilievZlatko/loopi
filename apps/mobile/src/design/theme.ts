@@ -1,6 +1,6 @@
 import { useColorScheme } from 'react-native';
 
-import { brandGradient, glass, palette, shadow, type ColorScheme } from './tokens';
+import { brandGradient, glass, glassPill, palette, shadow, type ColorScheme } from './tokens';
 
 /** Raw token values for the current light or dark scheme. */
 export function useTheme() {
@@ -10,6 +10,7 @@ export function useTheme() {
     dark: scheme === 'dark',
     colors: palette[scheme],
     glass: glass[scheme],
+    glassPill: glassPill[scheme],
     gradient: brandGradient[scheme],
     shadow: shadow[scheme],
   };

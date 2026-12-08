@@ -297,7 +297,7 @@ All are local notifications on the device: ticket expiring (5 min before for sho
 
 ### 7.2 Visual language
 
-Soft, rounded and modern, slightly futuristic: frosted-glass cards and menus that float over the map, a floating pill tab bar, generous radii. Playful but not cartoonish.
+Soft, rounded and modern, slightly futuristic: frosted-glass cards and menus that float over the map, a floating pill tab bar (Apple's Liquid Glass on iOS 26, frosted elsewhere) whose see-through lime selection pill slides to the tapped tab and is wider than the other tabs, generous radii. Playful but not cartoonish.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|

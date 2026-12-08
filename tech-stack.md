@@ -52,6 +52,7 @@ Versions below were checked on **2026-12-07**, when the app moved from Flutter a
 | Localisation | `i18next`, `react-i18next`, `expo-localization` | | English and Bulgarian JSON files |
 | Icons | `phosphor-react-native` | 3 | Regular; Fill for active states; Duotone for ticket cards, onboarding, empty states |
 | Tab bar icons | `@hugeicons/react-native`, `@hugeicons/core-free-icons` | 1, 4 | Stroke Rounded; a bolder stroke for the selected tab |
+| Glass | `expo-glass-effect` | 58 | Liquid Glass behind the tab bar on iOS 26; elsewhere the frosted `glass` token |
 | Font | `@expo-google-fonts/nunito` | | Loaded at start with `expo-font` |
 | Secure storage | `expo-secure-store` | | Refresh token and device keys |
 | Sign-in | `expo-apple-authentication`, `@react-native-google-signin/google-signin` | | Off until configured |
