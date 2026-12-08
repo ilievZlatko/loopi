@@ -150,7 +150,7 @@ Screens: #10 (ticket card), #22, #23
 - [ ] Recommendation engine (scope, section 6.4) with table-driven tests for every example
 - [ ] Best ticket card with reason and saving; "Coming back today?". Done: "Coming back today?" compares a ticket each way with a day ticket (the way-back ticket is bought later, since tickets bought together start together)
 - [ ] Buy ticket straight from a route option
-- [ ] "You're covered" state and pass tip. Done: "You're covered" on route cards and in route details (Show ticket, or buy for someone else); Start trip comes with live trips (phase 8)
+- [ ] "You're covered" state and pass tip. Done: "You're covered" on route cards and in route details (Start trip, Show ticket, or buy for someone else)
 - [ ] Transfers: create, claim, revoke, expire
 - [ ] Group QR that shrinks correctly after tickets are sent
 - [ ] Claim by QR, short code and deep link
@@ -163,8 +163,8 @@ Screens: #10 (ticket card), #22, #23
 
 Screens: #11, #12
 
-- [ ] Trip state machine: walk, wait, ride, walk, arrived
-- [ ] Match position to the route shape; next stop and progress
+- [ ] Trip state machine: walk, wait, ride, walk, arrived. Done: the trip starts on buying (or Start trip), the current step comes from the timetable, it ends a minute after arrival
+- [ ] Match position to the route shape; next stop and progress. Done: progress snaps to the route within 150 m and falls back to the timetable; the map greys the travelled part; next stop not yet
 - [ ] Foreground and background location on both platforms
 - [ ] Alerts: bus due, get off next, arrived
 - [ ] Off route re-planning, weak GPS estimate, "I'm on board" button

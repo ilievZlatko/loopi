@@ -140,7 +140,7 @@ apps/api/
 | Routing | **OpenTripPlanner 2.10.0**, official container, GTFS GraphQL API | [Releases](https://github.com/opentripplanner/OpenTripPlanner/releases) |
 | Street data | OpenStreetMap Bulgaria extract, cut to the Varna area | |
 | Map tiles | [OpenFreeMap](https://openfreemap.org/) | Free, no key, attribution required |
-| Place search | Public [Photon](https://github.com/komoot/photon) API through our backend | Fair use only, no uptime promise. Bulgarian is not a listed language: request local names for BG and `en` for English, then verify. Cache and rate limit. Stops are searched in our own database. |
+| Place search | Our own [Photon](https://github.com/komoot/photon) 1.3 through our backend, with Bulgaria's places from GraphHopper's weekly Photon dump, imported with Bulgarian and English names | Runs in Docker beside the other services (`pnpm geocoder:data`, `pnpm geocoder:build`, `pnpm geocoder`, port 2322). Chosen on 8 Dec 2026 after the public server stopped answering searches: it is fair use only with no uptime promise, and stays usable as a fallback through `LOOPI_PHOTON_URL`. Cache and rate limit. Stops are searched in our own database. OpenStreetMap data, ODbL. |
 | Email (dev) | Mailpit | Catches email locally: password reset codes now, receipts later |
 | Local run | Docker Compose | `postgres`, `mailpit`; `otp` in the `routing` profile, on port 8180 |
 | CI | GitHub Actions | Lint, typecheck, test, generated client check |

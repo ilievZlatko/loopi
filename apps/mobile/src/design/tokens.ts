@@ -89,9 +89,6 @@ export const lineColors = {
 /** The brand screens' background, top left to bottom right: a green glow into black. */
 export const brandGradient = ['#1F3A0C', '#0A1404', '#000000'] as const;
 
-/** The splash: Apple blue, a little deeper toward the bottom right, under the white bus. */
-export const splashGradient = ['#2C95FF', '#0A84FF', '#0064D6'] as const;
-
 export const radius = { field: 18, control: 20, card: 24, sheet: 32 } as const;
 
 /** Neutral and soft; never coloured. */

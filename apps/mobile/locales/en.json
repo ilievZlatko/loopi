@@ -344,5 +344,19 @@
     "preparingFailed": "Couldn't get the QR code. Connect to the internet once, then it works offline.",
     "show": "Show",
     "pillLabel": "{{name}}, {{left}}. Opens the QR code."
+  },
+  "trip": {
+    "start": "Start trip",
+    "end": "End trip",
+    "walkTo": "Walk to {{place}}",
+    "board": "Take {{line}} at {{stop}}",
+    "getOff": "Get off at {{stop}}",
+    "arrived": "You've arrived",
+    "departsIn_one": "Leaves at {{time}} · in {{count}} min",
+    "departsIn_other": "Leaves at {{time}} · in {{count}} min",
+    "arriveIn_one": "Arrive {{time}} · {{count}} min left",
+    "arriveIn_other": "Arrive {{time}} · {{count}} min left",
+    "arrivedAt": "Arrived at {{time}}",
+    "walkToStop": "Walk to your stop"
   }
 }

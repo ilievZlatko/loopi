@@ -174,6 +174,34 @@ describe('Plan home', () => {
     expect(await screen.findByText('No route found')).toBeTruthy();
   });
 
+  it('shows the trip once its ticket is bought, instead of the routes', async () => {
+    Object.assign(permission, { granted: true, status: 'granted' });
+    fetchMock.mockImplementation(async () => json(plan));
+    useTrip.getState().setEndpoint('to', { kind: 'place', place: seaGarden });
+    // In 2099, so the first walk, to the stop, is still to come.
+    const later = (iso: string) => iso.replace('2026', '2099');
+    const journey = plan.journeys[0]!;
+    useTrip.getState().setBuyingFor({
+      journey: {
+        ...journey,
+        legs: journey.legs.map((l) => ({
+          ...l,
+          departure_time: later(l.departure_time),
+          arrival_time: later(l.arrival_time),
+        })),
+      },
+      toLabel: 'Sea Garden',
+    });
+    useTrip.getState().startBought();
+    await render(wrap(<PlanScreen />));
+
+    expect(await screen.findByText('Walk to your stop')).toBeTruthy();
+    expect(screen.queryByText('Routes')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'End trip' }));
+    expect(useTrip.getState().travelling).toBeUndefined();
+    expect(await screen.findByText('Where to?')).toBeTruthy();
+  });
+
   it('asks for a start when location is off', async () => {
     useTrip.getState().setEndpoint('to', { kind: 'place', place: seaGarden });
     await render(wrap(<PlanScreen />));

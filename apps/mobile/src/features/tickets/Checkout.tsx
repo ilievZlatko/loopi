@@ -43,15 +43,15 @@ export function Checkout({
   initialRiders,
   onClose,
   onViewTickets,
-  forTrip = false,
+  activateNow: startNow = false,
   onBought,
 }: {
   product: Product;
   initialRiders: number;
   onClose: () => void;
   onViewTickets: () => void;
-  /** Bought for a route the rider is about to take: the ticket starts now by default. */
-  forTrip?: boolean;
+  /** Start the ticket at once by default: bought for a ride that leaves within minutes. */
+  activateNow?: boolean;
   onBought?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -61,7 +61,7 @@ export function Checkout({
 
   const [step, setStep] = useState<Step>('options');
   const [riders, setRiders] = useState(() => clampRiders(initialRiders, product));
-  const [activateNow, setActivateNow] = useState(forTrip);
+  const [activateNow, setActivateNow] = useState(startNow);
   const [method, setMethod] = useState<PaymentMethod>('test_card');
   const [order, setOrder] = useState<CreatedOrder>();
   const key = useRef<string | undefined>(undefined);

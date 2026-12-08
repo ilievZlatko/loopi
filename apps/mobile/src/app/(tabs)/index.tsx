@@ -1,6 +1,6 @@
 import { Camera, type CameraRef, Map, Marker } from '@maplibre/maplibre-react-native';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,17 +16,30 @@ import { StopMarkers } from '@/features/plan/StopMarkers';
 import { RouteOptionsHeader, RoutePanel, useSortedJourneys } from '@/features/plan/RoutePanel';
 import { RouteSheet } from '@/features/plan/RouteSheet';
 import { endpointLabel, type Field, useTrip } from '@/features/plan/trip-store';
+import { TripCard } from '@/features/plan/TripCard';
+import { TripLines } from '@/features/plan/TripLines';
+import {
+  legPaths,
+  scheduledDistance,
+  snappedDistance,
+  tripOver,
+} from '@/features/plan/trip-progress';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
 import { TAB_BAR_HEIGHT, tabBarGap } from '@/features/shell/TabBar';
 import { PILL_HEIGHT, useHidePill, usePillShown } from '@/features/wallet/pill';
+import { useNow } from '@/features/wallet/useWallet';
 
 const SUMMARY_HEIGHT = 52;
 /** The sheet at its lowest: the handle and the routes header, or a route's title. */
 const SHEET_SMALL = 140;
 
+/** The trip's card is taller than the route summary: room above the fitted route. */
+const TRIP_CARD_HEIGHT = 76;
+
 /**
- * Screens 6, 9 and 10: the map with the A and B fields; once B is set, the
- * routes on the map and in a sheet, and one route's details.
+ * Screens 6, 9, 10 and 11: the map with the A and B fields; once B is set, the
+ * routes on the map and in a sheet, and one route's details; once its ticket
+ * is bought, the trip on the map with the rider's progress and the ticket pill.
  */
 export default function PlanScreen() {
   const { t, i18n } = useTranslation();
@@ -35,14 +48,14 @@ export default function PlanScreen() {
   const { height } = useWindowDimensions();
   const camera = useRef<CameraRef>(null);
   const { status, position, askAgain } = useRiderLocation();
-  const { from, to, swap, clear, open, setWhen } = useTrip();
+  const { from, to, swap, clear, open, setWhen, travelling, endTrip } = useTrip();
   const [choosingTime, setChoosingTime] = useState(false);
   const { journeys } = useSortedJourneys();
 
   const hasLocation = status === 'granted' && position !== undefined;
   const fromLabel = endpointLabel(from, hasLocation, t('plan.currentLocation'));
   const toLabel = endpointLabel(to, hasLocation, t('plan.currentLocation'));
-  const planning = to !== undefined;
+  const planning = to !== undefined && travelling === undefined;
   // The route sheet takes the bottom of the screen, so the ticket pill steps aside.
   useHidePill(planning);
   const pillShown = usePillShown();
@@ -78,6 +91,30 @@ export default function PlanScreen() {
     });
   }, [shown, top, tabSpace, sheetHalf]);
 
+  // The trip: where the rider is along it, by their position when they're on
+  // the route, by the timetable when not.
+  const now = useNow(5000);
+  const paths = useMemo(() => (travelling ? legPaths(travelling.journey) : []), [travelling]);
+  const distance = travelling
+    ? ((position && snappedDistance(paths, position)) ?? scheduledDistance(paths, now))
+    : 0;
+  const over = travelling !== undefined && tripOver(travelling.journey, now);
+  useEffect(() => {
+    if (over) endTrip();
+  }, [over, endTrip]);
+
+  // Show the whole trip between its card and the ticket pill when it starts.
+  useEffect(() => {
+    const bounds = travelling && journeyBounds(travelling.journey);
+    if (!bounds) return;
+    camera.current?.fitBounds(bounds, {
+      padding: { top: top + TRIP_CARD_HEIGHT + 24, bottom: aboveTabBar + 56, left: 40, right: 40 },
+      duration: 500,
+    });
+    // Only when the trip changes, not as the pill comes and goes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [travelling]);
+
   function locate() {
     if (position) camera.current?.easeTo({ center: position, zoom: STREET_ZOOM, duration: 400 });
     else void askAgain();
@@ -105,7 +142,13 @@ export default function PlanScreen() {
       >
         <Camera ref={camera} initialViewState={initialView(position)} />
         {/* The stops step aside while routes show: each route marks its own. */}
-        {planning ? <RouteLines journeys={journeys} selected={selected} /> : <StopMarkers />}
+        {travelling ? (
+          <TripLines paths={paths} distance={distance} />
+        ) : planning ? (
+          <RouteLines journeys={journeys} selected={selected} />
+        ) : (
+          <StopMarkers />
+        )}
         {position ? (
           <Marker id="rider" lngLat={position} anchor="center">
             <RiderDot />
@@ -120,7 +163,14 @@ export default function PlanScreen() {
         className="absolute inset-x-0 top-0 flex-row px-4"
         style={{ paddingTop: top }}
       >
-        {planning ? (
+        {travelling ? (
+          <TripCard
+            journey={travelling.journey}
+            toLabel={travelling.toLabel}
+            now={now}
+            onEnd={endTrip}
+          />
+        ) : planning ? (
           <RouteSummary
             fromLabel={fromLabel ?? t('plan.chooseStart')}
             toLabel={toLabel ?? t('plan.whereTo')}
