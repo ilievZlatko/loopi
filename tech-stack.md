@@ -45,15 +45,14 @@ Versions below were checked on **2026-12-07**, when the app moved from Flutter a
 |---|---|---|---|
 | Framework | `expo`, `react-native`, `react` | SDK 58 (RN 0.88, React 19.3) | Development builds (`expo-dev-client`), not Expo Go: the app has native modules and Apple targets |
 | Navigation | `expo-router` | 58 | File-based routes; tabs Plan · Tickets · Schedule · Settings |
-| Styling | `nativewind` + `tailwindcss` 3 | 4.2 | Tokens in `tailwind.config.js` as CSS variables in `global.css`; dark only |
+| Styling | `nativewind` + `tailwindcss` 3 | 4.2 | Tokens in `tailwind.config.js` as CSS variables in `global.css`, light at the root and dark under `prefers-color-scheme`; the brand screens override them with `vars()` |
 | Server state | `@tanstack/react-query` | 5 | Caching, retries, offline-friendly |
 | Local state | `zustand` | 5 | Session and small app state |
 | API client | `openapi-fetch` + generated types | 0.17 | From `packages/api-client` |
 | Localisation | `i18next`, `react-i18next`, `expo-localization` | | English and Bulgarian JSON files |
 | Icons | `phosphor-react-native` | 3 | Regular; Fill for active states; Duotone for ticket cards, onboarding, empty states |
-| Tab bar icons | Solar Bold (480 Design, CC BY 4.0) | | Five icons drawn with `react-native-svg` in `features/shell/tab-icons.tsx`; no package |
+| Fonts | `@expo-google-fonts/inter`, `@expo-google-fonts/nunito` | 0.4 | Loaded at start with `expo-font`. Inter for all text; Nunito Black only for the wordmark |
 | Glass | `expo-glass-effect` | 58 | Liquid Glass for the search card and the tab bar's selection pill on iOS 26; elsewhere the frosted `glass` token |
-| Font | `@expo-google-fonts/nunito` | | Loaded at start with `expo-font` |
 | Secure storage | `expo-secure-store` | | Refresh token and device keys |
 | Sign-in | `expo-apple-authentication`, `@react-native-google-signin/google-signin` | | Off until configured |
 | Map | `@maplibre/maplibre-react-native` | 11 | Loopi's own minimal style (`features/plan/map-style.ts`) on OpenFreeMap tiles |

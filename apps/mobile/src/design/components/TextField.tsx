@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme';
 import { fontFor } from './Text';
 
-const inputFont = fontFor('semibold');
+const inputFont = fontFor('regular');
 
 type Props = TextInputProps & {
   icon: Icon;
@@ -27,7 +27,7 @@ export const TextField = forwardRef<TextFieldRef, Props>(function TextField(
   ref,
 ) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scheme, glassControl } = useTheme();
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
   return (
@@ -39,6 +39,8 @@ export const TextField = forwardRef<TextFieldRef, Props>(function TextField(
             ? 'border border-primary-text'
             : 'border border-transparent'
       } ${editable ? '' : 'opacity-60'}`}
+      // On the brand screens the field is see-through, like the card it sits on.
+      style={scheme === 'brand' ? { backgroundColor: glassControl } : undefined}
     >
       <FieldIcon size={20} color={colors.textMuted} />
       <TextInput
@@ -58,7 +60,6 @@ export const TextField = forwardRef<TextFieldRef, Props>(function TextField(
           props.onBlur?.(e);
         }}
         className={`ml-3 h-full flex-1 ${inputFont.className} text-[15px] text-text`}
-        style={inputFont.style}
         {...props}
       />
       {secret ? (

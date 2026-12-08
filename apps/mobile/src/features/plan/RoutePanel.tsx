@@ -77,12 +77,12 @@ export function RouteOptionsHeader({ onTime }: { onTime: () => void }) {
             accessibilityState={{ selected: sort === s }}
             onPress={() => setSort(s)}
             className={`h-9 justify-center rounded-full px-3.5 ${
-              sort === s ? 'bg-lime' : 'bg-field'
+              sort === s ? 'bg-primary' : 'bg-field'
             }`}
           >
             <Text
               weight={sort === s ? 'extrabold' : 'semibold'}
-              className={`text-[14px] ${sort === s ? 'text-on-lime' : ''}`}
+              className={`text-[14px] ${sort === s ? 'text-ink' : ''}`}
             >
               {t(`plan.sort.${s}`)}
             </Text>

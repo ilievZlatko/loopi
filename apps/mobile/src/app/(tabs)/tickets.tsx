@@ -64,7 +64,7 @@ function Switch({ value, onChange }: { value: TicketsView; onChange: (v: Tickets
     { key: 'mine', label: t('tickets.mine') },
   ];
   return (
-    <View accessibilityRole="tablist" className="flex-row rounded-full bg-field p-1">
+    <View accessibilityRole="tablist" className="flex-row rounded-full bg-surface p-1">
       {options.map((o) => {
         const selected = value === o.key;
         return (
@@ -73,11 +73,11 @@ function Switch({ value, onChange }: { value: TicketsView; onChange: (v: Tickets
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(o.key)}
-            className={`h-10 flex-1 items-center justify-center rounded-full ${selected ? 'bg-primary' : ''}`}
+            className={`h-10 flex-1 items-center justify-center rounded-full ${selected ? 'bg-cta' : ''}`}
           >
             <Text
               weight={selected ? 'extrabold' : 'bold'}
-              className={selected ? 'text-ink' : 'text-text-muted'}
+              className={selected ? 'text-on-cta' : 'text-text-muted'}
             >
               {o.label}
             </Text>

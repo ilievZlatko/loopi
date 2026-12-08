@@ -1,5 +1,5 @@
 import type { Icon } from 'phosphor-react-native';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -20,11 +20,15 @@ import { useTranslation } from 'react-i18next';
 
 import type { Provider } from './providers';
 
+/** The logo row's height and the gap above it. */
+const HEADER_SPACE = 56 + 18;
+
 /**
- * The sign-in screens' layout: the brand gradient and the logo on top; the
- * frosted card and whatever goes under it centred in the space below. The
- * bottom part sits at the foot of the screen and scrolls up with the rest
- * when the keyboard needs room.
+ * The sign-in screens' layout on the brand background: the logo at the top,
+ * the bottom links at the foot, and the frosted card with what goes under it
+ * (the Apple and Google buttons) centred on the screen between them. The
+ * space kept above and below is the same, the taller of the two ends, so the
+ * middle stays centred. It all scrolls when the keyboard needs room.
  */
 export function AuthLayout({
   card,
@@ -38,6 +42,8 @@ export function AuthLayout({
   /** A round button left of the logo, such as Back. */
   leading?: ReactNode;
 }) {
+  const [bottomHeight, setBottomHeight] = useState(0);
+  const space = Math.max(HEADER_SPACE, bottomHeight) + 20;
   return (
     <BrandBackground>
       <SafeAreaView className="flex-1">
@@ -46,21 +52,30 @@ export function AuthLayout({
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <ScrollView
-            contentContainerClassName="flex-grow items-center px-6 pb-5 pt-[18px]"
+            contentContainerClassName="flex-grow items-center px-6"
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
           >
             <View className="w-full max-w-[440px] flex-1">
-              <View className="h-14 items-center justify-center">
+              <View className="absolute inset-x-0 top-[18px] h-14 items-center justify-center">
                 <Lockup />
                 {leading ? <View className="absolute left-0">{leading}</View> : null}
               </View>
-              {/* The card and what's under it sit in the middle of the space left. */}
-              <View className="flex-1 justify-center py-5">
+              <View
+                className="flex-1 justify-center"
+                style={{ paddingTop: space, paddingBottom: space }}
+              >
                 <BrandCard>{card}</BrandCard>
                 {belowCard ? <View className="mt-6">{belowCard}</View> : null}
               </View>
-              {bottom ? <View className="mt-3">{bottom}</View> : null}
+              {bottom ? (
+                <View
+                  className="absolute inset-x-0 bottom-0 pb-5"
+                  onLayout={(e) => setBottomHeight(e.nativeEvent.layout.height)}
+                >
+                  {bottom}
+                </View>
+              ) : null}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

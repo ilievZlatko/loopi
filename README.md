@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/hero.jpg" alt="Loopi: the sign-in, map and create account screens on four phones, in light and dark" width="100%">
+  <img src="docs/screenshots/hero.jpg" alt="Loopi: the app icon and the sign in, plan map, tickets and active ticket screens" width="100%">
 </p>
 
 <h1 align="center">Loopi</h1>
@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo" alt="Expo SDK 58">
   <img src="https://img.shields.io/badge/NestJS-API-E0234E?logo=nestjs&logoColor=white" alt="NestJS">
   <img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6.0">
-  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20Android-B6E08E" alt="iOS and Android">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20Android-E0EF4B" alt="iOS and Android">
 </p>
 
 > Loopi is in development. Until launch, fares are placeholders, payments use test mode and tickets are not valid on vehicles. Loopi is not affiliated with any transport operator.
@@ -31,10 +31,13 @@ See [Status](#status) for what's built so far.
 
 ## Screenshots
 
-|                       Sign in                        |                     Create account                      |                       Plan                        |                        Tickets                         |
-| :--------------------------------------------------: | :-----------------------------------------------------: | :-----------------------------------------------: | :----------------------------------------------------: |
-| <img src="docs/screenshots/signin-light.png" width="200" alt="Sign in, light"> | <img src="docs/screenshots/create-light.png" width="200" alt="Create account, light"> | <img src="docs/screenshots/map-light.png" width="200" alt="Plan map, light"> | <img src="docs/screenshots/tickets-light.png" width="200" alt="Tickets, light"> |
-| <img src="docs/screenshots/signin-dark.png" width="200" alt="Sign in, dark"> | <img src="docs/screenshots/create-dark.png" width="200" alt="Create account, dark"> | <img src="docs/screenshots/map-dark.png" width="200" alt="Plan map, dark"> | <img src="docs/screenshots/tickets-dark.png" width="200" alt="Tickets, dark"> |
+|                    Sign in                    |                 Create account                 |                     Plan                     |                Route options                 |
+| :-------------------------------------------: | :--------------------------------------------: | :------------------------------------------: | :------------------------------------------: |
+| <img src="docs/screenshots/signin.png" width="200" alt="Sign in"> | <img src="docs/screenshots/create-account.png" width="200" alt="Create account"> | <img src="docs/screenshots/plan.png" width="200" alt="Plan map with stops and the active ticket"> | <img src="docs/screenshots/route-options.png" width="200" alt="Route options"> |
+
+|                  Buy tickets                  |                   My tickets                   |                Active ticket                 |                   Schedule                   |
+| :-------------------------------------------: | :--------------------------------------------: | :------------------------------------------: | :------------------------------------------: |
+| <img src="docs/screenshots/tickets-buy.png" width="200" alt="Buy tickets"> | <img src="docs/screenshots/my-tickets.png" width="200" alt="My tickets"> | <img src="docs/screenshots/active-ticket.png" width="200" alt="Active ticket with its QR code"> | <img src="docs/screenshots/schedule.png" width="200" alt="Schedule"> |
 
 ## Status
 
@@ -174,4 +177,4 @@ docs/                 Guides and screenshots
 
 ## Credits
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Font: [Nunito](https://fonts.google.com/specimen/Nunito). Icons: [Phosphor](https://phosphoricons.com) and, in the tab bar, [Solar](https://github.com/480-Design/Solar-Icon-Set) by 480 Design ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Fonts: [Inter](https://fonts.google.com/specimen/Inter) and, for the wordmark, [Nunito](https://fonts.google.com/specimen/Nunito). Icons: [Phosphor](https://phosphoricons.com).

@@ -10,8 +10,10 @@ module.exports = {
         primary: color('primary'),
         'primary-text': color('primary-text'),
         'primary-soft': color('primary-soft'),
-        lime: color('lime'),
-        'on-lime': color('on-lime'),
+        accent: color('accent'),
+        'on-accent': color('on-accent'),
+        cta: color('cta'),
+        'on-cta': color('on-cta'),
         coral: color('coral'),
         danger: color('danger'),
         ink: color('ink'),
@@ -24,17 +26,18 @@ module.exports = {
         logo: color('logo'),
       },
       fontFamily: {
-        // Nunito, loaded in the root layout. React Native needs one family per weight.
-        nunito: ['Nunito_500Medium'],
-        'nunito-semibold': ['Nunito_600SemiBold'],
-        'nunito-bold': ['Nunito_700Bold'],
-        'nunito-extrabold': ['Nunito_800ExtraBold'],
-        'nunito-black': ['Nunito_900Black'],
+        // Inter, loaded in the root layout. React Native needs one family per weight.
+        'inter-light': ['Inter_300Light'],
+        inter: ['Inter_400Regular'],
+        'inter-medium': ['Inter_500Medium'],
+        'inter-semibold': ['Inter_600SemiBold'],
+        // Only the "loopi" wordmark: rounded and playful.
+        wordmark: ['Nunito_900Black'],
       },
       borderRadius: {
         field: '18px',
         control: '20px',
-        card: '24px',
+        card: '28px',
         sheet: '32px',
       },
     },

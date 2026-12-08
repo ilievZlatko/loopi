@@ -26,13 +26,13 @@ export function BusLogo({ size = 150, color }: { size?: number; color?: string }
   );
 }
 
-/** The plain "loopi" wordmark in the heaviest weight. */
+/** The plain "loopi" wordmark: Nunito Black, rounded and playful. The only Nunito left in the app. */
 export function Wordmark({ fontSize = 64 }: { fontSize?: number }) {
   const { colors } = useTheme();
   return (
     <Text
-      weight="black"
       accessibilityLabel="Loopi"
+      weight="wordmark"
       style={{
         fontSize,
         lineHeight: fontSize * 1.1,

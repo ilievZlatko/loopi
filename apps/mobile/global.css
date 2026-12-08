@@ -3,21 +3,46 @@
 @tailwind utilities;
 
 /* Colour tokens as "r g b", so classes can add opacity (bg-primary/50).
-   Keep in step with src/design/tokens.ts; a test checks. */
+   Light first, dark under prefers-color-scheme. Keep in step with
+   src/design/tokens.ts; a test checks. */
 :root {
-  --color-primary: 166 242 58;
-  --color-primary-text: 180 255 60;
-  --color-primary-soft: 31 46 16;
-  --color-lime: 180 255 60;
-  --color-on-lime: 0 0 0;
-  --color-coral: 255 55 95;
-  --color-danger: 255 69 58;
-  --color-ink: 0 0 0;
-  --color-text: 255 255 255;
-  --color-text-muted: 142 142 147;
-  --color-bg: 0 0 0;
-  --color-surface: 28 28 30;
-  --color-field: 44 44 46;
-  --color-line: 56 56 58;
-  --color-logo: 255 255 255;
+  --color-primary: 180 171 240;
+  --color-primary-text: 90 78 194;
+  --color-primary-soft: 236 233 252;
+  --color-accent: 224 239 75;
+  --color-on-accent: 17 17 17;
+  --color-cta: 17 17 17;
+  --color-on-cta: 255 255 255;
+  --color-coral: 242 101 79;
+  --color-danger: 217 58 47;
+  --color-ink: 17 17 17;
+  --color-text: 17 17 17;
+  --color-text-muted: 118 118 124;
+  --color-bg: 242 242 239;
+  --color-surface: 255 255 255;
+  --color-field: 242 242 239;
+  --color-line: 230 230 226;
+  --color-logo: 17 17 17;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: 180 171 240;
+    --color-primary-text: 207 200 250;
+    --color-primary-soft: 38 35 58;
+    --color-accent: 224 239 75;
+    --color-on-accent: 17 17 17;
+    --color-cta: 244 244 242;
+    --color-on-cta: 17 17 17;
+    --color-coral: 255 122 105;
+    --color-danger: 255 90 79;
+    --color-ink: 17 17 17;
+    --color-text: 244 244 242;
+    --color-text-muted: 156 156 163;
+    --color-bg: 14 14 16;
+    --color-surface: 26 26 29;
+    --color-field: 36 36 39;
+    --color-line: 42 42 46;
+    --color-logo: 244 244 242;
+  }
 }

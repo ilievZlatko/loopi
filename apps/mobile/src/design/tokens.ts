@@ -1,75 +1,176 @@
 /**
- * Loopi's colour tokens (scope, section 7.2): dark, in the spirit of Apple's
- * Activity app: black, dark grey cards, white type and one neon green for
- * actions, selections and the ticket ring. `global.css` holds the same
- * values as CSS variables for NativeWind; a test keeps the two in step.
- * Loopi has one, dark, appearance. Use classes (`bg-surface`,
- * `text-text-muted`) in views and these values only where a class can't go
- * (SVG fills, gradients, icons).
+ * Loopi's colour tokens (scope, section 7.2), in a light and a dark
+ * appearance: off-white screens and white cards (near-black and dark grey
+ * in dark), near-black type, a soft lavender for the brand (selected chips,
+ * badges, the countdown ring), chartreuse only as a faint glow on the brand
+ * screens, and black call-to-action bars (white in dark).
+ *
+ * `global.css` holds the same values as CSS variables for NativeWind, the
+ * dark ones under `prefers-color-scheme: dark`; a test keeps them in step.
+ * Use classes (`bg-surface`, `text-text-muted`) in views and `useTheme()`
+ * only where a class can't go (SVG fills, gradients, icons).
  */
-export const palette = {
-  primary: '#A6F23A',
-  primaryText: '#B4FF3C',
-  primarySoft: '#1F2E10',
-  lime: '#B4FF3C',
-  onLime: '#000000',
-  coral: '#FF375F',
-  danger: '#FF453A',
-  ink: '#000000',
+const light = {
+  primary: '#B4ABF0',
+  primaryText: '#5A4EC2',
+  primarySoft: '#ECE9FC',
+  accent: '#E0EF4B',
+  onAccent: '#111111',
+  cta: '#111111',
+  onCta: '#FFFFFF',
+  coral: '#F2654F',
+  danger: '#D93A2F',
+  ink: '#111111',
+  text: '#111111',
+  textMuted: '#76767C',
+  bg: '#F2F2EF',
+  surface: '#FFFFFF',
+  field: '#F2F2EF',
+  line: '#E6E6E2',
+  logo: '#111111',
+} as const;
+
+type Palette = { [K in keyof typeof light]: string };
+
+const dark: Palette = {
+  primary: '#B4ABF0',
+  primaryText: '#CFC8FA',
+  primarySoft: '#26233A',
+  accent: '#E0EF4B',
+  onAccent: '#111111',
+  cta: '#F4F4F2',
+  onCta: '#111111',
+  coral: '#FF7A69',
+  danger: '#FF5A4F',
+  ink: '#111111',
+  text: '#F4F4F2',
+  textMuted: '#9C9CA3',
+  bg: '#0E0E10',
+  surface: '#1A1A1D',
+  field: '#242427',
+  line: '#2A2A2E',
+  logo: '#F4F4F2',
+};
+
+/**
+ * The brand screens (splash, sign in, create account): white type on a misty
+ * blue-grey background, the same in both appearances.
+ */
+const brand: Palette = {
+  ...dark,
+  primaryText: '#E4E0FC',
+  cta: '#111111',
+  onCta: '#FFFFFF',
   text: '#FFFFFF',
-  textMuted: '#8E8E93',
-  bg: '#000000',
-  surface: '#1C1C1E',
-  field: '#2C2C2E',
-  line: '#38383A',
+  textMuted: '#E1E3EC',
+  field: '#FFFFFF',
+  line: '#C9CCDA',
   logo: '#FFFFFF',
-} as const;
+};
 
-export type ColorToken = keyof typeof palette;
+export const palettes = { light: light as Palette, dark, brand } as const;
+export type Scheme = keyof typeof palettes;
+export type ColorToken = keyof Palette;
 
-/** Frosted cards over the map and the brand gradient. */
-export const glass = {
-  fill: 'rgba(28,28,30,0.90)',
-  line: 'rgba(255,255,255,0.08)',
-} as const;
+/** Everything a scheme needs where a class can't go. */
+function extras(scheme: Scheme) {
+  const isDark = scheme !== 'light';
+  const isBrand = scheme === 'brand';
+  const colors = palettes[scheme];
+  return {
+    /** Frosted cards over the map. */
+    glass: isBrand
+      ? { fill: 'rgba(255,255,255,0.14)', line: 'rgba(255,255,255,0.32)' }
+      : {
+          fill: isDark ? 'rgba(26,26,29,0.90)' : 'rgba(255,255,255,0.90)',
+          line: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.95)',
+        },
+    /**
+     * Sheets, in the look of the stop sheet: glass at 90% (88% in dark) with a
+     * thin light rim, so what is behind shows faintly through.
+     */
+    sheet: isDark
+      ? { fill: 'rgba(26,26,29,0.88)', line: 'rgba(255,255,255,0.08)' }
+      : { fill: 'rgba(255,255,255,0.90)', line: 'rgba(255,255,255,0.90)' },
+    /** Fields and round buttons on a glass card. */
+    glassControl: isBrand
+      ? 'rgba(255,255,255,0.16)'
+      : isDark
+        ? 'rgba(118,118,128,0.24)'
+        : 'rgba(17,17,17,0.06)',
+    /**
+     * The floating tab bar: a white pill (dark grey in dark), the selected
+     * tab in a solid call-to-action pill.
+     */
+    tabBar: {
+      fill: isDark ? 'rgba(26,26,29,0.94)' : 'rgba(255,255,255,0.94)',
+      selected: colors.cta,
+      icon: colors.onCta,
+      iconIdle: colors.text,
+    },
+    /** The ticket's countdown ring: lavender, deepening along the arc. */
+    ring: {
+      start: '#8C80DD',
+      end: '#B4ABF0',
+      track: isDark ? 'rgba(180,171,240,0.22)' : 'rgba(180,171,240,0.30)',
+    },
+    shadow: {
+      shadowColor: '#000000',
+      shadowOpacity: isBrand ? 0.12 : isDark ? 0.5 : 0.08,
+      shadowRadius: isDark ? 15 : 20,
+      shadowOffset: { width: 0, height: 8 },
+      elevation: 6,
+    },
+    /** A lighter lift for cards on a surface, such as the routes on the route sheet. */
+    cardShadow: {
+      shadowColor: '#000000',
+      shadowOpacity: isDark ? 0.4 : 0.06,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 4 },
+      elevation: 3,
+    },
+  };
+}
+
+export const themes = {
+  light: { scheme: 'light' as Scheme, colors: palettes.light, ...extras('light') },
+  dark: { scheme: 'dark' as Scheme, colors: palettes.dark, ...extras('dark') },
+  brand: { scheme: 'brand' as Scheme, colors: palettes.brand, ...extras('brand') },
+};
 
 /**
- * Fields and round buttons on a glass card: a see-through grey, so the card
- * reads as clear glass.
+ * The brand screens' background: misty blue-grey from top to bottom, with a
+ * lavender glow on the right and a faint chartreuse one on the left. Dark
+ * mode takes a deeper, night-time version of the same.
  */
-export const glassControl = 'rgba(118,118,128,0.24)';
-
-/**
- * The floating tab bar: dark grey and see-through over the black, with white icons, the selected one green. The
- * selected tab sits under a clear glass lens; where Liquid Glass isn't
- * available the lens is drawn by hand from `lens`.
- */
-export const tabBar = {
-  fill: 'rgba(28,28,30,0.92)',
-  /** The selected tab: the accent green, as on the map pins. */
-  icon: '#A6F23A',
-  iconIdle: '#FFFFFF',
-  lens: {
-    fill: 'rgba(255,255,255,0.12)',
-    sheen: ['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.04)'],
-    line: 'rgba(255,255,255,0.55)',
+export const brandBackgrounds = {
+  light: {
+    gradient: ['#B4B7CB', '#9C9FBA', '#6C7090', '#3D4259'] as const,
+    locations: [0, 0.35, 0.72, 1] as const,
+    glows: [
+      { color: '#B9B0F2', opacity: 0.75, cx: 0.92, cy: 0.42, r: 0.55 },
+      { color: '#E0EF4B', opacity: 0.32, cx: 0.02, cy: 0.56, r: 0.38 },
+    ],
+    /** The faint street pattern over it. */
+    pattern: '#FFFFFF',
+  },
+  dark: {
+    gradient: ['#3A3D52', '#2A2C3D', '#1A1B26', '#0E0E14'] as const,
+    locations: [0, 0.35, 0.72, 1] as const,
+    glows: [
+      { color: '#8F84E0', opacity: 0.4, cx: 0.92, cy: 0.42, r: 0.55 },
+      { color: '#E0EF4B', opacity: 0.12, cx: 0.02, cy: 0.56, r: 0.38 },
+    ],
+    pattern: '#FFFFFF',
   },
 } as const;
 
-/**
- * The ticket's countdown ring, in the look of an Apple Activity ring: a
- * green that brightens along the arc, over a faint track of the same green.
- */
-export const ring = {
-  start: '#78D80F',
-  end: '#B4FF3C',
-  track: 'rgba(166,242,58,0.22)',
-} as const;
+export type Theme = (typeof themes)['light'];
 
 /**
- * Line colours: Apple's system colours in their dark-appearance values,
- * with the text that reads on each. A line's own colour from the timetable
- * is matched to the nearest of these by hue (see `lineColor`).
+ * Line colours: Apple's system colours, with the text that reads on each.
+ * A line's own colour from the timetable is matched to the nearest of these
+ * by hue (see `lineColor`).
  */
 export const lineColors = {
   red: { color: '#FF453A', text: '#FFFFFF' },
@@ -86,28 +187,7 @@ export const lineColors = {
   gray: { color: '#98989D', text: '#000000' },
 } as const;
 
-/** The brand screens' background, top left to bottom right: a green glow into black. */
-export const brandGradient = ['#1F3A0C', '#0A1404', '#000000'] as const;
-
-export const radius = { field: 18, control: 20, card: 24, sheet: 32 } as const;
-
-/** Neutral and soft; never coloured. */
-export const shadow = {
-  shadowColor: '#000000',
-  shadowOpacity: 0.5,
-  shadowRadius: 15,
-  shadowOffset: { width: 0, height: 10 },
-  elevation: 6,
-} as const;
-
-/** A lighter lift for cards on a white surface, such as the routes on the route sheet. */
-export const cardShadow = {
-  shadowColor: '#000000',
-  shadowOpacity: 0.4,
-  shadowRadius: 12,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 3,
-} as const;
+export const radius = { field: 18, control: 20, card: 28, sheet: 32 } as const;
 
 /** Hex to the "r g b" triple a CSS variable holds. */
 export function rgbTriple(hex: string): string {

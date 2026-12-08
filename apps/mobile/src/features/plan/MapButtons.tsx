@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { useTheme } from '@/design/theme';
-import { palette } from '@/design/tokens';
+import { palettes } from '@/design/tokens';
 
 /** The round frosted Locate-me button on the map. */
 export function LocateButton({ onPress, active }: { onPress: () => void; active: boolean }) {
@@ -27,7 +27,7 @@ export function LocateButton({ onPress, active }: { onPress: () => void; active:
   );
 }
 
-/** The rider on the map: a soft lime halo around a white-ringed dot, in both themes. */
+/** The rider on the map: a soft lavender halo around a white-ringed dot, in both themes. */
 export function RiderDot() {
   const { colors } = useTheme();
   return (
@@ -36,7 +36,7 @@ export function RiderDot() {
         className="h-6 w-6 rounded-full"
         style={{
           backgroundColor: colors.primary,
-          borderColor: palette.surface,
+          borderColor: palettes.light.surface,
           borderWidth: 4,
         }}
       />

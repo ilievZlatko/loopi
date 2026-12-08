@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "dev.loopi.loopi",
       "supportsTablet": true,
@@ -17,7 +17,7 @@
     "android": {
       "package": "dev.loopi.loopi",
       "adaptiveIcon": {
-        "backgroundColor": "#000000",
+        "backgroundColor": "#E0EF4B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -36,8 +36,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0A1404",
-          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#9C9FBA",
+          "image": "./assets/splash-icon-dark.png",
+          "dark": {
+            "backgroundColor": "#2A2C3D",
+            "image": "./assets/splash-icon-dark.png"
+          },
           "imageWidth": 150
         }
       ],

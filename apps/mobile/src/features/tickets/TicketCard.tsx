@@ -171,7 +171,7 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
           accessibilityLabel={t('tickets.comingBack')}
           value={comingBack}
           onValueChange={setComingBack}
-          trackColor={{ true: colors.lime }}
+          trackColor={{ true: colors.primary }}
         />
       </View>
       {comingBack && perRider === 2 ? (

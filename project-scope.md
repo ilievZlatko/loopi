@@ -48,11 +48,11 @@ Real fares, live payments and tickets accepted on board are goals, but they depe
 ## 2. Brand
 
 - **Name:** Loopi, from "loop", as in a transit line.
-- **Brand colours:** neon green `#A6F23A`–`#B4FF3C` on black, inspired by Apple's Activity app (chosen 8 Dec 2026, replacing electric blue `#2457F5` with lime, which replaced the soft lime `#B6E08E`; turquoise and yellow were tried), so Loopi is recognisable at a glance.
+- **Brand colours:** soft lavender `#B4ABF0` with chartreuse `#E0EF4B` accents and black calls to action, on off-white (near-black in dark). Chosen 8 Dec 2026 from a reference the user picked, replacing the Activity-style neon green on black (earlier: electric blue `#2457F5`, soft lime `#B6E08E`; turquoise and yellow were tried).
 - **Logo ("Bus buddy", chosen 7 Dec 2026):** a friendly bus seen from the front, built from a few rounded shapes: body, big windscreen, side mirrors, wheels, two headlights and a small smile. Simple enough to read at app icon size.
-  - Light and lime backgrounds: ink body, white windscreen, light-green lights and smile. Dark backgrounds: light body, ink windscreen, green lights and smile.
-  - The wordmark is "loopi" in SF Pro Rounded Black on iOS (Nunito Black on Android) with a green i-dot (an ink dot on green backgrounds, where it would vanish).
-  - App icon: the ink bus on the green gradient.
+  - Light backgrounds: ink body, white windscreen. Dark and brand backgrounds: white body, see-through windscreen.
+  - The wordmark is "loopi" in **Nunito Black** on every platform: rounded and playful, kept on purpose when the rest of the app moved to Inter. It is the only Nunito in the app.
+  - App icon: the black bus (`#111111`) on flat chartreuse `#E0EF4B`, the same pair as the stop pins. Android uses the same as an adaptive icon, with a monochrome layer.
   - Figma: `Logo/Bus · Light`, `Logo/Bus · Dark`, `Logo/Mark`, `Logo/Lockup` (Light and Dark) and `Logo/App icon` in "Loopi components". Earlier directions are in the "Logo concepts" section on the Core screens page.
 - **Voice:** short, warm and direct. "You're covered." "Next stop is yours." No slang that will age badly.
 
@@ -293,49 +293,50 @@ All are local notifications on the device: ticket expiring (5 min before for sho
 3. **Thumb friendly:** main actions sit in the lower half.
 4. **Motion explains change.** If it only decorates, cut it.
 5. **Never a blank wait:** skeletons, cached data and clear errors with a retry.
-6. **Colour only when it means something.** Inside the app, screens are neutral: a soft off-white background with white or frosted cards. Blue is kept for the main action and accents, lime for selections, the Best route and switches that are on, and line colours for line badges and route lines. The brand screens (splash, sign in, create account) are the exception: they fill the screen with the blue gradient.
+6. **Colour only when it means something.** Inside the app, screens are neutral: off-white with white cards (near-black with dark grey cards in dark). Black (white in dark) is for the main action and the selected tab, lavender for selections, the Best route and the countdown ring, chartreuse for stop pins, and line colours for line badges and route lines. The brand screens (splash, sign in, create account) are the exception: a misty blue-grey background with grey see-through cards.
 
 ### 7.2 Visual language
 
-Dark, bold and rounded, inspired by Apple's Activity app: black screens, dark grey cards, white type and one neon green for actions, selections and the ticket's countdown ring. Dark glass cards float over a dark map; the floating tab bar's clear Liquid Glass pill slides to the tapped tab. Generous radii. Playful but not cartoonish.
+Soft, light and rounded (chosen 8 Dec 2026 from a reference the user picked, replacing the Activity-inspired dark look): off-white screens and white cards, near-black type in Inter, thin outline icons, a soft lavender for the brand, chartreuse only as a faint glow on the brand screens, and black call-to-action bars. Light and dark follow the phone. Generous radii. Playful but not cartoonish.
 
-| Token | Value | Use |
-|---|---|---|
-| `primary` (neon green) | `#A6F23A` | Main action (black `ink` text on it) |
-| `primaryText` | `#B4FF3C` | Accent text and icons |
-| `primarySoft` | `#1F2E10` | Chips, selected rows, icon circles |
-| `lime` | `#B4FF3C` | Selections (sort chips), the Best route, switches that are on, the Active chip (black `onLime` text on it) |
-| `onLime` | `#000000` | Text on lime |
-| `coral` | `#FF375F` | Warnings and expiry |
-| `danger` | `#FF453A` | Errors |
-| `ink` | `#000000` | Text on green |
-| `text` / `textMuted` | `#FFFFFF` / `#8E8E93` | Body text, secondary text |
-| `bg` | `#000000` | Screen background |
-| `surface` | `#1C1C1E` | Cards and the route sheet |
-| `field` | `#2C2C2E` | Text fields, quiet buttons |
-| `line` | `#38383A` | Borders and dividers |
-| `glass` | `#1C1C1E` 90% | Frosted cards over the map, where Liquid Glass isn't available |
-| `tabBar` | `#1C1C1E` 92%, white icons and labels, the selected tab `#A6F23A` | The floating tab bar |
-| `ring` | `#78D80F` → `#B4FF3C`, track at 22% | The ticket's countdown ring |
-| `lineColors` | Apple's system colours, dark values: red `#FF453A`, orange `#FF9F0A`, yellow `#FFD60A`, green `#30D158`, mint `#63E6E2`, teal `#40CBE0`, cyan `#64D2FF`, blue `#0A84FF`, indigo `#5E5CE6`, purple `#BF5AF2`, pink `#FF375F`, grey `#98989D` | Line badges and routes on the map. Each line's timetable colour is matched to the nearest by hue; black or white text, whichever reads |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `primary` (lavender) | `#B4ABF0` | `#B4ABF0` | Selections (sort chips, ticket chips), the Best badge and border, switches that are on (black `ink` text on it) |
+| `primaryText` | `#5A4EC2` | `#CFC8FA` | Accent text and icons |
+| `primarySoft` | `#ECE9FC` | `#26233A` | Chips, selected rows, icon circles |
+| `accent` (chartreuse) | `#E0EF4B` | `#E0EF4B` | Stop pins on the map (black bus on it) and the faint glow on the brand screens. Never text |
+| `onAccent` | `#111111` | `#111111` | Icons on chartreuse |
+| `cta` / `onCta` | `#111111` / `#FFFFFF` | `#F4F4F2` / `#111111` | Call-to-action bars, the selected tab, Show on the ticket pill |
+| `coral` | `#F2654F` | `#FF7A69` | Warnings and expiry |
+| `danger` | `#D93A2F` | `#FF5A4F` | Errors |
+| `ink` | `#111111` | `#111111` | Text on lavender |
+| `text` / `textMuted` | `#111111` / `#76767C` | `#F4F4F2` / `#9C9CA3` | Body text, secondary text |
+| `bg` | `#F2F2EF` | `#0E0E10` | Screen background |
+| `surface` | `#FFFFFF` | `#1A1A1D` | Cards and the route sheet |
+| `field` | `#F2F2EF` | `#242427` | Text fields, quiet buttons |
+| `line` | `#E6E6E2` | `#2A2A2E` | Borders and dividers |
+| `glass` | white 90% | `#1A1A1D` 90% | Cards over the map |
+| `tabBar` | white 94% | `#1A1A1D` 94% | The floating tab bar: icons only, the selected tab in a `cta` circle |
+| `ring` | `#8C80DD` → `#B4ABF0`, lavender track | same | The ticket's countdown ring |
+| `lineColors` | Apple's system colours: red `#FF453A`, orange `#FF9F0A`, yellow `#FFD60A`, green `#30D158`, mint `#63E6E2`, teal `#40CBE0`, cyan `#64D2FF`, blue `#0A84FF`, indigo `#5E5CE6`, purple `#BF5AF2`, pink `#FF375F`, grey `#98989D` | same | Line badges and routes on the map. Each line's timetable colour is matched to the nearest by hue; black or white text, whichever reads |
 
-- **Brand gradient** (splash, sign in, create account): a green glow, `#1F3A0C` top left → `#0A1404` → black bottom right, with a faint street pattern on top.
-- **Native launch screen:** `#0A1404`, the brand gradient's dark green, with the white bus, so it flows into the splash (blue was tried on 8 Dec 2026 and dropped for one green brand).
-- **Glass:** Apple's Liquid Glass on iOS 26 (search card, the tab bar's selection pill); elsewhere dark grey at 90% with a thin light rim.
-- **Tab bar:** floating, as wide as the active ticket pill above it (the screen less 16 a side, at most 440), dark grey and see-through. Five equal tabs, each a solid icon over a short label, white, the selected one in the accent green of the map pins. It sits under a pill of clear glass that slides to a newly selected tab, at once with reduce motion.
-- **Map:** Loopi's own minimal style on OpenFreeMap tiles, in the look of a workout map: slate-blue land (`#36455C`), streets as lighter bands with a pale edge, deep navy water, quiet blue-grey place names in the rider's language. Bus and trolleybus stops show from street zoom as green drop pins holding the Loopi bus, over a dot on the stop (`assets/map/stop-pin.svg`, rendered to PNG at 1–3×), with their names close up; where pins would overlap fewer show until you zoom in, and they step aside while routes show.
-- **Route cards** are dark grey on the route sheet; the Best card has a lime border.
-- **Countdown ring:** in the look of an Activity ring: a thick, round-ended green arc that brightens along its length, over a faint track of the same green.
-- **Apple's own type on iOS, as in the Activity app** (chosen 8 Dec 2026, replacing Nunito there): SF Pro for text (Bold and Medium for body, Semibold for labels) and SF Pro Rounded for the heavy weights: Black for display and titles, Heavy for headings, buttons and big numbers. Both come with iOS, so nothing is bundled. Apple's licence allows these fonts only on Apple platforms, so **Android keeps Nunito**, which has the same weights and Cyrillic. The `Text` component picks the font from the weight. Countdowns, prices and departure times use tabular figures so digits don't jump.
-- **Phosphor** icons: *Regular* by default, *Fill* for active states, *Duotone* for ticket cards, onboarding and empty states. The tab bar uses **Solar** *Bold* (rounded, solid) at 22. Apple and Google sign-in buttons use those companies' own logos (Apple in black, Google's four-colour G), as their guidelines ask.
-- Corner radius 16–32 (fields 16, cards 24–32, pills fully round). Shadows are black and only lift floating things (the tab bar, the ticket pill).
-- Dark only: the app keeps its dark look when the phone is in light mode.
+- **Brand background** (splash, sign in, create account, password reset): misty blue-grey from `#B4B7CB` at the top to `#3D4259` at the bottom, a lavender glow on the right, a faint chartreuse glow on the left and a faint street pattern. In dark mode a deeper, night-time version: `#3A3D52` to `#0E0E14`, a dimmer lavender glow (`#8F84E0`) and a fainter chartreuse one; the native splash is `#2A2C3D`. White type; cards and fields are grey and see-through (white 14–16%) with a thin light rim; the call to action stays black. In code the brand screens take a `brand` theme (`useTheme()` and the CSS variables), so components need no special cases.
+- **Native launch screen:** `#9C9FBA`, the brand background's middle, with the light bus, so it flows into the splash.
+- **Call to action:** a fully round bar, 56 high, black (white in dark) with the label centred.
+- **Tab bar:** floating, as wide as the active ticket pill above it (the screen less 16 a side, at most 440): a white pill (dark grey in dark) with five equal tabs (Plan, Schedule, Tickets, Settings, Profile), each a thin Phosphor icon over a short label. The selected tab sits in a solid black pill (white in dark) with its icon filled; the pill slides to a newly selected tab, at once with reduce motion. Profile lives in the tab bar, not as an avatar on the screens.
+- **Map:** Loopi's own minimal style on OpenFreeMap tiles: light grey land (`#ECECE9`) with white streets and a soft edge, blue-grey water and quiet grey names in the rider's language. In dark, a night map: slate-blue land (`#36455C`), streets as lighter bands, deep navy water (`#243149`) and blue-grey names. Bus and trolleybus stops show from street zoom as chartreuse drop pins holding the Loopi bus, over a dot on the stop (`assets/map/stop-pin.svg`, rendered to PNG at 1–3×), with their names close up; where pins would overlap fewer show until you zoom in, and they step aside while routes show.
+- **Route cards** are white (dark grey in dark) on the route sheet; the Best card has a lavender border.
+- **Sheets** (the route, stop, live trip and arrival sheets over the map, and the modal sheets such as place search, riders, checkout and sharing) are glass, so what is behind shows faintly through: white at 90% with a thin white rim in light; dark grey `#1A1A1D` at 88% with a thin white rim (8%) in dark.
+- **Countdown ring:** a thick, round-ended lavender arc that deepens along its length, over a faint lavender track.
+- **Type: Inter** (chosen 8 Dec 2026, replacing SF Pro on iOS and Nunito on Android), bundled from Google Fonts, with Cyrillic. Light for big titles and numbers, Regular for text, Medium and Semibold for labels and buttons. The `Text` component picks the file from the weight. Countdowns, prices and departure times use tabular figures so digits don't jump. The wordmark alone stays Nunito Black.
+- **Phosphor** icons: *Light* (thin outline) in the tab bar, *Regular* elsewhere, *Fill* for the selected tab and active states, *Duotone* for ticket cards, onboarding and empty states. Apple and Google sign-in buttons use those companies' own logos (Apple in black, Google's four-colour G), as their guidelines ask.
+- Corner radius 16–32 (fields 18, cards 28, sheets 32, pills fully round). Shadows are soft and only lift floating things (the tab bar, the ticket pill).
 - The active ticket looks like a ticket: a dark card with notches on both sides and a dashed tear line, the QR on top on a white square (so readers can scan it), the details and the ring below.
 - **Line badges** show a bus icon and the line number on a soft version of the line's colour, with ink text, so a number always reads as a bus line. Colours come from the timetable feed (softened); when a feed colour is missing or two lines in one trip look alike, the app picks from a fixed palette so lines in one trip always differ. The ride bar in trip bars and the route line on the map use a deeper shade of the same colour.
-- Designs: the Figma file "Loopi mobile app" holds the core screens, the colour variables (still the earlier lime palette, to be updated to the blue one), the Nunito text styles, the glass and glow effects and the components. The look was inspired by a Dribbble bus booking shot and the Structured app; the flow is our own.
+- Designs: the Figma file "Loopi mobile app" holds the core screens, the colour variables (modes Light, Dark and Brand, for the brand screens), the Inter text styles, the glass and glow effects and the components. The look was inspired by a Dribbble bus booking shot and the Structured app; the flow is our own.
 - All designs live on the one "Core screens" page.
 - iPhone Duo (the "iPhone Duo" row on Core screens):
-  - Open, the inner screen is 951 × 669 pt, held landscape. Screens split at the fold (x = 475): a floating vertical tab rail (Tab bar/Rail, the selected tab a lime vertical pill) on the far left, then the list or content column on the left half, and the map or details on the right half. The ticket pill sits at the bottom of the left column. Bottom sheets become a panel on the right half (Riders and options, Checkout, Success, Share, Claim), and a list item opens its detail there (a line's schedule, a receipt, Profile and the other Settings screens; My tickets shows the active ticket). Route options always show the full list. Nothing you can tap sits on the fold. The active ticket uses the fold as its tear line: QR on the left, details on the right. All 26 open layouts are drawn, light and dark.
+  - Open, the inner screen is 951 × 669 pt, held landscape. Screens split at the fold (x = 475): a floating vertical tab rail (Tab bar/Rail, the selected tab a black vertical pill) on the far left, then the list or content column on the left half, and the map or details on the right half. The ticket pill sits at the bottom of the left column. Bottom sheets become a panel on the right half (Riders and options, Checkout, Success, Share, Claim), and a list item opens its detail there (a line's schedule, a receipt, Profile and the other Settings screens; My tickets shows the active ticket). Route options always show the full list. Nothing you can tap sits on the fold. The active ticket uses the fold as its tear line: QR on the left, details on the right. All 26 open layouts are drawn, light and dark.
   - Closed, the outer screen is 466 × 678 pt. The phone layouts reflow to fit: the column widens to 434, bars and the ticket pill stay at the bottom, sheets start lower so some map shows, and the active ticket card shrinks to fit. Drawn for Plan home, Route options, Tickets, Checkout, Active ticket and Schedule; other screens follow the same rules.
 
 ### 7.3 Motion

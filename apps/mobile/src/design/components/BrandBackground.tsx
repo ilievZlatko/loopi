@@ -1,9 +1,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { G, Path } from 'react-native-svg';
+import { StyleSheet, useColorScheme, View } from 'react-native';
+import { vars } from 'nativewind';
+import Svg, { Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { useTheme } from '../theme';
+import { OnBrandContext, useTheme } from '../theme';
+import { brandBackgrounds, palettes, rgbTriple } from '../tokens';
 
 // The street pattern from the Figma component "Background/Map pattern", on a
 // 402 × 874 grid, scaled to cover the screen.
@@ -34,55 +37,91 @@ const streets: [string, number][] = [
   ],
 ];
 
+const brandVars = vars(
+  Object.fromEntries(
+    Object.entries(palettes.brand).map(([name, hex]) => [
+      `--color-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+      rgbTriple(hex),
+    ]),
+  ),
+);
+
 /**
- * The brand screens' background: the green brand gradient with a faint
- * street pattern. Splash, sign in, create account and the password reset use it.
+ * The brand screens' background: misty blue-grey with a lavender glow on the
+ * right, a faint chartreuse one on the left and a faint street pattern; in
+ * dark mode a deeper, night-time version. Splash, sign in, create account
+ * and the password reset use it. Inside, type is white: classes and
+ * `useTheme()` take the brand theme.
  */
 export function BrandBackground({ children }: { children: ReactNode }) {
-  const { gradient } = useTheme();
+  const scheme = useColorScheme();
+  const { gradient, locations, glows, pattern } =
+    brandBackgrounds[scheme === 'dark' ? 'dark' : 'light'];
   return (
-    <View className="flex-1">
-      <LinearGradient
-        colors={gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <Svg
-        style={StyleSheet.absoluteFill}
-        viewBox="0 0 402 874"
-        preserveAspectRatio="xMidYMid slice"
-        accessible={false}
-        pointerEvents="none"
-      >
-        <G opacity={0.08}>
-          {blocks.map(([d, opacity]) => (
-            <Path key={d.slice(0, 20)} d={d} fill="#FFFFFF" fillOpacity={opacity} />
+    <OnBrandContext.Provider value>
+      <View className="flex-1" style={brandVars}>
+        <StatusBar style="light" />
+        <LinearGradient
+          colors={gradient}
+          locations={locations}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+        <Svg
+          style={StyleSheet.absoluteFill}
+          viewBox="0 0 402 874"
+          preserveAspectRatio="xMidYMid slice"
+          accessible={false}
+          pointerEvents="none"
+        >
+          <Defs>
+            {glows.map((glow, i) => (
+              <RadialGradient
+                key={glow.color}
+                id={`glow-${i}`}
+                cx={glow.cx * 402}
+                cy={glow.cy * 874}
+                r={glow.r * 874}
+                gradientUnits="userSpaceOnUse"
+              >
+                <Stop offset="0" stopColor={glow.color} stopOpacity={glow.opacity} />
+                <Stop offset="1" stopColor={glow.color} stopOpacity={0} />
+              </RadialGradient>
+            ))}
+          </Defs>
+          {glows.map((glow, i) => (
+            <Rect key={glow.color} width={402} height={874} fill={`url(#glow-${i})`} />
           ))}
-          {streets.map(([d, width]) => (
-            <Path
-              key={d}
-              d={d}
-              stroke="#FFFFFF"
-              strokeWidth={width}
-              strokeLinecap="round"
-              fill="none"
-            />
-          ))}
-        </G>
-      </Svg>
-      {children}
-    </View>
+          <G opacity={0.06}>
+            {blocks.map(([d, opacity]) => (
+              <Path key={d.slice(0, 20)} d={d} fill={pattern} fillOpacity={opacity} />
+            ))}
+            {streets.map(([d, width]) => (
+              <Path
+                key={d}
+                d={d}
+                stroke={pattern}
+                strokeWidth={width}
+                strokeLinecap="round"
+                fill="none"
+              />
+            ))}
+          </G>
+        </Svg>
+        {children}
+      </View>
+    </OnBrandContext.Provider>
   );
 }
 
-/** A frosted card on the brand gradient, with a soft neutral shadow. */
+/** A frosted grey card on the brand background, see-through with a thin light rim. */
 export function BrandCard({ children }: { children: ReactNode }) {
-  const { glass, shadow } = useTheme();
+  const { glass } = useTheme();
   return (
     <View
       className="rounded-sheet px-6 pb-6 pt-7"
-      style={[{ backgroundColor: glass.fill, borderColor: glass.line, borderWidth: 1 }, shadow]}
+      style={{ backgroundColor: glass.fill, borderColor: glass.line, borderWidth: 1 }}
     >
       {children}
     </View>

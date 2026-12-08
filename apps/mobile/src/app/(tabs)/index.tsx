@@ -43,7 +43,7 @@ const TRIP_CARD_HEIGHT = 76;
  */
 export default function PlanScreen() {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const camera = useRef<CameraRef>(null);
@@ -128,7 +128,7 @@ export default function PlanScreen() {
     <View className="flex-1 bg-bg">
       <Map
         style={StyleSheet.absoluteFill}
-        mapStyle={minimalMapStyle(i18n.language)}
+        mapStyle={minimalMapStyle(i18n.language, scheme)}
         accessibilityLabel={t('plan.map')}
         attribution
         tintColor={colors.primaryText}
