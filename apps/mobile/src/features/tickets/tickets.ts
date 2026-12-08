@@ -18,6 +18,18 @@ export function formatPrice(cents: number, language: string): string {
  * How long a ticket must last for this journey, in minutes: from the first
  * boarding to the last stop, plus the delay buffer. Undefined for a walk.
  */
+/**
+ * Whether a ticket bought for this journey should start at once: only when
+ * its first ride leaves within the delay buffer. Started earlier, it could
+ * run out before the ride ends.
+ */
+export function startsNow(journey: Journey, now: number): boolean {
+  const first = journey.legs.find((leg) => leg.mode !== 'walk');
+  return (
+    first !== undefined && Date.parse(first.departure_time) - now <= DELAY_BUFFER_MINUTES * 60_000
+  );
+}
+
 export function rideWindowMinutes(journey: Journey): number | undefined {
   const rides = journey.legs.filter((leg) => leg.mode !== 'walk');
   const first = rides[0];

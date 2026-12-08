@@ -9,6 +9,7 @@ import {
   returnPlan,
   rideWindowMinutes,
   sortWallet,
+  startsNow,
   timeLeftParts,
 } from '../tickets';
 
@@ -69,6 +70,26 @@ describe('rideWindowMinutes', () => {
   it('is undefined for a walk', () => {
     const journey = { legs: [leg('walk', '2026-12-08T07:00:00Z', '2026-12-08T07:05:00Z')] };
     expect(rideWindowMinutes(journey as Journey)).toBeUndefined();
+  });
+});
+
+describe('startsNow', () => {
+  const leg = (mode: 'walk' | 'bus', from: string, to: string) =>
+    ({ mode, departure_time: from, arrival_time: to }) as Journey['legs'][number];
+  const journey = {
+    legs: [
+      leg('walk', '2026-12-08T07:00:00Z', '2026-12-08T07:05:00Z'),
+      leg('bus', '2026-12-08T07:10:00Z', '2026-12-08T07:20:00Z'),
+    ],
+  } as Journey;
+
+  it('starts a ticket at once only when the bus leaves within 5 minutes', () => {
+    expect(startsNow(journey, Date.parse('2026-12-08T07:05:00Z'))).toBe(true);
+    expect(startsNow(journey, Date.parse('2026-12-08T07:04:59Z'))).toBe(false);
+  });
+
+  it('never for a walk', () => {
+    expect(startsNow({ legs: [journey.legs[0]!] } as Journey, 0)).toBe(false);
   });
 });
 

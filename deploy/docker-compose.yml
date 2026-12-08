@@ -42,5 +42,30 @@ services:
     ports:
       - "127.0.0.1:${LOOPI_OTP_PORT:-8180}:8080"
 
+  # Place search. Not started by `pnpm services`: fetch Photon and Bulgaria's
+  # places with `pnpm geocoder:data`, build the index with
+  # `pnpm geocoder:build`, then run it with `pnpm geocoder`. The API uses it
+  # when LOOPI_PHOTON_URL=http://127.0.0.1:2322 is set in .env.
+  photon:
+    image: eclipse-temurin:21-jre
+    profiles: ["geocoder"]
+    working_dir: /photon
+    # Bulgarian names for the local language, English for English.
+    command:
+      [
+        "java", "-Xmx1G", "-jar", "photon.jar", "serve",
+        "-data-dir", "/photon", "-listen-ip", "0.0.0.0", "-default-language", "default",
+      ]
+    volumes:
+      # photon.jar, bulgaria.jsonl and the built photon_data/ index
+      - ../data/photon:/photon
+    ports:
+      - "127.0.0.1:${LOOPI_PHOTON_PORT:-2322}:2322"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://127.0.0.1:2322/api?q=varna&limit=1' >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
 volumes:
   postgres-data:

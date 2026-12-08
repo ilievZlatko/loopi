@@ -1,6 +1,5 @@
 import {
   brandGradient,
-  splashGradient,
   cardShadow,
   glass,
   glassControl,
@@ -17,7 +16,6 @@ const theme = {
   tabBar,
   ring,
   gradient: brandGradient,
-  splashGradient,
   shadow,
   cardShadow,
 } as const;

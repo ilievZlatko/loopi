@@ -344,5 +344,19 @@
     "preparingFailed": "QR кодът не можа да се зареди. Свържете се с интернет веднъж и след това работи и без него.",
     "show": "Покажи",
     "pillLabel": "{{name}}, {{left}}. Отваря QR кода."
+  },
+  "trip": {
+    "start": "Започни пътуването",
+    "end": "Край на пътуването",
+    "walkTo": "Вървете до {{place}}",
+    "board": "Хванете {{line}} на {{stop}}",
+    "getOff": "Слезте на {{stop}}",
+    "arrived": "Пристигнахте",
+    "departsIn_one": "Тръгва в {{time}} · след {{count}} мин",
+    "departsIn_other": "Тръгва в {{time}} · след {{count}} мин",
+    "arriveIn_one": "Пристигане {{time}} · остава {{count}} мин",
+    "arriveIn_other": "Пристигане {{time}} · остават {{count}} мин",
+    "arrivedAt": "Пристигнахте в {{time}}",
+    "walkToStop": "Вървете до спирката"
   }
 }

@@ -65,7 +65,7 @@ export function AnimatedSplash({
       style={StyleSheet.absoluteFill}
       accessibilityLabel="Loopi"
     >
-      <BrandBackground variant="splash">
+      <BrandBackground>
         <View className="flex-1 items-center justify-center">
           <Animated.View style={busStyle}>
             <BusLogo size={150} />

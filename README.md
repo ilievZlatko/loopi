@@ -126,7 +126,23 @@ pnpm routing
 
 Its GraphQL endpoint is at <http://127.0.0.1:8180/otp/gtfs/v1>. The data goes in `data/`, which is never committed.
 
-Place search goes through the API to the public [Photon](https://photon.komoot.io) server, which is fair use only; the API caches answers and limits its calls. Set `LOOPI_PHOTON_URL` to use another one.
+### Place search
+
+Place search goes through the API to our own [Photon](https://github.com/komoot/photon), with Bulgaria's places. Fetch Photon and the data (about 150 MB, needs `brew install zstd`), build the index once (about a minute), then run it:
+
+```bash
+pnpm geocoder:data
+```
+
+```bash
+pnpm geocoder:build
+```
+
+```bash
+pnpm geocoder
+```
+
+It answers at <http://127.0.0.1:2322>; set `LOOPI_PHOTON_URL=http://127.0.0.1:2322` in `.env` and restart the API. Run `pnpm geocoder:data` and `pnpm geocoder:build` again for fresher places (the dump is updated weekly). The public server, `https://photon.komoot.io`, also works, but it's fair use only and sometimes doesn't answer.
 
 ## Commands
 

@@ -21,6 +21,7 @@ import {
   formatPrice,
   returnPlan,
   rideWindowMinutes,
+  startsNow,
   type TicketPlan,
 } from './tickets';
 
@@ -52,7 +53,7 @@ export function TicketCard({
       />
     );
   }
-  return <BuyCard journey={journey} toLabel={toLabel} />;
+  return <BuyCard journey={journey} toLabel={toLabel} now={now} />;
 }
 
 function CoveredCard({
@@ -105,7 +106,7 @@ function CoveredCard({
   );
 }
 
-function BuyCard({ journey, toLabel }: { journey: Journey; toLabel: string }) {
+function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string; now: Date }) {
   const setBuyingFor = useTrip((s) => s.setBuyingFor);
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -139,7 +140,12 @@ function BuyCard({ journey, toLabel }: { journey: Journey; toLabel: string }) {
     setBuyingFor({ journey, toLabel });
     router.push({
       pathname: '/checkout',
-      params: { product: product.code, riders: String(riders), trip: '1' },
+      params: {
+        product: product.code,
+        riders: String(riders),
+        trip: '1',
+        ...(startsNow(journey, now.getTime()) ? { activate: '1' } : {}),
+      },
     });
   };
 

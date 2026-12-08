@@ -58,7 +58,8 @@ export function StopMarkers() {
             'icon-size': pinSize(),
             'icon-anchor': 'bottom',
             'icon-offset': [0, PIN_DOT_OFFSET],
-            'icon-padding': 1,
+            // A list, not a number: MapLibre on Android only reads padding as one.
+            'icon-padding': [1],
             'text-field': ['step', ['zoom'], '', STOP_NAMES_MIN_ZOOM, ['get', 'name']],
             'text-font': ['Noto Sans Regular'],
             'text-size': 11,

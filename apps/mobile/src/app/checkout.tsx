@@ -17,7 +17,13 @@ export default function CheckoutScreen() {
     product: code,
     riders,
     trip,
-  } = useLocalSearchParams<{ product?: string; riders?: string; trip?: string }>();
+    activate,
+  } = useLocalSearchParams<{
+    product?: string;
+    riders?: string;
+    trip?: string;
+    activate?: string;
+  }>();
   const { t } = useTranslation();
   const { colors } = useTheme();
   const products = useProducts();
@@ -29,7 +35,7 @@ export default function CheckoutScreen() {
         <Checkout
           product={product}
           initialRiders={Number(riders) || 1}
-          forTrip={trip === '1'}
+          activateNow={activate === '1'}
           // Bought from a route: the trip starts, so the map shows it once this closes.
           onBought={trip === '1' ? () => useTrip.getState().startBought() : undefined}
           onClose={() => router.back()}

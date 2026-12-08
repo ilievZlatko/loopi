@@ -150,9 +150,10 @@ export function tripLines(paths: LegPath[], distance: number, walkColor: string)
         });
       }
     };
-    const { before, after, point } = cut(p.points, distance - p.start);
-    line('done', before);
-    line(walk ? 'walk' : 'ride', after);
+    const into = distance - p.start;
+    const { before, after, point } = cut(p.points, into);
+    if (into > 0) line('done', into >= p.length ? p.points : before);
+    if (into < p.length) line(walk ? 'walk' : 'ride', into <= 0 ? p.points : after);
     const onThisLeg =
       distance >= p.start && (distance < p.start + p.length || i === paths.length - 1);
     if (!here && onThisLeg && p.points.length > 0) here = { point, color };
@@ -170,7 +171,7 @@ export function tripLines(paths: LegPath[], distance: number, walkColor: string)
 
 /** What the rider does now, for the top card. Stop names are null where the leg has none. */
 export type TripStep =
-  | { kind: 'walk'; to: string | null; minutes: number }
+  | { kind: 'walk'; to: string | null; last: boolean; minutes: number }
   | { kind: 'board'; leg: Leg; stop: string | null; departs: string; minutes: number }
   | { kind: 'ride'; leg: Leg; stop: string | null; minutes: number }
   | { kind: 'arrived' };
@@ -180,10 +181,15 @@ const minutesUntil = (iso: string, now: number) =>
 
 /** The current step of the trip by the timetable. */
 export function currentStep(journey: Journey, now: number): TripStep {
-  for (const leg of journey.legs) {
+  for (const [i, leg] of journey.legs.entries()) {
     if (now >= Date.parse(leg.arrival_time)) continue;
     if (leg.mode === 'walk') {
-      return { kind: 'walk', to: leg.to.name, minutes: minutesUntil(leg.arrival_time, now) };
+      return {
+        kind: 'walk',
+        to: leg.to.name,
+        last: i === journey.legs.length - 1,
+        minutes: minutesUntil(leg.arrival_time, now),
+      };
     }
     if (now < Date.parse(leg.departure_time)) {
       return {
