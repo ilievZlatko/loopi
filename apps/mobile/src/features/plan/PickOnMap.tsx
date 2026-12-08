@@ -12,7 +12,8 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { palette } from '@/design/tokens';
 
-import { type LngLat, mapStyleUrl, STREET_ZOOM } from './map-view';
+import { minimalMapStyle } from './map-style';
+import { type LngLat, STREET_ZOOM } from './map-view';
 import { pinState } from './pin-state';
 import { useReversePlace } from './queries';
 
@@ -32,8 +33,8 @@ export function PickOnMap({
   onBack: () => void;
   onConfirm: (place: Place) => void;
 }) {
-  const { t } = useTranslation();
-  const { scheme, colors, glass, shadow } = useTheme();
+  const { t, i18n } = useTranslation();
+  const { colors, glass, shadow } = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const [point, setPoint] = useState<{ lat: number; lon: number } | undefined>({
@@ -61,7 +62,7 @@ export function PickOnMap({
     <View className="flex-1 bg-bg">
       <Map
         style={StyleSheet.absoluteFill}
-        mapStyle={mapStyleUrl(scheme)}
+        mapStyle={minimalMapStyle(i18n.language)}
         accessibilityLabel={t('plan.map')}
         attribution
         tintColor={colors.primaryText}
@@ -90,7 +91,7 @@ export function PickOnMap({
         </Animated.View>
         <View
           className="absolute h-2 w-2 rounded-full"
-          style={{ backgroundColor: palette.light.ink, opacity: 0.35 }}
+          style={{ backgroundColor: palette.ink, opacity: 0.35 }}
         />
       </View>
 

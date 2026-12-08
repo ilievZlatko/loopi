@@ -35,12 +35,12 @@ const streets: [string, number][] = [
 ];
 
 /**
- * The brand screens' background: the lime gradient (deep forest green in dark
- * mode) with a barely visible street pattern. Splash, sign in, create account
+ * The brand screens' background: the blue brand gradient with a barely
+ * visible street pattern. Splash, sign in, create account
  * and the password reset use it.
  */
 export function BrandBackground({ children }: { children: ReactNode }) {
-  const { gradient, dark } = useTheme();
+  const { gradient } = useTheme();
   return (
     <View className="flex-1">
       <LinearGradient
@@ -56,7 +56,7 @@ export function BrandBackground({ children }: { children: ReactNode }) {
         accessible={false}
         pointerEvents="none"
       >
-        <G opacity={dark ? 0.03 : 0.08}>
+        <G opacity={0.08}>
           {blocks.map(([d, opacity]) => (
             <Path key={d.slice(0, 20)} d={d} fill="#FFFFFF" fillOpacity={opacity} />
           ))}

@@ -3,15 +3,17 @@ import path from 'node:path';
 
 import { palette, rgbTriple } from '../tokens';
 
-/** global.css must hold the same colours as tokens.ts, in both schemes. */
+/** global.css must hold the same colours as tokens.ts. */
 describe('colour tokens', () => {
   const css = readFileSync(path.join(__dirname, '../../../global.css'), 'utf8');
-  const [light, dark] = css.split('@media (prefers-color-scheme: dark)');
   const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-  it.each(Object.keys(palette.light))('%s matches', (name) => {
-    const key = name as keyof typeof palette.light;
-    expect(light).toContain(`--color-${kebab(name)}: ${rgbTriple(palette.light[key])};`);
-    expect(dark).toContain(`--color-${kebab(name)}: ${rgbTriple(palette.dark[key])};`);
+  it.each(Object.keys(palette))('%s matches', (name) => {
+    const key = name as keyof typeof palette;
+    expect(css).toContain(`--color-${kebab(name)}: ${rgbTriple(palette[key])};`);
+  });
+
+  it('has no dark scheme', () => {
+    expect(css).not.toContain('prefers-color-scheme');
   });
 });

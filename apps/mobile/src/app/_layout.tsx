@@ -14,6 +14,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
+import { Appearance } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -22,6 +23,8 @@ import { useTheme } from '@/design/theme';
 import { AnimatedSplash } from '@/features/splash/AnimatedSplash';
 
 void SplashScreen.preventAutoHideAsync();
+// Loopi is light only; native controls (switches, keyboard, glass) follow.
+Appearance.setColorScheme('light');
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -37,7 +40,7 @@ export default function RootLayout() {
   });
   const [splashDone, setSplashDone] = useState(false);
   const { status } = useSession();
-  const { colors, dark } = useTheme();
+  const { colors } = useTheme();
 
   useEffect(() => {
     void session.restore();
@@ -57,7 +60,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <StatusBar style={dark ? 'light' : 'dark'} />
+          <StatusBar style="dark" />
           {ready ? (
             <Stack
               screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}

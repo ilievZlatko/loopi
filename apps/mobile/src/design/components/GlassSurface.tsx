@@ -20,7 +20,7 @@ export function GlassSurface({
 }: {
   className?: string;
   style?: StyleProp<ViewStyle>;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const { glass, shadow } = useTheme();
   if (isLiquidGlassAvailable()) {

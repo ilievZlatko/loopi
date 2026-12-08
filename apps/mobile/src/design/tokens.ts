@@ -1,103 +1,79 @@
 /**
  * Loopi's colour tokens, from the Figma variables (scope, section 7.2).
  * `global.css` holds the same values as CSS variables for NativeWind; a test
- * keeps the two in step. Use classes (`bg-surface`, `text-muted`) in views
- * and these values only where a class can't go (SVG fills, gradients, icons).
+ * keeps the two in step. Loopi has one, light, appearance. Use classes
+ * (`bg-surface`, `text-muted`) in views and these values only where a class
+ * can't go (SVG fills, gradients, icons).
  */
 export const palette = {
-  light: {
-    primary: '#B6E08E',
-    primaryText: '#41701C',
-    primarySoft: '#EBF6E0',
-    lime: '#D3EFB6',
-    coral: '#FFB59E',
-    danger: '#C2362B',
-    ink: '#1E211D',
-    text: '#1E211D',
-    textMuted: '#666B63',
-    bg: '#F5F7F2',
-    surface: '#FFFFFF',
-    field: '#F1F3EE',
-    line: '#E4E7E0',
-    logo: '#1E211D',
-  },
-  dark: {
-    primary: '#B6E08E',
-    primaryText: '#CFEBB2',
-    primarySoft: '#212E1A',
-    lime: '#D3EFB6',
-    coral: '#FFB59E',
-    danger: '#FF8A7A',
-    ink: '#1E211D',
-    text: '#F1F3EE',
-    textMuted: '#A7ADA3',
-    bg: '#121411',
-    surface: '#1C1F1B',
-    field: '#262A24',
-    line: '#2C302A',
-    logo: '#EEF1EA',
-  },
+  primary: '#2457F5',
+  primaryText: '#2457F5',
+  primarySoft: '#E6EDFE',
+  lime: '#C8F560',
+  onLime: '#152238',
+  coral: '#FFB59E',
+  danger: '#C2362B',
+  ink: '#FFFFFF',
+  text: '#152238',
+  textMuted: '#5B6478',
+  bg: '#F4F6FA',
+  surface: '#FFFFFF',
+  field: '#EEF1F6',
+  line: '#E1E6EE',
+  logo: '#FFFFFF',
 } as const;
 
-export type ColorScheme = keyof typeof palette;
-export type ColorToken = keyof (typeof palette)['light'];
+export type ColorToken = keyof typeof palette;
 
 /** Frosted cards over the map and the brand gradient. */
 export const glass = {
-  light: { fill: 'rgba(255,255,255,0.90)', line: 'rgba(255,255,255,0.90)' },
-  dark: { fill: 'rgba(30,33,29,0.88)', line: 'rgba(255,255,255,0.08)' },
+  fill: 'rgba(255,255,255,0.90)',
+  line: 'rgba(255,255,255,0.90)',
 } as const;
 
 /**
- * Fields and round buttons on a glass card: a neutral see-through grey, so
- * the card reads as clear glass like the tab bar, with no green tint.
+ * Fields and round buttons on a glass card: a see-through grey, so the card
+ * reads as clear glass.
  */
-export const glassControl = {
-  light: 'rgba(120,120,128,0.12)',
-  dark: 'rgba(120,120,128,0.24)',
-} as const;
+export const glassControl = 'rgba(120,120,128,0.12)';
 
 /**
- * The tab bar's selection pill as lime glass: a gradient from a light sheen
- * at the top into see-through lime, a bright rim and a soft green glow.
+ * The floating tab bar: near-black and see-through, with white icons. The
+ * selected tab sits under a clear glass lens; where Liquid Glass isn't
+ * available the lens is drawn by hand from `lens`.
  */
-export const glassPill = {
-  light: {
-    fill: ['rgba(236,248,224,0.95)', 'rgba(182,224,142,0.88)', 'rgba(160,212,112,0.92)'],
-    line: 'rgba(255,255,255,0.85)',
-    glow: '#7AB34A',
-  },
-  dark: {
-    fill: ['rgba(214,240,188,0.95)', 'rgba(182,224,142,0.85)', 'rgba(140,196,96,0.9)'],
-    line: 'rgba(255,255,255,0.35)',
-    glow: '#B6E08E',
+export const tabBar = {
+  fill: 'rgba(10,11,14,0.86)',
+  icon: '#FFFFFF',
+  iconIdle: 'rgba(255,255,255,0.5)',
+  lens: {
+    fill: 'rgba(255,255,255,0.12)',
+    sheen: ['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.04)'],
+    line: 'rgba(255,255,255,0.55)',
   },
 } as const;
 
 /** The brand screens' background, top left to bottom right. */
-export const brandGradient = {
-  light: ['#DFF3CA', '#B6E08E', '#7AB34A'],
-  dark: ['#2C471E', '#1A2B11', '#0E170A'],
-} as const;
+export const brandGradient = ['#5A82FF', '#2457F5', '#1538C2'] as const;
 
 export const radius = { field: 18, control: 20, card: 24, sheet: 32 } as const;
 
 /** Neutral and soft; never coloured. */
 export const shadow = {
-  light: {
-    shadowColor: '#141A0F',
-    shadowOpacity: 0.14,
-    shadowRadius: 15,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 6,
-  },
-  dark: {
-    shadowColor: '#000000',
-    shadowOpacity: 0.4,
-    shadowRadius: 15,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 6,
-  },
+  shadowColor: '#152238',
+  shadowOpacity: 0.14,
+  shadowRadius: 15,
+  shadowOffset: { width: 0, height: 10 },
+  elevation: 6,
+} as const;
+
+/** A lighter lift for cards on a white surface, such as the routes on the route sheet. */
+export const cardShadow = {
+  shadowColor: '#152238',
+  shadowOpacity: 0.08,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 3,
 } as const;
 
 /** Hex to the "r g b" triple a CSS variable holds. */

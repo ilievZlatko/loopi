@@ -36,7 +36,7 @@ export function RiderDot() {
         className="h-6 w-6 rounded-full"
         style={{
           backgroundColor: colors.primary,
-          borderColor: palette.light.surface,
+          borderColor: palette.surface,
           borderWidth: 4,
         }}
       />

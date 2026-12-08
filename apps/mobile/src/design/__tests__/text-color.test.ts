@@ -6,7 +6,7 @@ describe('defaultColorClass', () => {
     expect(defaultColorClass('text-base text-center')).toBe('text-text');
   });
 
-  it('leaves a given colour alone, so dark mode keeps it', () => {
+  it('leaves a given colour alone', () => {
     expect(defaultColorClass('text-base text-ink')).toBe('');
     expect(defaultColorClass('text-danger')).toBe('');
     expect(defaultColorClass('text-text-muted text-sm')).toBe('');

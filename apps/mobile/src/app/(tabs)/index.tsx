@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design/theme';
 import { journeyBounds } from '@/features/plan/journeys';
 import { LocateButton, RiderDot } from '@/features/plan/MapButtons';
-import { initialView, mapStyleUrl, STREET_ZOOM } from '@/features/plan/map-view';
+import { initialView, STREET_ZOOM } from '@/features/plan/map-view';
+import { minimalMapStyle } from '@/features/plan/map-style';
 import { PlaceCard, RouteSummary } from '@/features/plan/PlaceCard';
 import { RouteLines } from '@/features/plan/RouteLines';
 import { RouteOptionsHeader, RoutePanel, useSortedJourneys } from '@/features/plan/RoutePanel';
@@ -26,8 +27,8 @@ const SHEET_SMALL = 140;
  * routes on the map and in a sheet, and one route's details.
  */
 export default function PlanScreen() {
-  const { t } = useTranslation();
-  const { scheme, colors } = useTheme();
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const camera = useRef<CameraRef>(null);
@@ -85,7 +86,7 @@ export default function PlanScreen() {
     <View className="flex-1 bg-bg">
       <Map
         style={StyleSheet.absoluteFill}
-        mapStyle={mapStyleUrl(scheme)}
+        mapStyle={minimalMapStyle(i18n.language)}
         accessibilityLabel={t('plan.map')}
         attribution
         tintColor={colors.primaryText}

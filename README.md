@@ -158,4 +158,4 @@ docs/                 Guides and screenshots
 
 ## Credits
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Font: [Nunito](https://fonts.google.com/specimen/Nunito). Icons: [Phosphor](https://phosphoricons.com) and [Hugeicons](https://hugeicons.com).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Font: [Nunito](https://fonts.google.com/specimen/Nunito). Icons: [Phosphor](https://phosphoricons.com) and, in the tab bar, [Solar](https://github.com/480-Design/Solar-Icon-Set) by 480 Design ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

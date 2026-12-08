@@ -4,8 +4,6 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/nunito": "^0.4.2",
-    "@hugeicons/core-free-icons": "^4.4.0",
-    "@hugeicons/react-native": "^1.0.17",
     "@loopi/api-client": "workspace:*",
     "@maplibre/maplibre-react-native": "^11.5.2",
     "@react-native-google-signin/google-signin": "^17.0.0",

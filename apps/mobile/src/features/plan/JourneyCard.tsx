@@ -22,7 +22,7 @@ export function useDurationWords() {
 /**
  * One route on Route options (screen 9): duration, times, a note, the trip
  * bar and the price of its best ticket, or "You're covered" when a held
- * ticket lasts the ride. The Best one has a lime border. Opens Route details.
+ * ticket lasts the ride. It lifts off the sheet on a soft shadow; the Best one has a lime border. Opens Route details.
  */
 export function JourneyCard({
   journey,
@@ -36,7 +36,7 @@ export function JourneyCard({
   onPress: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, cardShadow } = useTheme();
   const words = useDurationWords();
   const duration = formatDuration(journey.duration_seconds, words);
   const depart = formatClock(journey.departure_time, i18n.language);
@@ -68,11 +68,11 @@ export function JourneyCard({
       accessibilityHint={t('plan.openDetails')}
       onPress={onPress}
       className="flex-row items-center rounded-card bg-surface p-4 active:opacity-80"
-      style={{
-        borderWidth: journey.best ? 2 : 1,
-        borderColor: journey.best ? colors.primary : colors.line,
-        gap: 12,
-      }}
+      style={[
+        { gap: 12 },
+        cardShadow,
+        journey.best ? { borderWidth: 2, borderColor: colors.lime } : null,
+      ]}
     >
       <View className="flex-1" style={{ gap: 8 }}>
         <View className="flex-row items-center" style={{ gap: 8 }}>
@@ -80,8 +80,8 @@ export function JourneyCard({
             {duration}
           </Text>
           {journey.best ? (
-            <View className="rounded-full bg-primary px-2 py-0.5">
-              <Text weight="extrabold" className="text-[11px] uppercase text-ink">
+            <View className="rounded-full bg-lime px-2 py-0.5">
+              <Text weight="extrabold" className="text-[11px] uppercase text-on-lime">
                 {t('plan.best')}
               </Text>
             </View>

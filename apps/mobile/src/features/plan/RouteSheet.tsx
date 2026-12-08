@@ -56,7 +56,7 @@ export function RouteSheet({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const { glass, shadow, colors } = useTheme();
+  const { shadow, colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const smallY = Math.max(0, fullHeight - smallHeight);
   const halfY = Math.min(smallY, Math.max(0, fullHeight - halfHeight));
@@ -107,18 +107,10 @@ export function RouteSheet({
   return (
     <Animated.View
       className="absolute inset-x-0 overflow-hidden rounded-t-sheet"
-      style={[
-        {
-          bottom: 0,
-          height: fullHeight + bottom,
-          backgroundColor: glass.fill,
-          borderColor: glass.line,
-          borderWidth: 1,
-        },
-        shadow,
-        style,
-      ]}
+      style={[{ bottom: 0, height: fullHeight + bottom }, shadow, style]}
     >
+      {/* Solid white, so the route and its text read clearly over the map. */}
+      <View className="absolute inset-0 rounded-t-sheet bg-surface" />
       <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
         <View>
           <Pressable

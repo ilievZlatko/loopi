@@ -13,7 +13,7 @@ const weights = {
 export type Weight = keyof typeof weights;
 
 const colorClasses = new Set(
-  Object.keys(palette.light).map(
+  Object.keys(palette).map(
     (token) => `text-${token.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
   ),
 );
@@ -21,7 +21,7 @@ const colorClasses = new Set(
 /**
  * The text colour class to add by default: none when the caller gives one.
  * Two colour classes don't follow class order: the one later in the stylesheet
- * wins, so `text-text` would hide `text-ink` or `text-danger` in dark mode.
+ * wins, so `text-text` could hide `text-ink` or `text-danger`.
  */
 export function defaultColorClass(className: string): string {
   const hasColor = className

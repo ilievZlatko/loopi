@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "dev.loopi.loopi",
       "supportsTablet": true,
@@ -17,7 +17,7 @@
     "android": {
       "package": "dev.loopi.loopi",
       "adaptiveIcon": {
-        "backgroundColor": "#B6E08E",
+        "backgroundColor": "#2457F5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -36,13 +36,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#B6E08E",
+          "backgroundColor": "#2457F5",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 150,
-          "dark": {
-            "backgroundColor": "#1A2B11",
-            "image": "./assets/splash-icon-dark.png"
-          }
+          "imageWidth": 150
         }
       ],
       "@maplibre/maplibre-react-native",

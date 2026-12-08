@@ -56,7 +56,7 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 
 Screens: #1, #2, #3, #6 (layout only), tab shell
 
-- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (soft lime, glass, Nunito) as NativeWind theme tokens; light and dark themes. Colours, radii, Nunito and the brand gradient are in; spacing and motion are not
+- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (electric blue and lime, glass, Nunito) as NativeWind theme tokens; light only. Colours, radii, Nunito and the brand gradient are in; spacing and motion are not
 - [ ] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states
 - [x] Bus logo, splash with the brand gradient and street pattern, splash animation
 - [ ] App icon (green gradient)
@@ -205,7 +205,7 @@ Screens: Duo layouts (scope, section 7.2), W1–W6
 ## 4. Definition of done (every feature)
 
 - Works on iOS and Android.
-- English and Bulgarian, light and dark.
+- English and Bulgarian, in the light look.
 - Loading, empty, error and offline states.
 - Tests for the logic, passing in CI.
 - API contract updated.
