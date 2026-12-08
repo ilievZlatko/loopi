@@ -66,7 +66,9 @@ export const useTrip = create<TripState>((set) => ({
   setOpen: (open) => set({ open }),
   setBuyingFor: (buyingFor) => set({ buyingFor }),
   startBought: () =>
-    set((s) => (s.buyingFor ? { travelling: s.buyingFor, buyingFor: undefined, open: undefined } : {})),
+    set((s) =>
+      s.buyingFor ? { travelling: s.buyingFor, buyingFor: undefined, open: undefined } : {},
+    ),
   endTrip: () =>
     set({
       travelling: undefined,

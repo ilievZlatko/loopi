@@ -20,10 +20,7 @@ export interface LegPath {
 
 /** x and y in metres around a latitude: good enough across a city. */
 function toLocal(p: LngLat, lat: number): [number, number] {
-  return [
-    p[0] * METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180),
-    p[1] * METERS_PER_DEGREE,
-  ];
+  return [p[0] * METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180), p[1] * METERS_PER_DEGREE];
 }
 
 function meters(a: LngLat, b: LngLat): number {
@@ -87,7 +84,9 @@ export function snappedDistance(paths: LegPath[], position: LngLat): number | un
       const dy = by - ay;
       const length = Math.hypot(dx, dy);
       const t =
-        length === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / length ** 2));
+        length === 0
+          ? 0
+          : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / length ** 2));
       const off = Math.hypot(ax + dx * t - px, ay + dy * t - py);
       if (!best || off < best.off) best = { off, along: along + length * t };
       along += length;
@@ -154,7 +153,8 @@ export function tripLines(paths: LegPath[], distance: number, walkColor: string)
     const { before, after, point } = cut(p.points, distance - p.start);
     line('done', before);
     line(walk ? 'walk' : 'ride', after);
-    const onThisLeg = distance >= p.start && (distance < p.start + p.length || i === paths.length - 1);
+    const onThisLeg =
+      distance >= p.start && (distance < p.start + p.length || i === paths.length - 1);
     if (!here && onThisLeg && p.points.length > 0) here = { point, color };
   });
   if (here) {
