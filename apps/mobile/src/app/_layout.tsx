@@ -65,6 +65,8 @@ export default function RootLayout() {
               <Stack.Protected guard={signedIn}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="place-search" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="pick-on-map" options={{ presentation: 'fullScreenModal' }} />
+                <Stack.Screen name="data-sources" />
                 <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
               </Stack.Protected>
               <Stack.Protected guard={!signedIn}>

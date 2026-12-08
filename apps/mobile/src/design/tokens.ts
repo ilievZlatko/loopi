@@ -48,6 +48,32 @@ export const glass = {
   dark: { fill: 'rgba(30,33,29,0.88)', line: 'rgba(255,255,255,0.08)' },
 } as const;
 
+/**
+ * Fields and round buttons on a glass card: a neutral see-through grey, so
+ * the card reads as clear glass like the tab bar, with no green tint.
+ */
+export const glassControl = {
+  light: 'rgba(120,120,128,0.12)',
+  dark: 'rgba(120,120,128,0.24)',
+} as const;
+
+/**
+ * The tab bar's selection pill as lime glass: a gradient from a light sheen
+ * at the top into see-through lime, a bright rim and a soft green glow.
+ */
+export const glassPill = {
+  light: {
+    fill: ['rgba(236,248,224,0.95)', 'rgba(182,224,142,0.88)', 'rgba(160,212,112,0.92)'],
+    line: 'rgba(255,255,255,0.85)',
+    glow: '#7AB34A',
+  },
+  dark: {
+    fill: ['rgba(214,240,188,0.95)', 'rgba(182,224,142,0.85)', 'rgba(140,196,96,0.9)'],
+    line: 'rgba(255,255,255,0.35)',
+    glow: '#B6E08E',
+  },
+} as const;
+
 /** The brand screens' background, top left to bottom right. */
 export const brandGradient = {
   light: ['#DFF3CA', '#B6E08E', '#7AB34A'],

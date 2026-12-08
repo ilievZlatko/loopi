@@ -7,9 +7,12 @@ import type * as ReactNative from 'react-native';
 import PlanScreen from '@/app/(tabs)/index';
 
 import { PlaceSearch } from '../PlaceSearch';
+import { useRecentPlaces } from '../recent-places';
 import { useRiderPosition, useTrip } from '../trip-store';
 
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() } }));
+// The route draws in place under test: reduce motion on.
+jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => true }));
 jest.mock('@maplibre/maplibre-react-native', () => {
   const { View } = jest.requireActual<typeof ReactNative>('react-native');
   const Pass = ({ children }: { children?: React.ReactNode }) => <View>{children}</View>;
@@ -170,7 +173,8 @@ describe('Plan home', () => {
     useTrip.getState().setEndpoint('to', { kind: 'place', place: seaGarden });
     await render(wrap(<PlanScreen />));
     expect(await screen.findByText('Where are you starting?')).toBeTruthy();
-    expect(fetchMock).not.toHaveBeenCalled();
+    const urls = fetchMock.mock.calls.map((call) => String((call[0] as Request).url));
+    expect(urls.filter((url) => url.includes('/v1/journeys'))).toEqual([]);
   });
 });
 
@@ -181,7 +185,9 @@ describe('Place search', () => {
     global.fetch = fetchMock;
   });
 
-  function renderSearch(text: string, onChoose = jest.fn()) {
+  beforeEach(() => useRecentPlaces.setState({ places: [] }));
+
+  function renderSearch(text: string, onChoose = jest.fn(), onChooseOnMap = jest.fn()) {
     return render(
       wrap(
         <PlaceSearch
@@ -190,10 +196,32 @@ describe('Place search', () => {
           onText={jest.fn()}
           onClose={jest.fn()}
           onChoose={onChoose}
+          onChooseOnMap={onChooseOnMap}
         />,
       ),
     );
   }
+
+  it('shows recent places and Choose on map before typing', async () => {
+    useRecentPlaces.setState({ places: [seaGarden] });
+    const onChoose = jest.fn();
+    const onChooseOnMap = jest.fn();
+    await renderSearch('', onChoose, onChooseOnMap);
+    expect(screen.getByRole('header', { name: 'Recent' })).toBeTruthy();
+    expect(screen.queryByText('Search for a street or a place in Varna')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sea Garden, Primorski, Varna' }));
+    expect(onChoose).toHaveBeenCalledWith({ kind: 'place', place: seaGarden });
+    await fireEvent.press(screen.getByRole('button', { name: 'Choose on map' }));
+    expect(onChooseOnMap).toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('clears recent places', async () => {
+    useRecentPlaces.setState({ places: [seaGarden] });
+    await renderSearch('');
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear recent places' }));
+    expect(screen.queryByText('Sea Garden')).toBeNull();
+  });
 
   it('asks for more letters before searching', async () => {
     await renderSearch('a');

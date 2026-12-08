@@ -1,10 +1,12 @@
 import type { Journey } from '@loopi/api-client';
-import { CaretRightIcon } from 'phosphor-react-native';
+import { CaretRightIcon, CheckCircleIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { formatPrice } from '@/features/tickets/tickets';
+import type { RideTicket } from '@/features/tickets/useRideTicket';
 
 import { formatClock, formatDuration, leavesInMinutes } from './journeys';
 import { TripBar } from './LineBadge';
@@ -18,16 +20,19 @@ export function useDurationWords() {
 }
 
 /**
- * One route on Route options (screen 9): duration, times, a note and the trip
- * bar. The Best one has a lime border. Opens Route details.
+ * One route on Route options (screen 9): duration, times, a note, the trip
+ * bar and the price of its best ticket, or "You're covered" when a held
+ * ticket lasts the ride. The Best one has a lime border. Opens Route details.
  */
 export function JourneyCard({
   journey,
   now,
+  ticket,
   onPress,
 }: {
   journey: Journey;
   now: Date;
+  ticket: RideTicket;
   onPress: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -45,6 +50,8 @@ export function JourneyCard({
         : journey.transfers > 0
           ? t('plan.changes', { count: journey.transfers })
           : t('plan.noChanges');
+  const price =
+    ticket.kind === 'buy' ? formatPrice(ticket.product.price_cents, i18n.language) : undefined;
 
   return (
     <Pressable
@@ -54,6 +61,7 @@ export function JourneyCard({
         duration,
         t('plan.departArrive', { depart, arrive }),
         note,
+        ticket.kind === 'covered' ? t('plan.covered') : price,
       ]
         .filter(Boolean)
         .join(', ')}
@@ -84,9 +92,26 @@ export function JourneyCard({
           </Text>
         </View>
         <TripBar journey={journey} />
-        <Text weight="semibold" className="text-[13px] text-text-muted">
-          {note}
-        </Text>
+        <View className="flex-row items-center justify-between" style={{ gap: 8 }}>
+          <Text weight="semibold" className="flex-1 text-[13px] text-text-muted">
+            {note}
+          </Text>
+          {ticket.kind === 'covered' ? (
+            <View
+              className="flex-row items-center rounded-full bg-primary-soft px-2.5 py-1"
+              style={{ gap: 4 }}
+            >
+              <CheckCircleIcon size={14} weight="fill" color={colors.primaryText} />
+              <Text weight="extrabold" className="text-[12px] text-primary-text">
+                {t('plan.covered')}
+              </Text>
+            </View>
+          ) : price ? (
+            <Text weight="extrabold" className="text-[14px]">
+              {price}
+            </Text>
+          ) : null}
+        </View>
       </View>
       <CaretRightIcon size={18} color={colors.textMuted} />
     </Pressable>

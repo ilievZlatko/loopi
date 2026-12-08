@@ -1,12 +1,15 @@
 import type { Place } from '@loopi/api-client';
 import {
+  ClockCounterClockwiseIcon,
   MagnifyingGlassIcon,
   MapPinIcon,
+  MapTrifoldIcon,
   NavigationArrowIcon,
   WarningCircleIcon,
   WifiSlashIcon,
   XIcon,
 } from 'phosphor-react-native';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, TextInput, View } from 'react-native';
 
@@ -15,12 +18,14 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import { usePlaceSearch } from './queries';
+import { useRecentPlaces } from './recent-places';
 import { type Endpoint, useRiderPosition } from './trip-store';
 
 /**
  * Place search (screen 7): a search field, "Current location" when we know
- * it, and suggestions as the rider types, with loading, no results, error and
- * offline states. Recent places, saved places and "Choose on map" come later.
+ * it, "Choose on map", the rider's recent places, and suggestions as they
+ * type, with loading, no results, error and offline states. Saved places
+ * come with accounts' saved places (phase 2).
  */
 export function PlaceSearch({
   title,
@@ -28,23 +33,30 @@ export function PlaceSearch({
   onText,
   onClose,
   onChoose,
+  onChooseOnMap,
 }: {
   title: string;
   text: string;
   onText: (text: string) => void;
   onClose: () => void;
   onChoose: (endpoint: Endpoint) => void;
+  onChooseOnMap: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const position = useRiderPosition((s) => s.position);
   const query = usePlaceSearch(text);
   const typed = text.trim().length >= 2;
-  const places = typed ? (query.data ?? []) : [];
+  const recent = useRecentPlaces();
+  const loadRecent = recent.load;
+  useEffect(() => {
+    void loadRecent();
+  }, [loadRecent]);
+  const places = typed ? (query.data ?? []) : recent.places;
 
   let status: React.ReactElement | undefined;
   if (!typed) {
-    status = <Hint text={t('plan.searchHint')} />;
+    status = recent.places.length === 0 ? <Hint text={t('plan.searchHint')} /> : undefined;
   } else if (query.isError) {
     const offline = query.error instanceof ApiException && query.error.code === 'offline';
     status = (
@@ -108,18 +120,48 @@ export function PlaceSearch({
         data={places}
         keyExtractor={(p) => p.id}
         ListHeaderComponent={
-          position ? (
+          <>
+            {position ? (
+              <Row
+                icon={<NavigationArrowIcon size={20} weight="fill" color={colors.primaryText} />}
+                title={t('plan.currentLocation')}
+                onPress={() => onChoose({ kind: 'current' })}
+              />
+            ) : null}
             <Row
-              icon={<NavigationArrowIcon size={20} weight="fill" color={colors.primaryText} />}
-              title={t('plan.currentLocation')}
-              onPress={() => onChoose({ kind: 'current' })}
+              icon={<MapTrifoldIcon size={20} color={colors.text} />}
+              title={t('plan.chooseOnMap')}
+              onPress={onChooseOnMap}
             />
-          ) : undefined
+            {!typed && recent.places.length > 0 ? (
+              <View className="mt-5 flex-row items-center justify-between">
+                <Text weight="black" accessibilityRole="header" className="text-[15px]">
+                  {t('plan.recent')}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('plan.clearRecentLabel')}
+                  onPress={recent.clear}
+                  hitSlop={10}
+                >
+                  <Text weight="bold" className="text-[14px] text-primary-text">
+                    {t('plan.clearRecent')}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </>
         }
         ListFooterComponent={status}
         renderItem={({ item }: { item: Place }) => (
           <Row
-            icon={<MapPinIcon size={20} color={colors.text} />}
+            icon={
+              typed ? (
+                <MapPinIcon size={20} color={colors.text} />
+              ) : (
+                <ClockCounterClockwiseIcon size={20} color={colors.text} />
+              )
+            }
             title={item.name}
             subtitle={item.address}
             onPress={() => onChoose({ kind: 'place', place: item })}

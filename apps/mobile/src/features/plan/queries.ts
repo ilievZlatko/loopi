@@ -85,3 +85,30 @@ export function useJourneys() {
       ),
   });
 }
+
+/** A point rounded to about 10 m, so small nudges of the map don't look it up again. */
+export function roundPoint(point: { lat: number; lon: number }): { lat: number; lon: number } {
+  return { lat: Math.round(point.lat * 1e4) / 1e4, lon: Math.round(point.lon * 1e4) / 1e4 };
+}
+
+/**
+ * The place under the pin in "Choose on map" (screen 8). Disabled while the
+ * map is moving (no point yet).
+ */
+export function useReversePlace(point: { lat: number; lon: number } | undefined) {
+  const { i18n } = useTranslation();
+  const locale = localeOf(i18n.language);
+  const at = point && roundPoint(point);
+  return useQuery({
+    queryKey: ['place-at', locale, at?.lat, at?.lon],
+    enabled: at !== undefined,
+    staleTime: 60 * 60_000,
+    retry: false,
+    queryFn: async (): Promise<Place> =>
+      guardApi(() =>
+        publicApi.GET('/v1/places/reverse', {
+          params: { query: { lat: at!.lat, lon: at!.lon, locale } },
+        }),
+      ),
+  });
+}

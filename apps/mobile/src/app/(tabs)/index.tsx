@@ -15,10 +15,11 @@ import { RouteOptionsHeader, RoutePanel, useSortedJourneys } from '@/features/pl
 import { RouteSheet } from '@/features/plan/RouteSheet';
 import { endpointLabel, type Field, useTrip } from '@/features/plan/trip-store';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
-import { AccountButton } from '@/features/shell/AccountButton';
-import { TAB_BAR_HEIGHT } from '@/features/shell/TabBar';
+import { TAB_BAR_HEIGHT, tabBarGap } from '@/features/shell/TabBar';
 
 const SUMMARY_HEIGHT = 52;
+/** The sheet at its lowest: the handle and the routes header, or a route's title. */
+const SHEET_SMALL = 140;
 
 /**
  * Screens 6, 9 and 10: the map with the A and B fields; once B is set, the
@@ -48,7 +49,7 @@ export default function PlanScreen() {
     camera.current?.easeTo({ center: position, zoom: STREET_ZOOM, duration: 600 });
   }, [position, planning]);
 
-  const tabSpace = Math.max(insets.bottom, 12) + TAB_BAR_HEIGHT + 8;
+  const tabSpace = tabBarGap(insets.bottom) + TAB_BAR_HEIGHT + 8;
   const aboveTabBar = tabSpace + 8;
   const top = insets.top + 8;
   const sheetFull = height - top - SUMMARY_HEIGHT - 16 - tabSpace;
@@ -105,12 +106,12 @@ export default function PlanScreen() {
         ) : null}
       </Map>
 
-      {/* The collapsed route pill and the avatar share a centre line; beside
-          the taller place card the avatar stays at the top. */}
+      {/* The A and B fields, or the collapsed route, take the whole top row;
+          the account lives in the tab bar. */}
       <View
         pointerEvents="box-none"
-        className={`absolute inset-x-0 top-0 flex-row px-4 ${planning ? 'items-center' : 'items-start'}`}
-        style={{ paddingTop: top, gap: 12 }}
+        className="absolute inset-x-0 top-0 flex-row px-4"
+        style={{ paddingTop: top }}
       >
         {planning ? (
           <RouteSummary
@@ -132,14 +133,15 @@ export default function PlanScreen() {
             onSwap={swap}
           />
         )}
-        <AccountButton />
       </View>
 
       {planning ? (
         <RouteSheet
           fullHeight={sheetFull}
           halfHeight={sheetHalf}
+          smallHeight={SHEET_SMALL}
           bottom={tabSpace}
+          expanded={open !== undefined}
           header={<RouteOptionsHeader onTime={() => setChoosingTime((v) => !v)} />}
         >
           <RoutePanel

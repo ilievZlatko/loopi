@@ -20,11 +20,13 @@ export function JourneyDetails({
   fromLabel,
   toLabel,
   onBack,
+  now,
 }: {
   journey: Journey;
   fromLabel: string;
   toLabel: string;
   onBack: () => void;
+  now: Date;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -70,7 +72,7 @@ export function JourneyDetails({
         />
       ))}
 
-      <TicketCard journey={journey} />
+      <TicketCard journey={journey} now={now} />
     </View>
   );
 }
