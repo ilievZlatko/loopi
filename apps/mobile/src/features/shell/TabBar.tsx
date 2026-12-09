@@ -1,3 +1,4 @@
+import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import type { Tabs } from 'expo-router';
 import {
@@ -10,7 +11,7 @@ import {
 } from 'phosphor-react-native';
 import { type ComponentProps, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -22,7 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/design/theme';
 
-import { BAR_MAX_WIDTH, BAR_SIDE_MARGIN, pillFrame } from './tab-layout';
+import { BAR_SIDE_MARGIN, pillFrame } from './tab-layout';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -60,8 +61,9 @@ const TAB_HEIGHT = 52;
 const SLIDE_MS = 280;
 
 /**
- * The floating tab bar, as wide as the ticket pill above it: a white pill
- * (dark grey in dark) with equal tabs, icons only. The selected tab's icon
+ * The floating tab bar, centred and just wide enough for its tabs: a frosted
+ * glass pill (white tint, dark grey in dark) with round tabs side by side, icons only, no space
+ * between them. The selected tab's icon
  * is filled, in a solid black circle (white in dark) that slides to a newly
  * selected tab. With reduce motion it moves at once.
  */
@@ -94,10 +96,21 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
       className="absolute inset-x-0 bottom-0 items-center"
       style={{ paddingBottom: tabBarGap(insets.bottom), paddingHorizontal: BAR_SIDE_MARGIN }}
     >
-      <View
-        className="w-full rounded-full p-1"
-        style={[{ backgroundColor: tabBar.fill, maxWidth: BAR_MAX_WIDTH }, shadow]}
-      >
+      <View className="rounded-full p-1" style={shadow}>
+        <BlurView
+          intensity={40}
+          tint={tabBar.blur}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: 999,
+              overflow: 'hidden',
+              backgroundColor: tabBar.fill,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: tabBar.line,
+            },
+          ]}
+        />
         <View
           accessibilityRole="tablist"
           className="flex-row"
@@ -140,8 +153,8 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
                     navigateToTab(route.key);
                   }
                 }}
-                className="flex-1 items-center justify-center rounded-full"
-                style={{ height: TAB_HEIGHT }}
+                className="items-center justify-center rounded-full"
+                style={{ width: TAB_HEIGHT, height: TAB_HEIGHT }}
               >
                 <TabIcon size={ICON_SIZE} color={color} weight={selected ? 'fill' : 'light'} />
               </Pressable>

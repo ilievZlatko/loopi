@@ -2,11 +2,12 @@ import type { Product } from '@loopi/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { UserCircleIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { session, useSession } from '@/core/api/api';
 import { Button } from '@/design/components/Button';
+import { Segmented } from '@/design/components/Segmented';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { MyTickets } from '@/features/tickets/MyTickets';
@@ -59,32 +60,15 @@ export default function TicketsScreen() {
 
 function Switch({ value, onChange }: { value: TicketsView; onChange: (v: TicketsView) => void }) {
   const { t } = useTranslation();
-  const options: { key: TicketsView; label: string }[] = [
-    { key: 'buy', label: t('tickets.buy') },
-    { key: 'mine', label: t('tickets.mine') },
-  ];
   return (
-    <View accessibilityRole="tablist" className="flex-row rounded-full bg-surface p-1">
-      {options.map((o) => {
-        const selected = value === o.key;
-        return (
-          <Pressable
-            key={o.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(o.key)}
-            className={`h-10 flex-1 items-center justify-center rounded-full ${selected ? 'bg-cta' : ''}`}
-          >
-            <Text
-              weight={selected ? 'extrabold' : 'bold'}
-              className={selected ? 'text-on-cta' : 'text-text-muted'}
-            >
-              {o.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <Segmented
+      options={[
+        { key: 'buy', label: t('tickets.buy') },
+        { key: 'mine', label: t('tickets.mine') },
+      ]}
+      value={value}
+      onChange={onChange}
+    />
   );
 }
 

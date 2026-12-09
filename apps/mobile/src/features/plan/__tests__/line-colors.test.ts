@@ -23,8 +23,8 @@ describe('line colours', () => {
     expect(lineColorName('not a colour')).toBe('gray');
   });
 
-  it('gives the text that reads on the colour', () => {
-    expect(lineColor('FF4C5E')).toEqual({ color: '#FF453A', text: '#FFFFFF' });
-    expect(lineColor('326B00')).toEqual({ color: '#30D158', text: '#000000' });
+  it('gives the colour and its soft tint for badges', () => {
+    expect(lineColor('FF4C5E')).toEqual({ color: '#FF453A', soft: '#FFD6D4' });
+    expect(lineColor('326B00')).toEqual({ color: '#30D158', soft: '#D1F5DA' });
   });
 });

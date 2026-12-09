@@ -3,7 +3,7 @@
  * selection pill sits over the selected one, or between two while it slides.
  */
 
-/** The width of the floating bars (tab bar and ticket pill): the screen less 16 a side, at most 440. */
+/** The ticket pill's width: the screen less 16 a side, at most 440. The tab bar hugs its tabs. */
 export const BAR_MAX_WIDTH = 440;
 export const BAR_SIDE_MARGIN = 16;
 
