@@ -50,7 +50,7 @@ export function lineColorName(feedColor: string | undefined): LineColorName {
   return bands.find(([upTo]) => hs.hue < upTo)?.[1] ?? 'red';
 }
 
-/** A line's colour and the text colour that reads on it. */
-export function lineColor(feedColor: string | undefined): { color: string; text: string } {
+/** A line's colour (map and ride bar) and its soft tint (badges, with ink text). */
+export function lineColor(feedColor: string | undefined): { color: string; soft: string } {
   return lineColors[lineColorName(feedColor)];
 }

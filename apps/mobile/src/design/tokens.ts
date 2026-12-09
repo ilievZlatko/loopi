@@ -102,8 +102,14 @@ function extras(scheme: Scheme) {
      * The floating tab bar: a white pill (dark grey in dark), the selected
      * tab in a solid call-to-action pill.
      */
+    /**
+     * The floating tab bar: frosted glass. `fill` tints the blur (and is all
+     * there is where the platform doesn't blur), `line` is its thin rim.
+     */
     tabBar: {
-      fill: isDark ? 'rgba(26,26,29,0.94)' : 'rgba(255,255,255,0.94)',
+      fill: isDark ? 'rgba(26,26,29,0.66)' : 'rgba(255,255,255,0.66)',
+      line: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.9)',
+      blur: (isDark ? 'dark' : 'light') as 'dark' | 'light',
       selected: colors.cta,
       icon: colors.onCta,
       iconIdle: colors.text,
@@ -168,23 +174,24 @@ export const brandBackgrounds = {
 export type Theme = (typeof themes)['light'];
 
 /**
- * Line colours: Apple's system colours, with the text that reads on each.
- * A line's own colour from the timetable is matched to the nearest of these
- * by hue (see `lineColor`).
+ * Line colours: Apple's system colours for the route on the map and the ride
+ * bar, and a soft tint of each (22% of the colour on white) for line badges,
+ * which always carry ink text. A line's own colour from the timetable is
+ * matched to the nearest of these by hue (see `lineColor`).
  */
 export const lineColors = {
-  red: { color: '#FF453A', text: '#FFFFFF' },
-  orange: { color: '#FF9F0A', text: '#000000' },
-  yellow: { color: '#FFD60A', text: '#000000' },
-  green: { color: '#30D158', text: '#000000' },
-  mint: { color: '#63E6E2', text: '#000000' },
-  teal: { color: '#40CBE0', text: '#000000' },
-  cyan: { color: '#64D2FF', text: '#000000' },
-  blue: { color: '#0A84FF', text: '#FFFFFF' },
-  indigo: { color: '#5E5CE6', text: '#FFFFFF' },
-  purple: { color: '#BF5AF2', text: '#FFFFFF' },
-  pink: { color: '#FF375F', text: '#FFFFFF' },
-  gray: { color: '#98989D', text: '#000000' },
+  red: { color: '#FF453A', soft: '#FFD6D4' },
+  orange: { color: '#FF9F0A', soft: '#FFEAC9' },
+  yellow: { color: '#FFD60A', soft: '#FFF6C9' },
+  green: { color: '#30D158', soft: '#D1F5DA' },
+  mint: { color: '#63E6E2', soft: '#DDFAF9' },
+  teal: { color: '#40CBE0', soft: '#D5F4F8' },
+  cyan: { color: '#64D2FF', soft: '#DDF5FF' },
+  blue: { color: '#0A84FF', soft: '#C9E4FF' },
+  indigo: { color: '#5E5CE6', soft: '#DCDBFA' },
+  purple: { color: '#BF5AF2', soft: '#F1DBFC' },
+  pink: { color: '#FF375F', soft: '#FFD3DC' },
+  gray: { color: '#98989D', soft: '#E8E8E9' },
 } as const;
 
 export const radius = { field: 18, control: 20, card: 28, sheet: 32 } as const;

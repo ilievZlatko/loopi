@@ -6,8 +6,7 @@ import {
   CheckIcon,
   CreditCardIcon,
   type Icon,
-  LightningIcon,
-  TicketIcon,
+  InfoIcon,
   XIcon,
 } from 'phosphor-react-native';
 import { useRef, useState } from 'react';
@@ -17,6 +16,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
 import { ErrorText } from '@/design/components/ErrorText';
+import { Segmented } from '@/design/components/Segmented';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
@@ -273,22 +273,21 @@ export function Checkout({
       <Text weight="extrabold" className="mb-2 ml-1 mt-6 text-[13px] uppercase text-text-muted">
         {t('tickets.whenStarts')}
       </Text>
-      <View className="rounded-card bg-surface" accessibilityRole="radiogroup">
-        <Choice
-          icon={TicketIcon}
-          label={t('tickets.keepForLater')}
-          hint={t('tickets.keepForLaterHint')}
-          selected={!activateNow}
-          onPress={() => change(setActivateNow)(false)}
-        />
-        <Choice
-          icon={LightningIcon}
-          label={t('tickets.activateNow')}
-          hint={t('tickets.activateNowHint')}
-          selected={activateNow}
-          divider
-          onPress={() => change(setActivateNow)(true)}
-        />
+      <Segmented
+        role="radio"
+        onSurface
+        options={[
+          { key: 'now', label: t('tickets.activateNow') },
+          { key: 'later', label: t('tickets.keepForLater') },
+        ]}
+        value={activateNow ? 'now' : 'later'}
+        onChange={(v) => change(setActivateNow)(v === 'now')}
+      />
+      <View className="mt-2 flex-row items-center px-1" style={{ gap: 6 }}>
+        <InfoIcon size={14} color={colors.textMuted} />
+        <Text className="flex-1 text-[13px] text-text-muted">
+          {t(activateNow ? 'tickets.activateNowHint' : 'tickets.keepForLaterHint')}
+        </Text>
       </View>
 
       <View className="mt-6 flex-row items-baseline justify-between px-1">
