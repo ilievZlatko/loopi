@@ -185,6 +185,7 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
       ) : null}
       <Button
         label={count > 1 ? t('tickets.activateGroup', { count }) : t('tickets.activate')}
+        variant="positive"
         loading={activate.isPending}
         onPress={confirm}
       />

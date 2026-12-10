@@ -86,7 +86,7 @@ function CoveredCard({
           </Text>
         </View>
       </View>
-      <Button label={t('trip.start')} onPress={onStart} />
+      <Button label={t('trip.start')} variant="positive" onPress={onStart} />
       <Button
         label={t('tickets.showTicket')}
         variant="quiet"
@@ -217,6 +217,7 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
             ? t('tickets.buyCount', { count: riders })
             : t('tickets.signInToBuy')
         }
+        variant={status === 'signedIn' ? 'positive' : 'primary'}
         onPress={buy}
       />
     </View>
