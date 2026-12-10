@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { session, useSession } from '@/core/api/api';
+import { BrandBackground } from '@/design/components/BrandBackground';
 import { Button } from '@/design/components/Button';
 import { Segmented } from '@/design/components/Segmented';
 import { Text } from '@/design/components/Text';
@@ -35,26 +36,28 @@ export default function TicketsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-bg">
-      <ScrollView
-        contentContainerClassName="px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: bottomSpace }}
-      >
-        <Text weight="black" accessibilityRole="header" className="mb-4 text-[28px]">
-          {t('tabs.tickets')}
-        </Text>
-        <Switch value={view} onChange={setView} />
-        <View className="mt-4">
-          {view === 'buy' ? (
-            <Shop onChoose={choose} />
-          ) : status === 'signedIn' ? (
-            <MyTickets onBuy={() => setView('buy')} />
-          ) : (
-            <GuestCard />
-          )}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <BrandBackground backdropOnly>
+      <SafeAreaView edges={['top']} className="flex-1">
+        <ScrollView
+          contentContainerClassName="px-4 pt-4"
+          contentContainerStyle={{ paddingBottom: bottomSpace }}
+        >
+          <Text weight="black" accessibilityRole="header" className="mb-4 text-[28px]">
+            {t('tabs.tickets')}
+          </Text>
+          <Switch value={view} onChange={setView} />
+          <View className="mt-4">
+            {view === 'buy' ? (
+              <Shop onChoose={choose} />
+            ) : status === 'signedIn' ? (
+              <MyTickets onBuy={() => setView('buy')} />
+            ) : (
+              <GuestCard />
+            )}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </BrandBackground>
   );
 }
 

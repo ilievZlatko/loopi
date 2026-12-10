@@ -51,16 +51,24 @@ const brandVars = vars(
  * right, a faint chartreuse one on the left and a faint street pattern; in
  * dark mode a deeper, night-time version. Splash, sign in, create account
  * and the password reset use it. Inside, type is white: classes and
- * `useTheme()` take the brand theme.
+ * `useTheme()` take the brand theme. With `backdropOnly` it only paints the
+ * background and everything inside keeps the app's own theme (the Tickets
+ * tab, so its paper tickets stand out).
  */
-export function BrandBackground({ children }: { children: ReactNode }) {
+export function BrandBackground({
+  children,
+  backdropOnly = false,
+}: {
+  children: ReactNode;
+  backdropOnly?: boolean;
+}) {
   const scheme = useColorScheme();
   const { gradient, locations, glows, pattern } =
     brandBackgrounds[scheme === 'dark' ? 'dark' : 'light'];
   return (
-    <OnBrandContext.Provider value>
-      <View className="flex-1" style={brandVars}>
-        <StatusBar style="light" />
+    <OnBrandContext.Provider value={!backdropOnly}>
+      <View className="flex-1" style={backdropOnly ? undefined : brandVars}>
+        {backdropOnly ? null : <StatusBar style="light" />}
         <LinearGradient
           colors={gradient}
           locations={locations}

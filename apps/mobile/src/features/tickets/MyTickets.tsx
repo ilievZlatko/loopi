@@ -115,7 +115,7 @@ function Section({ title }: { title: string }) {
     <Text
       weight="extrabold"
       accessibilityRole="header"
-      className="ml-1 mt-3 text-[13px] uppercase text-text-muted"
+      className="ml-1 mt-3 text-[13px] uppercase tracking-[0.5px]"
     >
       {title}
     </Text>
@@ -176,8 +176,8 @@ function ActiveCard({ stack }: { stack: TicketStack }) {
       >
         <TicketBand
           tag={
-            <View className="rounded-full bg-ink px-2.5 py-0.5">
-              <Text weight="extrabold" className="text-[10px] text-accent">
+            <View className="rounded-full bg-accent px-2.5 py-0.5">
+              <Text weight="extrabold" className="text-[10px] text-on-accent">
                 {t('tickets.activeTag')}
               </Text>
             </View>
