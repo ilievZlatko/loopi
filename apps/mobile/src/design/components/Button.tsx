@@ -7,12 +7,14 @@ import { Text } from './Text';
 type Props = Omit<PressableProps, 'children'> & {
   label: string;
   loading?: boolean;
-  variant?: 'primary' | 'quiet';
+  variant?: 'primary' | 'positive' | 'quiet';
 };
 
 /**
- * The main action (buy, pay, continue), 56 high and fully round: a black bar
- * (white in dark) with the label in the middle. Quiet is a grey bar.
+ * An action button, 56 high and fully round, the label in the middle.
+ * Primary (continue, sign in, retry) is a black bar, white in dark. Positive
+ * is the green accent, for actions that commit something good: buy, pay,
+ * activate, start a trip. Quiet is a grey bar, for the secondary choice.
  */
 export function Button({
   label,
@@ -24,7 +26,9 @@ export function Button({
 }: Props) {
   const { colors } = useTheme();
   const inactive = disabled || loading;
-  const primary = variant === 'primary';
+  const fill = { primary: 'bg-cta', positive: 'bg-accent', quiet: 'bg-field' }[variant];
+  const ink = { primary: 'text-on-cta', positive: 'text-on-accent', quiet: '' }[variant];
+  const spinner = { primary: colors.onCta, positive: colors.onAccent, quiet: colors.text }[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,14 +40,14 @@ export function Button({
         onPress?.(event);
       }}
       className={`h-14 flex-row items-center justify-center rounded-full px-6 active:scale-[0.98] ${
-        primary ? 'bg-cta' : 'bg-field'
+        fill
       } ${disabled && !loading ? 'opacity-50' : ''}`}
       {...props}
     >
       {loading ? (
-        <ActivityIndicator color={primary ? colors.onCta : colors.text} />
+        <ActivityIndicator color={spinner} />
       ) : (
-        <Text weight="semibold" className={`text-base ${primary ? 'text-on-cta' : ''}`}>
+        <Text weight="semibold" className={`text-base ${ink}`}>
           {label}
         </Text>
       )}

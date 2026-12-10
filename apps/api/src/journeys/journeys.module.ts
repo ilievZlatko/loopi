@@ -4,17 +4,20 @@ import { Clock } from '../common/clock';
 import { CONFIG, type Config } from '../common/config';
 import { JourneysController } from './journeys.controller';
 import { JourneysService } from './journeys.service';
+import { LinesController } from './lines.controller';
 import { OtpTripPlanner } from './otp-planner';
 import { StopsController } from './stops.controller';
 import { StopsService } from './stops.service';
+import { TimetableService } from './timetable.service';
 import { TripPlanner } from './trip-planner';
 
-/** Journey planning and the timetable's stops. Owns no tables: both come from the trip planner. */
+/** Journey planning and the timetable's stops, lines and times. Owns no tables: all come from the trip planner. */
 @Module({
-  controllers: [JourneysController, StopsController],
+  controllers: [JourneysController, LinesController, StopsController],
   providers: [
     JourneysService,
     StopsService,
+    TimetableService,
     {
       provide: TripPlanner,
       inject: [CONFIG, Clock],

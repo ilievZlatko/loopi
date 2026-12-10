@@ -219,6 +219,7 @@ export function Checkout({
         <View className="mt-6">
           <Button
             label={t('tickets.payAmount', { price: price(total) })}
+            variant="positive"
             loading={buy.isPending}
             onPress={pay}
           />

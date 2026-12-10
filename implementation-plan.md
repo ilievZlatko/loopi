@@ -81,6 +81,7 @@ Screens: #4, #5, #25, #26, #28
 - [x] Guest mode: "Continue as guest" lasts one launch; with no session (first launch, sign-out, expired session) the app opens on sign-in
 - [ ] "Sign in when needed" prompts at checkout, claim and save (with those features)
 - [ ] Profile, saved places, settings, account deletion
+- [ ] Settings: time format (24-hour or 12-hour AM/PM), used by every time in the app; Ukrainian and German, with `locales/uk.json` and `de.json` kept in step by the locale test
 - [ ] Profile photo: pick from camera or gallery, resize on the phone, `PUT /me/photo`; initials until there is one
 - [ ] Google and Apple fill in the new account's name and, from Google, the photo
 - [ ] Seed command: test rider
@@ -90,13 +91,14 @@ Screens: #4, #5, #25, #26, #28
 
 ### Phase 3: Transit data, lines and stops
 
-Screens: #6, #13, #14, #15
+Screens: #6, #13, #14, #14b, #15
 
 - [ ] GTFS importer: validate, load into a new feed version, switch over in one step
 - [x] **Date fallback:** outside the feed's dates the planner plans on the same weekday and local time in the feed's nearest week, moves the times back and says so (`timetable_estimated`). Still to do: check for a newer feed
-- [ ] Endpoints for lines, stops, departures
+- [x] Endpoints for lines, stops, departures: `GET /v1/lines`, `GET /v1/lines/{id}` (both directions, stops, minutes from the first stop, frequency, first and last bus for a day), `GET /v1/stops/{id}/departures`. They read the timetable from OpenTripPlanner; a line's two directions are worked out from its patterns, since the feed has no direction ids
 - [ ] Scheduled vehicle positions, interpolated along shapes
-- [ ] Line picker, line schedule with a day picker (today by default), stop detail, nearby stops on the map
+- [x] Line picker (13), line schedule with calendar day tiles for the next 7 days (14), whole-day stop timetable (14b), stop sheet from a map pin (15)
+- [ ] Still on those screens: the calendar for any date, "Show on map", and stop search in the Schedule search
 - [ ] Favourites and offline cache
 
 **Done when:** all lines in the feed can be browsed, a stop shows correct next departures against the timetable, and the list opens offline.

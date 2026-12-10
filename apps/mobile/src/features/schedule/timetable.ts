@@ -1,0 +1,142 @@
+import type { components } from '@loopi/api-client';
+
+export type LineSummary = components['schemas']['LineSummaryDto'];
+export type LineDetail = components['schemas']['LineDetailDto'];
+export type LineDirection = components['schemas']['LineDirectionDto'];
+export type StopDepartures = components['schemas']['StopDeparturesDto'];
+export type Departure = components['schemas']['DepartureDto'];
+
+export type ModeFilter = 'all' | 'bus' | 'trolleybus';
+
+const TIME_ZONE = 'Europe/Sofia';
+
+/** A date's parts in Varna. */
+function partsIn(instant: Date): { date: string; hour: number; minute: number } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(instant);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return {
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+    hour: Number(get('hour')),
+    minute: Number(get('minute')),
+  };
+}
+
+/** Today's date in Varna, `YYYY-MM-DD`. */
+export const todayIn = (now: Date) => partsIn(now).date;
+
+/** The next `count` service days from today, as `YYYY-MM-DD`. */
+export function nextDays(now: Date, count: number): string[] {
+  const today = todayIn(now);
+  // Noon UTC never crosses a date line in Varna, whatever the season.
+  const base = Date.parse(`${today}T12:00:00Z`);
+  return Array.from({ length: count }, (_, i) =>
+    new Date(base + i * 24 * 60 * 60_000).toISOString().slice(0, 10),
+  );
+}
+
+/** A calendar day's short weekday and date: { weekday: "Tue", day: 8 }, "вт" in Bulgarian. */
+export function dayParts(date: string, locale: string): { weekday: string; day: number } {
+  const d = new Date(`${date}T12:00:00Z`);
+  const weekday = new Intl.DateTimeFormat(locale === 'bg' ? 'bg-BG' : 'en-GB', {
+    weekday: 'short',
+    timeZone: 'UTC',
+  }).format(d);
+  return { weekday, day: d.getUTCDate() };
+}
+
+/** Lines matching the search text (number or either end) and the mode chip. */
+export function filterLines(
+  lines: readonly LineSummary[],
+  text: string,
+  mode: ModeFilter,
+): LineSummary[] {
+  const q = text.trim().toLocaleLowerCase();
+  return lines.filter((line) => {
+    if (mode !== 'all' && line.mode !== mode) return false;
+    if (!q) return true;
+    return (
+      line.name.toLocaleLowerCase().startsWith(q) ||
+      line.from.toLocaleLowerCase().includes(q) ||
+      line.to.toLocaleLowerCase().includes(q)
+    );
+  });
+}
+
+/** The first departure at or after now; undefined when the day's are all gone. */
+export function nextDeparture<T extends { time: string }>(
+  departures: readonly T[],
+  now: Date,
+): T | undefined {
+  // A bus leaving this minute still counts.
+  const from = now.getTime() - 59_000;
+  return departures.find((d) => Date.parse(d.time) >= from);
+}
+
+/** Whole minutes from now until a time, never below 0. */
+export function minutesUntil(time: string, now: Date): number {
+  return Math.max(0, Math.floor((Date.parse(time) - now.getTime()) / 60_000));
+}
+
+export interface HourRow {
+  hour: number;
+  /** The current hour in Varna, on today's timetable. */
+  current: boolean;
+  times: { time: string; minute: number; past: boolean; next: boolean }[];
+}
+
+/**
+ * The day as rows of an hour each (screens 14 and 14b), in time order.
+ * Trips after midnight come last, still on the day they belong to. `now`
+ * marks past times, the next one and the current hour; leave it out for
+ * another day.
+ */
+export function hourRows(departures: readonly { time: string }[], now?: Date): HourRow[] {
+  const next = now ? nextDeparture(departures, now) : undefined;
+  const current = now ? partsIn(now) : undefined;
+  const rows: HourRow[] = [];
+  for (const d of departures) {
+    const at = partsIn(new Date(d.time));
+    let row = rows[rows.length - 1];
+    if (!row || row.hour !== at.hour) {
+      row = {
+        hour: at.hour,
+        current: current !== undefined && current.date === at.date && current.hour === at.hour,
+        times: [],
+      };
+      rows.push(row);
+    }
+    row.times.push({
+      time: d.time,
+      minute: at.minute,
+      past: now !== undefined && d !== next && Date.parse(d.time) < now.getTime(),
+      next: d === next,
+    });
+  }
+  return rows;
+}
+
+/** Two digits: 5 → "05". */
+export const twoDigits = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * How far a stop is on foot from `from` ([lon, lat]): the straight line
+ * stretched by a third for the streets, at 80 m a minute. Metres are rounded
+ * to 10.
+ */
+export function walkTo(
+  from: readonly [number, number],
+  stop: { lat: number; lon: number },
+): { meters: number; minutes: number } {
+  const k = Math.cos(((from[1] + stop.lat) / 2) * (Math.PI / 180));
+  const straight = Math.hypot((stop.lat - from[1]) * 111_320, (stop.lon - from[0]) * 111_320 * k);
+  const meters = Math.round((straight * 1.3) / 10) * 10;
+  return { meters, minutes: Math.max(1, Math.round(meters / 80)) };
+}

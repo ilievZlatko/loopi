@@ -1,6 +1,7 @@
 import type { Journey, Leg } from '@loopi/api-client';
 
 import {
+  badgeName,
   decodePolyline,
   drawUpTo,
   formatClock,
@@ -58,6 +59,15 @@ describe('sortJourneys', () => {
     expect(sortJourneys([a, b, c, d], 'fastest')).toEqual([b, d, a, c]);
     expect(sortJourneys([a, b, c, d], 'fewestChanges')).toEqual([c, a, b, d]);
     expect(sortJourneys([a, b, c, d], 'leastWalking')).toEqual([d, b, a, c]);
+  });
+});
+
+describe('badgeName', () => {
+  it('drops the space between a line number and its letter', () => {
+    expect(badgeName('209 Б')).toBe('209Б');
+    expect(badgeName('46 Б')).toBe('46Б');
+    expect(badgeName('17')).toBe('17');
+    expect(badgeName('E 1')).toBe('E 1');
   });
 });
 

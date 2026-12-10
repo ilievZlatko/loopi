@@ -5,7 +5,10 @@ import {
   type SymbolLayerSpecification,
 } from '@maplibre/maplibre-react-native';
 import { useMemo } from 'react';
+import { View } from 'react-native';
 
+import { BusLogo } from '@/design/components/BusLogo';
+import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import { useStops } from './queries';
@@ -38,9 +41,10 @@ const PIN_DOT_OFFSET = 3.5;
  * map's: a chartreuse drop holding the Loopi bus, over a dot on the stop, with
  * the stop's name once zoomed in. Drawn by the map itself, so hundreds stay
  * smooth; where pins would overlap the map shows fewer until you zoom in.
- * Nothing shows until the list has loaded, or when it can't.
+ * Nothing shows until the list has loaded, or when it can't. Tapping a pin
+ * calls `onPress` with the stop's ID.
  */
-export function StopMarkers() {
+export function StopMarkers({ onPress }: { onPress?: (stopId: string) => void }) {
   const { colors } = useTheme();
   const stops = useStops();
   const data = useMemo(() => stopsGeoJson(stops.data ?? []), [stops.data]);
@@ -48,7 +52,17 @@ export function StopMarkers() {
   return (
     <>
       <Images images={{ 'stop-pin': stopPin }} />
-      <GeoJSONSource id="stops" data={data}>
+      <GeoJSONSource
+        id="stops"
+        data={data}
+        onPress={(event) => {
+          const id = event.nativeEvent.features[0]?.properties?.id;
+          if (typeof id !== 'string' || !onPress) return;
+          // The map's own press clears the stop: keep this one to the pin.
+          event.stopPropagation();
+          onPress(id);
+        }}
+      >
         <Layer
           type="symbol"
           id="stops-pin"
@@ -75,5 +89,23 @@ export function StopMarkers() {
         />
       </GeoJSONSource>
     </>
+  );
+}
+
+/** The tapped stop's label: a chartreuse chip with the bus and its name, over its pin. */
+export function SelectedStop({ name }: { name: string }) {
+  const { colors, shadow } = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={name}
+      className="mb-9 flex-row items-center rounded-full bg-accent px-3 py-1.5"
+      style={[shadow, { gap: 6 }]}
+    >
+      <BusLogo size={18} color={colors.onAccent} />
+      <Text weight="extrabold" className="text-[14px] text-on-accent">
+        {name}
+      </Text>
+    </View>
   );
 }

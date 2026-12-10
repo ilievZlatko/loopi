@@ -1,0 +1,193 @@
+import { router } from 'expo-router';
+import {
+  ArrowLeftIcon,
+  CalendarXIcon,
+  ClockIcon,
+  WarningCircleIcon,
+  WifiSlashIcon,
+} from 'phosphor-react-native';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, View } from 'react-native';
+
+import { ApiException } from '@/core/api/errors';
+import { Button } from '@/design/components/Button';
+import { Text } from '@/design/components/Text';
+import { useTheme } from '@/design/theme';
+import { formatClock } from '@/features/plan/journeys';
+
+import { dayParts, type HourRow, minutesUntil, twoDigits } from './timetable';
+
+/** The round back button at the top of a schedule screen. */
+export function BackButton() {
+  const { t } = useTranslation();
+  const { colors, shadow } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('common.back')}
+      onPress={() => router.back()}
+      hitSlop={6}
+      className="h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-80"
+      style={shadow}
+    >
+      <ArrowLeftIcon size={22} color={colors.text} />
+    </Pressable>
+  );
+}
+
+/**
+ * Today and the next days as calendar tiles: the weekday small above the
+ * date. Today says "Today" for its weekday; the chosen day is lavender.
+ */
+export function DayChips({
+  days,
+  value,
+  onChange,
+}: {
+  days: string[];
+  value: string;
+  onChange: (date: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityRole="tablist"
+      contentContainerClassName="px-4"
+      contentContainerStyle={{ gap: 8 }}
+    >
+      {days.map((day, i) => {
+        const selected = day === value;
+        const { weekday, day: number } = dayParts(day, i18n.language);
+        const top = i === 0 ? t('schedule.today') : weekday;
+        return (
+          <Pressable
+            key={day}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            accessibilityLabel={i === 0 ? `${top}, ${weekday} ${number}` : `${weekday} ${number}`}
+            onPress={() => onChange(day)}
+            className={`h-[64px] min-w-[54px] items-center justify-center rounded-[18px] px-2 active:opacity-80 ${
+              selected ? 'bg-primary' : 'bg-surface'
+            }`}
+          >
+            <Text
+              weight="semibold"
+              className={`text-[12px] ${selected ? 'text-ink' : 'text-text-muted'}`}
+            >
+              {top}
+            </Text>
+            <Text weight="extrabold" className={`mt-0.5 text-[20px] ${selected ? 'text-ink' : ''}`}>
+              {number}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+/** "Next at 8:42 · in 3 min", in the accent colour with a clock. */
+export function NextAt({ time, now }: { time: string; now: Date }) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const minutes = minutesUntil(time, now);
+  return (
+    <View className="flex-row items-center" style={{ gap: 6 }}>
+      <ClockIcon size={18} color={colors.primaryText} />
+      <Text weight="extrabold" className="text-[15px] text-primary-text">
+        {minutes === 0
+          ? t('schedule.nextNow', { time: formatClock(time, i18n.language) })
+          : t('schedule.nextAt', { time: formatClock(time, i18n.language), count: minutes })}
+      </Text>
+    </View>
+  );
+}
+
+/** One hour's departures: "8 :" and its minutes as chips, past ones faded, the next one lavender. */
+export function HourTimes({ row, wide = false }: { row: HourRow; wide?: boolean }) {
+  const { i18n } = useTranslation();
+  return (
+    <View className="flex-row items-center" style={{ gap: wide ? 12 : 8 }}>
+      {/* "8 : 02 12 …": the colon sits halfway between the hour and its minutes, so the row reads as times. */}
+      <Text
+        weight="semibold"
+        className={`w-7 text-right text-[17px] ${row.times.every((x) => x.past) ? 'text-text-muted' : ''}`}
+      >
+        {row.hour}
+      </Text>
+      <Text weight="semibold" className="text-[17px] text-text-muted">
+        :
+      </Text>
+      <View className="flex-1 flex-row flex-wrap" style={{ gap: 6 }}>
+        {row.times.map((x) => (
+          <View
+            key={x.time}
+            accessible
+            accessibilityLabel={formatClock(x.time, i18n.language)}
+            className={`h-8 min-w-[42px] items-center justify-center rounded-[10px] px-2 ${
+              x.next ? 'bg-primary' : 'bg-field'
+            } ${x.past ? 'opacity-40' : ''}`}
+          >
+            <Text
+              weight="bold"
+              className={`text-[14px] ${x.next ? 'text-ink' : x.past ? 'text-text-muted' : ''}`}
+            >
+              {twoDigits(x.minute)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Nothing runs: outside the timetable, or no trips that day. */
+export function NoService({ outside }: { outside: boolean }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View className="items-center rounded-card bg-surface p-6">
+      <CalendarXIcon size={32} weight="duotone" color={colors.primaryText} />
+      <Text weight="extrabold" className="mt-3 text-center text-base">
+        {outside ? t('schedule.outsideTitle') : t('schedule.noServiceTitle')}
+      </Text>
+      <Text className="mt-1 text-center text-[14px] text-text-muted">
+        {outside ? t('schedule.outsideBody') : t('schedule.noServiceBody')}
+      </Text>
+    </View>
+  );
+}
+
+/** A failed load: offline or the timetable down, with Try again. */
+export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const offline = error instanceof ApiException && error.code === 'offline';
+  const Glyph = offline ? WifiSlashIcon : WarningCircleIcon;
+  return (
+    <View className="items-center rounded-card bg-surface p-6">
+      <Glyph size={32} weight="duotone" color={colors.primaryText} />
+      <Text weight="extrabold" className="mt-3 text-center text-base">
+        {offline ? t('schedule.offlineTitle') : t('schedule.errorTitle')}
+      </Text>
+      <Text className="mb-4 mt-1 text-center text-[14px] text-text-muted">
+        {offline ? t('schedule.offlineBody') : t('schedule.errorBody')}
+      </Text>
+      <Button label={t('common.retry')} variant="quiet" onPress={onRetry} />
+    </View>
+  );
+}
+
+/** Grey blocks where a list is loading. */
+export function Skeleton({ rows, height = 64 }: { rows: number; height?: number }) {
+  const { t } = useTranslation();
+  return (
+    <View style={{ gap: 10 }} accessibilityLabel={t('schedule.loading')}>
+      {Array.from({ length: rows }, (_, i) => (
+        <View key={i} className="rounded-card bg-surface opacity-60" style={{ height }} />
+      ))}
+    </View>
+  );
+}

@@ -141,7 +141,7 @@ const shift = (d: Date, offsetMs: number) => new Date(d.getTime() + offsetMs);
 const seconds = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 1000);
 
 /** GTFS colours come without the #. */
-function hexColor(value: string | undefined): string | undefined {
+export function hexColor(value: string | undefined): string | undefined {
   return value && /^[0-9a-f]{6}$/i.test(value) ? `#${value.toUpperCase()}` : undefined;
 }
 

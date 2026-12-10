@@ -2,9 +2,12 @@ import type { GeoPlace, GeoPoint } from '../src/places/geocoder';
 import { Geocoder } from '../src/places/geocoder';
 import type { ServiceRange } from '../src/journeys/service-dates';
 import {
+  type PlannerDeparture,
+  type PlannerLine,
   type PlannerQuery,
   type PlannerResult,
   type PlannerStop,
+  type PlannerTrip,
   TripPlanner,
 } from '../src/journeys/trip-planner';
 import type { Locale } from '../src/users/user.dto';
@@ -20,6 +23,12 @@ export class FakeTripPlanner extends TripPlanner {
   readonly queries: PlannerQuery[] = [];
   stopList: PlannerStop[] = [];
   stopCalls = 0;
+  lineList: PlannerLine[] = [];
+  lineCalls = 0;
+  /** Trips by line ID and date. */
+  trips = new Map<string, PlannerTrip[]>();
+  /** Departures by stop ID and date. */
+  departures = new Map<string, PlannerDeparture[]>();
 
   async plan(query: PlannerQuery): Promise<PlannerResult> {
     this.queries.push(query);
@@ -35,6 +44,23 @@ export class FakeTripPlanner extends TripPlanner {
     this.stopCalls++;
     if (this.error) throw this.error;
     return this.stopList;
+  }
+
+  async lines(): Promise<PlannerLine[]> {
+    this.lineCalls++;
+    if (this.error) throw this.error;
+    return this.lineList;
+  }
+
+  async lineTrips(lineId: string, date: string): Promise<PlannerTrip[] | undefined> {
+    if (this.error) throw this.error;
+    if (!this.lineList.some((l) => l.id === lineId)) return undefined;
+    return this.trips.get(`${lineId} ${date}`) ?? [];
+  }
+
+  async stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined> {
+    if (this.error) throw this.error;
+    return this.departures.get(`${stopId} ${date}`) ?? [];
   }
 }
 

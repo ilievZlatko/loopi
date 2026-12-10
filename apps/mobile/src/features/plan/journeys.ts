@@ -43,6 +43,11 @@ export function formatDuration(
   return m === 0 ? words.hours(h) : `${words.hours(h)} ${words.minutes(m)}`;
 }
 
+/** A line number as its badge shows it: "209 Б" as "209Б", so the badge stays compact. */
+export function badgeName(name: string): string {
+  return name.replace(/(\d)\s+(?=\p{L})/gu, '$1');
+}
+
 /** Clock time in Varna, whatever the phone's time zone: "09:05". */
 export function formatClock(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale === 'bg' ? 'bg-BG' : 'en-GB', {

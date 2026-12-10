@@ -1,35 +1,61 @@
 import type { Leg } from '@loopi/api-client';
-import { BusIcon, PersonSimpleWalkIcon } from 'phosphor-react-native';
+import { PersonSimpleWalkIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { BusLogo } from '@/design/components/BusLogo';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
-import { minutes, rides } from './journeys';
+import { badgeName, minutes, rides } from './journeys';
 import { lineColor } from './line-colors';
 import type { Journey } from '@loopi/api-client';
 
-/** A ride's line: a bus icon and the number in ink on a soft tint of the line's colour. */
+/** A ride's line: the Loopi bus and the number in ink on a soft tint of the line's colour. */
 export function LineBadge({ leg, size = 'md' }: { leg: Leg; size?: 'sm' | 'md' }) {
+  if (!leg.line) return null;
+  return (
+    <LineNumberBadge
+      name={leg.line.name}
+      color={leg.line.color}
+      mode={leg.mode === 'trolleybus' ? 'trolleybus' : 'bus'}
+      size={size}
+    />
+  );
+}
+
+/** A line's badge from its number, colour and mode: on route cards, schedules and stops. */
+export function LineNumberBadge({
+  name,
+  color,
+  mode,
+  size = 'md',
+  fill = false,
+}: {
+  name: string;
+  color: string | undefined;
+  mode: 'bus' | 'trolleybus';
+  size?: 'sm' | 'md' | 'lg';
+  /** Fill the width it is given, contents centred, so a column of badges lines up. */
+  fill?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const line = leg.line;
-  if (!line) return null;
-  const small = size === 'sm';
-  const { soft } = lineColor(line.color);
+  const { soft } = lineColor(color);
+  const box = { sm: 'h-6 px-2', md: 'h-7 px-2.5', lg: 'h-10 px-3' }[size];
+  const text = { sm: 'text-[12px]', md: 'text-[13px]', lg: 'text-[17px]' }[size];
   return (
     <View
       accessible
-      accessibilityLabel={t(leg.mode === 'trolleybus' ? 'plan.trolleybusLine' : 'plan.busLine', {
-        line: line.name,
+      accessibilityLabel={t(mode === 'trolleybus' ? 'plan.trolleybusLine' : 'plan.busLine', {
+        line: name,
       })}
-      className={`flex-row items-center rounded-full ${small ? 'h-6 px-2' : 'h-7 px-2.5'}`}
+      className={`flex-row items-center rounded-full ${box} ${fill ? 'justify-center' : ''}`}
       style={{ backgroundColor: soft, gap: 4 }}
     >
-      <BusIcon size={small ? 13 : 15} weight="fill" color={colors.ink} />
-      <Text weight="black" className={`text-ink ${small ? 'text-[12px]' : 'text-[13px]'}`}>
-        {line.name}
+      <BusLogo size={{ sm: 15, md: 17, lg: 21 }[size]} color={colors.ink} />
+      <Text weight="black" className={`text-ink ${text}`} numberOfLines={1}>
+        {badgeName(name)}
       </Text>
     </View>
   );

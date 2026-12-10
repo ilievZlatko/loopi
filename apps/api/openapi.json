@@ -633,6 +633,147 @@
         ]
       }
     },
+    "/v1/lines": {
+      "get": {
+        "operationId": "listLines",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every bus and trolleybus line, in number order (screen 13). No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/lines/{id}": {
+      "get": {
+        "operationId": "getLine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "The service day, local to Varna. Defaults to today.",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "example": "2026-12-10",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale` or `date`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`line_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A line's directions and stops, with how often it runs on a day\n(screen 14). No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
     "/v1/stops": {
       "get": {
         "operationId": "listStops",
@@ -684,6 +825,114 @@
           }
         },
         "summary": "Every bus and trolleybus stop in the timetable, for the map. The list\nchanges only with a new timetable, so the app keeps it. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/stops/{id}/departures": {
+      "get": {
+        "operationId": "listStopDepartures",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "The service day, local to Varna. Defaults to today.",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "example": "2026-12-10",
+              "type": "string"
+            }
+          },
+          {
+            "name": "line",
+            "required": false,
+            "in": "query",
+            "description": "Only this line's departures.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "description": "With `line`: only the departures going this way (a direction's `id`).",
+            "schema": {
+              "type": "number",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopDeparturesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale`, `date` or `direction`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`stop_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A stop's departures for a whole service day, past ones included\n(screens 14, 14b and 15), and the lines that call there. Narrow them to\none line and direction with `line` and `direction`. No sign-in needed.",
         "tags": [
           "transit"
         ]
@@ -1790,6 +2039,180 @@
           "timetable_estimated"
         ]
       },
+      "LineSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The timetable's line ID.",
+            "example": "1:TASRUD_5"
+          },
+          "name": {
+            "type": "string",
+            "description": "The line number.",
+            "example": "9"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bus",
+              "trolleybus"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "description": "The line's colour in the timetable.",
+            "example": "#326B00"
+          },
+          "from": {
+            "type": "string",
+            "description": "Where the line starts."
+          },
+          "to": {
+            "type": "string",
+            "description": "Where the line ends.",
+            "example": "Republika"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mode",
+          "color",
+          "from",
+          "to"
+        ]
+      },
+      "LinesDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "description": "In number order: 9 before 10, 31 before 31A.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      },
+      "LineStopDto": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Minutes from the first stop on the day's first trip. Null when nothing runs that day."
+          },
+          "id": {
+            "type": "string",
+            "description": "The timetable's stop ID.",
+            "example": "1:1000"
+          },
+          "name": {
+            "type": "string",
+            "example": "Devnya"
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.24562
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.85674
+          }
+        },
+        "required": [
+          "minutes",
+          "id",
+          "name",
+          "lat",
+          "lon"
+        ]
+      },
+      "LineDirectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Pass as `direction` for a stop's departures."
+          },
+          "to": {
+            "type": "string",
+            "description": "The last stop.",
+            "example": "Republika"
+          },
+          "stops": {
+            "description": "The main route's stops in order. Short turns use some of them.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineStopDto"
+            }
+          },
+          "trips": {
+            "type": "number",
+            "description": "Trips that day."
+          },
+          "every_minutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "The usual minutes between departures from the first stop that day. Null for fewer than two."
+          },
+          "first_departure": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "The day's first departure from the first stop. Null when nothing runs."
+          },
+          "last_departure": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "The day's last departure from the first stop."
+          }
+        },
+        "required": [
+          "id",
+          "to",
+          "stops",
+          "trips",
+          "every_minutes",
+          "first_departure",
+          "last_departure"
+        ]
+      },
+      "LineDetailDto": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "$ref": "#/components/schemas/LineSummaryDto"
+          },
+          "date": {
+            "type": "string",
+            "description": "The service day shown.",
+            "example": "2026-12-10"
+          },
+          "in_timetable": {
+            "type": "boolean",
+            "description": "False when the timetable doesn't cover the day: there are no times to show."
+          },
+          "directions": {
+            "description": "One or two: a line that loops has one.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineDirectionDto"
+            }
+          }
+        },
+        "required": [
+          "line",
+          "date",
+          "in_timetable",
+          "directions"
+        ]
+      },
       "StopDto": {
         "type": "object",
         "properties": {
@@ -1830,6 +2253,89 @@
         },
         "required": [
           "stops"
+        ]
+      },
+      "DepartureDto": {
+        "type": "object",
+        "properties": {
+          "line_id": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string",
+            "description": "The line number.",
+            "example": "9"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bus",
+              "trolleybus"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "example": "#326B00"
+          },
+          "direction": {
+            "type": "number",
+            "description": "The line direction's `id`."
+          },
+          "to": {
+            "type": "string",
+            "description": "Where this trip ends.",
+            "example": "Republika"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "mode",
+          "color",
+          "direction",
+          "to",
+          "time"
+        ]
+      },
+      "StopDeparturesDto": {
+        "type": "object",
+        "properties": {
+          "stop": {
+            "$ref": "#/components/schemas/StopDto"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-10"
+          },
+          "in_timetable": {
+            "type": "boolean",
+            "description": "False when the timetable doesn't cover the day."
+          },
+          "lines": {
+            "description": "Every line that calls here on any day, in number order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineSummaryDto"
+            }
+          },
+          "departures": {
+            "description": "The whole service day in time order, past ones included. A trip's last stop isn't a departure.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepartureDto"
+            }
+          }
+        },
+        "required": [
+          "stop",
+          "date",
+          "in_timetable",
+          "lines",
+          "departures"
         ]
       },
       "PlaceDto": {
