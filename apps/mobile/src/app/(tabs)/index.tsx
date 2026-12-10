@@ -12,7 +12,8 @@ import { initialView, STREET_ZOOM } from '@/features/plan/map-view';
 import { minimalMapStyle } from '@/features/plan/map-style';
 import { PlaceCard, RouteSummary } from '@/features/plan/PlaceCard';
 import { RouteLines } from '@/features/plan/RouteLines';
-import { StopMarkers } from '@/features/plan/StopMarkers';
+import { SelectedStop, StopMarkers } from '@/features/plan/StopMarkers';
+import { useStops } from '@/features/plan/queries';
 import { RouteOptionsHeader, RoutePanel, useSortedJourneys } from '@/features/plan/RoutePanel';
 import { RouteSheet } from '@/features/plan/RouteSheet';
 import { endpointLabel, type Field, useTrip } from '@/features/plan/trip-store';
@@ -25,6 +26,7 @@ import {
   tripOver,
 } from '@/features/plan/trip-progress';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
+import { StopSheet } from '@/features/schedule/StopSheet';
 import { TAB_BAR_HEIGHT, tabBarGap } from '@/features/shell/TabBar';
 import { PILL_HEIGHT, useHidePill, usePillShown } from '@/features/wallet/pill';
 import { useNow } from '@/features/wallet/useWallet';
@@ -40,6 +42,7 @@ const TRIP_CARD_HEIGHT = 76;
  * Screens 6, 9, 10 and 11: the map with the A and B fields; once B is set, the
  * routes on the map and in a sheet, and one route's details; once its ticket
  * is bought, the trip on the map with the rider's progress and the ticket pill.
+ * Tapping a stop opens its sheet (screen 15).
  */
 export default function PlanScreen() {
   const { t, i18n } = useTranslation();
@@ -56,8 +59,12 @@ export default function PlanScreen() {
   const fromLabel = endpointLabel(from, hasLocation, t('plan.currentLocation'));
   const toLabel = endpointLabel(to, hasLocation, t('plan.currentLocation'));
   const planning = to !== undefined && travelling === undefined;
-  // The route sheet takes the bottom of the screen, so the ticket pill steps aside.
-  useHidePill(planning);
+  // A tapped stop, while neither routes nor a trip are on the map.
+  const [stopId, setStopId] = useState<string>();
+  const stops = useStops();
+  const stop = !planning && !travelling ? stops.data?.find((s) => s.id === stopId) : undefined;
+  // The route sheet and the stop's sheet take the bottom of the screen, so the ticket pill steps aside.
+  useHidePill(planning || stop !== undefined);
   const pillShown = usePillShown();
 
   // Move to the rider once, when their location first comes in.
@@ -115,6 +122,18 @@ export default function PlanScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [travelling]);
 
+  function selectStop(id: string) {
+    setStopId(id);
+    const tapped = stops.data?.find((s) => s.id === id);
+    if (!tapped) return;
+    // Bring the stop into the strip above the sheet.
+    camera.current?.easeTo({
+      center: [tapped.lon, tapped.lat],
+      padding: { top: top + 120, bottom: tabSpace + Math.round(height * 0.5), left: 0, right: 0 },
+      duration: 400,
+    });
+  }
+
   function locate() {
     if (position) camera.current?.easeTo({ center: position, zoom: STREET_ZOOM, duration: 400 });
     else void askAgain();
@@ -139,6 +158,7 @@ export default function PlanScreen() {
         logo={false}
         compass={false}
         touchPitch={false}
+        onPress={() => setStopId(undefined)}
       >
         <Camera ref={camera} initialViewState={initialView(position)} />
         {/* The stops step aside while routes show: each route marks its own. */}
@@ -147,8 +167,13 @@ export default function PlanScreen() {
         ) : planning ? (
           <RouteLines journeys={journeys} selected={selected} />
         ) : (
-          <StopMarkers />
+          <StopMarkers onPress={selectStop} />
         )}
+        {stop ? (
+          <Marker id="selected-stop" lngLat={[stop.lon, stop.lat]} anchor="bottom">
+            <SelectedStop name={stop.name} />
+          </Marker>
+        ) : null}
         {position ? (
           <Marker id="rider" lngLat={position} anchor="center">
             <RiderDot />
@@ -212,6 +237,10 @@ export default function PlanScreen() {
             onChooseStart={() => search('from')}
           />
         </RouteSheet>
+      ) : stop ? (
+        <View pointerEvents="box-none" className="absolute inset-x-4" style={{ bottom: tabSpace }}>
+          <StopSheet stop={stop} onClose={() => setStopId(undefined)} />
+        </View>
       ) : (
         <View pointerEvents="box-none" className="absolute right-4" style={{ bottom: aboveTabBar }}>
           <LocateButton onPress={locate} active={position !== undefined} />

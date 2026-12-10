@@ -2,11 +2,14 @@ import type { Clock } from '../common/clock';
 import type { ServiceRange } from './service-dates';
 import {
   OutsideServiceAreaError,
+  type PlannerDeparture,
   type PlannerLeg,
+  type PlannerLine,
   type PlannerPlace,
   type PlannerQuery,
   type PlannerResult,
   type PlannerStop,
+  type PlannerTrip,
   PlannerUnavailableError,
   TripPlanner,
 } from './trip-planner';
@@ -56,6 +59,57 @@ interface OtpLeg {
   intermediateStops: { name: string; lat: number; lon: number }[] | null;
   legGeometry: { points: string } | null;
 }
+
+const LINES = `
+{
+  routes {
+    gtfsId shortName longName mode color
+    patterns { code stops { gtfsId name lat lon } trips { gtfsId } }
+  }
+}`;
+
+const LINE_TRIPS = `
+query LineTrips($id: String!, $date: String!) {
+  route(id: $id) {
+    patterns {
+      code
+      trips { stoptimesForDate(serviceDate: $date) { scheduledDeparture serviceDay stop { gtfsId } } }
+    }
+  }
+}`;
+
+const STOP_DEPARTURES = `
+query StopDepartures($id: String!, $date: String!) {
+  stop(id: $id) {
+    stoptimesForServiceDate(date: $date, omitNonPickups: true) {
+      pattern { code }
+      stoptimes { scheduledDeparture serviceDay }
+    }
+  }
+}`;
+
+interface OtpStop {
+  gtfsId: string;
+  name: string;
+  lat: number;
+  lon: number;
+}
+
+interface OtpStopTime {
+  scheduledDeparture: number;
+  serviceDay: number;
+}
+
+/** A time in a service day: seconds since its local midnight, which can pass 24:00. */
+const at = (t: OtpStopTime) => new Date((t.serviceDay + t.scheduledDeparture) * 1000);
+/** OpenTripPlanner's dates have no dashes. */
+const otpDate = (date: string) => date.replaceAll('-', '');
+const toStop = (s: OtpStop): PlannerStop => ({
+  id: s.gtfsId,
+  name: s.name,
+  lat: s.lat,
+  lon: s.lon,
+});
 
 interface OtpPlan {
   planConnection: {
@@ -134,7 +188,66 @@ export class OtpTripPlanner extends TripPlanner {
     const data = await this.request<{
       stops: { gtfsId: string; name: string; lat: number; lon: number }[] | null;
     }>(STOPS, {});
-    return (data.stops ?? []).map((s) => ({ id: s.gtfsId, name: s.name, lat: s.lat, lon: s.lon }));
+    return (data.stops ?? []).map(toStop);
+  }
+
+  async lines(): Promise<PlannerLine[]> {
+    const data = await this.request<{
+      routes: {
+        gtfsId: string;
+        shortName: string | null;
+        longName: string | null;
+        mode: string;
+        color: string | null;
+        patterns: { code: string; stops: OtpStop[]; trips: { gtfsId: string }[] }[];
+      }[];
+    }>(LINES, {});
+    return data.routes
+      .filter((r) => r.mode === 'BUS' || r.mode === 'TROLLEYBUS')
+      .map((r) => ({
+        id: r.gtfsId,
+        name: r.shortName ?? '',
+        longName: r.longName ?? '',
+        mode: r.mode === 'TROLLEYBUS' ? 'trolleybus' : 'bus',
+        color: r.color ?? undefined,
+        patterns: r.patterns.map((p) => ({
+          code: p.code,
+          stops: p.stops.map(toStop),
+          trips: p.trips.length,
+        })),
+      }));
+  }
+
+  async lineTrips(lineId: string, date: string): Promise<PlannerTrip[] | undefined> {
+    const data = await this.request<{
+      route: {
+        patterns: {
+          code: string;
+          trips: { stoptimesForDate: (OtpStopTime & { stop: { gtfsId: string } })[] }[];
+        }[];
+      } | null;
+    }>(LINE_TRIPS, { id: lineId, date: otpDate(date) });
+    if (!data.route) return undefined;
+    return data.route.patterns.flatMap((p) =>
+      p.trips
+        .filter((t) => t.stoptimesForDate.length > 0)
+        .map((t) => ({
+          pattern: p.code,
+          calls: t.stoptimesForDate.map((st) => ({ stopId: st.stop.gtfsId, at: at(st) })),
+        })),
+    );
+  }
+
+  async stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined> {
+    const data = await this.request<{
+      stop: {
+        stoptimesForServiceDate: { pattern: { code: string }; stoptimes: OtpStopTime[] }[];
+      } | null;
+    }>(STOP_DEPARTURES, { id: stopId, date: otpDate(date) });
+    if (!data.stop) return undefined;
+    return data.stop.stoptimesForServiceDate.flatMap((p) =>
+      p.stoptimes.map((st) => ({ pattern: p.pattern.code, at: at(st) })),
+    );
   }
 
   private async request<T>(query: string, variables: object): Promise<T> {

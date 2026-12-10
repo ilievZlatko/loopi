@@ -224,6 +224,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every bus and trolleybus line, in number order (screen 13). No sign-in needed. */
+        get: operations["listLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A line's directions and stops, with how often it runs on a day
+         *     (screen 14). No sign-in needed.
+         */
+        get: operations["getLine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/stops": {
         parameters: {
             query?: never;
@@ -236,6 +273,27 @@ export interface paths {
          *     changes only with a new timetable, so the app keeps it. No sign-in needed.
          */
         get: operations["listStops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stops/{id}/departures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A stop's departures for a whole service day, past ones included
+         *     (screens 14, 14b and 15), and the lines that call there. Narrow them to
+         *     one line and direction with `line` and `direction`. No sign-in needed.
+         */
+        get: operations["listStopDepartures"];
         put?: never;
         post?: never;
         delete?: never;
@@ -588,6 +646,88 @@ export interface components {
              */
             timetable_estimated: boolean;
         };
+        LineSummaryDto: {
+            /**
+             * @description The timetable's line ID.
+             * @example 1:TASRUD_5
+             */
+            id: string;
+            /**
+             * @description The line number.
+             * @example 9
+             */
+            name: string;
+            /** @enum {string} */
+            mode: "bus" | "trolleybus";
+            /**
+             * @description The line's colour in the timetable.
+             * @example #326B00
+             */
+            color: string;
+            /** @description Where the line starts. */
+            from: string;
+            /**
+             * @description Where the line ends.
+             * @example Republika
+             */
+            to: string;
+        };
+        LinesDto: {
+            /** @description In number order: 9 before 10, 31 before 31A. */
+            lines: components["schemas"]["LineSummaryDto"][];
+        };
+        LineStopDto: {
+            /** @description Minutes from the first stop on the day's first trip. Null when nothing runs that day. */
+            minutes: number | null;
+            /**
+             * @description The timetable's stop ID.
+             * @example 1:1000
+             */
+            id: string;
+            /** @example Devnya */
+            name: string;
+            /** @example 43.24562 */
+            lat: number;
+            /** @example 27.85674 */
+            lon: number;
+        };
+        LineDirectionDto: {
+            /** @description Pass as `direction` for a stop's departures. */
+            id: number;
+            /**
+             * @description The last stop.
+             * @example Republika
+             */
+            to: string;
+            /** @description The main route's stops in order. Short turns use some of them. */
+            stops: components["schemas"]["LineStopDto"][];
+            /** @description Trips that day. */
+            trips: number;
+            /** @description The usual minutes between departures from the first stop that day. Null for fewer than two. */
+            every_minutes: number | null;
+            /**
+             * Format: date-time
+             * @description The day's first departure from the first stop. Null when nothing runs.
+             */
+            first_departure: string | null;
+            /**
+             * Format: date-time
+             * @description The day's last departure from the first stop.
+             */
+            last_departure: string | null;
+        };
+        LineDetailDto: {
+            line: components["schemas"]["LineSummaryDto"];
+            /**
+             * @description The service day shown.
+             * @example 2026-12-10
+             */
+            date: string;
+            /** @description False when the timetable doesn't cover the day: there are no times to show. */
+            in_timetable: boolean;
+            /** @description One or two: a line that loops has one. */
+            directions: components["schemas"]["LineDirectionDto"][];
+        };
         StopDto: {
             /**
              * @description The timetable's stop ID.
@@ -603,6 +743,38 @@ export interface components {
         };
         StopsDto: {
             stops: components["schemas"]["StopDto"][];
+        };
+        DepartureDto: {
+            line_id: string;
+            /**
+             * @description The line number.
+             * @example 9
+             */
+            line: string;
+            /** @enum {string} */
+            mode: "bus" | "trolleybus";
+            /** @example #326B00 */
+            color: string;
+            /** @description The line direction's `id`. */
+            direction: number;
+            /**
+             * @description Where this trip ends.
+             * @example Republika
+             */
+            to: string;
+            /** Format: date-time */
+            time: string;
+        };
+        StopDeparturesDto: {
+            stop: components["schemas"]["StopDto"];
+            /** @example 2026-12-10 */
+            date: string;
+            /** @description False when the timetable doesn't cover the day. */
+            in_timetable: boolean;
+            /** @description Every line that calls here on any day, in number order. */
+            lines: components["schemas"]["LineSummaryDto"][];
+            /** @description The whole service day in time order, past ones included. A trip's last stop isn't a departure. */
+            departures: components["schemas"]["DepartureDto"][];
         };
         PlaceDto: {
             /**
@@ -1252,6 +1424,99 @@ export interface operations {
             };
         };
     };
+    listLines: {
+        parameters: {
+            query?: {
+                /** @description The language for names. Defaults to `bg`. */
+                locale?: "en" | "bg";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinesDto"];
+                };
+            };
+            /** @description `invalid_request`: a bad `locale`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `planner_unavailable`: the timetable service is down. Try again later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getLine: {
+        parameters: {
+            query?: {
+                /** @description The language for names. Defaults to `bg`. */
+                locale?: "en" | "bg";
+                /** @description The service day, local to Varna. Defaults to today. */
+                date?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineDetailDto"];
+                };
+            };
+            /** @description `invalid_request`: a bad `locale` or `date`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `line_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `planner_unavailable`: the timetable service is down. Try again later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     listStops: {
         parameters: {
             query?: {
@@ -1274,6 +1539,63 @@ export interface operations {
             };
             /** @description `invalid_request`: a bad `locale`. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `planner_unavailable`: the timetable service is down. Try again later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listStopDepartures: {
+        parameters: {
+            query?: {
+                /** @description The language for names. Defaults to `bg`. */
+                locale?: "en" | "bg";
+                /** @description The service day, local to Varna. Defaults to today. */
+                date?: string;
+                /** @description Only this line's departures. */
+                line?: string;
+                /** @description With `line`: only the departures going this way (a direction's `id`). */
+                direction?: 0 | 1;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopDeparturesDto"];
+                };
+            };
+            /** @description `invalid_request`: a bad `locale`, `date` or `direction`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `stop_not_found`. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
