@@ -112,7 +112,9 @@ function Choice({
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       onPress={onPress}
-      className={`rounded-full px-4 py-2 ${selected ? 'bg-primary' : 'bg-field'}`}
+      className={`rounded-full border-2 px-4 py-2 ${
+        selected ? 'border-ink bg-primary' : 'border-transparent bg-field'
+      }`}
     >
       <Text weight="semibold" className={`text-[14px] ${selected ? 'text-ink' : ''}`}>
         {name}
@@ -188,8 +190,8 @@ function TicketPaper({ credential }: { credential: StoredCredential }) {
               {t(`tickets.left.${timing.left.unit}`, { count: timing.left.count })}
             </Text>
           </View>
-          <View className="rounded-full bg-primary px-3 py-1">
-            <Text weight="extrabold" className="text-[12px] text-ink">
+          <View className="rounded-full bg-accent px-3 py-1">
+            <Text weight="extrabold" className="text-[12px] text-on-accent">
               {t('tickets.activeTag')}
             </Text>
           </View>

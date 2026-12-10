@@ -12,6 +12,9 @@ import { missingCredentials, runningFor, type StoredCredential, Wallet } from '.
 
 export const wallet = new Wallet(secureStorage, getRandomBytes);
 
+/** How often to ask again for a missing credential. */
+const RETRY_MS = 15_000;
+
 const useCredentials = create<{ list: StoredCredential[]; loaded: boolean; failed: boolean }>(
   () => ({ list: [], loaded: false, failed: false }),
 );
@@ -62,6 +65,24 @@ export function useCredentialSync() {
   const active = tickets.data?.filter((t) => t.status === 'active');
   const wanted = active?.map((t) => t.id).join(',') ?? '';
 
+  // While an active ticket has no credential on the phone, try again every
+  // 15 seconds: one attempt can stall or fail (offline, the app in the
+  // background), and the ticket list may not change again to start another.
+  const stored = useCredentials((s) => s.list);
+  const lacking =
+    !!userId &&
+    !!wanted &&
+    missingCredentials(
+      wanted.split(',').map((id) => ({ id })),
+      stored.filter((c) => c.userId === userId),
+    ).length > 0;
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!lacking) return;
+    const id = setInterval(() => setAttempt((n) => n + 1), RETRY_MS);
+    return () => clearInterval(id);
+  }, [lacking]);
+
   useEffect(() => {
     if (!userId || !wanted) return;
     let cancelled = false;
@@ -89,7 +110,7 @@ export function useCredentialSync() {
     return () => {
       cancelled = true;
     };
-  }, [userId, wanted]);
+  }, [userId, wanted, attempt]);
 }
 
 /** The current time, every `ms`. */

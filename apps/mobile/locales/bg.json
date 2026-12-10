@@ -158,6 +158,7 @@
     "covered": "Имате билет"
   },
   "tickets": {
+    "ticketHeader": "LOOPI · ВАРНА",
     "emptyTitle": "Още нямате билети",
     "emptyBody": "Билетите, които купите, ще са тук. Активирайте един, когато се качите.",
     "buy": "Купи",
@@ -254,6 +255,7 @@
     "activeSection": "Активни",
     "readySection": "Готови за ползване",
     "recentSection": "Скорошни",
+    "readyTag": "Готов",
     "activeTag": "Активен",
     "usedTag": "Използван",
     "expiredTag": "Изтекъл",
@@ -279,7 +281,29 @@
     "coversBoth": "Покрива двете пътувания днес · {{price}} всеки",
     "eachWay": "По един за всяка посока · {{price}} всеки",
     "twoOf": "2 × {{name}}",
-    "returnLater": "Двете посоки струват {{price}}. Купете билета за връщане, когато тръгнете обратно, защото билетите, купени заедно, тръгват заедно."
+    "returnLater": "Двете посоки струват {{price}}. Купете билета за връщане, когато тръгнете обратно, защото билетите, купени заедно, тръгват заедно.",
+    "field": {
+      "riders": "Пътници",
+      "bought": "Купен",
+      "useBy": "Важи до",
+      "timeLeft": "Остава",
+      "validUntil": "Валиден до"
+    },
+    "amount": {
+      "minutes_one": "{{count}} мин",
+      "minutes_other": "{{count}} мин",
+      "hours_one": "{{count}} час",
+      "hours_other": "{{count}} часа",
+      "days_one": "{{count}} ден",
+      "days_other": "{{count}} дни"
+    },
+    "upToRiders": "До {{count}} пътници",
+    "oneRider": "За 1 пътник",
+    "perRider": "на пътник",
+    "perPass": "за картата",
+    "usedOn": "Използван {{date}}",
+    "expiredOn": "Изтекъл {{date}}",
+    "showQr": "Покажи QR кода"
   },
   "schedule": {
     "today": "Днес",
