@@ -41,7 +41,7 @@ export function LineNumberBadge({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { soft } = lineColor(color);
-  const box = { sm: 'h-6 px-2', md: 'h-7 px-2.5', lg: 'h-9 px-3' }[size];
+  const box = { sm: 'h-6 px-2', md: 'h-7 px-2.5', lg: 'h-10 px-3' }[size];
   const text = { sm: 'text-[12px]', md: 'text-[13px]', lg: 'text-[17px]' }[size];
   return (
     <View
