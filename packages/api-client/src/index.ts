@@ -33,3 +33,6 @@ export type TicketStatus = Ticket['status'];
 export type Transfer = Schemas['TransferDto'];
 export type CreatedTransfer = Schemas['CreatedTransferDto'];
 export type ClaimPreview = Schemas['ClaimPreviewDto'];
+export type SavedPlace = Schemas['SavedPlaceDto'];
+export type SavedPlaceKind = SavedPlace['kind'];
+export type CreateSavedPlace = Schemas['CreateSavedPlaceDto'];

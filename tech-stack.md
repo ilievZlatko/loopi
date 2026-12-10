@@ -183,7 +183,7 @@ Base path `/v1`.
 | Area | Endpoints |
 |---|---|
 | Auth | `GET /auth/providers` · `POST /auth/register` · `POST /auth/login` · `POST /auth/password/forgot` · `POST /auth/password/reset` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
-| Me | `GET, PATCH, DELETE /me` (PATCH sets the name and `locale`, `en` or `bg`: the app sends `bg` for Ukrainian and `en` for German, for the script of stop names and emails; DELETE removes the account and keeps its orders without the rider) · `/me/places` · `/me/favourites` · `PUT /me/device` |
+| Me | `GET, PATCH, DELETE /me` (PATCH sets the name and `locale`, `en` or `bg`: the app sends `bg` for Ukrainian and `en` for German, for the script of stop names and emails; DELETE removes the account and keeps its orders without the rider) · `GET, PUT, DELETE /me/photo` (a JPEG or PNG up to 512 KB, resized on the phone, kept in `user_photos` and readable only by its owner) · `GET, POST /me/places`, `PATCH, DELETE /me/places/{id}` (home, school and gym once each; up to 20) · `/me/favourites` · `PUT /me/device` |
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops` (built: every stop, from OpenTripPlanner, kept an hour; the map draws them from street zoom) · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` (built: Photon, `LOOPI_PHOTON_URL`) |
 | Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`) · `POST /fares/recommend` |

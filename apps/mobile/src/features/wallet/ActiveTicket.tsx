@@ -174,7 +174,7 @@ function TicketPaper({ credential }: { credential: StoredCredential }) {
 
       <View className="px-6 pb-6 pt-4" style={{ gap: 16 }}>
         <View className="flex-row items-center" style={{ gap: 14 }}>
-          <CountdownRing size={64} stroke={9} progress={timing.progress}>
+          <CountdownRing size={64} stroke={5} progress={timing.progress}>
             <Text weight="black" className="text-[15px]">
               {timing.left.count}
             </Text>

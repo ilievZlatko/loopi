@@ -17,6 +17,9 @@ import { ApiException } from '@/core/api/errors';
 import { fontFor, Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
+import { asPlace, placeTitle } from '../places/kinds';
+import { PlaceIcon } from '../places/PlaceIcon';
+import { useSavedPlaces } from '../places/queries';
 import { usePlaceSearch } from './queries';
 import { useRecentPlaces } from './recent-places';
 import { type Endpoint, useRiderPosition } from './trip-store';
@@ -26,8 +29,8 @@ const inputFont = fontFor('regular');
 /**
  * Place search (screen 7): a search field, "Current location" when we know
  * it, "Choose on map", the rider's recent places, and suggestions as they
- * type, with loading, no results, error and offline states. Saved places
- * come with accounts' saved places (phase 2).
+ * type, with loading, no results, error and offline states. Signed-in
+ * riders also see their saved places.
  */
 export function PlaceSearch({
   title,
@@ -36,6 +39,7 @@ export function PlaceSearch({
   onClose,
   onChoose,
   onChooseOnMap,
+  savedPlaces: showSaved = true,
 }: {
   title: string;
   text: string;
@@ -43,6 +47,8 @@ export function PlaceSearch({
   onClose: () => void;
   onChoose: (endpoint: Endpoint) => void;
   onChooseOnMap: () => void;
+  /** List the rider's saved places; off when choosing where a saved place is. */
+  savedPlaces?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -55,10 +61,15 @@ export function PlaceSearch({
     void loadRecent();
   }, [loadRecent]);
   const places = typed ? (query.data ?? []) : recent.places;
+  const savedQuery = useSavedPlaces();
+  const saved = showSaved && !typed ? (savedQuery.data ?? []) : [];
 
   let status: React.ReactElement | undefined;
   if (!typed) {
-    status = recent.places.length === 0 ? <Hint text={t('plan.searchHint')} /> : undefined;
+    status =
+      recent.places.length === 0 && saved.length === 0 ? (
+        <Hint text={t('plan.searchHint')} />
+      ) : undefined;
   } else if (query.isError) {
     const offline = query.error instanceof ApiException && query.error.code === 'offline';
     status = (
@@ -135,6 +146,22 @@ export function PlaceSearch({
               title={t('plan.chooseOnMap')}
               onPress={onChooseOnMap}
             />
+            {saved.length > 0 ? (
+              <>
+                <Text weight="black" accessibilityRole="header" className="mt-5 text-[15px]">
+                  {t('places.title')}
+                </Text>
+                {saved.map((place) => (
+                  <Row
+                    key={place.id}
+                    icon={<PlaceIcon kind={place.kind} color={colors.text} />}
+                    title={placeTitle(place, t)}
+                    subtitle={place.address}
+                    onPress={() => onChoose({ kind: 'place', place: asPlace(place, t) })}
+                  />
+                ))}
+              </>
+            ) : null}
             {!typed && recent.places.length > 0 ? (
               <View className="mt-5 flex-row items-center justify-between">
                 <Text weight="black" accessibilityRole="header" className="text-[15px]">

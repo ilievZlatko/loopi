@@ -1,5 +1,14 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import {
+  IsBase64,
+  IsEnum,
+  IsIn,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export enum Locale {
   En = 'en',
@@ -19,6 +28,8 @@ export class UserDto {
   role: Role;
   locale: Locale;
   created_at: Date;
+  /** When the photo last changed; null without one. Read it from `GET /me/photo`. */
+  photo_updated_at: Date | null;
 }
 
 export class DeviceDto {
@@ -47,4 +58,15 @@ export class UpdateMeDto {
   @IsOptional()
   @IsEnum(Locale)
   locale?: Locale;
+}
+
+/** A profile photo, already resized on the phone. */
+export class PhotoDto {
+  /** The image bytes in base64, at most 512 KB of image. */
+  @IsBase64()
+  @MaxLength(700_000)
+  image: string;
+
+  @IsIn(['image/jpeg', 'image/png'])
+  content_type: 'image/jpeg' | 'image/png';
 }

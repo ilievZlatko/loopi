@@ -81,9 +81,9 @@ Screens: #4, #5, #25, #26, #28
 - [x] Guest mode: "Continue as guest" lasts one launch; with no session (first launch, sign-out, expired session) the app opens on sign-in
 - [ ] "Sign in when needed" prompts at checkout, claim and save (with those features)
 - [x] Profile (name, sign out), settings, account deletion (`PATCH, DELETE /me`; orders stay as anonymous payment records)
-- [ ] Saved places
+- [x] Saved places: Home, School, Gym and the rider's own, as chips on Plan and in place search (`/me/places`)
 - [x] Settings: time format (24-hour or 12-hour AM/PM), used by every time in the app; Ukrainian and German, with `locales/uk.json` and `de.json` kept in step by the locale test
-- [ ] Profile photo: pick from camera or gallery, resize on the phone, `PUT /me/photo`; initials until there is one
+- [x] Profile photo: pick from camera or gallery, resize on the phone, `PUT /me/photo`; initials until there is one
 - [ ] Google and Apple fill in the new account's name and, from Google, the photo
 - [ ] Seed command: test rider
 - [x] Google and Apple sign-in, off until configured ([setup](docs/sign-in-providers.md))

@@ -43,6 +43,25 @@ export interface paths {
         patch: operations["updateMe"];
         trace?: never;
     };
+    "/v1/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rider's photo. Only its owner can read it. */
+        get: operations["getPhoto"];
+        /** Sets the rider's photo, resized on the phone. */
+        put: operations["putPhoto"];
+        post?: never;
+        /** Removes the rider's photo; the avatar shows initials again. */
+        delete: operations["deletePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/device": {
         parameters: {
             query?: never;
@@ -61,6 +80,42 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/me/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rider's saved places: home, school and gym first, then their own. */
+        get: operations["listSavedPlaces"];
+        put?: never;
+        /** Saves a place. */
+        post: operations["createSavedPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a saved place. */
+        delete: operations["deleteSavedPlace"];
+        options?: never;
+        head?: never;
+        /** Changes a saved place. */
+        patch: operations["updateSavedPlace"];
         trace?: never;
     };
     "/v1/auth/providers": {
@@ -550,6 +605,11 @@ export interface components {
             locale: "en" | "bg";
             /** Format: date-time */
             created_at: string;
+            /**
+             * Format: date-time
+             * @description When the photo last changed; null without one. Read it from `GET /me/photo`.
+             */
+            photo_updated_at: string | null;
         };
         ErrorBodyDto: {
             /** @description Machine-readable, such as `invalid_request` or `email_taken`. */
@@ -569,6 +629,15 @@ export interface components {
              */
             locale?: "en" | "bg";
         };
+        PhotoDto: {
+            /**
+             * Format: base64
+             * @description The image bytes in base64, at most 512 KB of image.
+             */
+            image: string;
+            /** @enum {string} */
+            content_type: "image/jpeg" | "image/png";
+        };
         DeviceDto: {
             /**
              * @description The phone's Ed25519 public key, 32 bytes in base64url. It signs the
@@ -576,6 +645,37 @@ export interface components {
              * @example 1JbjxP5Vf0XkxH4mAVTh6Yzp0Ii2E5lVpaSbzAN2ue8
              */
             public_key: string;
+        };
+        SavedPlaceDto: {
+            /** @example 01938a5e-7c2b-7d1e-9f3a-2b4c6d8e0f12 */
+            id: string;
+            /** @enum {string} */
+            kind: "home" | "school" | "gym" | "other";
+            /** @description The rider's label. For home, school and gym the app shows its own word. */
+            name: string;
+            /** @description Street and area. */
+            address: string;
+            /** @example 43.2047 */
+            lat: number;
+            /** @example 27.9105 */
+            lon: number;
+        };
+        CreateSavedPlaceDto: {
+            /** @enum {string} */
+            kind: "home" | "school" | "gym" | "other";
+            /** @description 1 to 60 characters. */
+            name: string;
+            address?: string;
+            lat: number;
+            lon: number;
+        };
+        UpdateSavedPlaceDto: {
+            /** @enum {string} */
+            kind?: "home" | "school" | "gym" | "other";
+            name?: string;
+            address?: string;
+            lat?: number;
+            lon?: number;
         };
         AuthProvidersDto: {
             email: boolean;
@@ -1209,6 +1309,115 @@ export interface operations {
             };
         };
     };
+    getPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                };
+            };
+            /** @description `unauthorized`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": components["schemas"]["ErrorDto"];
+                    "image/png": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `photo_not_found`: no photo yet. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": components["schemas"]["ErrorDto"];
+                    "image/png": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    putPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDto"];
+                };
+            };
+            /** @description `invalid_request`: not base64, too big, or not a JPEG or PNG. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    deletePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     putDevice: {
         parameters: {
             query?: never;
@@ -1240,6 +1449,183 @@ export interface operations {
             };
             /** @description `unauthorized`: sign in again. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listSavedPlaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPlaceDto"][];
+                };
+            };
+            /** @description `unauthorized`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createSavedPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSavedPlaceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPlaceDto"];
+                };
+            };
+            /** @description `invalid_request` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `place_kind_taken`: home, school or gym is already saved. `too_many_places`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    deleteSavedPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unauthorized`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `place_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateSavedPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSavedPlaceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPlaceDto"];
+                };
+            };
+            /** @description `invalid_request` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in again. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `place_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `place_kind_taken` */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

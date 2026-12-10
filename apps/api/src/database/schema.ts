@@ -2,6 +2,8 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  customType,
+  doublePrecision,
   index,
   integer,
   pgTable,
@@ -9,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -31,6 +34,8 @@ export const users = pgTable(
     displayName: text('display_name'),
     role: text('role').notNull().default('rider'),
     locale: text('locale').notNull().default('en'),
+    /** When the photo in `user_photos` last changed; null without one. */
+    photoUpdatedAt: timestamp('photo_updated_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -52,6 +57,50 @@ export const devices = pgTable('devices', {
   /** 32 bytes, base64url. */
   publicKey: text('public_key').notNull(),
   createdAt: createdAt(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Raw bytes (a JPEG). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+/**
+ * The rider's saved places: Home, School and Gym at most once each, and
+ * their own. Shown as shortcuts on Plan; deleted with the account.
+ */
+export const savedPlaces = pgTable(
+  'saved_places',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** home, school, gym or other. */
+    kind: text('kind').notNull(),
+    /** The rider's label; for home, school and gym the app shows its own word. */
+    name: text('name').notNull(),
+    /** Street and area, as place search or the map pin gave it. */
+    address: text('address').notNull().default(''),
+    lat: doublePrecision('lat').notNull(),
+    lon: doublePrecision('lon').notNull(),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('saved_places_kind_check', sql`${t.kind} in ('home', 'school', 'gym', 'other')`),
+    index('saved_places_user_idx').on(t.userId),
+    uniqueIndex('saved_places_one_of_each_idx')
+      .on(t.userId, t.kind)
+      .where(sql`${t.kind} <> 'other'`),
+  ],
+);
+
+/** The rider's photo, resized on the phone. Only its owner can read it. */
+export const userPhotos = pgTable('user_photos', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  image: bytea('image').notNull(),
+  contentType: text('content_type').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
