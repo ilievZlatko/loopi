@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
-import { minutes, rides } from './journeys';
+import { badgeName, minutes, rides } from './journeys';
 import { lineColor } from './line-colors';
 import type { Journey } from '@loopi/api-client';
 
@@ -54,7 +54,7 @@ export function LineNumberBadge({
     >
       <BusIcon size={{ sm: 13, md: 15, lg: 18 }[size]} weight="fill" color={colors.ink} />
       <Text weight="black" className={`text-ink ${text}`} numberOfLines={1}>
-        {name}
+        {badgeName(name)}
       </Text>
     </View>
   );
