@@ -390,7 +390,13 @@
     "deleteBody": "Deine Anmeldung, deine Tickets und Weitergaben, die niemand abgeholt hat, werden endgültig gelöscht. Tickets, die Freunde schon abgeholt haben, bleiben bei ihnen. Das lässt sich nicht rückgängig machen.",
     "deleteConfirm": "Endgültig löschen",
     "deleteError": "Das Konto konnte nicht gelöscht werden. Versuch es nochmal.",
-    "guestPerks": "Kauf Tickets, speichere Orte und hab sie auf jedem Handy."
+    "guestPerks": "Kauf Tickets, speichere Orte und hab sie auf jedem Handy.",
+    "photo": "Profilfoto",
+    "photoCamera": "Foto aufnehmen",
+    "photoLibrary": "Aus der Mediathek wählen",
+    "photoRemove": "Foto entfernen",
+    "photoPermission": "Erlaube Loopi in den Einstellungen deines Handys Kamera oder Fotos.",
+    "photoError": "Wir konnten dein Foto nicht ändern. Versuch es noch mal."
   },
   "sources": {
     "title": "Karte und Datenquellen",
@@ -534,5 +540,33 @@
       "offline": "Du bist offline. Zum Abholen brauchst du Internet.",
       "unknown": "Das Ticket konnte nicht abgeholt werden. Versuch es nochmal."
     }
+  },
+  "places": {
+    "title": "Gespeicherte Orte",
+    "add": "Ort hinzufügen",
+    "hint": "Gespeicherte Orte erscheinen als Abkürzungen in „Route“.",
+    "offline": "Du bist offline. Deine gespeicherten Orte erscheinen, sobald du wieder online bist.",
+    "error": "Wir konnten deine gespeicherten Orte nicht laden.",
+    "kinds": {
+      "home": "Zuhause",
+      "school": "Schule",
+      "gym": "Fitnessstudio",
+      "other": "Anderer Ort"
+    },
+    "newTitle": "Neuer Ort",
+    "editTitle": "Ort bearbeiten",
+    "kind": "Art",
+    "name": "Name",
+    "namePlaceholder": "Bei Oma, der Park…",
+    "location": "Ort",
+    "chooseLocation": "Ort wählen",
+    "save": "Ort speichern",
+    "delete": "Ort löschen",
+    "deleteTitle": "Diesen Ort löschen?",
+    "kindTaken": "Der ist schon gespeichert. Ändere ihn unter „Gespeicherte Orte“.",
+    "tooMany": "Du kannst bis zu 20 Orte speichern.",
+    "saveError": "Das konnten wir nicht speichern. Versuch es noch mal.",
+    "pickTitle": "Schieb die Karte zum Ort",
+    "goTo": "Zu {{name}}"
   }
 }

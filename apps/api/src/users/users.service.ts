@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 
 import { Clock } from '../common/clock';
 import { DATABASE, type Database } from '../database/database';
-import { devices, users } from '../database/schema';
+import { devices, userPhotos, users } from '../database/schema';
 import { Locale, Role, type UserDto } from './user.dto';
 
 export type User = typeof users.$inferSelect;
@@ -98,6 +98,50 @@ export class UsersService {
     await this.db.delete(users).where(eq(users.id, id));
   }
 
+  /** Saves the rider's photo, replacing an earlier one. */
+  async setPhoto(userId: string, image: Buffer, contentType: string): Promise<User | undefined> {
+    const now = this.clock.now();
+    return this.db.transaction(async (tx) => {
+      const [user] = await tx
+        .update(users)
+        .set({ photoUpdatedAt: now, updatedAt: now })
+        .where(eq(users.id, userId))
+        .returning();
+      if (!user) return undefined;
+      await tx
+        .insert(userPhotos)
+        .values({ userId, image, contentType, updatedAt: now })
+        .onConflictDoUpdate({
+          target: userPhotos.userId,
+          set: { image, contentType, updatedAt: now },
+        });
+      return user;
+    });
+  }
+
+  /** The rider's photo, or undefined without one. */
+  async photo(userId: string): Promise<{ image: Buffer; contentType: string } | undefined> {
+    const [photo] = await this.db
+      .select({ image: userPhotos.image, contentType: userPhotos.contentType })
+      .from(userPhotos)
+      .where(eq(userPhotos.userId, userId));
+    return photo;
+  }
+
+  /** Removes the rider's photo; the avatar goes back to initials. */
+  async removePhoto(userId: string): Promise<User | undefined> {
+    const now = this.clock.now();
+    return this.db.transaction(async (tx) => {
+      await tx.delete(userPhotos).where(eq(userPhotos.userId, userId));
+      const [user] = await tx
+        .update(users)
+        .set({ photoUpdatedAt: null, updatedAt: now })
+        .where(eq(users.id, userId))
+        .returning();
+      return user;
+    });
+  }
+
   /** Records the rider's phone key, replacing an earlier phone's. */
   async setDevice(userId: string, publicKey: string): Promise<void> {
     const now = this.clock.now();
@@ -124,6 +168,7 @@ export class UsersService {
       role: user.role as Role,
       locale: user.locale as Locale,
       created_at: user.createdAt,
+      photo_updated_at: user.photoUpdatedAt,
     };
   }
 }

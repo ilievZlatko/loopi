@@ -6,6 +6,8 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/design/theme';
+import { asPlace } from '@/features/places/kinds';
+import { SavedPlaceChips } from '@/features/places/SavedPlaceChips';
 import { journeyBounds } from '@/features/plan/journeys';
 import { LocateButton, RiderDot } from '@/features/plan/MapButtons';
 import { initialView, STREET_ZOOM } from '@/features/plan/map-view';
@@ -51,7 +53,7 @@ export default function PlanScreen() {
   const { height } = useWindowDimensions();
   const camera = useRef<CameraRef>(null);
   const { status, position, askAgain } = useRiderLocation();
-  const { from, to, swap, clear, open, setWhen, travelling, endTrip } = useTrip();
+  const { from, to, swap, clear, open, setWhen, travelling, endTrip, setEndpoint } = useTrip();
   const [choosingTime, setChoosingTime] = useState(false);
   const { journeys } = useSortedJourneys();
 
@@ -207,13 +209,18 @@ export default function PlanScreen() {
             }}
           />
         ) : (
-          <PlaceCard
-            fromLabel={fromLabel}
-            fromIsCurrent={from?.kind !== 'place'}
-            toLabel={toLabel}
-            onField={search}
-            onSwap={swap}
-          />
+          <View pointerEvents="box-none" className="flex-1">
+            <PlaceCard
+              fromLabel={fromLabel}
+              fromIsCurrent={from?.kind !== 'place'}
+              toLabel={toLabel}
+              onField={search}
+              onSwap={swap}
+            />
+            <SavedPlaceChips
+              onChoose={(place) => setEndpoint('to', { kind: 'place', place: asPlace(place, t) })}
+            />
+          </View>
         )}
       </View>
 

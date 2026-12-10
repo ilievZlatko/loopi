@@ -390,7 +390,13 @@
     "deleteBody": "Your sign-in, your tickets and shares nobody has claimed are deleted for good. Tickets friends already claimed stay theirs. This can’t be undone.",
     "deleteConfirm": "Delete for good",
     "deleteError": "Couldn’t delete the account. Try again.",
-    "guestPerks": "Buy tickets, save places and keep them on any phone."
+    "guestPerks": "Buy tickets, save places and keep them on any phone.",
+    "photo": "Profile photo",
+    "photoCamera": "Take a photo",
+    "photoLibrary": "Choose from library",
+    "photoRemove": "Remove photo",
+    "photoPermission": "Allow Loopi to use the camera or photos in your phone’s settings.",
+    "photoError": "We couldn't change your photo. Try again."
   },
   "sources": {
     "title": "Map and data sources",
@@ -534,5 +540,33 @@
       "offline": "You're offline. Claiming needs the internet.",
       "unknown": "Couldn't claim the ticket. Try again."
     }
+  },
+  "places": {
+    "title": "Saved places",
+    "add": "Add a place",
+    "hint": "Saved places show as shortcuts on Plan.",
+    "offline": "You're offline. Your saved places will show when you're back online.",
+    "error": "We couldn't load your saved places.",
+    "kinds": {
+      "home": "Home",
+      "school": "School",
+      "gym": "Gym",
+      "other": "Other"
+    },
+    "newTitle": "New place",
+    "editTitle": "Edit place",
+    "kind": "Kind",
+    "name": "Name",
+    "namePlaceholder": "Grandma's, the park…",
+    "location": "Location",
+    "chooseLocation": "Choose a location",
+    "save": "Save place",
+    "delete": "Delete place",
+    "deleteTitle": "Delete this place?",
+    "kindTaken": "That one is already saved. Change it from Saved places.",
+    "tooMany": "You can save up to 20 places.",
+    "saveError": "We couldn't save that. Try again.",
+    "pickTitle": "Move the map to the place",
+    "goTo": "Go to {{name}}"
   }
 }

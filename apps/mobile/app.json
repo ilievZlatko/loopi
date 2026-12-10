@@ -51,6 +51,14 @@
         {
           "locationWhenInUsePermission": "Loopi uses your location to show where you are on the map and to plan trips from there."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Loopi uses your photos so you can choose a profile picture.",
+          "cameraPermission": "Loopi uses the camera so you can take a profile picture.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

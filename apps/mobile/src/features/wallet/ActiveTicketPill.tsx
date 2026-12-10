@@ -74,7 +74,7 @@ export function ActiveTicketPill() {
             },
           ]}
         />
-        <CountdownRing size={48} stroke={7} progress={timing.progress}>
+        <CountdownRing size={48} stroke={4} progress={timing.progress}>
           <TicketIcon size={20} weight="duotone" color={colors.text} />
         </CountdownRing>
         <View className="flex-1">

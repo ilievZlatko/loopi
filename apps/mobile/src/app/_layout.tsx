@@ -80,6 +80,10 @@ export default function RootLayout() {
                 <Stack.Screen name="checkout" options={sheetOptions} />
                 <Stack.Screen name="share" options={sheetOptions} />
                 <Stack.Screen name="profile-edit" options={sheetOptions} />
+                <Stack.Screen name="places/index" />
+                <Stack.Screen name="places/edit" />
+                <Stack.Screen name="places/search" options={sheetOptions} />
+                <Stack.Screen name="places/map" options={{ presentation: 'fullScreenModal' }} />
                 <Stack.Screen name="claim/index" options={sheetOptions} />
                 <Stack.Screen name="claim/[code]" options={sheetOptions} />
                 <Stack.Screen name="active-ticket" options={{ presentation: 'fullScreenModal' }} />

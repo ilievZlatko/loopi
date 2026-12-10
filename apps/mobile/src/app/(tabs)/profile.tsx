@@ -1,8 +1,14 @@
 import { router } from 'expo-router';
-import { PencilSimpleIcon, UserCircleIcon } from 'phosphor-react-native';
+import {
+  CameraIcon,
+  CaretRightIcon,
+  MapPinIcon,
+  PencilSimpleIcon,
+  UserCircleIcon,
+} from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { session, useSession } from '@/core/api/api';
@@ -11,8 +17,15 @@ import { Button } from '@/design/components/Button';
 import { ErrorText } from '@/design/components/ErrorText';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { useSavedPlaces } from '@/features/places/queries';
 import { useDeleteAccount } from '@/features/profile/account';
-import { initials } from '@/features/shell/initials';
+import { Avatar } from '@/features/profile/Avatar';
+import {
+  choosePhoto,
+  type PhotoSource,
+  useRemovePhoto,
+  useSetPhoto,
+} from '@/features/profile/photo';
 import { useTabBottomSpace } from '@/features/wallet/pill';
 
 /**
@@ -27,6 +40,10 @@ export default function ProfileScreen() {
   const { colors, shadow } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
   const remove = useDeleteAccount();
+  const setPhoto = useSetPhoto();
+  const removePhoto = useRemovePhoto();
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const places = useSavedPlaces();
   const signedIn = status === 'signedIn' && user;
   const deleteError =
     remove.error instanceof ApiException && remove.error.code === 'offline'
@@ -44,6 +61,45 @@ export default function ProfileScreen() {
         onPress: () => remove.mutate(),
       },
     ]);
+
+  const pick = async (source: PhotoSource) => {
+    setPhotoError(null);
+    try {
+      const base64 = await choosePhoto(source);
+      if (base64) await setPhoto.mutateAsync(base64);
+    } catch (error) {
+      const code = error instanceof ApiException ? error.code : 'unknown';
+      setPhotoError(
+        code === 'permission'
+          ? t('profile.photoPermission')
+          : code === 'offline'
+            ? t('errors.offline')
+            : t('profile.photoError'),
+      );
+    }
+  };
+
+  const photoOptions = () =>
+    Alert.alert(t('profile.photo'), undefined, [
+      { text: t('profile.photoCamera'), onPress: () => void pick('camera') },
+      { text: t('profile.photoLibrary'), onPress: () => void pick('library') },
+      ...(user?.photo_updated_at
+        ? [
+            {
+              text: t('profile.photoRemove'),
+              style: 'destructive' as const,
+              onPress: () => {
+                setPhotoError(null);
+                removePhoto.mutate(undefined, {
+                  onError: () => setPhotoError(t('profile.photoError')),
+                });
+              },
+            },
+          ]
+        : []),
+      { text: t('common.cancel'), style: 'cancel' },
+    ]);
+  const photoBusy = setPhoto.isPending || removePhoto.isPending;
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
@@ -73,11 +129,27 @@ export default function ProfileScreen() {
         {signedIn ? (
           <>
             <View className="items-center rounded-card bg-surface p-6" style={shadow}>
-              <View className="h-24 w-24 items-center justify-center rounded-full bg-primary">
-                <Text weight="black" className="text-[32px] text-ink">
-                  {initials(user.display_name, user.email)}
-                </Text>
-              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('profile.photo')}
+                disabled={photoBusy}
+                onPress={photoOptions}
+                className="active:opacity-80"
+              >
+                <Avatar user={user} size={96} />
+                {photoBusy ? (
+                  <View className="absolute inset-0 items-center justify-center rounded-full bg-black/40">
+                    <ActivityIndicator color="#FFFFFF" />
+                  </View>
+                ) : null}
+                <View
+                  className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-2 border-surface bg-cta"
+                  style={{ opacity: photoBusy ? 0.5 : 1 }}
+                >
+                  <CameraIcon size={16} weight="bold" color={colors.onCta} />
+                </View>
+              </Pressable>
+              <ErrorText message={photoError} />
               {user.display_name ? (
                 <Text weight="extrabold" className="mt-4 text-xl">
                   {user.display_name}
@@ -97,6 +169,22 @@ export default function ProfileScreen() {
                 <Text className="mt-1 text-sm text-text-muted">{user.email}</Text>
               ) : null}
             </View>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/places')}
+              className="mt-4 min-h-[56px] flex-row items-center rounded-card bg-surface px-4 py-3 active:opacity-70"
+              style={[shadow, { gap: 12 }]}
+            >
+              <MapPinIcon size={22} color={colors.text} />
+              <Text weight="bold" className="flex-1 text-[15px]">
+                {t('places.title')}
+              </Text>
+              {places.data ? (
+                <Text className="text-[15px] text-text-muted">{places.data.length}</Text>
+              ) : null}
+              <CaretRightIcon size={16} color={colors.textMuted} />
+            </Pressable>
 
             <View className="mt-6" style={{ gap: 12 }}>
               <Button

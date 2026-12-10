@@ -11,6 +11,7 @@ const user = {
   role: 'rider',
   locale: 'en',
   created_at: '2026-12-01T00:00:00Z',
+  photo_updated_at: null,
 } as const;
 
 function sessionFrom(n: number): Session {
