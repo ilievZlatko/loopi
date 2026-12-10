@@ -1,8 +1,9 @@
 import type { Leg } from '@loopi/api-client';
-import { BusIcon, PersonSimpleWalkIcon } from 'phosphor-react-native';
+import { PersonSimpleWalkIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { BusLogo } from '@/design/components/BusLogo';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
@@ -10,7 +11,7 @@ import { badgeName, minutes, rides } from './journeys';
 import { lineColor } from './line-colors';
 import type { Journey } from '@loopi/api-client';
 
-/** A ride's line: a bus icon and the number in ink on a soft tint of the line's colour. */
+/** A ride's line: the Loopi bus and the number in ink on a soft tint of the line's colour. */
 export function LineBadge({ leg, size = 'md' }: { leg: Leg; size?: 'sm' | 'md' }) {
   if (!leg.line) return null;
   return (
@@ -52,7 +53,7 @@ export function LineNumberBadge({
       className={`flex-row items-center rounded-full ${box} ${fill ? 'justify-center' : ''}`}
       style={{ backgroundColor: soft, gap: 4 }}
     >
-      <BusIcon size={{ sm: 13, md: 15, lg: 18 }[size]} weight="fill" color={colors.ink} />
+      <BusLogo size={{ sm: 15, md: 17, lg: 21 }[size]} color={colors.ink} />
       <Text weight="black" className={`text-ink ${text}`} numberOfLines={1}>
         {badgeName(name)}
       </Text>

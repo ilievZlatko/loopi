@@ -4,10 +4,10 @@ import {
   Layer,
   type SymbolLayerSpecification,
 } from '@maplibre/maplibre-react-native';
-import { BusIcon } from 'phosphor-react-native';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
+import { BusLogo } from '@/design/components/BusLogo';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
@@ -102,7 +102,7 @@ export function SelectedStop({ name }: { name: string }) {
       className="mb-9 flex-row items-center rounded-full bg-accent px-3 py-1.5"
       style={[shadow, { gap: 6 }]}
     >
-      <BusIcon size={16} weight="fill" color={colors.onAccent} />
+      <BusLogo size={18} color={colors.onAccent} />
       <Text weight="extrabold" className="text-[14px] text-on-accent">
         {name}
       </Text>
