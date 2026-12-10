@@ -129,7 +129,7 @@ For buying a ticket without planning a route first. The rider browses the ticket
 
 | # | Screen | Key elements | States and notes |
 |---|---|---|---|
-| 16 | Ticket shop | Neutral background (not the green gradient). The active ticket pill above the tab bar, as on the other tabs. A Buy / My tickets switch (My tickets is 20); a "Buy again" card with the last ticket and price; then the six tickets in a single column, each with icon, name, duration, what it suits, price and a Group or Personal tag | Guest is asked to sign in at checkout. |
+| 16 | Ticket shop | Neutral background (not the green gradient). The active ticket pill above the tab bar, as on the other tabs. A Buy / My tickets switch (My tickets is 20); a "Buy again" card with the last ticket and price; then the six tickets in a single column, each drawn as a paper ticket: corners and both ends of a dotted tear line cut out as round notches; a band in the ticket type's pastel with "LOOPI · VARNA", a Group or Personal tag, the big Loopi bus, the type's icon, name and what it suits; the price and how many riders on the stub below the tear. My tickets (20) uses the same tickets: facts and Activate or Show QR code on the stub, used ones faded grey with a stamp | Guest is asked to sign in at checkout. |
 | 17 | Riders and options | A bottom sheet over the shop (tapping a ticket opens it). The ticket with what it suits and the price each, and Close. Riders with a stepper (1–8) and "Up to 8 on one QR. Send some to friends later." "When does it start?": Activate now or Keep for later, with a line saying when the time starts. The total with the breakdown (2 × €0.80) and "Continue to payment" | Week and month lock to 1 rider (stepper hidden, "Personal ticket" shown) |
 | 18 | Checkout | The next step in the same sheet: Back, "Pay" and "Secure payment"; order summary (ticket × riders, when it starts, total); "Pay with": Apple Pay or Google Pay, saved cards with radio buttons, "Add a card"; "Pay €1.60" button; a note that the receipt goes by email | Processing, declined, network lost. A "Test payment" label while payments run in test mode |
 | 19 | Success | The last step in the same sheet, with Close: a lime check badge with a few confetti dots, "You're all set", "Your tickets are in My tickets. Activate one when you get on."; the bought tickets (type, "Ready to use · not active yet", count chip); "Paid €1.60 with Apple Pay · receipt sent"; View tickets (opens My tickets) and "Share with a friend" (22) | Skippable. Tickets are not activated on purchase |
@@ -310,11 +310,11 @@ Soft, light and rounded (chosen 8 Dec 2026 from a reference the user picked, rep
 | `coral` | `#F2654F` | `#FF7A69` | Warnings and expiry |
 | `danger` | `#D93A2F` | `#FF5A4F` | Errors |
 | `ink` | `#111111` | `#111111` | Text on lavender |
-| `text` / `textMuted` | `#111111` / `#76767C` | `#F4F4F2` / `#9C9CA3` | Body text, secondary text |
-| `bg` | `#F2F2EF` | `#0E0E10` | Screen background |
+| `text` / `textMuted` | `#111111` / `#66666C` | `#F4F4F2` / `#9C9CA3` | Body text, secondary text |
+| `bg` | `#E9E9E4` | `#0E0E10` | Screen background |
 | `surface` | `#FFFFFF` | `#1A1A1D` | Cards and the route sheet |
-| `field` | `#F2F2EF` | `#242427` | Text fields, quiet buttons |
-| `line` | `#E6E6E2` | `#2A2A2E` | Borders and dividers |
+| `field` | `#EEEEEA` | `#242427` | Text fields, quiet buttons |
+| `line` | `#DADAD4` | `#2A2A2E` | Borders and dividers |
 | `glass` | white 90% | `#1A1A1D` 90% | Cards over the map |
 | `tabBar` | white 66% | `#1A1A1D` 66% | The floating tab bar: frosted glass (this tint over a background blur, thin light rim), icons only, the selected tab in a `cta` circle. Android without blur shows the tint alone |
 | `ring` | `#8C80DD` → `#B4ABF0`, lavender track | same | The ticket's countdown ring |

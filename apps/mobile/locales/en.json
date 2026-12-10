@@ -158,6 +158,7 @@
     "covered": "You're covered"
   },
   "tickets": {
+    "ticketHeader": "LOOPI · VARNA",
     "emptyTitle": "No tickets yet",
     "emptyBody": "Tickets you buy will show up here. Activate one when you get on.",
     "buy": "Buy",
@@ -254,6 +255,7 @@
     "activeSection": "Active",
     "readySection": "Ready to use",
     "recentSection": "Recent",
+    "readyTag": "Ready",
     "activeTag": "Active",
     "usedTag": "Used",
     "expiredTag": "Expired",

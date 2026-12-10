@@ -158,6 +158,7 @@
     "covered": "Имате билет"
   },
   "tickets": {
+    "ticketHeader": "LOOPI · ВАРНА",
     "emptyTitle": "Още нямате билети",
     "emptyBody": "Билетите, които купите, ще са тук. Активирайте един, когато се качите.",
     "buy": "Купи",
@@ -254,6 +255,7 @@
     "activeSection": "Активни",
     "readySection": "Готови за ползване",
     "recentSection": "Скорошни",
+    "readyTag": "Готов",
     "activeTag": "Активен",
     "usedTag": "Използван",
     "expiredTag": "Изтекъл",

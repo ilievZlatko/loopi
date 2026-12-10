@@ -257,4 +257,9 @@ describe('ticketPath', () => {
     expect(d).toContain('V 110 A 10 10 0 0 0 300 130');
     expect(d).toContain('V 130 A 10 10 0 0 0 0 110');
   });
+  it('scoops the corners like the notches when asked', () => {
+    const d = ticketPath(300, 200, { tear: 120, side: false, radius: 28, notch: 10, scoop: true });
+    expect(d).toMatch(/^M 10 0 H 290 A 10 10 0 0 0 300 10 /);
+    expect(d).toContain('V 190 A 10 10 0 0 0 290 200');
+  });
 });

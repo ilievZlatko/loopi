@@ -6,22 +6,22 @@ import {
   WarningCircleIcon,
   WifiSlashIcon,
 } from 'phosphor-react-native';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { Alert, Pressable, View } from 'react-native';
 
 import { ApiException } from '@/core/api/errors';
-import { BusLogo } from '@/design/components/BusLogo';
 import { Button } from '@/design/components/Button';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { lineColors } from '@/design/tokens';
 
-import { ProductGlyph, useProductText } from './ProductIcon';
+import { ProductGlyph, productTint, useProductText } from './ProductIcon';
 import { useActivate, useMyTickets } from './queries';
 import { formatClock } from '@/features/plan/journeys';
 
-import { TicketField, TicketShape } from './TicketShape';
+import { TicketBand, TicketField, TicketShape } from './TicketShape';
 import {
   formatTicketDate,
   minutesLeft,
@@ -142,73 +142,71 @@ function ActiveCard({ stack }: { stack: TicketStack }) {
       className="active:opacity-90"
     >
       <TicketShape
+        bare
+        band={productTint(stack.productCode)}
         stub={
-          <View className="flex-row items-center" style={{ gap: 8 }}>
-            <QrCodeIcon size={20} color={colors.text} />
-            <Text weight="bold" className="flex-1 text-[15px]">
-              {t('tickets.showQr')}
-            </Text>
-            <CaretRightIcon size={16} color={colors.textMuted} />
+          <View style={{ gap: 14 }}>
+            <View className="flex-row" style={{ gap: 12 }}>
+              <TicketField
+                label={t('tickets.field.timeLeft')}
+                value={t(`tickets.amount.${left.unit}`, { count: left.count })}
+              />
+              <TicketField
+                label={t('tickets.field.validUntil')}
+                value={
+                  sameDay
+                    ? until
+                    : `${formatTicketDate(first.valid_until!, i18n.language)}, ${until}`
+                }
+              />
+              <TicketField label={t('tickets.field.riders')} value={String(count)} />
+            </View>
+            <View
+              className="flex-row items-center rounded-full bg-field px-4 py-3"
+              style={{ gap: 8 }}
+            >
+              <QrCodeIcon size={20} color={colors.text} />
+              <Text weight="bold" className="flex-1 text-[15px]">
+                {t('tickets.showQr')}
+              </Text>
+              <CaretRightIcon size={16} color={colors.textMuted} />
+            </View>
           </View>
         }
       >
-        <TicketHead code={stack.productCode} name={name} count={count}>
-          <View className="rounded-full bg-accent px-3 py-1">
-            <Text weight="extrabold" className="text-[12px] text-on-accent">
-              {t('tickets.activeTag')}
-            </Text>
-          </View>
-        </TicketHead>
-        <View className="mt-4 flex-row" style={{ gap: 12 }}>
-          <TicketField
-            label={t('tickets.field.timeLeft')}
-            value={t(`tickets.amount.${left.unit}`, { count: left.count })}
-          />
-          <TicketField
-            label={t('tickets.field.validUntil')}
-            value={
-              sameDay ? until : `${formatTicketDate(first.valid_until!, i18n.language)}, ${until}`
-            }
-          />
-          <TicketField label={t('tickets.field.riders')} value={String(count)} />
-        </View>
+        <TicketBand
+          tag={
+            <View className="rounded-full bg-ink px-2.5 py-0.5">
+              <Text weight="extrabold" className="text-[10px] text-accent">
+                {t('tickets.activeTag')}
+              </Text>
+            </View>
+          }
+        >
+          <TicketTitle code={stack.productCode} name={name} count={count} />
+        </TicketBand>
       </TicketShape>
     </Pressable>
   );
 }
 
-/** The top of a ticket: its icon, name, Group or Personal and how many, and a tag on the right. */
-function TicketHead({
-  code,
-  name,
-  count,
-  children,
-}: {
-  code: string;
-  name: string;
-  count: number;
-  children?: ReactNode;
-}) {
+/** A ticket's name with its type icon, and Group or Personal under it, in ink for the band. */
+function TicketTitle({ code, name, count }: { code: string; name: string; count: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const group = count > 1;
   return (
-    <View className="flex-row items-center" style={{ gap: 14 }}>
-      <BusLogo size={48} color={colors.primary} />
-      <View className="flex-1">
-        <View className="flex-row items-center" style={{ gap: 6 }}>
-          <ProductGlyph code={code} />
-          <Text weight="extrabold" className="text-[17px]">
-            {name}
-          </Text>
-        </View>
-        <Text weight="semibold" className="text-[13px] text-text-muted">
-          {group
-            ? `${t('tickets.groupTag')} · ${t('tickets.ridersCount', { count })}`
-            : t('tickets.personalTag')}
+    <View className="flex-1">
+      <View className="flex-row items-center" style={{ gap: 6 }}>
+        <ProductGlyph code={code} size={18} color={colors.ink} />
+        <Text weight="extrabold" numberOfLines={1} className="text-[19px] text-ink">
+          {name}
         </Text>
       </View>
-      {children}
+      <Text weight="semibold" className="mt-0.5 text-[13px] text-ink opacity-70">
+        {count > 1
+          ? `${t('tickets.groupTag')} · ${t('tickets.ridersCount', { count })}`
+          : t('tickets.personalTag')}
+      </Text>
     </View>
   );
 }
@@ -233,8 +231,21 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
 
   return (
     <TicketShape
+      bare
+      band={productTint(stack.productCode)}
       stub={
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 14 }}>
+          <View className="flex-row" style={{ gap: 12 }}>
+            <TicketField label={t('tickets.field.riders')} value={String(count)} />
+            <TicketField
+              label={t('tickets.field.bought')}
+              value={formatTicketDate(first.created_at, i18n.language)}
+            />
+            <TicketField
+              label={t('tickets.field.useBy')}
+              value={formatTicketDate(first.ready_until, i18n.language)}
+            />
+          </View>
           {failure ? (
             <Text weight="semibold" accessibilityRole="alert" className="text-[13px] text-danger">
               {t(`tickets.error.${failure}`, { defaultValue: t('tickets.error.unknown') })}
@@ -249,54 +260,44 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
         </View>
       }
     >
-      <TicketHead code={stack.productCode} name={name} count={count} />
-      <View className="mt-4 flex-row" style={{ gap: 12 }}>
-        <TicketField label={t('tickets.field.riders')} value={String(count)} />
-        <TicketField
-          label={t('tickets.field.bought')}
-          value={formatTicketDate(first.created_at, i18n.language)}
-        />
-        <TicketField
-          label={t('tickets.field.useBy')}
-          value={formatTicketDate(first.ready_until, i18n.language)}
-        />
-      </View>
+      <TicketBand tag={t('tickets.readyTag')}>
+        <TicketTitle code={stack.productCode} name={name} count={count} />
+      </TicketBand>
     </TicketShape>
   );
 }
 
 function RecentRow({ ticket }: { ticket: Ticket }) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const { name } = useProductText()(ticket.product_code);
   const used = ticket.activated_at !== null;
   const date = formatTicketDate(ticket.valid_until ?? ticket.ready_until, i18n.language);
   return (
     <TicketShape
       faded
-      stubSide="side"
+      bare
+      band={lineColors.gray.soft}
       stub={
-        <View className="rounded-full border border-line px-3 py-1">
-          <Text weight="bold" className="text-[12px] uppercase text-text-muted">
-            {used ? t('tickets.usedTag') : t('tickets.expiredTag')}
-          </Text>
-        </View>
+        <Text weight="semibold" className="text-[13px] text-text-muted">
+          {used ? t('tickets.usedOn', { date }) : t('tickets.expiredOn', { date })}
+        </Text>
       }
     >
-      <View className="flex-row items-center" style={{ gap: 12 }}>
-        <BusLogo size={36} color={colors.primary} />
-        <View className="flex-1">
-          <View className="flex-row items-center" style={{ gap: 6 }}>
-            <ProductGlyph code={ticket.product_code} size={16} />
-            <Text weight="bold" className="text-[15px]">
-              {name}
+      <TicketBand
+        busSize={40}
+        tag={
+          <View
+            className="rounded-full border border-ink px-2.5 py-0.5"
+            style={{ transform: [{ rotate: '-6deg' }] }}
+          >
+            <Text weight="black" className="text-[10px] uppercase tracking-[1px] text-ink">
+              {used ? t('tickets.usedTag') : t('tickets.expiredTag')}
             </Text>
           </View>
-          <Text weight="semibold" className="text-[12px] text-text-muted">
-            {used ? t('tickets.usedOn', { date }) : t('tickets.expiredOn', { date })}
-          </Text>
-        </View>
-      </View>
+        }
+      >
+        <TicketTitle code={ticket.product_code} name={name} count={1} />
+      </TicketBand>
     </TicketShape>
   );
 }

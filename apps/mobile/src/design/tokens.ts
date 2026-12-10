@@ -22,11 +22,11 @@ const light = {
   danger: '#D93A2F',
   ink: '#111111',
   text: '#111111',
-  textMuted: '#76767C',
-  bg: '#F2F2EF',
+  textMuted: '#66666C',
+  bg: '#E9E9E4',
   surface: '#FFFFFF',
-  field: '#F2F2EF',
-  line: '#E6E6E2',
+  field: '#EEEEEA',
+  line: '#DADAD4',
   logo: '#111111',
 } as const;
 
@@ -122,15 +122,15 @@ function extras(scheme: Scheme) {
     },
     shadow: {
       shadowColor: '#000000',
-      shadowOpacity: isBrand ? 0.12 : isDark ? 0.5 : 0.08,
-      shadowRadius: isDark ? 15 : 20,
+      shadowOpacity: isBrand ? 0.12 : isDark ? 0.5 : 0.12,
+      shadowRadius: isDark ? 15 : 16,
       shadowOffset: { width: 0, height: 8 },
       elevation: 6,
     },
     /** A lighter lift for cards on a surface, such as the routes on the route sheet. */
     cardShadow: {
       shadowColor: '#000000',
-      shadowOpacity: isDark ? 0.4 : 0.06,
+      shadowOpacity: isDark ? 0.4 : 0.1,
       shadowRadius: 12,
       shadowOffset: { width: 0, height: 4 },
       elevation: 3,
