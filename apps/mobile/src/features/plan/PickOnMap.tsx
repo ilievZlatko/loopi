@@ -1,10 +1,11 @@
 import type { Place } from '@loopi/api-client';
+import { useReduceMotion } from '@/core/preferences';
 import { Camera, Map } from '@maplibre/maplibre-react-native';
 import { ArrowLeftIcon, MapPinIcon, WarningCircleIcon, WifiSlashIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/design/components/Button';
@@ -36,7 +37,7 @@ export function PickOnMap({
   const { t, i18n } = useTranslation();
   const { colors, glass, shadow, scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const [point, setPoint] = useState<{ lat: number; lon: number } | undefined>({
     lat: start[1],
     lon: start[0],

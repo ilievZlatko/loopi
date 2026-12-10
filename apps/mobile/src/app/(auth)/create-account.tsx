@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 import { publicApi } from '@/core/api/api';
 import { guardApi } from '@/core/api/errors';
-import type { Language } from '@/core/i18n';
+import { apiLocale } from '@/core/locale';
 import { Button } from '@/design/components/Button';
 import { ErrorText } from '@/design/components/ErrorText';
 import { Text } from '@/design/components/Text';
@@ -32,7 +32,7 @@ export default function CreateAccountScreen() {
   const providers = useAvailableProviders();
   const provider = useProviderSignIn(providers);
   const register = useSessionMutation(
-    (body: { email: string; password: string; display_name?: string; locale: Language }) =>
+    (body: { email: string; password: string; display_name?: string; locale: 'en' | 'bg' }) =>
       guardApi(() => publicApi.POST('/v1/auth/register', { body })),
   );
 
@@ -44,7 +44,7 @@ export default function CreateAccountScreen() {
       email: email.trim(),
       password,
       display_name: name.trim() || undefined,
-      locale: i18n.language as Language,
+      locale: apiLocale(i18n.language),
     });
   }
 

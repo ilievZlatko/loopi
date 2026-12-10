@@ -1,9 +1,10 @@
 import { BlurView } from 'expo-blur';
+import { useReduceMotion } from '@/core/preferences';
 import { router } from 'expo-router';
 import { TicketIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/design/components/Text';
@@ -30,7 +31,7 @@ export function ActiveTicketPill() {
   const { t } = useTranslation();
   const { colors, shadow, tabBar } = useTheme();
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const shown = usePillShown();
   const credential = useActiveCredentials()[0];
   const now = useNow(15_000);

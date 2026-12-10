@@ -1,4 +1,5 @@
 import { BlurView } from 'expo-blur';
+import { useReduceMotion } from '@/core/preferences';
 import * as Haptics from 'expo-haptics';
 import type { Tabs } from 'expo-router';
 import {
@@ -15,7 +16,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -71,7 +71,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { tabBar, shadow } = useTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const count = state.routes.length;
   // Where the selection is: a tab index, or between two while it slides.
   const position = useSharedValue(state.index);

@@ -17,7 +17,7 @@ Loopi opens on a map of where the rider is. They set where they are going, by ty
 | **Platforms** | iOS and Android (React Native with Expo) |
 | **Backend** | TypeScript, NestJS, PostgreSQL |
 | **City** | Varna, Bulgaria |
-| **Languages** | Bulgarian and English; Ukrainian and German to come (with the settings screen, 28) |
+| **Languages** | Bulgarian, English, Ukrainian and German, picked in Settings (28); first launch follows the phone, else English. Stop and street names come in Cyrillic for Bulgarian and Ukrainian, Latin for English and German |
 | **Currency** | EUR |
 | **Operator partner** | None yet, and needed before launch. Until there is an agreement, fares are placeholders and tickets aren't valid on vehicles. |
 

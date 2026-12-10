@@ -94,6 +94,19 @@ export class SessionManager {
     }
   }
 
+  /** Keeps the user the API sent back after a change, such as a new name. */
+  async setUser(user: User): Promise<void> {
+    if (!this.stored) return;
+    this.stored = { ...this.stored, user };
+    await this.storage.set(storageKey, JSON.stringify(this.stored));
+    this.store.setState({ user });
+  }
+
+  /** Forgets the session on this phone without telling the API: the account was deleted. */
+  forget(): Promise<void> {
+    return this.clear();
+  }
+
   /** A valid access token, if there is one in memory. */
   currentAccessToken(): string | undefined {
     if (this.access && this.access.expiresAt - accessMarginMs > this.now())

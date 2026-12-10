@@ -1,4 +1,5 @@
 import type { StyleSpecification, SymbolLayerSpecification } from '@maplibre/maplibre-react-native';
+import { readsCyrillic } from '@/core/locale';
 
 /**
  * Loopi's own map style on OpenFreeMap's vector tiles (free, no key;
@@ -37,13 +38,13 @@ const majorRoads = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];
 const minorRoads = ['minor', 'service'];
 
 /**
- * The place's name in the rider's language: Cyrillic for Bulgarian, Latin
+ * The place's name in the rider's language: Cyrillic for Bulgarian and Ukrainian, Latin
  * otherwise (`name_int` is transliterated where a place has no Latin name).
  */
 type TextField = NonNullable<NonNullable<SymbolLayerSpecification['layout']>['text-field']>;
 
 function nameField(language: string): TextField {
-  return language.startsWith('bg')
+  return readsCyrillic(language)
     ? ['coalesce', ['get', 'name'], ['get', 'name:latin']]
     : ['coalesce', ['get', 'name_int'], ['get', 'name:latin'], ['get', 'name']];
 }
@@ -52,7 +53,7 @@ function nameField(language: string): TextField {
 const cache = new Map<string, StyleSpecification>();
 
 export function minimalMapStyle(language: string, scheme: string = 'light'): StyleSpecification {
-  const lang = language.startsWith('bg') ? 'bg' : 'latin';
+  const lang = readsCyrillic(language) ? 'bg' : 'latin';
   const look = scheme === 'dark' ? 'dark' : 'light';
   const key = `${lang}-${look}`;
   const cached = cache.get(key);

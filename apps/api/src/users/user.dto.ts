@@ -1,4 +1,5 @@
-import { Matches } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsEnum, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export enum Locale {
   En = 'en',
@@ -28,4 +29,22 @@ export class DeviceDto {
    */
   @Matches(/^[A-Za-z0-9_-]{43}$/, { message: 'public_key must be 32 bytes in base64url' })
   public_key: string;
+}
+
+const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
+
+/** What the rider can change. Fields left out stay as they are. */
+export class UpdateMeDto {
+  /** 1 to 100 characters; null clears the name. */
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  display_name?: string | null;
+
+  /** The language for emails and place names. */
+  @IsOptional()
+  @IsEnum(Locale)
+  locale?: Locale;
 }

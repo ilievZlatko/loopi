@@ -1,5 +1,7 @@
 import type { Journey, Leg } from '@loopi/api-client';
 
+import { intlLocale } from '@/core/locale';
+import { type ClockFormat, clockFormat } from '@/core/preferences-store';
 import type { LngLat } from './map-view';
 import { lineColor } from './line-colors';
 
@@ -49,12 +51,16 @@ export function badgeName(name: string): string {
 }
 
 /** Clock time in Varna, whatever the phone's time zone: "09:05". */
-export function formatClock(iso: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale === 'bg' ? 'bg-BG' : 'en-GB', {
+export function formatClock(
+  iso: string,
+  locale: string,
+  clock: ClockFormat = clockFormat(),
+): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: 'Europe/Sofia',
-    hour: '2-digit',
+    hour: clock === '12h' ? 'numeric' : '2-digit',
     minute: '2-digit',
-    hourCycle: 'h23',
+    hourCycle: clock === '12h' ? 'h12' : 'h23',
   }).format(new Date(iso));
 }
 

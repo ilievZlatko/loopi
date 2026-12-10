@@ -58,6 +58,89 @@
         "tags": [
           "me"
         ]
+      },
+      "patch": {
+        "operationId": "updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a name too long or empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Changes the rider's name or language.",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteMe",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Deleted. The tokens no longer work."
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deletes the account for good: sign-in methods, sessions, tickets and\nshares not yet claimed. Payments stay as records without a name.",
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/device": {
@@ -1866,11 +1949,11 @@
             ]
           },
           "locale": {
-            "type": "string",
             "enum": [
               "en",
               "bg"
-            ]
+            ],
+            "type": "string"
           },
           "created_at": {
             "format": "date-time",
@@ -1913,6 +1996,26 @@
         "required": [
           "error"
         ]
+      },
+      "UpdateMeDto": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "1 to 100 characters; null clears the name.",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "locale": {
+            "type": "string",
+            "description": "The language for emails and place names.",
+            "enum": [
+              "en",
+              "bg"
+            ]
+          }
+        }
       },
       "DeviceDto": {
         "type": "object",

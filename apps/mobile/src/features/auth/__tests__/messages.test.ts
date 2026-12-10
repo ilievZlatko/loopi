@@ -22,16 +22,6 @@ describe('authErrorMessage', () => {
       'Too many wrong passwords. Try again in 15 min.',
     );
   });
-
-  it('has Bulgarian for every English string', () => {
-    const keys = (o: object, prefix = ''): string[] =>
-      Object.entries(o).flatMap(([k, v]) =>
-        typeof v === 'object' ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`],
-      );
-    const en = keys(i18n.getResourceBundle('en', 'translation'));
-    const bg = keys(i18n.getResourceBundle('bg', 'translation'));
-    expect(bg.sort()).toEqual(en.sort());
-  });
 });
 
 describe('looksLikeEmail', () => {

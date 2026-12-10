@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { publicApi, session } from '@/core/api/api';
 import { guardApi } from '@/core/api/errors';
-import type { Language } from '@/core/i18n';
+import { apiLocale } from '@/core/locale';
 
 import { authErrorMessage } from './messages';
 import {
@@ -59,7 +59,7 @@ export function useProviderSignIn(available: Provider[]) {
             id_token: token.idToken,
             nonce: token.nonce,
             display_name: token.displayName,
-            locale: i18n.language as Language,
+            locale: apiLocale(i18n.language),
           },
         }),
       );
