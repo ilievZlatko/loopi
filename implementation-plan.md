@@ -153,9 +153,9 @@ Screens: #10 (ticket card), #22, #23
 - [ ] Best ticket card with reason and saving; "Coming back today?". Done: "Coming back today?" compares a ticket each way with a day ticket (the way-back ticket is bought later, since tickets bought together start together)
 - [ ] Buy ticket straight from a route option
 - [ ] "You're covered" state and pass tip. Done: "You're covered" on route cards and in route details (Start trip, Show ticket, or buy for someone else)
-- [ ] Transfers: create, claim, revoke, expire
-- [ ] Group QR that shrinks correctly after tickets are sent
-- [ ] Claim by QR, short code and deep link
+- [x] Transfers: create, claim, revoke, expire (one code can carry several tickets of a group; codes last 24 hours)
+- [x] Group QR that shrinks correctly after tickets are sent
+- [ ] Claim by QR, short code and deep link. Done: short code and `loopi://claim/CODE` link; the claim QR is scanned with the phone camera. Left: an in-app scanner (needs expo-camera)
 
 > Without a public domain, tappable links are unreliable in chat apps. The claim QR and short code are the main paths until a domain exists.
 

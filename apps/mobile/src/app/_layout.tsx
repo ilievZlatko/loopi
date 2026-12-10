@@ -74,6 +74,9 @@ export default function RootLayout() {
                 <Stack.Screen name="pick-on-map" options={{ presentation: 'fullScreenModal' }} />
                 <Stack.Screen name="data-sources" />
                 <Stack.Screen name="checkout" options={sheetOptions} />
+                <Stack.Screen name="share" options={sheetOptions} />
+                <Stack.Screen name="claim/index" options={sheetOptions} />
+                <Stack.Screen name="claim/[code]" options={sheetOptions} />
                 <Stack.Screen name="active-ticket" options={{ presentation: 'fullScreenModal' }} />
               </Stack.Protected>
               <Stack.Protected guard={!signedIn}>

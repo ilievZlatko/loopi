@@ -30,3 +30,6 @@ export type CreateOrder = Schemas['CreateOrderDto'];
 export type PaymentMethod = CreateOrder['payment_method'];
 export type Ticket = Schemas['TicketDto'];
 export type TicketStatus = Ticket['status'];
+export type Transfer = Schemas['TransferDto'];
+export type CreatedTransfer = Schemas['CreatedTransferDto'];
+export type ClaimPreview = Schemas['ClaimPreviewDto'];

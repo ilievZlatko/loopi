@@ -1,7 +1,10 @@
 import type { Ticket } from '@loopi/api-client';
 import {
   CaretRightIcon,
+  GiftIcon,
+  HourglassMediumIcon,
   QrCodeIcon,
+  ShareNetworkIcon,
   TicketIcon,
   WarningCircleIcon,
   WifiSlashIcon,
@@ -18,7 +21,7 @@ import { useTheme } from '@/design/theme';
 import { lineColors } from '@/design/tokens';
 
 import { ProductGlyph, productTint, tint, useProductText } from './ProductIcon';
-import { useActivate, useMyTickets } from './queries';
+import { useActivate, useMyTickets, useProducts } from './queries';
 import { formatClock } from '@/features/plan/journeys';
 
 import { TicketBand, TicketField, TicketShape } from './TicketShape';
@@ -88,6 +91,9 @@ export function MyTickets({ onBuy }: { onBuy: () => void }) {
           {t('tickets.emptyBody')}
         </Text>
         <Button label={t('tickets.buyTicket')} onPress={onBuy} />
+        <View className="mt-3 w-full">
+          <ClaimLink />
+        </View>
       </View>
     );
   }
@@ -106,7 +112,31 @@ export function MyTickets({ onBuy }: { onBuy: () => void }) {
       {recent.map((ticket) => (
         <RecentRow key={ticket.id} ticket={ticket} />
       ))}
+      <ClaimLink />
     </View>
+  );
+}
+
+/** "Got a code from a friend? Claim a ticket" (screen 23). */
+function ClaimLink() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={() => router.push('/claim')}
+      accessibilityRole="button"
+      className="flex-row items-center rounded-card bg-surface px-4 py-3.5"
+      style={{ gap: 12 }}
+    >
+      <GiftIcon size={22} weight="duotone" color={colors.primaryText} />
+      <View className="flex-1">
+        <Text weight="extrabold" className="text-[15px]">
+          {t('claim.entryTitle')}
+        </Text>
+        <Text className="text-[13px] text-text-muted">{t('claim.entryBody')}</Text>
+      </View>
+      <CaretRightIcon size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -213,10 +243,16 @@ function TicketTitle({ code, name, count }: { code: string; name: string; count:
 
 function ReadyCard({ stack }: { stack: TicketStack }) {
   const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
   const activate = useActivate();
+  const products = useProducts();
   const { name } = useProductText()(stack.productCode);
-  const first = stack.tickets[0]!;
+  const first = stack.tickets[0] ?? stack.shared[0]!;
   const count = stack.tickets.length;
+  const waiting = stack.shared.length;
+  // Week and month passes belong to one rider (scope 6.1).
+  const shareable = products.data?.find((p) => p.code === stack.productCode)?.group ?? false;
+  const openShare = () => router.push({ pathname: '/share', params: { order: stack.orderId } });
   const failure =
     activate.error instanceof ApiException ? activate.error.code : activate.error ? 'unknown' : '';
 
@@ -236,7 +272,7 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
       stub={
         <View style={{ gap: 14 }}>
           <View className="flex-row" style={{ gap: 12 }}>
-            <TicketField label={t('tickets.field.riders')} value={String(count)} />
+            <TicketField label={t('tickets.field.riders')} value={String(count || waiting)} />
             <TicketField
               label={t('tickets.field.bought')}
               value={formatTicketDate(first.created_at, i18n.language)}
@@ -251,17 +287,51 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
               {t(`tickets.error.${failure}`, { defaultValue: t('tickets.error.unknown') })}
             </Text>
           ) : null}
-          <Button
-            label={count > 1 ? t('tickets.activateGroup', { count }) : t('tickets.activate')}
-            variant="positive"
-            loading={activate.isPending}
-            onPress={confirm}
-          />
+          {waiting > 0 ? (
+            <Pressable
+              onPress={openShare}
+              accessibilityRole="button"
+              className="flex-row items-center rounded-field bg-field px-3 py-2.5"
+              style={{ gap: 8 }}
+            >
+              <HourglassMediumIcon size={18} color={colors.text} />
+              <Text weight="semibold" className="flex-1 text-[14px]">
+                {t('share.waitingOnCard', { count: waiting })}
+              </Text>
+              <CaretRightIcon size={16} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
+          {count > 0 ? (
+            <View className="flex-row" style={{ gap: 10 }}>
+              {shareable ? (
+                <Pressable
+                  onPress={openShare}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('share.open')}
+                  className="h-14 flex-row items-center justify-center rounded-full bg-field px-5"
+                  style={{ gap: 8 }}
+                >
+                  <ShareNetworkIcon size={20} color={colors.text} />
+                  <Text weight="semibold" className="text-[16px]">
+                    {t('share.open')}
+                  </Text>
+                </Pressable>
+              ) : null}
+              <View className="flex-1">
+                <Button
+                  label={count > 1 ? t('tickets.activateGroup', { count }) : t('tickets.activate')}
+                  variant="positive"
+                  loading={activate.isPending}
+                  onPress={confirm}
+                />
+              </View>
+            </View>
+          ) : null}
         </View>
       }
     >
-      <TicketBand tag={t('tickets.readyTag')}>
-        <TicketTitle code={stack.productCode} name={name} count={count} />
+      <TicketBand tag={count > 0 ? t('tickets.readyTag') : t('share.sharedTag')}>
+        <TicketTitle code={stack.productCode} name={name} count={Math.max(count, waiting)} />
       </TicketBand>
     </TicketShape>
   );

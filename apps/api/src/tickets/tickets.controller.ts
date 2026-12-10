@@ -48,7 +48,7 @@ export class TicketsController {
   @ApiConflictResponse({
     type: ErrorDto,
     description:
-      '`ticket_expired`, or `pass_running`: another week or month pass is still running.',
+      '`ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `pass_running`: another week or month pass is still running.',
   })
   async activateTicket(
     @CurrentUser() principal: Principal,

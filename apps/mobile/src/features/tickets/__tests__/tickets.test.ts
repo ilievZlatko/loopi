@@ -121,6 +121,7 @@ describe('sortWallet', () => {
     ready_until: '2027-12-07T10:00:00Z',
     activated_at: null,
     valid_until: null,
+    shared_until: null,
     ...over,
   });
 
@@ -154,6 +155,21 @@ describe('sortWallet', () => {
       ['o1', 2],
     ]);
     expect(wallet.recent.map((t) => t.id)).toEqual(['f']);
+  });
+
+  it('keeps tickets waiting for a friend on their purchase card', () => {
+    const waiting = { status: 'shared' as const, shared_until: '2026-12-08T10:00:00Z' };
+    const wallet = sortWallet([
+      ticket({ id: 'a', order_id: 'o1' }),
+      ticket({ id: 'b', order_id: 'o1', ...waiting }),
+      ticket({ id: 'c', order_id: 'o2', ...waiting }),
+    ]);
+    expect(
+      wallet.ready.map((s) => [s.orderId, s.tickets.map((t) => t.id), s.shared.map((t) => t.id)]),
+    ).toEqual([
+      ['o1', ['a'], ['b']],
+      ['o2', [], ['c']],
+    ]);
   });
 });
 
@@ -217,6 +233,7 @@ describe('coveringTickets', () => {
     ready_until: '2027-12-08T06:00:00Z',
     activated_at: validUntil ? '2026-12-08T06:50:00Z' : null,
     valid_until: validUntil,
+    shared_until: null,
   });
 
   it('keeps active tickets lasting past the last stop plus 5 minutes, soonest ending first', () => {
