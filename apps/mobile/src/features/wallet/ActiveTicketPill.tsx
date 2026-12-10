@@ -58,7 +58,7 @@ export function ActiveTicketPill() {
         style={[shadow, { height: PILL_HEIGHT, gap: 12, maxWidth: BAR_MAX_WIDTH }]}
       >
         <CountdownRing size={48} stroke={7} progress={timing.progress}>
-          <TicketIcon size={20} weight="duotone" color={colors.primaryText} />
+          <TicketIcon size={20} weight="duotone" color={colors.text} />
         </CountdownRing>
         <View className="flex-1">
           <Text weight="extrabold" numberOfLines={1} className="text-[15px]">
