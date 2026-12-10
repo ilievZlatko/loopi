@@ -114,11 +114,11 @@ function extras(scheme: Scheme) {
       icon: colors.onCta,
       iconIdle: colors.text,
     },
-    /** The ticket's countdown ring: lavender, deepening along the arc. */
+    /** The ticket's countdown ring: the line palette's red (lineColors.pink), brightening along the arc. */
     ring: {
-      start: '#8C80DD',
-      end: '#B4ABF0',
-      track: isDark ? 'rgba(180,171,240,0.22)' : 'rgba(180,171,240,0.30)',
+      start: '#E0244A',
+      end: '#FF375F',
+      track: isDark ? 'rgba(255,55,95,0.24)' : 'rgba(255,55,95,0.18)',
     },
     shadow: {
       shadowColor: '#000000',
