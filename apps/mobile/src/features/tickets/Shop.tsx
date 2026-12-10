@@ -1,16 +1,18 @@
 import type { Product } from '@loopi/api-client';
-import { CaretRightIcon, WarningCircleIcon, WifiSlashIcon } from 'phosphor-react-native';
+import { UsersIcon, WarningCircleIcon, WifiSlashIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { ApiException } from '@/core/api/errors';
+import { BusLogo } from '@/design/components/BusLogo';
 import { Button } from '@/design/components/Button';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
-import { ProductIcon, useProductText } from './ProductIcon';
+import { ProductGlyph, useProductText } from './ProductIcon';
 import { useProducts } from './queries';
-import { formatPrice } from './tickets';
+import { TicketShape } from './TicketShape';
+import { formatPrice, MAX_RIDERS } from './tickets';
 
 /** The ticket shop (screen 16): the six tickets in one column. */
 export function Shop({ onChoose }: { onChoose: (product: Product) => void }) {
@@ -22,7 +24,7 @@ export function Shop({ onChoose }: { onChoose: (product: Product) => void }) {
     return (
       <View style={{ gap: 10 }} accessibilityLabel={t('tickets.loading')}>
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <View key={i} className="h-[76px] rounded-card bg-surface opacity-60" />
+          <View key={i} className="h-[104px] rounded-card bg-surface opacity-60" />
         ))}
       </View>
     );
@@ -46,7 +48,7 @@ export function Shop({ onChoose }: { onChoose: (product: Product) => void }) {
   }
 
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 16 }}>
       {products.data.map((p) => (
         <ProductRow key={p.code} product={p} onPress={() => onChoose(p)} />
       ))}
@@ -59,38 +61,59 @@ export function Shop({ onChoose }: { onChoose: (product: Product) => void }) {
 
 function ProductRow({ product, onPress }: { product: Product; onPress: () => void }) {
   const { t, i18n } = useTranslation();
-  const { colors, shadow } = useTheme();
+  const { colors } = useTheme();
   const { name, suits } = useProductText()(product.code);
   const price = formatPrice(product.price_cents, i18n.language);
   const tag = product.group ? t('tickets.groupTag') : t('tickets.personalTag');
+  const riders = product.group
+    ? t('tickets.upToRiders', { count: MAX_RIDERS })
+    : t('tickets.oneRider');
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}, ${price}. ${suits}. ${tag}`}
+      accessibilityLabel={`${name}, ${price}. ${suits}. ${tag}, ${riders}`}
       onPress={onPress}
-      className="flex-row items-center rounded-card bg-surface p-4 active:opacity-80"
-      style={[shadow, { gap: 12 }]}
+      className="active:opacity-80"
     >
-      <ProductIcon code={product.code} />
-      <View className="flex-1">
-        <View className="flex-row items-center" style={{ gap: 8 }}>
-          <Text weight="extrabold" className="text-base">
-            {name}
-          </Text>
-          <View className="rounded-full bg-field px-2 py-0.5">
-            <Text weight="bold" className="text-[11px] text-text-muted">
-              {tag}
+      <TicketShape
+        stubSide="side"
+        stub={
+          <>
+            <Text weight="black" className="text-[19px]">
+              {price}
             </Text>
+            <Text weight="semibold" className="text-[11px] text-text-muted">
+              {product.group ? t('tickets.perRider') : t('tickets.perPass')}
+            </Text>
+          </>
+        }
+      >
+        <View className="flex-row items-center" style={{ gap: 14 }}>
+          <BusLogo size={48} />
+          <View className="flex-1">
+            <View className="flex-row items-center" style={{ gap: 6 }}>
+              <ProductGlyph code={product.code} />
+              <Text weight="extrabold" className="text-[17px]">
+                {name}
+              </Text>
+            </View>
+            <Text weight="semibold" numberOfLines={2} className="text-[13px] text-text-muted">
+              {suits}
+            </Text>
+            <View className="mt-2 flex-row items-center" style={{ gap: 6 }}>
+              <View className="rounded-full bg-field px-2 py-0.5">
+                <Text weight="bold" className="text-[11px] text-text-muted">
+                  {tag}
+                </Text>
+              </View>
+              <UsersIcon size={13} color={colors.textMuted} />
+              <Text weight="semibold" className="text-[12px] text-text-muted">
+                {riders}
+              </Text>
+            </View>
           </View>
         </View>
-        <Text weight="semibold" numberOfLines={1} className="text-[13px] text-text-muted">
-          {suits}
-        </Text>
-      </View>
-      <Text weight="black" className="text-base">
-        {price}
-      </Text>
-      <CaretRightIcon size={16} color={colors.textMuted} />
+      </TicketShape>
     </Pressable>
   );
 }

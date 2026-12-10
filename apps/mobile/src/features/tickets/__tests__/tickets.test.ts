@@ -1,6 +1,7 @@
 import type { Journey, Product, Ticket } from '@loopi/api-client';
 
 import {
+  formatTicketDate,
   bestProduct,
   clampRiders,
   coveringTickets,
@@ -12,6 +13,7 @@ import {
   startsNow,
   timeLeftParts,
 } from '../tickets';
+import { ticketPath } from '../ticket-path';
 
 const product = (code: string, minutes: number, cents: number, group = true): Product => ({
   code,
@@ -231,5 +233,28 @@ describe('coveringTickets', () => {
   it('covers nothing on a walk', () => {
     const walk = { legs: [journey.legs[0]!] } as Journey;
     expect(coveringTickets([held('day', 'active', '2026-12-09T06:50:00Z')], walk, now)).toEqual([]);
+  });
+});
+
+describe('formatTicketDate', () => {
+  const now = new Date('2026-12-10T10:00:00Z');
+  it('shows the day and month in Varna', () => {
+    expect(formatTicketDate('2026-12-10T23:30:00Z', 'en', now)).toBe('11 Dec');
+  });
+  it('adds the year when it is another year', () => {
+    expect(formatTicketDate('2027-01-09T10:00:00Z', 'en', now)).toBe('9 Jan 2027');
+  });
+});
+
+describe('ticketPath', () => {
+  it('cuts the notches into the top and bottom edges for a side stub', () => {
+    const d = ticketPath(300, 100, { tear: 200, side: true, radius: 28, notch: 10 });
+    expect(d).toContain('H 190 A 10 10 0 0 0 210 0');
+    expect(d).toContain('H 210 A 10 10 0 0 0 190 100');
+  });
+  it('cuts the notches into the left and right edges for a bottom stub', () => {
+    const d = ticketPath(300, 200, { tear: 120, side: false, radius: 28, notch: 10 });
+    expect(d).toContain('V 110 A 10 10 0 0 0 300 130');
+    expect(d).toContain('V 130 A 10 10 0 0 0 0 110');
   });
 });

@@ -279,7 +279,29 @@
     "coversBoth": "Covers both rides today · {{price}} each",
     "eachWay": "One for each way · {{price}} each",
     "twoOf": "2 × {{name}}",
-    "returnLater": "Both ways cost {{price}}. Buy the ticket for the way back when you head home, since tickets bought together start together."
+    "returnLater": "Both ways cost {{price}}. Buy the ticket for the way back when you head home, since tickets bought together start together.",
+    "field": {
+      "riders": "Riders",
+      "bought": "Bought",
+      "useBy": "Use by",
+      "timeLeft": "Time left",
+      "validUntil": "Valid until"
+    },
+    "amount": {
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
+    "upToRiders": "Up to {{count}} riders",
+    "oneRider": "For 1 rider",
+    "perRider": "per rider",
+    "perPass": "per pass",
+    "usedOn": "Used {{date}}",
+    "expiredOn": "Expired {{date}}",
+    "showQr": "Show QR code"
   },
   "schedule": {
     "today": "Today",

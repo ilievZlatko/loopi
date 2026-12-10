@@ -35,6 +35,13 @@ export function ProductIcon({ code, size = 44 }: { code: string; size?: number }
   );
 }
 
+/** A ticket type's Duotone icon on its own, small, for beside its name. */
+export function ProductGlyph({ code, size = 18 }: { code: string; size?: number }) {
+  const { colors } = useTheme();
+  const Glyph = icons[code] ?? TimerIcon;
+  return <Glyph size={size} weight="duotone" color={colors.primaryText} />;
+}
+
 /** A ticket type's name and what it suits, in the rider's language. */
 export function useProductText() {
   const { t } = useTranslation();
