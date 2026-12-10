@@ -17,7 +17,7 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { lineColors } from '@/design/tokens';
 
-import { ProductGlyph, productTint, useProductText } from './ProductIcon';
+import { ProductGlyph, productTint, tint, useProductText } from './ProductIcon';
 import { useActivate, useMyTickets } from './queries';
 import { formatClock } from '@/features/plan/journeys';
 
@@ -276,7 +276,7 @@ function RecentRow({ ticket }: { ticket: Ticket }) {
     <TicketShape
       faded
       bare
-      band={lineColors.gray.soft}
+      band={tint(lineColors.gray.color, 0.6)}
       stub={
         <Text weight="semibold" className="text-[13px] text-text-muted">
           {used ? t('tickets.usedOn', { date }) : t('tickets.expiredOn', { date })}

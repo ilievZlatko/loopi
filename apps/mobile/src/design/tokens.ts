@@ -127,6 +127,14 @@ function extras(scheme: Scheme) {
       shadowOffset: { width: 0, height: 8 },
       elevation: 6,
     },
+    /** A compact lift close to the page, like paper on a table: tickets and tab switches. */
+    paperShadow: {
+      shadowColor: '#000000',
+      shadowOpacity: isDark ? 0.6 : 0.18,
+      shadowRadius: 5,
+      shadowOffset: { width: 0, height: 2 },
+      elevation: 3,
+    },
     /** A lighter lift for cards on a surface, such as the routes on the route sheet. */
     cardShadow: {
       shadowColor: '#000000',
@@ -172,12 +180,13 @@ export const brandBackgrounds = {
 } as const;
 
 /**
- * The Tickets tab's background: a diagonal wash in the brand's misty
- * blue-grey, lighter at the top left and darker at the bottom right.
+ * The Tickets tab: a plain light grey page under the paper tickets in light mode,
+ * and in dark a lifted paper with a faint rim, so the tickets never blend
+ * into the page.
  */
-export const ticketsBackdrop = {
-  light: ['#CDD0DE', '#A5A9C2', '#6F7393'] as const,
-  dark: ['#3A3D52', '#20212E', '#0E0E14'] as const,
+export const ticketsPage = {
+  light: { bg: '#E8E8E8', paper: '#FFFFFF', rim: 'rgba(0,0,0,0)' },
+  dark: { bg: '#0E0E10', paper: '#27272C', rim: 'rgba(255,255,255,0.10)' },
 } as const;
 
 export type Theme = (typeof themes)['light'];

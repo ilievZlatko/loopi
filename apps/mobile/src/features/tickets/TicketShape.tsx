@@ -1,11 +1,12 @@
 import { type ReactNode, useId, useState } from 'react';
-import { View, type ViewProps } from 'react-native';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { ClipPath, Defs, Path, Rect } from 'react-native-svg';
 
 import { BusLogo } from '@/design/components/BusLogo';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { ticketsPage } from '@/design/tokens';
 
 import { ticketPath } from './ticket-path';
 
@@ -39,12 +40,13 @@ export function TicketShape({
   /** Colour for the whole main part, cut to the ticket's outline (bottom stub only). */
   band?: string;
 }) {
-  const { colors, shadow } = useTheme();
+  const { scheme, paperShadow } = useTheme();
+  const page = ticketsPage[scheme === 'dark' ? 'dark' : 'light'];
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [mainHeight, setMainHeight] = useState(0);
   const side = stubSide === 'side';
   const tear = side ? size.width - stubWidth : mainHeight;
-  const { elevation: _elevation, ...lift } = shadow;
+  const { elevation: _elevation, ...lift } = paperShadow;
   const clipId = `ticket-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const outline =
     size.width > 0 && tear > 0
@@ -59,8 +61,9 @@ export function TicketShape({
 
   return (
     <View
-      className={`${side ? 'flex-row' : ''} ${faded ? 'opacity-60' : ''}`}
-      style={[faded ? undefined : lift, style]}
+      // A used ticket is faded but keeps its shadow, so it still stands off the page.
+      className={`${side ? 'flex-row' : ''} ${faded ? 'opacity-75' : ''}`}
+      style={[lift, style]}
       onLayout={(e) => setSize(e.nativeEvent.layout)}
       {...props}
     >
@@ -71,7 +74,12 @@ export function TicketShape({
           style={{ position: 'absolute', left: 0, top: 0 }}
           accessible={false}
         >
-          <Path d={outline} fill={colors.surface} />
+          <Path
+            d={outline}
+            fill={page.paper}
+            stroke={page.rim}
+            strokeWidth={StyleSheet.hairlineWidth * 2}
+          />
           {band && !side ? (
             <>
               <Defs>

@@ -23,7 +23,7 @@ const icons: Record<string, Icon> = {
 };
 
 /** `hex` mixed with white, `amount` of the colour (0–1). */
-function tint(hex: string, amount: number): string {
+export function tint(hex: string, amount: number): string {
   const n = parseInt(hex.slice(1), 16);
   const mix = (c: number) => Math.round(255 - (255 - c) * amount);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(mix) as [number, number, number];

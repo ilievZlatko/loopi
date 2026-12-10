@@ -49,6 +49,7 @@ export function DayChips({
   onChange: (date: string) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const { paperShadow } = useTheme();
   return (
     <ScrollView
       horizontal
@@ -69,8 +70,9 @@ export function DayChips({
             accessibilityLabel={i === 0 ? `${top}, ${weekday} ${number}` : `${weekday} ${number}`}
             onPress={() => onChange(day)}
             className={`h-[64px] min-w-[54px] items-center justify-center rounded-[18px] px-2 active:opacity-80 ${
-              selected ? 'border-2 border-ink bg-primary' : 'border-2 border-transparent bg-surface'
+              selected ? 'bg-primary' : 'bg-surface'
             }`}
+            style={paperShadow}
           >
             <Text
               weight="semibold"
