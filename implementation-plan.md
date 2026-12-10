@@ -80,8 +80,9 @@ Screens: #4, #5, #25, #26, #28
 - [x] Sign in and Create account as two separate screens on the green gradient, from the designs
 - [x] Guest mode: "Continue as guest" lasts one launch; with no session (first launch, sign-out, expired session) the app opens on sign-in
 - [ ] "Sign in when needed" prompts at checkout, claim and save (with those features)
-- [ ] Profile, saved places, settings, account deletion
-- [ ] Settings: time format (24-hour or 12-hour AM/PM), used by every time in the app; Ukrainian and German, with `locales/uk.json` and `de.json` kept in step by the locale test
+- [x] Profile (name, sign out), settings, account deletion (`PATCH, DELETE /me`; orders stay as anonymous payment records)
+- [ ] Saved places
+- [x] Settings: time format (24-hour or 12-hour AM/PM), used by every time in the app; Ukrainian and German, with `locales/uk.json` and `de.json` kept in step by the locale test
 - [ ] Profile photo: pick from camera or gallery, resize on the phone, `PUT /me/photo`; initials until there is one
 - [ ] Google and Apple fill in the new account's name and, from Google, the photo
 - [ ] Seed command: test rider

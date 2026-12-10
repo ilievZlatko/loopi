@@ -1,5 +1,7 @@
 import type { Journey, Product, Ticket } from '@loopi/api-client';
 
+import { intlLocale } from '@/core/locale';
+
 /** Most riders on one group ticket (project-scope.md, section 6.2). */
 export const MAX_RIDERS = 8;
 
@@ -8,7 +10,7 @@ export const DELAY_BUFFER_MINUTES = 5;
 
 /** Euro cents as a price in the rider's language: €0.80 or 0,80 €. */
 export function formatPrice(cents: number, language: string): string {
-  return new Intl.NumberFormat(language === 'bg' ? 'bg-BG' : 'en-IE', {
+  return new Intl.NumberFormat(language === 'en' ? 'en-IE' : intlLocale(language), {
     style: 'currency',
     currency: 'EUR',
   }).format(cents / 100);
@@ -19,7 +21,7 @@ export function formatTicketDate(iso: string, language: string, now: Date = new 
   const year = (d: Date) =>
     d.toLocaleString('en-CA', { timeZone: 'Europe/Sofia', year: 'numeric' });
   const date = new Date(iso);
-  return new Intl.DateTimeFormat(language === 'bg' ? 'bg-BG' : 'en-GB', {
+  return new Intl.DateTimeFormat(intlLocale(language), {
     timeZone: 'Europe/Sofia',
     day: 'numeric',
     month: 'short',

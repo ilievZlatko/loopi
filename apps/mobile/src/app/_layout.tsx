@@ -18,6 +18,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { session, useSession } from '@/core/api/api';
+import { loadPreferences } from '@/core/preferences';
 import { useTheme } from '@/design/theme';
 import { AnimatedSplash } from '@/features/splash/AnimatedSplash';
 
@@ -45,11 +46,14 @@ export default function RootLayout() {
     contentStyle: { backgroundColor: 'transparent' },
   };
 
+  // Language, clock and theme apply before the first screen draws.
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   useEffect(() => {
     void session.restore();
+    void loadPreferences().finally(() => setPreferencesLoaded(true));
   }, []);
 
-  const ready = (fontsLoaded || fontError !== null) && status !== 'loading';
+  const ready = (fontsLoaded || fontError !== null) && status !== 'loading' && preferencesLoaded;
   // The native splash stays until the animated one can take over.
   const onSplashLayout = useCallback(() => {
     void SplashScreen.hideAsync();
@@ -75,6 +79,7 @@ export default function RootLayout() {
                 <Stack.Screen name="data-sources" />
                 <Stack.Screen name="checkout" options={sheetOptions} />
                 <Stack.Screen name="share" options={sheetOptions} />
+                <Stack.Screen name="profile-edit" options={sheetOptions} />
                 <Stack.Screen name="claim/index" options={sheetOptions} />
                 <Stack.Screen name="claim/[code]" options={sheetOptions} />
                 <Stack.Screen name="active-ticket" options={{ presentation: 'fullScreenModal' }} />

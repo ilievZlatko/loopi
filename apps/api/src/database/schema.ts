@@ -156,9 +156,11 @@ export const orders = pgTable(
   'orders',
   {
     id: id(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    /**
+     * Null once the rider deletes the account: the payment record stays,
+     * without anyone's name on it, and tickets friends claimed stay valid.
+     */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
     productCode: text('product_code')
       .notNull()
       .references(() => ticketProducts.code),

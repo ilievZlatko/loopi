@@ -77,6 +77,27 @@ export class UsersService {
     }
   }
 
+  /** Changes the name or language; fields left undefined stay as they are. */
+  async update(
+    id: string,
+    change: { displayName?: string | null; locale?: Locale },
+  ): Promise<User | undefined> {
+    const set: Partial<typeof users.$inferInsert> = { updatedAt: this.clock.now() };
+    if (change.displayName !== undefined) set.displayName = change.displayName;
+    if (change.locale !== undefined) set.locale = change.locale;
+    const [user] = await this.db.update(users).set(set).where(eq(users.id, id)).returning();
+    return user;
+  }
+
+  /**
+   * Deletes the account. Sign-in methods, sessions, the phone key, tickets
+   * and pending shares go with it (the tables cascade); orders stay as
+   * anonymous payment records, so tickets friends claimed stay valid.
+   */
+  async delete(id: string): Promise<void> {
+    await this.db.delete(users).where(eq(users.id, id));
+  }
+
   /** Records the rider's phone key, replacing an earlier phone's. */
   async setDevice(userId: string, publicKey: string): Promise<void> {
     const now = this.clock.now();

@@ -1,22 +1,43 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { CaretRightIcon, MapTrifoldIcon } from 'phosphor-react-native';
+import {
+  ClockIcon,
+  GlobeIcon,
+  MapPinIcon,
+  MapTrifoldIcon,
+  MoonIcon,
+  SparkleIcon,
+} from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Linking, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { deviceLanguage } from '@/core/i18n';
+import { type Language, languageNames, languages } from '@/core/locale';
+import { setPreference, usePreferences } from '@/core/preferences';
 import { Text } from '@/design/components/Text';
-import { useTheme } from '@/design/theme';
+import { formatClock } from '@/features/plan/journeys';
+import { syncLanguage } from '@/features/profile/account';
+import { ChoiceRow, LinkRow, RowGroup, ToggleRow } from '@/features/settings/rows';
 import { useTabBottomSpace } from '@/features/wallet/pill';
 
+/** An afternoon time, to show what each clock format looks like. */
+const SAMPLE = '2026-06-01T11:30:00Z';
+
 /**
- * Screen 28, Settings: app settings, apart from the account (Profile tab).
- * Help and about for now; preferences come with their features.
+ * Screen 28, Settings: app settings, open to guests too. The account is the
+ * Profile tab. Everything here is kept on the phone.
  */
 export default function SettingsScreen() {
   const bottomSpace = useTabBottomSpace();
-  const { t } = useTranslation();
-  const { colors, shadow } = useTheme();
+  const { t, i18n } = useTranslation();
+  const preferences = usePreferences();
+  const language = preferences.language ?? deviceLanguage();
+
+  const changeLanguage = (next: Language) => {
+    void setPreference('language', next);
+    void syncLanguage(next);
+  };
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
@@ -27,24 +48,70 @@ export default function SettingsScreen() {
         <Text weight="black" accessibilityRole="header" className="mb-4 text-[28px]">
           {t('tabs.settings')}
         </Text>
-        <Text weight="extrabold" className="mb-2 ml-1 text-[13px] uppercase text-text-muted">
-          {t('settings.help')}
-        </Text>
-        <View className="rounded-card bg-surface" style={shadow}>
-          <Pressable
-            accessibilityRole="button"
+
+        <RowGroup title={t('settings.preferences')}>
+          <ChoiceRow
+            first
+            icon={GlobeIcon}
+            label={t('settings.language')}
+            value={language}
+            options={languages.map((l) => ({ value: l, label: languageNames[l] }))}
+            onChange={changeLanguage}
+          />
+          <ChoiceRow
+            icon={ClockIcon}
+            label={t('settings.clock')}
+            value={preferences.clock}
+            options={[
+              {
+                value: '24h',
+                label: t('settings.clock24'),
+                hint: formatClock(SAMPLE, i18n.language, '24h'),
+              },
+              {
+                value: '12h',
+                label: t('settings.clock12'),
+                hint: formatClock(SAMPLE, i18n.language, '12h'),
+              },
+            ]}
+            onChange={(clock) => void setPreference('clock', clock)}
+          />
+          <ChoiceRow
+            icon={MoonIcon}
+            label={t('settings.theme')}
+            value={preferences.theme}
+            options={[
+              { value: 'system', label: t('settings.themeSystem') },
+              { value: 'light', label: t('settings.themeLight') },
+              { value: 'dark', label: t('settings.themeDark') },
+            ]}
+            onChange={(theme) => void setPreference('theme', theme)}
+          />
+          <ToggleRow
+            icon={SparkleIcon}
+            label={t('settings.reduceMotion')}
+            hint={t('settings.reduceMotionHint')}
+            value={preferences.reduceMotion}
+            onChange={(on) => void setPreference('reduceMotion', on)}
+          />
+          <LinkRow
+            icon={MapPinIcon}
+            label={t('settings.location')}
+            hint={t('settings.locationHint')}
+            onPress={() => void Linking.openSettings()}
+          />
+        </RowGroup>
+
+        <RowGroup title={t('settings.help')}>
+          <LinkRow
+            first
+            icon={MapTrifoldIcon}
+            label={t('settings.dataSources')}
             onPress={() => router.push('/data-sources')}
-            className="min-h-[56px] flex-row items-center px-4 active:opacity-70"
-            style={{ gap: 12 }}
-          >
-            <MapTrifoldIcon size={22} color={colors.text} />
-            <Text weight="bold" className="flex-1 text-[15px]">
-              {t('settings.dataSources')}
-            </Text>
-            <CaretRightIcon size={16} color={colors.textMuted} />
-          </Pressable>
-        </View>
-        <Text className="mt-6 text-center text-xs text-text-muted">
+          />
+        </RowGroup>
+
+        <Text className="text-center text-xs text-text-muted">
           {t('settings.version', { version: Constants.expoConfig?.version ?? '' })}
         </Text>
       </ScrollView>

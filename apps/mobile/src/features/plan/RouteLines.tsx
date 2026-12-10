@@ -1,7 +1,7 @@
 import { GeoJSONSource, Layer } from '@maplibre/maplibre-react-native';
+import { useReduceMotion } from '@/core/preferences';
 import type { Journey } from '@loopi/api-client';
 import { useEffect, useMemo, useState } from 'react';
-import { useReducedMotion } from 'react-native-reanimated';
 
 import { useTheme } from '@/design/theme';
 
@@ -12,7 +12,7 @@ const DRAW_MS = 600;
 
 /** 0 to 1 over DRAW_MS each time `key` changes; 1 at once with reduce motion. */
 function useDrawProgress(key: string): number {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const [drawn, setDrawn] = useState({ key: '', progress: 1 });
   useEffect(() => {
     if (reduceMotion) return;

@@ -15,7 +15,7 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { formatClock } from '@/features/plan/journeys';
 
-import { dayParts, type HourRow, minutesUntil, twoDigits } from './timetable';
+import { dayParts, hourLabel, type HourRow, minutesUntil, twoDigits } from './timetable';
 
 /** The round back button at the top of a schedule screen. */
 export function BackButton() {
@@ -110,15 +110,26 @@ export function NextAt({ time, now }: { time: string; now: Date }) {
 /** One hour's departures: "8 :" and its minutes as chips, past ones faded, the next one lavender with an ink ring (so it shows without colour). */
 export function HourTimes({ row, wide = false }: { row: HourRow; wide?: boolean }) {
   const { i18n } = useTranslation();
+  const label = hourLabel(row.hour, i18n.language);
   return (
     <View className="flex-row items-center" style={{ gap: wide ? 12 : 8 }}>
       {/* "8 : 02 12 …": the colon sits halfway between the hour and its minutes, so the row reads as times. */}
-      <Text
-        weight="semibold"
-        className={`w-7 text-right text-[17px] ${row.times.every((x) => x.past) ? 'text-text-muted' : ''}`}
+      <View
+        className={`${label.period ? 'w-[60px]' : 'w-7'} flex-row items-baseline justify-end`}
+        style={{ gap: 3 }}
       >
-        {row.hour}
-      </Text>
+        <Text
+          weight="semibold"
+          className={`text-[17px] ${row.times.every((x) => x.past) ? 'text-text-muted' : ''}`}
+        >
+          {label.hour}
+        </Text>
+        {label.period ? (
+          <Text weight="semibold" className="text-[11px] uppercase text-text-muted">
+            {label.period}
+          </Text>
+        ) : null}
+      </View>
       <Text weight="semibold" className="text-[17px] text-text-muted">
         :
       </Text>

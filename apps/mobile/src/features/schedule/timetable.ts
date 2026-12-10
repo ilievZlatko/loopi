@@ -1,4 +1,6 @@
 import type { components } from '@loopi/api-client';
+import { intlLocale } from '@/core/locale';
+import { type ClockFormat, clockFormat } from '@/core/preferences-store';
 
 export type LineSummary = components['schemas']['LineSummaryDto'];
 export type LineDetail = components['schemas']['LineDetailDto'];
@@ -42,10 +44,31 @@ export function nextDays(now: Date, count: number): string[] {
   );
 }
 
+/**
+ * An hour of the timetable as the rider reads clocks: "8" in 24-hour time;
+ * "8" and "PM" ("8" and "ч." style periods in other languages) in 12-hour time.
+ */
+export function hourLabel(
+  hour: number,
+  locale: string,
+  clock: ClockFormat = clockFormat(),
+): { hour: string; period?: string } {
+  if (clock === '24h') return { hour: String(hour) };
+  const parts = new Intl.DateTimeFormat(intlLocale(locale), {
+    hour: 'numeric',
+    hourCycle: 'h12',
+    timeZone: 'UTC',
+  }).formatToParts(new Date(Date.UTC(2026, 0, 1, hour)));
+  return {
+    hour: parts.find((p) => p.type === 'hour')?.value ?? String(hour % 12 || 12),
+    period: parts.find((p) => p.type === 'dayPeriod')?.value,
+  };
+}
+
 /** A calendar day's short weekday and date: { weekday: "Tue", day: 8 }, "вт" in Bulgarian. */
 export function dayParts(date: string, locale: string): { weekday: string; day: number } {
   const d = new Date(`${date}T12:00:00Z`);
-  const weekday = new Intl.DateTimeFormat(locale === 'bg' ? 'bg-BG' : 'en-GB', {
+  const weekday = new Intl.DateTimeFormat(intlLocale(locale), {
     weekday: 'short',
     timeZone: 'UTC',
   }).format(d);

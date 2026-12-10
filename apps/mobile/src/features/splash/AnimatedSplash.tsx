@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
+import { useReduceMotion } from '@/core/preferences';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeOut,
   runOnJS,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withDelay,
   withSequence,
@@ -27,7 +27,7 @@ export function AnimatedSplash({
   onDone: () => void;
   onLayout?: () => void;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const bus = useSharedValue(reduceMotion ? 1 : 0);
   const word = useSharedValue(reduceMotion ? 1 : 0);
 

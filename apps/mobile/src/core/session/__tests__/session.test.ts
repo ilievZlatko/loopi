@@ -151,4 +151,39 @@ describe('SessionManager', () => {
     expect(storage.values.size).toBe(0);
     expect(calls).toEqual(['/v1/auth/logout refresh-1']);
   });
+
+  it('keeps a changed user across launches', async () => {
+    const storage = memoryStorage();
+    const manager = new SessionManager(
+      storage,
+      () => fakeApi([]).api,
+      () => now,
+    );
+    await manager.start(sessionFrom(1));
+    await manager.setUser({ ...user, display_name: 'Ana Petrova' });
+    expect(manager.store.getState().user?.display_name).toBe('Ana Petrova');
+
+    const later = new SessionManager(
+      storage,
+      () => fakeApi([]).api,
+      () => now,
+    );
+    await later.restore();
+    expect(later.store.getState().user?.display_name).toBe('Ana Petrova');
+  });
+
+  it('forgets a deleted account without calling the API', async () => {
+    const { api, calls } = fakeApi([]);
+    const storage = memoryStorage();
+    const manager = new SessionManager(
+      storage,
+      () => api,
+      () => now,
+    );
+    await manager.start(sessionFrom(1));
+    await manager.forget();
+    expect(manager.store.getState().status).toBe('signedOut');
+    expect(storage.values.size).toBe(0);
+    expect(calls).toEqual([]);
+  });
 });

@@ -76,7 +76,7 @@ apps/mobile/
     core/                 # api client, config, session, i18n, theme
     design/               # components: buttons, cards, brand background, logo
     features/<name>/      # feature code: api, hooks, components
-  locales/                # en.json, bg.json
+  locales/                # en.json, bg.json, uk.json, de.json
   global.css  tailwind.config.js
 ```
 
@@ -183,7 +183,7 @@ Base path `/v1`.
 | Area | Endpoints |
 |---|---|
 | Auth | `GET /auth/providers` · `POST /auth/register` · `POST /auth/login` · `POST /auth/password/forgot` · `POST /auth/password/reset` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
-| Me | `GET, PATCH, DELETE /me` · `/me/places` · `/me/favourites` · `PUT /me/device` |
+| Me | `GET, PATCH, DELETE /me` (PATCH sets the name and `locale`, `en` or `bg`: the app sends `bg` for Ukrainian and `en` for German, for the script of stop names and emails; DELETE removes the account and keeps its orders without the rider) · `/me/places` · `/me/favourites` · `PUT /me/device` |
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops` (built: every stop, from OpenTripPlanner, kept an hour; the map draws them from street zoom) · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` (built: Photon, `LOOPI_PHOTON_URL`) |
 | Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`) · `POST /fares/recommend` |

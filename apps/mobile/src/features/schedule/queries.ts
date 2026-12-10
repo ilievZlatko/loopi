@@ -5,9 +5,10 @@ import { publicApi } from '@/core/api/api';
 import { guardApi } from '@/core/api/errors';
 
 import type { LineDetail, LineSummary, StopDepartures } from './timetable';
+import { apiLocale } from '@/core/locale';
 
 type Locale = 'en' | 'bg';
-const useLocale = (): Locale => (useTranslation().i18n.language === 'bg' ? 'bg' : 'en');
+const useLocale = (): Locale => apiLocale(useTranslation().i18n.language);
 
 /** Every line (screen 13). They change only with a new timetable. */
 export function useLines() {

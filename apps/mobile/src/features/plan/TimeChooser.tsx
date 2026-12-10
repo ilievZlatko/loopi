@@ -7,6 +7,7 @@ import { Text } from '@/design/components/Text';
 
 import { formatClock } from './journeys';
 import type { TravelTime } from './trip-store';
+import { intlLocale } from '@/core/locale';
 
 const step = 15 * 60_000;
 
@@ -36,7 +37,7 @@ export function TimeChooser({
   const move = (ms: number) =>
     setAt((d) => new Date(Math.min(latest, Math.max(earliest.getTime(), d.getTime() + ms))));
 
-  const day = new Intl.DateTimeFormat(i18n.language === 'bg' ? 'bg-BG' : 'en-GB', {
+  const day = new Intl.DateTimeFormat(intlLocale(i18n.language), {
     timeZone: 'Europe/Sofia',
     weekday: 'short',
     day: 'numeric',

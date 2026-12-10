@@ -8,9 +8,10 @@ import { guardApi } from '@/core/api/errors';
 
 import type { Stop } from './stops';
 import { endpointPoint, useRiderPosition, useTrip } from './trip-store';
+import { apiLocale } from '@/core/locale';
 
 type Locale = 'en' | 'bg';
-const localeOf = (language: string): Locale => (language === 'bg' ? 'bg' : 'en');
+const localeOf = (language: string): Locale => apiLocale(language);
 
 /** `value`, once it has stopped changing for `ms`. */
 export function useDebounced<T>(value: T, ms: number): T {

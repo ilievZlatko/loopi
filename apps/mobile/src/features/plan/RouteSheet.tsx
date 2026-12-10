@@ -1,13 +1,9 @@
 import { createContext, type ReactNode, useContext, useEffect } from 'react';
+import { useReduceMotion } from '@/core/preferences';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useTheme } from '@/design/theme';
 
@@ -57,7 +53,7 @@ export function RouteSheet({
 }) {
   const { t } = useTranslation();
   const { shadow, colors, sheet } = useTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const smallY = Math.max(0, fullHeight - smallHeight);
   const halfY = Math.min(smallY, Math.max(0, fullHeight - halfHeight));
   const y = useSharedValue(halfY);
