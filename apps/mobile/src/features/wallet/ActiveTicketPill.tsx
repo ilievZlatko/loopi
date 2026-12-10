@@ -1,7 +1,8 @@
+import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import { TicketIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,7 +28,7 @@ export function pillBottom(safeBottom: number): number {
  */
 export function ActiveTicketPill() {
   const { t } = useTranslation();
-  const { colors, shadow } = useTheme();
+  const { colors, shadow, tabBar } = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const shown = usePillShown();
@@ -54,9 +55,24 @@ export function ActiveTicketPill() {
         accessibilityRole="button"
         accessibilityLabel={t('wallet.pillLabel', { name, left })}
         onPress={open}
-        className="w-full flex-row items-center rounded-full bg-surface pl-2 pr-2 active:opacity-90"
+        // Frosted like the tab bar below it: the same blur, tint and rim.
+        className="w-full flex-row items-center rounded-full pl-2 pr-2 active:opacity-90"
         style={[shadow, { height: PILL_HEIGHT, gap: 12, maxWidth: BAR_MAX_WIDTH }]}
       >
+        <BlurView
+          intensity={40}
+          tint={tabBar.blur}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: 999,
+              overflow: 'hidden',
+              backgroundColor: tabBar.fill,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: tabBar.line,
+            },
+          ]}
+        />
         <CountdownRing size={48} stroke={7} progress={timing.progress}>
           <TicketIcon size={20} weight="duotone" color={colors.text} />
         </CountdownRing>
