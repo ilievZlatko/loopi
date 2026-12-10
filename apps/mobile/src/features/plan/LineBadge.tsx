@@ -29,11 +29,14 @@ export function LineNumberBadge({
   color,
   mode,
   size = 'md',
+  fill = false,
 }: {
   name: string;
   color: string | undefined;
   mode: 'bus' | 'trolleybus';
   size?: 'sm' | 'md' | 'lg';
+  /** Fill the width it is given, contents centred, so a column of badges lines up. */
+  fill?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -46,11 +49,11 @@ export function LineNumberBadge({
       accessibilityLabel={t(mode === 'trolleybus' ? 'plan.trolleybusLine' : 'plan.busLine', {
         line: name,
       })}
-      className={`flex-row items-center rounded-full ${box}`}
+      className={`flex-row items-center rounded-full ${box} ${fill ? 'justify-center' : ''}`}
       style={{ backgroundColor: soft, gap: 4 }}
     >
       <BusIcon size={{ sm: 13, md: 15, lg: 18 }[size]} weight="fill" color={colors.ink} />
-      <Text weight="black" className={`text-ink ${text}`}>
+      <Text weight="black" className={`text-ink ${text}`} numberOfLines={1}>
         {name}
       </Text>
     </View>

@@ -201,8 +201,8 @@ function DepartureRow({
       className={`flex-row items-center px-3 py-2.5 active:opacity-70 ${divider ? 'border-t border-line' : ''}`}
       style={{ gap: 10 }}
     >
-      <View className="w-[60px]">
-        <LineNumberBadge name={d.line} color={d.color} mode={d.mode} />
+      <View className="w-[78px]">
+        <LineNumberBadge name={d.line} color={d.color} mode={d.mode} fill />
       </View>
       <ArrowRightIcon size={14} color={colors.text} />
       <Text weight="semibold" className="flex-1 text-[15px]" numberOfLines={1}>

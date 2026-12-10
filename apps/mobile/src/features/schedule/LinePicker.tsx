@@ -144,8 +144,9 @@ function LineList({ lines }: { lines: LineSummary[] }) {
           }`}
           style={{ gap: 12 }}
         >
-          <View className="w-[64px]">
-            <LineNumberBadge name={line.name} color={line.color} mode={line.mode} size="lg" />
+          {/* One width for every badge, wide enough for "209 Е", so the names line up. */}
+          <View className="w-[86px]">
+            <LineNumberBadge name={line.name} color={line.color} mode={line.mode} size="lg" fill />
           </View>
           <View className="flex-1">
             <Text weight="extrabold" className="text-[16px]" numberOfLines={2}>
