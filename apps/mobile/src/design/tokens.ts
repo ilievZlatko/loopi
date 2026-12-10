@@ -171,6 +171,15 @@ export const brandBackgrounds = {
   },
 } as const;
 
+/**
+ * The Tickets tab's background: a diagonal wash in the brand's misty
+ * blue-grey, lighter at the top left and darker at the bottom right.
+ */
+export const ticketsBackdrop = {
+  light: ['#CDD0DE', '#A5A9C2', '#6F7393'] as const,
+  dark: ['#3A3D52', '#20212E', '#0E0E14'] as const,
+} as const;
+
 export type Theme = (typeof themes)['light'];
 
 /**

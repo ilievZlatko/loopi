@@ -1,16 +1,17 @@
 import type { Product } from '@loopi/api-client';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { UserCircleIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { session, useSession } from '@/core/api/api';
-import { BrandBackground } from '@/design/components/BrandBackground';
 import { Button } from '@/design/components/Button';
 import { Segmented } from '@/design/components/Segmented';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { ticketsBackdrop } from '@/design/tokens';
 import { MyTickets } from '@/features/tickets/MyTickets';
 import { Shop } from '@/features/tickets/Shop';
 import { useTabBottomSpace } from '@/features/wallet/pill';
@@ -20,6 +21,7 @@ type TicketsView = 'buy' | 'mine';
 /** The Tickets tab: the shop (screen 16) and My tickets (screen 20). */
 export default function TicketsScreen() {
   const bottomSpace = useTabBottomSpace();
+  const scheme = useTheme().scheme === 'dark' ? 'dark' : 'light';
   const { t } = useTranslation();
   const { view: param } = useLocalSearchParams<{ view?: string }>();
   const { status } = useSession();
@@ -36,7 +38,13 @@ export default function TicketsScreen() {
   };
 
   return (
-    <BrandBackground backdropOnly>
+    <View className="flex-1">
+      <LinearGradient
+        colors={ticketsBackdrop[scheme]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
       <SafeAreaView edges={['top']} className="flex-1">
         <ScrollView
           contentContainerClassName="px-4 pt-4"
@@ -57,7 +65,7 @@ export default function TicketsScreen() {
           </View>
         </ScrollView>
       </SafeAreaView>
-    </BrandBackground>
+    </View>
   );
 }
 
