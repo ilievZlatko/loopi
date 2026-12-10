@@ -69,7 +69,7 @@ export function DayChips({
             accessibilityLabel={i === 0 ? `${top}, ${weekday} ${number}` : `${weekday} ${number}`}
             onPress={() => onChange(day)}
             className={`h-[64px] min-w-[54px] items-center justify-center rounded-[18px] px-2 active:opacity-80 ${
-              selected ? 'bg-primary' : 'bg-surface'
+              selected ? 'border-2 border-ink bg-primary' : 'border-2 border-transparent bg-surface'
             }`}
           >
             <Text
@@ -105,7 +105,7 @@ export function NextAt({ time, now }: { time: string; now: Date }) {
   );
 }
 
-/** One hour's departures: "8 :" and its minutes as chips, past ones faded, the next one lavender. */
+/** One hour's departures: "8 :" and its minutes as chips, past ones faded, the next one lavender with an ink ring (so it shows without colour). */
 export function HourTimes({ row, wide = false }: { row: HourRow; wide?: boolean }) {
   const { i18n } = useTranslation();
   return (
@@ -127,7 +127,7 @@ export function HourTimes({ row, wide = false }: { row: HourRow; wide?: boolean 
             accessible
             accessibilityLabel={formatClock(x.time, i18n.language)}
             className={`h-8 min-w-[42px] items-center justify-center rounded-[10px] px-2 ${
-              x.next ? 'bg-primary' : 'bg-field'
+              x.next ? 'border-2 border-ink bg-primary' : 'border-2 border-transparent bg-field'
             } ${x.past ? 'opacity-40' : ''}`}
           >
             <Text

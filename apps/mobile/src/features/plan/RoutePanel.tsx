@@ -77,7 +77,7 @@ export function RouteOptionsHeader({ onTime }: { onTime: () => void }) {
             accessibilityState={{ selected: sort === s }}
             onPress={() => setSort(s)}
             className={`h-9 justify-center rounded-full px-3.5 ${
-              sort === s ? 'bg-primary' : 'bg-field'
+              sort === s ? 'border-2 border-ink bg-primary' : 'border-2 border-transparent bg-field'
             }`}
           >
             <Text

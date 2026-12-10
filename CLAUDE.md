@@ -90,6 +90,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Designs live in the Figma file "Loopi mobile app" (core screens, variables, components).
 - Use theme tokens, not hard-coded colours in components.
 - Motion explains change. Respect reduce motion.
+- Readable without colour: some riders are colour-blind. Colour is never the only signal; pair it with a word, icon, shape or ink ring (selected lavender chips have one). Check new screens in greyscale.
 
 ## Every feature
 

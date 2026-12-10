@@ -294,6 +294,7 @@ All are local notifications on the device: ticket expiring (5 min before for sho
 4. **Motion explains change.** If it only decorates, cut it.
 5. **Never a blank wait:** skeletons, cached data and clear errors with a retry.
 6. **Colour only when it means something.** Inside the app, screens are neutral: off-white with white cards (near-black with dark grey cards in dark). Black (white in dark) is for the main action and the selected tab, lavender for selections, the Best route and the countdown ring, chartreuse for stop pins, and line colours for line badges and route lines. The brand screens (splash, sign in, create account) are the exception: a misty blue-grey background with grey see-through cards.
+7. **Readable without colour.** Colour-blind riders must be able to tell everything apart. Colour is never the only signal: every state also has a word, an icon, a shape or a clear difference in lightness. Selected lavender chips and tiles get an ink ring; ticket types have their name and icon; lines have their number; status is a word (Active, Ready, Used). Check new screens in greyscale.
 
 ### 7.2 Visual language
 

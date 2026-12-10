@@ -108,7 +108,7 @@ function ModeChips({ value, onChange }: { value: ModeFilter; onChange: (m: ModeF
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(m.key)}
-            className={`h-9 justify-center rounded-full px-4 ${selected ? 'bg-primary' : ''}`}
+            className={`h-9 justify-center rounded-full border-2 px-4 ${selected ? 'border-ink bg-primary' : 'border-transparent'}`}
           >
             <Text
               weight={selected ? 'extrabold' : 'semibold'}
