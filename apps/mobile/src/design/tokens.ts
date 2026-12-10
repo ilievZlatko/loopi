@@ -22,11 +22,11 @@ const light = {
   danger: '#D93A2F',
   ink: '#111111',
   text: '#111111',
-  textMuted: '#76767C',
-  bg: '#F2F2EF',
+  textMuted: '#66666C',
+  bg: '#E9E9E4',
   surface: '#FFFFFF',
-  field: '#F2F2EF',
-  line: '#E6E6E2',
+  field: '#EEEEEA',
+  line: '#DADAD4',
   logo: '#111111',
 } as const;
 
@@ -114,23 +114,31 @@ function extras(scheme: Scheme) {
       icon: colors.onCta,
       iconIdle: colors.text,
     },
-    /** The ticket's countdown ring: lavender, deepening along the arc. */
+    /** The ticket's countdown ring: the line palette's red (lineColors.pink), brightening along the arc. */
     ring: {
-      start: '#8C80DD',
-      end: '#B4ABF0',
-      track: isDark ? 'rgba(180,171,240,0.22)' : 'rgba(180,171,240,0.30)',
+      start: '#E0244A',
+      end: '#FF375F',
+      track: isDark ? 'rgba(255,55,95,0.24)' : 'rgba(255,55,95,0.18)',
     },
     shadow: {
       shadowColor: '#000000',
-      shadowOpacity: isBrand ? 0.12 : isDark ? 0.5 : 0.08,
-      shadowRadius: isDark ? 15 : 20,
+      shadowOpacity: isBrand ? 0.12 : isDark ? 0.5 : 0.12,
+      shadowRadius: isDark ? 15 : 16,
       shadowOffset: { width: 0, height: 8 },
       elevation: 6,
+    },
+    /** A compact lift close to the page, like paper on a table: tickets and tab switches. */
+    paperShadow: {
+      shadowColor: '#000000',
+      shadowOpacity: isDark ? 0.6 : 0.18,
+      shadowRadius: 5,
+      shadowOffset: { width: 0, height: 2 },
+      elevation: 3,
     },
     /** A lighter lift for cards on a surface, such as the routes on the route sheet. */
     cardShadow: {
       shadowColor: '#000000',
-      shadowOpacity: isDark ? 0.4 : 0.06,
+      shadowOpacity: isDark ? 0.4 : 0.1,
       shadowRadius: 12,
       shadowOffset: { width: 0, height: 4 },
       elevation: 3,
@@ -169,6 +177,16 @@ export const brandBackgrounds = {
     ],
     pattern: '#FFFFFF',
   },
+} as const;
+
+/**
+ * The Tickets tab: a plain light grey page under the paper tickets in light mode,
+ * and in dark a lifted paper with a faint rim, so the tickets never blend
+ * into the page.
+ */
+export const ticketsPage = {
+  light: { bg: '#E8E8E8', paper: '#FFFFFF', rim: 'rgba(0,0,0,0)' },
+  dark: { bg: '#0E0E10', paper: '#27272C', rim: 'rgba(255,255,255,0.10)' },
 } as const;
 
 export type Theme = (typeof themes)['light'];

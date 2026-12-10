@@ -10,6 +10,7 @@ import { Button } from '@/design/components/Button';
 import { Segmented } from '@/design/components/Segmented';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { ticketsPage } from '@/design/tokens';
 import { MyTickets } from '@/features/tickets/MyTickets';
 import { Shop } from '@/features/tickets/Shop';
 import { useTabBottomSpace } from '@/features/wallet/pill';
@@ -19,6 +20,7 @@ type TicketsView = 'buy' | 'mine';
 /** The Tickets tab: the shop (screen 16) and My tickets (screen 20). */
 export default function TicketsScreen() {
   const bottomSpace = useTabBottomSpace();
+  const { scheme } = useTheme();
   const { t } = useTranslation();
   const { view: param } = useLocalSearchParams<{ view?: string }>();
   const { status } = useSession();
@@ -35,26 +37,31 @@ export default function TicketsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-bg">
-      <ScrollView
-        contentContainerClassName="px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: bottomSpace }}
-      >
-        <Text weight="black" accessibilityRole="header" className="mb-4 text-[28px]">
-          {t('tabs.tickets')}
-        </Text>
-        <Switch value={view} onChange={setView} />
-        <View className="mt-4">
-          {view === 'buy' ? (
-            <Shop onChoose={choose} />
-          ) : status === 'signedIn' ? (
-            <MyTickets onBuy={() => setView('buy')} />
-          ) : (
-            <GuestCard />
-          )}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <View
+      className="flex-1"
+      style={{ backgroundColor: ticketsPage[scheme === 'dark' ? 'dark' : 'light'].bg }}
+    >
+      <SafeAreaView edges={['top']} className="flex-1">
+        <ScrollView
+          contentContainerClassName="px-4 pt-4"
+          contentContainerStyle={{ paddingBottom: bottomSpace }}
+        >
+          <Text weight="black" accessibilityRole="header" className="mb-4 text-[28px]">
+            {t('tabs.tickets')}
+          </Text>
+          <Switch value={view} onChange={setView} />
+          <View className="mt-4">
+            {view === 'buy' ? (
+              <Shop onChoose={choose} />
+            ) : status === 'signedIn' ? (
+              <MyTickets onBuy={() => setView('buy')} />
+            ) : (
+              <GuestCard />
+            )}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }
 

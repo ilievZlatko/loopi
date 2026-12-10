@@ -17,11 +17,11 @@
   --color-danger: 217 58 47;
   --color-ink: 17 17 17;
   --color-text: 17 17 17;
-  --color-text-muted: 118 118 124;
-  --color-bg: 242 242 239;
+  --color-text-muted: 102 102 108;
+  --color-bg: 233 233 228;
   --color-surface: 255 255 255;
-  --color-field: 242 242 239;
-  --color-line: 230 230 226;
+  --color-field: 238 238 234;
+  --color-line: 218 218 212;
   --color-logo: 17 17 17;
 }
 

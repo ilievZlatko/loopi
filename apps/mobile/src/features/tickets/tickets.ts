@@ -14,6 +14,19 @@ export function formatPrice(cents: number, language: string): string {
   }).format(cents / 100);
 }
 
+/** A date on a ticket, in Varna: "10 Dec" (with the year when it isn't this year's). */
+export function formatTicketDate(iso: string, language: string, now: Date = new Date()): string {
+  const year = (d: Date) =>
+    d.toLocaleString('en-CA', { timeZone: 'Europe/Sofia', year: 'numeric' });
+  const date = new Date(iso);
+  return new Intl.DateTimeFormat(language === 'bg' ? 'bg-BG' : 'en-GB', {
+    timeZone: 'Europe/Sofia',
+    day: 'numeric',
+    month: 'short',
+    ...(year(date) === year(now) ? {} : { year: 'numeric' }),
+  }).format(date);
+}
+
 /**
  * How long a ticket must last for this journey, in minutes: from the first
  * boarding to the last stop, plus the delay buffer. Undefined for a walk.
