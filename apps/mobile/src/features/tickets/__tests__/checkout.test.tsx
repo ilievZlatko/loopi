@@ -42,6 +42,7 @@ const order = (riders: number): CreatedOrder => ({
     ready_until: '2027-12-07T10:00:00Z',
     activated_at: null,
     valid_until: null,
+    shared_until: null,
   })),
 });
 

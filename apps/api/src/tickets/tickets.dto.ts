@@ -5,6 +5,8 @@ export enum TicketStatus {
   Ready = 'ready',
   /** Activated and still running. */
   Active = 'active',
+  /** Shared with a friend, waiting to be claimed; back to ready if it isn't. */
+  Shared = 'shared',
   /** Ran out, or was never activated within 12 months. */
   Expired = 'expired',
 }
@@ -23,6 +25,8 @@ export class TicketDto {
   activated_at: Date | null;
   /** When an active ticket runs out. */
   valid_until: Date | null;
+  /** A shared ticket comes back to its owner then, unless a friend claims it first. */
+  shared_until: Date | null;
 }
 
 export class TicketsDto {

@@ -415,6 +415,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rider's shares still waiting to be claimed, newest first. */
+        get: operations["listTransfers"];
+        put?: never;
+        /**
+         * Share some of a purchase's ready tickets. They are held for a friend for
+         *     24 hours; the answer carries the claim code, shown only this once.
+         */
+        post: operations["createTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transfers/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a claim code holds and who shared it, before claiming. */
+        get: operations["getTransfer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transfers/{code}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the shared tickets to the rider's own. A code works once. */
+        post: operations["claimTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take back a share nobody has claimed yet: its tickets come back to the rider. */
+        delete: operations["revokeTransfer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/products": {
         parameters: {
             query?: never;
@@ -812,7 +884,7 @@ export interface components {
             product_code: string;
             duration_minutes: number;
             /** @enum {string} */
-            status: "ready" | "active" | "expired";
+            status: "ready" | "active" | "shared" | "expired";
             /** Format: date-time */
             created_at: string;
             /**
@@ -827,6 +899,11 @@ export interface components {
              * @description When an active ticket runs out.
              */
             valid_until: string | null;
+            /**
+             * Format: date-time
+             * @description A shared ticket comes back to its owner then, unless a friend claims it first.
+             */
+            shared_until: string | null;
         };
         TicketsDto: {
             /** @description Newest first. */
@@ -858,6 +935,72 @@ export interface components {
              * @description The server's clock, so the phone can correct its own when it builds frames.
              */
             server_time: string;
+        };
+        CreateTransferDto: {
+            /**
+             * Format: uuid
+             * @description A ready ticket of the purchase to share from.
+             */
+            ticket_id: string;
+            /**
+             * @description How many of the purchase's ready tickets to share, one per rider.
+             * @example 1
+             */
+            count: number;
+        };
+        TransferDto: {
+            id: string;
+            /** @description The sender's purchase the tickets came from. */
+            order_id: string;
+            /** @example H1 */
+            product_code: string;
+            ticket_count: number;
+            /** @enum {string} */
+            status: "pending" | "claimed" | "revoked" | "expired";
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description A friend can claim it until then.
+             */
+            expires_at: string;
+        };
+        CreatedTransferDto: {
+            transfer: components["schemas"]["TransferDto"];
+            /**
+             * @description The claim code, shown once: only its hash is kept.
+             * @example K7M2QXR
+             */
+            code: string;
+            /**
+             * @description What the claim QR holds and the share sheet sends.
+             * @example loopi://claim/K7M2QXR
+             */
+            link: string;
+        };
+        TransfersDto: {
+            /** @description The rider's shares still waiting to be claimed, newest first. */
+            transfers: components["schemas"]["TransferDto"][];
+        };
+        ClaimPreviewDto: {
+            /** @example H1 */
+            product_code: string;
+            ticket_count: number;
+            duration_minutes: number;
+            /** @enum {string} */
+            status: "pending" | "claimed" | "revoked" | "expired";
+            /**
+             * Format: date-time
+             * @description Claim before then.
+             */
+            expires_at: string;
+            /**
+             * @description The sender's first name, when they gave one.
+             * @example Maria
+             */
+            sender_name: string | null;
+            /** @description Whether the rider asking is the one who shared it. */
+            own: boolean;
         };
         ProductDto: {
             /** @example M30 */
@@ -1823,7 +1966,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorDto"];
                 };
             };
-            /** @description `ticket_expired`, or `pass_running`: another week or month pass is still running. */
+            /** @description `ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `pass_running`: another week or month pass is still running. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1872,6 +2015,239 @@ export interface operations {
                 };
             };
             /** @description `ticket_not_active`, or `no_device`: register the phone with `PUT /me/device`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listTransfers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransfersDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTransferDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedTransferDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `ticket_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `ticket_not_shareable` (a week or month pass), `ticket_not_ready` (active or expired), or `not_enough_tickets`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimPreviewDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `transfer_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `rate_limited`: try again after `Retry-After` seconds. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    claimTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketsDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `transfer_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `transfer_claimed`, `transfer_revoked` or `transfer_expired`; `own_transfer` when the rider shared it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `rate_limited`: try again after `Retry-After` seconds. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    revokeTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `transfer_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `transfer_claimed`: too late. */
             409: {
                 headers: {
                     [name: string]: unknown;

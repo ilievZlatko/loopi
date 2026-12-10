@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, gt, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lte, or } from 'drizzle-orm';
 
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
@@ -18,16 +18,21 @@ const minute = 60_000;
 /** Unactivated tickets expire 12 months after purchase (scope 6.1). */
 const READY_MONTHS = 12;
 
-/** What a ticket is at a moment: ready, active or expired. */
+/** What a ticket is at a moment: ready, shared, active or expired. */
 export function ticketStatus(
-  t: Pick<Ticket, 'readyUntil' | 'activatedAt' | 'validUntil'>,
+  t: Pick<Ticket, 'readyUntil' | 'activatedAt' | 'validUntil' | 'sharedUntil'>,
   now: Date,
 ): TicketStatus {
   if (t.activatedAt && t.validUntil) {
     return t.validUntil > now ? TicketStatus.Active : TicketStatus.Expired;
   }
-  return t.readyUntil > now ? TicketStatus.Ready : TicketStatus.Expired;
+  if (t.readyUntil <= now) return TicketStatus.Expired;
+  return t.sharedUntil && t.sharedUntil > now ? TicketStatus.Shared : TicketStatus.Ready;
 }
+
+/** Not held by a share that is still open: the owner can use it. */
+export const notShared = (now: Date) =>
+  or(isNull(tickets.sharedUntil), lte(tickets.sharedUntil, now));
 
 export function readyUntil(now: Date): Date {
   const d = new Date(now);
@@ -107,6 +112,13 @@ export class TicketsService {
       if (status === TicketStatus.Expired) {
         throw new ApiError(HttpStatus.CONFLICT, 'ticket_expired', 'This ticket has expired.');
       }
+      if (status === TicketStatus.Shared) {
+        throw new ApiError(
+          HttpStatus.CONFLICT,
+          'ticket_shared',
+          'This ticket is waiting for a friend to claim it. Revoke the share to use it.',
+        );
+      }
       if (status === TicketStatus.Ready) {
         if (ticket.personal && (await this.hasRunningPass(tx, ownerId, now))) {
           throw new ApiError(
@@ -127,6 +139,7 @@ export class TicketsService {
               eq(tickets.ownerId, ownerId),
               isNull(tickets.activatedAt),
               gt(tickets.readyUntil, now),
+              notShared(now),
             ),
           );
       }
@@ -215,5 +228,6 @@ export function toDto(t: Ticket, now: Date): TicketDto {
     ready_until: t.readyUntil,
     activated_at: t.activatedAt,
     valid_until: t.validUntil,
+    shared_until: ticketStatus(t, now) === TicketStatus.Shared ? t.sharedUntil : null,
   };
 }

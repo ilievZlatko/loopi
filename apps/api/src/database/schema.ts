@@ -211,11 +211,49 @@ export const tickets = pgTable(
     readyUntil: timestamp('ready_until', { withTimezone: true }).notNull(),
     activatedAt: timestamp('activated_at', { withTimezone: true }),
     validUntil: timestamp('valid_until', { withTimezone: true }),
+    /** The share holding this ticket while a friend can claim it. */
+    transferId: uuid('transfer_id').references(() => transfers.id, { onDelete: 'set null' }),
+    /** Until then the ticket waits for the friend; after it, it is the owner's again. */
+    sharedUntil: timestamp('shared_until', { withTimezone: true }),
   },
   (t) => [
     index('tickets_owner_id').on(t.ownerId, t.createdAt),
     index('tickets_order_id').on(t.orderId),
+    index('tickets_transfer_id').on(t.transferId),
     check('tickets_activation_check', sql`(${t.activatedAt} is null) = (${t.validUntil} is null)`),
+    check('tickets_shared_check', sql`(${t.transferId} is null) = (${t.sharedUntil} is null)`),
+  ],
+);
+
+/**
+ * Ready tickets a rider shared with a friend (scope 6.2): claimed once with
+ * a short code, QR or link, within 24 hours, and revocable until then. The
+ * code itself is never stored, only its hash.
+ */
+export const transfers = pgTable(
+  'transfers',
+  {
+    id: id(),
+    senderId: uuid('sender_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The sender's purchase the tickets came from. */
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => orders.id),
+    /** SHA-256 of the claim code, hex. */
+    codeHash: text('code_hash').notNull().unique(),
+    productCode: text('product_code').notNull(),
+    ticketCount: integer('ticket_count').notNull(),
+    createdAt: createdAt(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    claimedAt: timestamp('claimed_at', { withTimezone: true }),
+    claimedBy: uuid('claimed_by').references(() => users.id, { onDelete: 'set null' }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('transfers_sender_id').on(t.senderId, t.createdAt),
+    check('transfers_count_check', sql`${t.ticketCount} between 1 and 8`),
   ],
 );
 

@@ -77,6 +77,8 @@ export interface TicketStack {
   orderId: string;
   productCode: string;
   tickets: Ticket[];
+  /** Tickets of the purchase shared with friends and not claimed yet. */
+  shared: Ticket[];
 }
 
 export interface Wallet {
@@ -95,9 +97,12 @@ export const RECENT_COUNT = 5;
 function stackByOrder(tickets: Ticket[]): TicketStack[] {
   const stacks = new Map<string, TicketStack>();
   for (const t of tickets) {
-    const stack = stacks.get(t.order_id);
-    if (stack) stack.tickets.push(t);
-    else stacks.set(t.order_id, { orderId: t.order_id, productCode: t.product_code, tickets: [t] });
+    let stack = stacks.get(t.order_id);
+    if (!stack) {
+      stack = { orderId: t.order_id, productCode: t.product_code, tickets: [], shared: [] };
+      stacks.set(t.order_id, stack);
+    }
+    (t.status === 'shared' ? stack.shared : stack.tickets).push(t);
   }
   return [...stacks.values()];
 }
@@ -105,6 +110,8 @@ function stackByOrder(tickets: Ticket[]): TicketStack[] {
 /**
  * Sorts the rider's tickets for My tickets (screen 20). Tickets of one
  * purchase in the same state share a card: one group QR covers them all.
+ * Tickets shared with friends stay on their purchase's ready card, as
+ * waiting, until claimed (then they're gone) or back (then they're ready).
  */
 export function sortWallet(tickets: Ticket[]): Wallet {
   const active = stackByOrder(
@@ -114,7 +121,7 @@ export function sortWallet(tickets: Ticket[]): Wallet {
   );
   const ready = stackByOrder(
     tickets
-      .filter((t) => t.status === 'ready')
+      .filter((t) => t.status === 'ready' || t.status === 'shared')
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)),
   );
 

@@ -1239,7 +1239,7 @@
             }
           },
           "409": {
-            "description": "`ticket_expired`, or `pass_running`: another week or month pass is still running.",
+            "description": "`ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `pass_running`: another week or month pass is still running.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1323,6 +1323,325 @@
         "summary": "A signed credential for an active ticket and this rider's registered\nphone, covering every ticket the rider holds from the same purchase.\nThe app builds its QR codes from it, offline.",
         "tags": [
           "tickets"
+        ]
+      }
+    },
+    "/v1/transfers": {
+      "post": {
+        "operationId": "createTransfer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedTransferDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`ticket_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`ticket_not_shareable` (a week or month pass), `ticket_not_ready` (active or expired), or `not_enough_tickets`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Share some of a purchase's ready tickets. They are held for a friend for\n24 hours; the answer carries the claim code, shown only this once.",
+        "tags": [
+          "transfers"
+        ]
+      },
+      "get": {
+        "operationId": "listTransfers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransfersDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rider's shares still waiting to be claimed, newest first.",
+        "tags": [
+          "transfers"
+        ]
+      }
+    },
+    "/v1/transfers/{code}": {
+      "get": {
+        "operationId": "getTransfer",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimPreviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`transfer_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again after `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What a claim code holds and who shared it, before claiming.",
+        "tags": [
+          "transfers"
+        ]
+      }
+    },
+    "/v1/transfers/{code}/claim": {
+      "post": {
+        "operationId": "claimTransfer",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`transfer_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`transfer_claimed`, `transfer_revoked` or `transfer_expired`; `own_transfer` when the rider shared it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again after `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add the shared tickets to the rider's own. A code works once.",
+        "tags": [
+          "transfers"
+        ]
+      }
+    },
+    "/v1/transfers/{id}": {
+      "delete": {
+        "operationId": "revokeTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`transfer_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`transfer_claimed`: too late.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take back a share nobody has claimed yet: its tickets come back to the rider.",
+        "tags": [
+          "transfers"
         ]
       }
     },
@@ -2442,6 +2761,7 @@
             "enum": [
               "ready",
               "active",
+              "shared",
               "expired"
             ]
           },
@@ -2464,6 +2784,12 @@
             "type": "string",
             "nullable": true,
             "description": "When an active ticket runs out."
+          },
+          "shared_until": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "A shared ticket comes back to its owner then, unless a friend claims it first."
           }
         },
         "required": [
@@ -2475,7 +2801,8 @@
           "created_at",
           "ready_until",
           "activated_at",
-          "valid_until"
+          "valid_until",
+          "shared_until"
         ]
       },
       "TicketsDto": {
@@ -2545,6 +2872,159 @@
           "valid_from",
           "valid_until",
           "server_time"
+        ]
+      },
+      "CreateTransferDto": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "A ready ticket of the purchase to share from.",
+            "format": "uuid"
+          },
+          "count": {
+            "type": "number",
+            "description": "How many of the purchase's ready tickets to share, one per rider.",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 8
+          }
+        },
+        "required": [
+          "ticket_id",
+          "count"
+        ]
+      },
+      "TransferDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string",
+            "description": "The sender's purchase the tickets came from."
+          },
+          "product_code": {
+            "type": "string",
+            "example": "H1"
+          },
+          "ticket_count": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "claimed",
+              "revoked",
+              "expired"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "A friend can claim it until then."
+          }
+        },
+        "required": [
+          "id",
+          "order_id",
+          "product_code",
+          "ticket_count",
+          "status",
+          "created_at",
+          "expires_at"
+        ]
+      },
+      "CreatedTransferDto": {
+        "type": "object",
+        "properties": {
+          "transfer": {
+            "$ref": "#/components/schemas/TransferDto"
+          },
+          "code": {
+            "type": "string",
+            "description": "The claim code, shown once: only its hash is kept.",
+            "example": "K7M2QXR"
+          },
+          "link": {
+            "type": "string",
+            "description": "What the claim QR holds and the share sheet sends.",
+            "example": "loopi://claim/K7M2QXR"
+          }
+        },
+        "required": [
+          "transfer",
+          "code",
+          "link"
+        ]
+      },
+      "TransfersDto": {
+        "type": "object",
+        "properties": {
+          "transfers": {
+            "description": "The rider's shares still waiting to be claimed, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferDto"
+            }
+          }
+        },
+        "required": [
+          "transfers"
+        ]
+      },
+      "ClaimPreviewDto": {
+        "type": "object",
+        "properties": {
+          "product_code": {
+            "type": "string",
+            "example": "H1"
+          },
+          "ticket_count": {
+            "type": "number"
+          },
+          "duration_minutes": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "claimed",
+              "revoked",
+              "expired"
+            ]
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Claim before then."
+          },
+          "sender_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The sender's first name, when they gave one.",
+            "example": "Maria"
+          },
+          "own": {
+            "type": "boolean",
+            "description": "Whether the rider asking is the one who shared it."
+          }
+        },
+        "required": [
+          "product_code",
+          "ticket_count",
+          "duration_minutes",
+          "status",
+          "expires_at",
+          "sender_name",
+          "own"
         ]
       },
       "ProductDto": {

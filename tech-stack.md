@@ -189,7 +189,7 @@ Base path `/v1`.
 | Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`) · `POST /fares/recommend` |
 | Sales | `GET /products` · `POST /orders` (pays at once) · `GET /orders` (built) |
 | Tickets | `GET /tickets` · `POST /tickets/activate` · `GET /tickets/{id}/credential` (built) |
-| Sharing | `POST /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
+| Sharing | `POST /transfers` · `GET /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
 | Keys | `GET /ticket-keys` (built): public signing keys for the operator's checking tools |
 
 `POST /orders` requires an `Idempotency-Key` header, so a retry never pays twice: the same key returns the same order (or the same refusal), and a key reused for a different order is refused. After a declined payment the app sends a new key. `POST /tickets/activate` is idempotent by state: activating an active ticket returns it unchanged, and it activates every ticket the rider still holds from the same order. A week or month pass bought or activated while another is running stays ready.
@@ -254,7 +254,7 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 - Passwords: argon2id, 8+ characters, account locked for 15 minutes after 10 wrong tries.
 - Refresh tokens: hashed, rotated, revoked on reuse.
-- Claim codes: random, hashed, single use, rate limited.
+- Claim codes: 7 symbols without look-alikes (no 0/O/1/I/L), stored only as a SHA-256 hash, single use, valid 24 hours, rate limited. One code can carry several tickets of a group order; they stay held for the friend (status `shared`) until claimed, revoked or expired.
 - Server signing key kept outside the repository.
 - Authorisation checked on every ticket by owner.
 - `.env`, keys, GTFS and map data are git-ignored.
