@@ -194,7 +194,7 @@ function TicketHead({
   const group = count > 1;
   return (
     <View className="flex-row items-center" style={{ gap: 14 }}>
-      <BusLogo size={48} color={colors.primaryText} />
+      <BusLogo size={48} color={colors.primary} />
       <View className="flex-1">
         <View className="flex-row items-center" style={{ gap: 6 }}>
           <ProductGlyph code={code} />
@@ -284,7 +284,7 @@ function RecentRow({ ticket }: { ticket: Ticket }) {
       }
     >
       <View className="flex-row items-center" style={{ gap: 12 }}>
-        <BusLogo size={36} color={colors.primaryText} />
+        <BusLogo size={36} color={colors.primary} />
         <View className="flex-1">
           <View className="flex-row items-center" style={{ gap: 6 }}>
             <ProductGlyph code={ticket.product_code} size={16} />

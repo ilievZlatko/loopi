@@ -89,7 +89,7 @@ function ProductRow({ product, onPress }: { product: Product; onPress: () => voi
         }
       >
         <View className="flex-row items-center" style={{ gap: 14 }}>
-          <BusLogo size={48} color={colors.primaryText} />
+          <BusLogo size={48} color={colors.primary} />
           <View className="flex-1">
             <View className="flex-row items-center" style={{ gap: 6 }}>
               <ProductGlyph code={product.code} />
