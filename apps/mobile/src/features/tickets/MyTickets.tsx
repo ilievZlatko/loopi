@@ -190,10 +190,11 @@ function TicketHead({
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const group = count > 1;
   return (
     <View className="flex-row items-center" style={{ gap: 14 }}>
-      <BusLogo size={48} />
+      <BusLogo size={48} color={colors.primaryText} />
       <View className="flex-1">
         <View className="flex-row items-center" style={{ gap: 6 }}>
           <ProductGlyph code={code} />
@@ -266,6 +267,7 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
 
 function RecentRow({ ticket }: { ticket: Ticket }) {
   const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
   const { name } = useProductText()(ticket.product_code);
   const used = ticket.activated_at !== null;
   const date = formatTicketDate(ticket.valid_until ?? ticket.ready_until, i18n.language);
@@ -282,7 +284,7 @@ function RecentRow({ ticket }: { ticket: Ticket }) {
       }
     >
       <View className="flex-row items-center" style={{ gap: 12 }}>
-        <BusLogo size={36} />
+        <BusLogo size={36} color={colors.primaryText} />
         <View className="flex-1">
           <View className="flex-row items-center" style={{ gap: 6 }}>
             <ProductGlyph code={ticket.product_code} size={16} />

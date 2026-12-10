@@ -39,7 +39,7 @@ export function ProductIcon({ code, size = 44 }: { code: string; size?: number }
 export function ProductGlyph({ code, size = 18 }: { code: string; size?: number }) {
   const { colors } = useTheme();
   const Glyph = icons[code] ?? TimerIcon;
-  return <Glyph size={size} weight="duotone" color={colors.primaryText} />;
+  return <Glyph size={size} weight="duotone" color={colors.text} />;
 }
 
 /** A ticket type's name and what it suits, in the rider's language. */
