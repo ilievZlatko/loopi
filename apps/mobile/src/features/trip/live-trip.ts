@@ -19,9 +19,15 @@ interface LiveTrip {
   scheduled: Readonly<Record<string, string>>;
   simulation?: Simulation;
   arrival?: Arrival;
+  /** Rides (by leg index) the rider said they're on. */
+  boarded: ReadonlySet<number>;
 }
 
-export const useLiveTrip = create<LiveTrip>(() => ({ shown: new Set(), scheduled: {} }));
+export const useLiveTrip = create<LiveTrip>(() => ({
+  shown: new Set(),
+  scheduled: {},
+  boarded: new Set(),
+}));
 
 /** Starts the next trip with nothing shown and no simulation. */
 export function resetLiveTrip(): void {
@@ -30,7 +36,13 @@ export function resetLiveTrip(): void {
     scheduled: {},
     simulation: undefined,
     arrival: undefined,
+    boarded: new Set(),
   });
+}
+
+/** "I'm on board": stops asking about the ride at `index`. */
+export function markBoarded(index: number): void {
+  useLiveTrip.setState((s) => ({ boarded: new Set([...s.boarded, index]) }));
 }
 
 export function markShown(keys: string[]): void {

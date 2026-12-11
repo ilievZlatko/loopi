@@ -1,8 +1,9 @@
-import type { Journey, Place } from '@loopi/api-client';
+import type { Journey, Leg, Place } from '@loopi/api-client';
 import { create } from 'zustand';
 
 import type { JourneySort } from './journeys';
 import type { LngLat } from './map-view';
+import { meters, SNAP_METERS } from './trip-progress';
 
 /** A or B: the rider's current location or a place they chose. */
 export type Endpoint = { kind: 'current' } | { kind: 'place'; place: Place };
@@ -17,6 +18,15 @@ export interface Travelling {
   journey: Journey;
   /** What B is called, for the last walk. */
   toLabel: string;
+}
+
+/** The ride the rider missed: Route options then show the ways on from where they are. */
+export interface Missed {
+  line: string;
+  /** The stop it left from. */
+  stop: string;
+  /** When they said so, in ms: waiting counts from here. */
+  at: number;
 }
 
 interface TripState {
@@ -43,15 +53,38 @@ interface TripState {
   startBought(): void;
   /** Ends the trip and goes back to the map home. */
   endTrip(): void;
+  /** Set after "I missed it" until the rider starts a trip or plans another. */
+  missed?: Missed;
+  /**
+   * Ends the trip after a missed ride and plans again, now, to the same B:
+   * from the stop, or from where the rider is when they've moved away from it.
+   */
+  missedRide(leg: Leg, stopLabel: string, position: LngLat | undefined, now: number): void;
+}
+
+/** Where to plan from after missing `leg`: its stop, unless the rider is clearly elsewhere. */
+export function missedFrom(leg: Leg, stopLabel: string, position: LngLat | undefined): Endpoint {
+  const stop: LngLat = [leg.from.lon, leg.from.lat];
+  if (position && meters(position, stop) > SNAP_METERS) return { kind: 'current' };
+  return {
+    kind: 'place',
+    place: {
+      id: `stop:${leg.from.lat},${leg.from.lon}`,
+      name: leg.from.name ?? stopLabel,
+      address: '',
+      lat: leg.from.lat,
+      lon: leg.from.lon,
+    },
+  };
 }
 
 /** What the rider is planning: A, B, when, and the chosen sort. Lives while the app runs. */
-export const useTrip = create<TripState>((set) => ({
+export const useTrip = create<TripState>((set, get) => ({
   from: { kind: 'current' },
   when: { mode: 'now' },
   sort: 'best',
-  setEndpoint: (field, endpoint) => set({ [field]: endpoint, open: undefined }),
-  swap: () => set((s) => ({ from: s.to, to: s.from, open: undefined })),
+  setEndpoint: (field, endpoint) => set({ [field]: endpoint, open: undefined, missed: undefined }),
+  swap: () => set((s) => ({ from: s.to, to: s.from, open: undefined, missed: undefined })),
   clear: () =>
     set({
       travelling: undefined,
@@ -60,6 +93,7 @@ export const useTrip = create<TripState>((set) => ({
       open: undefined,
       when: { mode: 'now' },
       sort: 'best',
+      missed: undefined,
     }),
   setWhen: (when) => set({ when, open: undefined }),
   setSort: (sort) => set({ sort, open: undefined }),
@@ -67,7 +101,9 @@ export const useTrip = create<TripState>((set) => ({
   setBuyingFor: (buyingFor) => set({ buyingFor }),
   startBought: () =>
     set((s) =>
-      s.buyingFor ? { travelling: s.buyingFor, buyingFor: undefined, open: undefined } : {},
+      s.buyingFor
+        ? { travelling: s.buyingFor, buyingFor: undefined, open: undefined, missed: undefined }
+        : {},
     ),
   endTrip: () =>
     set({
@@ -77,7 +113,33 @@ export const useTrip = create<TripState>((set) => ({
       open: undefined,
       when: { mode: 'now' },
       sort: 'best',
+      missed: undefined,
     }),
+  missedRide: (leg, stopLabel, position, now) => {
+    const trip = get().travelling;
+    if (!trip) return;
+    const end = trip.journey.legs.at(-1)?.to;
+    const to: Endpoint | undefined =
+      get().to ??
+      (end && {
+        kind: 'place',
+        place: { id: 'trip-end', name: trip.toLabel, address: '', lat: end.lat, lon: end.lon },
+      });
+    const from = missedFrom(leg, stopLabel, position);
+    set({
+      travelling: undefined,
+      from,
+      to,
+      when: { mode: 'now' },
+      sort: 'best',
+      open: undefined,
+      missed: {
+        line: leg.line?.name ?? '',
+        stop: from.kind === 'place' ? from.place.name : stopLabel,
+        at: now,
+      },
+    });
+  },
 }));
 
 /** The rider's position, shared by the map and place search. Never leaves the phone except as A or B. */

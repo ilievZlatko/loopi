@@ -170,7 +170,9 @@ Screens: #11, #12
 - [x] Match position to the route shape; next stop and progress: progress snaps to the route within 150 m and falls back to the timetable (marked "estimated"); the map greys the travelled part; the card names the next stop
 - [x] Foreground and background location on both platforms (`expo-task-manager`; asks for "Always" when a trip starts, falls back to the timetable without it)
 - [x] Alerts: bus due, get off next, arrived: local notifications scheduled by the timetable, sooner by position, each once; a Trip alerts switch in Settings
-- [ ] Off route re-planning, weak GPS estimate, "I'm on board" button
+- [x] "Did you get on?" with I'm on board and I missed it; a missed ride plans again from the stop, least waiting and walking first, the same line's next bus tagged
+- [x] Waiting time at stops in route details and on route cards
+- [ ] Off route re-planning, weak GPS estimate
 - [x] **Simulated trip** (developer builds) with 1×, 5× and 20× speed
 - [x] Live trip bar and arrival summary (Save route still to come)
 - [ ] Live trip Live Activity: next stop, progress, "Get off next" alert; push updates if needed when the app is suspended

@@ -4,12 +4,15 @@ import {
   badgeName,
   decodePolyline,
   drawUpTo,
+  easiestOrder,
   formatClock,
   formatDuration,
   journeyBounds,
   journeyLines,
   leavesInMinutes,
   sortJourneys,
+  waitBefore,
+  waitSeconds,
 } from '../journeys';
 import { nextQuarter } from '../TimeChooser';
 import { endpointLabel, endpointPoint, useTrip } from '../trip-store';
@@ -207,5 +210,103 @@ describe('drawUpTo', () => {
   it('shows only the other routes at the start, and everything at the end', () => {
     expect(drawUpTo(data, 0).features).toHaveLength(1);
     expect(drawUpTo(data, 1)).toBe(data);
+  });
+});
+
+describe('waiting', () => {
+  const t = (hm: string) => `2026-12-08T${hm}:00.000Z`;
+  const timed = (mode: Leg['mode'], from: string, to: string, line?: string): Leg => ({
+    ...leg(mode, 1, line),
+    departure_time: t(from),
+    arrival_time: t(to),
+  });
+  const trip = (legs: Leg[], walkSeconds: number): Journey => ({
+    departure_time: legs[0]!.departure_time,
+    arrival_time: legs.at(-1)!.arrival_time,
+    duration_seconds:
+      (Date.parse(legs.at(-1)!.arrival_time) - Date.parse(legs[0]!.departure_time)) / 1000,
+    transfers: legs.filter((l) => l.mode !== 'walk').length - 1,
+    walk_distance_meters: walkSeconds,
+    walk_seconds: walkSeconds,
+    best: false,
+    legs,
+  });
+  // Walk 07:00–07:05, wait 4 min, 31 at 07:09–07:20, wait 3 min, 409 at 07:23–07:30.
+  const changing = trip(
+    [
+      timed('walk', '07:00', '07:05'),
+      timed('bus', '07:09', '07:20', '31'),
+      timed('bus', '07:23', '07:30', '409'),
+    ],
+    300,
+  );
+
+  it('counts the time at the stop before each ride', () => {
+    expect(waitBefore(changing, 0)).toBe(0);
+    expect(waitBefore(changing, 1)).toBe(240);
+    expect(waitBefore(changing, 2)).toBe(180);
+  });
+
+  it('adds the wait until the journey leaves for a rider already at the stop', () => {
+    expect(waitSeconds(changing)).toBe(420);
+    expect(waitSeconds(changing, Date.parse(t('06:58')))).toBe(540);
+    // Never negative when the journey left already.
+    expect(waitSeconds(changing, Date.parse(t('07:02')))).toBe(420);
+  });
+
+  it('puts the least waiting and walking first after a missed bus', () => {
+    const now = Date.parse(t('07:00'));
+    // The next 31 in 15 min, no walking: arrives 07:30 after 15 min standing.
+    const sameLine = trip([timed('bus', '07:15', '07:30', '31')], 0);
+    // Leaves at once after a 10 min walk, arrives 07:26.
+    const walkAway = trip(
+      [timed('walk', '07:00', '07:10'), timed('bus', '07:10', '07:26', '7')],
+      600,
+    );
+    // Another line in 3 min, arrives 07:33.
+    const soon = trip([timed('bus', '07:03', '07:33', '18')], 0);
+    // cost: sameLine 30+15 = 45, walkAway 26+10 = 36, soon 33+3 = 36 → tie, earlier arrival first.
+    expect(easiestOrder([sameLine, soon, walkAway], now)).toEqual([walkAway, soon, sameLine]);
+  });
+});
+
+describe('missedRide', () => {
+  const ride: Leg = {
+    ...leg('bus', 10, '409'),
+    from: { name: 'Letishte', lat: 43.23, lon: 27.83 },
+  };
+  const destination: Journey = { ...journey('07:30', 30, 0, 300), legs: [leg('walk', 3), ride] };
+
+  beforeEach(() => {
+    useTrip.setState({
+      travelling: { journey: destination, toLabel: 'Home' },
+      from: { kind: 'current' },
+      to: { kind: 'place', place: { id: 'h', name: 'Home', address: '', lat: 43.2, lon: 27.9 } },
+      when: { mode: 'depart', at: new Date('2026-12-08T06:00:00Z') },
+      sort: 'fastest',
+      missed: undefined,
+    });
+  });
+
+  it('ends the trip and plans again now from the stop to the same place', () => {
+    useTrip.getState().missedRide(ride, 'your stop', [27.8301, 43.2301], 1000);
+    const s = useTrip.getState();
+    expect(s.travelling).toBeUndefined();
+    expect(s.from).toMatchObject({ kind: 'place', place: { name: 'Letishte', lat: 43.23 } });
+    expect(s.to).toMatchObject({ place: { id: 'h' } });
+    expect(s.when).toEqual({ mode: 'now' });
+    expect(s.sort).toBe('best');
+    expect(s.missed).toEqual({ line: '409', stop: 'Letishte', at: 1000 });
+  });
+
+  it('plans from the rider when they have walked away from the stop', () => {
+    useTrip.getState().missedRide(ride, 'your stop', [27.85, 43.23], 1000);
+    expect(useTrip.getState().from).toEqual({ kind: 'current' });
+  });
+
+  it('forgets the missed ride once another place is chosen', () => {
+    useTrip.getState().missedRide(ride, 'your stop', undefined, 1000);
+    useTrip.getState().setEndpoint('to', { kind: 'current' });
+    expect(useTrip.getState().missed).toBeUndefined();
   });
 });

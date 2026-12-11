@@ -23,7 +23,8 @@ function toLocal(p: LngLat, lat: number): [number, number] {
   return [p[0] * METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180), p[1] * METERS_PER_DEGREE];
 }
 
-function meters(a: LngLat, b: LngLat): number {
+/** Metres between two points. */
+export function meters(a: LngLat, b: LngLat): number {
   const lat = (a[1] + b[1]) / 2;
   const [ax, ay] = toLocal(a, lat);
   const [bx, by] = toLocal(b, lat);

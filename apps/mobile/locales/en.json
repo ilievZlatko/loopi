@@ -155,7 +155,13 @@
       "errorTitle": "Couldn't find the address",
       "errorBody": "Move the map a little to try again."
     },
-    "covered": "You're covered"
+    "covered": "You're covered",
+    "waitMinutes": "{{minutes}} min wait",
+    "walkMinutes": "{{minutes}} min walk",
+    "waitAtStop": "Wait {{minutes}} min at the stop",
+    "missedTitle": "Missed {{line}}",
+    "missedBody": "Ways on from {{stop}}, least waiting and walking first",
+    "nextLine": "Next {{line}}"
   },
   "tickets": {
     "ticketHeader": "LOOPI · VARNA",
@@ -482,7 +488,11 @@
     "barHint": "Opens the trip on the map",
     "simulate": "Simulate",
     "simulated": "Simulated",
-    "simSpeed": "Replay at {{speed}}×"
+    "simSpeed": "Replay at {{speed}}×",
+    "boardQuestion": "Did you get on {{line}}?",
+    "boardFrom": "From {{stop}} at {{time}}",
+    "onBoard": "I'm on board",
+    "missedIt": "I missed it"
   },
   "share": {
     "open": "Share",

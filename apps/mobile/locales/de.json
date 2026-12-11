@@ -155,7 +155,13 @@
       "errorTitle": "Adresse nicht gefunden",
       "errorBody": "Verschieb die Karte ein wenig, um es nochmal zu versuchen."
     },
-    "covered": "Du hast schon ein Ticket"
+    "covered": "Du hast schon ein Ticket",
+    "waitMinutes": "{{minutes}} Min. warten",
+    "walkMinutes": "{{minutes}} Min. zu Fuß",
+    "waitAtStop": "{{minutes}} Min. an der Haltestelle warten",
+    "missedTitle": "{{line}} verpasst",
+    "missedBody": "Weiter ab {{stop}}: zuerst mit der kürzesten Warte- und Gehzeit",
+    "nextLine": "Nächste {{line}}"
   },
   "tickets": {
     "ticketHeader": "LOOPI · WARNA",
@@ -482,7 +488,11 @@
     "barHint": "Öffnet die Fahrt auf der Karte",
     "simulate": "Simulieren",
     "simulated": "Simuliert",
-    "simSpeed": "Abspielen mit {{speed}}×"
+    "simSpeed": "Abspielen mit {{speed}}×",
+    "boardQuestion": "Bist du in die {{line}} eingestiegen?",
+    "boardFrom": "Ab {{stop}} um {{time}}",
+    "onBoard": "Ich bin drin",
+    "missedIt": "Verpasst"
   },
   "share": {
     "open": "Teilen",

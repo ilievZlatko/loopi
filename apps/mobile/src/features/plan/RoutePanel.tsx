@@ -11,7 +11,7 @@ import { useRideTicket } from '@/features/tickets/useRideTicket';
 
 import { JourneyCard } from './JourneyCard';
 import { JourneyDetails } from './JourneyDetails';
-import { formatClock, journeySorts, sortJourneys } from './journeys';
+import { easiestOrder, formatClock, journeySorts, sortJourneys } from './journeys';
 import { useJourneys } from './queries';
 import { useSheetBottomSpace } from './RouteSheet';
 import { TimeChooser } from './TimeChooser';
@@ -31,15 +31,19 @@ function useNow(): Date {
 export function useSortedJourneys() {
   const query = useJourneys();
   const sort = useTrip((s) => s.sort);
+  const missed = useTrip((s) => s.missed);
   const all = query.data?.pages.flatMap((page) => page.journeys) ?? [];
-  return { query, journeys: sortJourneys(all, sort) };
+  // After a missed bus, the default order is the easiest way on.
+  const journeys =
+    missed && sort === 'best' ? easiestOrder(all, missed.at) : sortJourneys(all, sort);
+  return { query, journeys };
 }
 
 /** The sheet's fixed header on Route options: time and sort chips. */
 export function RouteOptionsHeader({ onTime }: { onTime: () => void }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const { when, sort, setSort, open } = useTrip();
+  const { when, sort, setSort, open, missed } = useTrip();
   if (open !== undefined) return null;
   const whenLabel =
     when.mode === 'now'
@@ -49,9 +53,16 @@ export function RouteOptionsHeader({ onTime }: { onTime: () => void }) {
   return (
     <View className="px-4 pb-3" style={{ gap: 12 }}>
       <View className="flex-row items-center justify-between">
-        <Text weight="black" accessibilityRole="header" className="text-xl">
-          {t('plan.routes')}
-        </Text>
+        <View className="flex-1 pr-3">
+          <Text weight="black" accessibilityRole="header" numberOfLines={1} className="text-xl">
+            {missed ? t('plan.missedTitle', { line: missed.line }) : t('plan.routes')}
+          </Text>
+          {missed ? (
+            <Text weight="semibold" className="text-[13px] text-text-muted">
+              {t('plan.missedBody', { stop: missed.stop })}
+            </Text>
+          ) : null}
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('plan.changeTime', { when: whenLabel })}
@@ -113,7 +124,7 @@ export function RoutePanel({
 }) {
   const { t } = useTranslation();
   const now = useNow();
-  const { when, open, setOpen } = useTrip();
+  const { when, open, setOpen, missed } = useTrip();
   const { query, journeys } = useSortedJourneys();
   const bottomSpace = useSheetBottomSpace();
   const ticketFor = useRideTicket();
@@ -203,6 +214,7 @@ export function RoutePanel({
           journey={journey}
           now={now}
           ticket={ticketFor(journey, now)}
+          missed={missed}
           onPress={() => setOpen(i)}
         />
       ))}

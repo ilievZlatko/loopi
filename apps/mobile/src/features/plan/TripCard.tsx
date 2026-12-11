@@ -87,7 +87,7 @@ export function TripCard({
   return (
     <FrostedSurface
       radius={radius.card}
-      className="flex-1 flex-row items-center py-3 pl-4 pr-3"
+      className="flex-row items-center py-3 pl-4 pr-3"
       style={{ gap: 12 }}
     >
       <View className="h-11 min-w-11 items-center justify-center">
