@@ -1,5 +1,5 @@
 import type { Journey, Leg } from '@loopi/api-client';
-import { ArrowLeftIcon, PersonSimpleWalkIcon } from 'phosphor-react-native';
+import { ArrowLeftIcon, HourglassMediumIcon, PersonSimpleWalkIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
@@ -7,14 +7,14 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import { TicketCard } from '../tickets/TicketCard';
-import { formatClock, formatDuration, minutes } from './journeys';
+import { formatClock, formatDuration, minutes, waitBefore } from './journeys';
 import { useDurationWords } from './JourneyCard';
 import { LineBadge } from './LineBadge';
 import { lineColor } from './line-colors';
 
 /**
- * Route details (screen 10): the timeline of walks and rides, then the ticket
- * card. Buying the ticket, or tapping Start trip with one held, starts the trip.
+ * Route details (screen 10): the timeline of walks and rides, with the wait
+ * at the stop before each ride, then the ticket card. Buying the ticket, or tapping Start trip with one held, starts the trip.
  */
 export function JourneyDetails({
   journey,
@@ -67,6 +67,8 @@ export function JourneyDetails({
           leg={leg}
           first={i === 0}
           last={i === journey.legs.length - 1}
+          wait={Math.floor(waitBefore(journey, i) / 60)}
+          arrivedAt={i > 0 ? clock(journey.legs[i - 1]!.arrival_time) : undefined}
           fromName={leg.from.name ?? (i === 0 ? fromLabel : t('plan.yourStop'))}
           toName={leg.to.name ?? (i === journey.legs.length - 1 ? toLabel : t('plan.yourStop'))}
           clock={clock}
@@ -78,11 +80,13 @@ export function JourneyDetails({
   );
 }
 
-/** One leg: its start time and place, then what happens on the way. */
+/** One leg: the wait for it, its start time and place, then what happens on the way. */
 function LegRow({
   leg,
   first,
   last,
+  wait,
+  arrivedAt,
   fromName,
   toName,
   clock,
@@ -90,6 +94,10 @@ function LegRow({
   leg: Leg;
   first: boolean;
   last: boolean;
+  /** Whole minutes at the stop before this leg. */
+  wait: number;
+  /** When the rider gets to the stop, for the wait row. */
+  arrivedAt?: string;
   fromName: string;
   toName: string;
   clock: (iso: string) => string;
@@ -102,6 +110,22 @@ function LegRow({
 
   return (
     <View>
+      {wait > 0 ? (
+        <View className="flex-row items-center" style={{ minHeight: 36 }}>
+          <Text weight="semibold" className="w-14 text-[13px] text-text-muted">
+            {arrivedAt}
+          </Text>
+          <View className="w-6 items-center">
+            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: colors.textMuted }} />
+          </View>
+          <View className="flex-1 flex-row items-center pl-3" style={{ gap: 6 }}>
+            <HourglassMediumIcon size={18} color={colors.textMuted} />
+            <Text weight="semibold" className="text-[14px] text-text-muted">
+              {t('plan.waitAtStop', { minutes: wait })}
+            </Text>
+          </View>
+        </View>
+      ) : null}
       <Stop time={clock(leg.departure_time)} name={fromName} strong={first || !walk} />
       <View className="flex-row" style={{ minHeight: 56 }}>
         <View className="w-14" />

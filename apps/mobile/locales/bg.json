@@ -155,7 +155,13 @@
       "errorTitle": "Не намерихме адреса",
       "errorBody": "Преместете картата малко, за да опитаме отново."
     },
-    "covered": "Имате билет"
+    "covered": "Имате билет",
+    "waitMinutes": "{{minutes}} мин чакане",
+    "walkMinutes": "{{minutes}} мин пеша",
+    "waitAtStop": "Чакане {{minutes}} мин на спирката",
+    "missedTitle": "Изпуснахте {{line}}",
+    "missedBody": "Как да продължите от {{stop}}: първо с най-малко чакане и ходене",
+    "nextLine": "Следващ {{line}}"
   },
   "tickets": {
     "ticketHeader": "LOOPI · ВАРНА",
@@ -482,7 +488,11 @@
     "barHint": "Отваря пътуването на картата",
     "simulate": "Симулация",
     "simulated": "Симулирано",
-    "simSpeed": "Възпроизвеждане ×{{speed}}"
+    "simSpeed": "Възпроизвеждане ×{{speed}}",
+    "boardQuestion": "Качихте ли се на {{line}}?",
+    "boardFrom": "От {{stop}} в {{time}}",
+    "onBoard": "Качих се",
+    "missedIt": "Изпуснах го"
   },
   "share": {
     "open": "Сподели",

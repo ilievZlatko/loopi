@@ -27,6 +27,35 @@ export function sortJourneys(journeys: readonly Journey[], sort: JourneySort): J
   return list.sort((a, b) => by(a) - by(b) || arrival(a) - arrival(b));
 }
 
+/** Seconds standing at the stop before leg `i`: from the end of the leg before it to its departure. */
+export function waitBefore(j: Journey, i: number): number {
+  const leg = j.legs[i];
+  const before = j.legs[i - 1];
+  if (!leg || !before || leg.mode === 'walk') return 0;
+  return Math.max(0, (Date.parse(leg.departure_time) - Date.parse(before.arrival_time)) / 1000);
+}
+
+/**
+ * Seconds spent waiting at stops: at each change, plus, given `from` (ms),
+ * from then until the journey leaves, for a rider who is already at the stop.
+ */
+export function waitSeconds(j: Journey, from?: number): number {
+  let wait = from === undefined ? 0 : Math.max(0, (Date.parse(j.departure_time) - from) / 1000);
+  for (let i = 1; i < j.legs.length; i++) wait += waitBefore(j, i);
+  return wait;
+}
+
+/**
+ * The ways on after a missed bus, from `now` (ms): the least waiting and
+ * walking first. Minutes until arrival count once and minutes standing or
+ * walking twice, so a slightly later bus that saves a long wait or walk
+ * comes first, then earliest arrival.
+ */
+export function easiestOrder(journeys: readonly Journey[], now: number): Journey[] {
+  const cost = (j: Journey) => (arrival(j) - now) / 1000 + waitSeconds(j, now) + j.walk_seconds;
+  return [...journeys].sort((a, b) => cost(a) - cost(b) || arrival(a) - arrival(b));
+}
+
 /** Rides only: the legs that get a line badge. */
 export const rides = (j: Journey): Leg[] => j.legs.filter((leg) => leg.mode !== 'walk');
 

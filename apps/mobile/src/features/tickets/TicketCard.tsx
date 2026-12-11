@@ -48,7 +48,13 @@ export function TicketCard({
     return (
       <CoveredCard
         ticket={covering}
-        onStart={() => useTrip.setState({ travelling: { journey, toLabel }, open: undefined })}
+        onStart={() =>
+          useTrip.setState({
+            travelling: { journey, toLabel },
+            open: undefined,
+            missed: undefined,
+          })
+        }
         onBuyMore={() => setBuyMore(true)}
       />
     );

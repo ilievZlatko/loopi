@@ -4,6 +4,7 @@ import { useRiderPosition, useTrip } from '@/features/plan/trip-store';
 import { useNow } from '@/features/wallet/useWallet';
 
 import { nextStop } from './alerts';
+import { boardingQuestion } from './boarding';
 import { useLiveTrip } from './live-trip';
 import { simulatedNow } from './simulation';
 import { checkTrip, startTracking, stopTracking, tripDistance, tripShape } from './tracker';
@@ -35,6 +36,7 @@ export function useTripTracking(): void {
 export function useTripProgress() {
   const travelling = useTrip((s) => s.travelling);
   const simulation = useLiveTrip((s) => s.simulation);
+  const boarded = useLiveTrip((s) => s.boarded);
   // Re-renders as the rider moves.
   useRiderPosition((s) => s.position);
   const real = useNow(simulation ? 1000 : 5000);
@@ -50,6 +52,14 @@ export function useTripProgress() {
     /** False when the position is a timetable estimate. */
     located,
     next: nextStop(rides, distance),
+    /** The ride to ask "Did you get on?" about, if any. */
+    boarding: boardingQuestion(
+      travelling.journey,
+      paths,
+      now,
+      located ? distance : undefined,
+      boarded,
+    ),
     simulation,
   };
 }

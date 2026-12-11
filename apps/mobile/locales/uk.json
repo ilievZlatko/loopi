@@ -169,7 +169,13 @@
       "errorTitle": "Не вдалося знайти адресу",
       "errorBody": "Посуньте мапу трохи, щоб спробувати ще раз."
     },
-    "covered": "У вас уже є квиток"
+    "covered": "У вас уже є квиток",
+    "waitMinutes": "{{minutes}} хв очікування",
+    "walkMinutes": "{{minutes}} хв пішки",
+    "waitAtStop": "Очікування {{minutes}} хв на зупинці",
+    "missedTitle": "Ви пропустили {{line}}",
+    "missedBody": "Як їхати далі від {{stop}}: спершу з найменшим очікуванням і ходьбою",
+    "nextLine": "Наступний {{line}}"
   },
   "tickets": {
     "ticketHeader": "LOOPI · ВАРНА",
@@ -544,7 +550,11 @@
     "barHint": "Відкриває поїздку на карті",
     "simulate": "Симуляція",
     "simulated": "Симульовано",
-    "simSpeed": "Відтворити ×{{speed}}"
+    "simSpeed": "Відтворити ×{{speed}}",
+    "boardQuestion": "Ви сіли на {{line}}?",
+    "boardFrom": "Від {{stop}} о {{time}}",
+    "onBoard": "Я вже їду",
+    "missedIt": "Не встиг(ла)"
   },
   "share": {
     "open": "Поділитися",
