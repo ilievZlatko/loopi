@@ -110,7 +110,7 @@ The API answers at <http://127.0.0.1:8080/v1/health>. Mailpit catches email (pas
 
 ### On your iPhone
 
-The map uses native code, so the app runs as a development build rather than in Expo Go. Put your Mac's network address in `.env` as `EXPO_PUBLIC_LOOPI_API_URL=http://<address>:8080` and set `LOOPI_HTTP_ADDR=0.0.0.0:8080`, connect the phone, then:
+The map uses native code, so the app runs as a development build rather than in Expo Go. Set `EXPO_PUBLIC_LOOPI_API_URL=lan` in `.env`: the scripts put in your Mac's current network address each time they start (it changes with the Wi-Fi) and make the API listen on the network. Connect the phone, then:
 
 ```bash
 pnpm ios --device

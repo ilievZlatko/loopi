@@ -8,4 +8,6 @@ if [ -f "$ROOT/.env" ]; then
   . "$ROOT/.env"
   set +a
 fi
+# shellcheck source=lan-address.sh
+. "$ROOT/scripts/lan-address.sh"
 exec "$@"

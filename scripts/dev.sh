@@ -16,7 +16,9 @@
 # Settings (environment variables, or .env):
 #   LOOPI_HTTP_ADDR             API address (default 127.0.0.1:8080)
 #   EXPO_PUBLIC_LOOPI_API_URL   the API as the app sees it (default: this Mac;
-#                               10.0.2.2 on the Android emulator)
+#                               10.0.2.2 on the Android emulator). `lan`, or a
+#                               home-network address, follows this Mac's
+#                               current address (scripts/lan-address.sh)
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -47,6 +49,8 @@ set -a
 . "$ROOT/.env"
 set +a
 export LOOPI_HTTP_ADDR=${LOOPI_HTTP_ADDR:-127.0.0.1:8080}
+# shellcheck source=lan-address.sh
+. "$ROOT/scripts/lan-address.sh"
 
 if [ ! -d "$ROOT/node_modules" ]; then
   note "Dependencies aren't installed: run \`pnpm bootstrap\` or \`pnpm install\`."
@@ -109,6 +113,7 @@ trap 'exit 143' TERM HUP
 API_PID=$!
 
 echo "Mailpit (email): http://127.0.0.1:8025 · API: http://${LOOPI_HTTP_ADDR}/v1/health"
+echo "The app calls the API at ${EXPO_PUBLIC_LOOPI_API_URL:-this Mac (127.0.0.1:${LOOPI_HTTP_ADDR##*:}; 10.0.2.2 on Android)}"
 
 # Expo in the foreground, so its keys work.
 cd "$ROOT/apps/mobile"
