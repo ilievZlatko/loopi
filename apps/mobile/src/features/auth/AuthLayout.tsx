@@ -11,12 +11,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandBackground, BrandCard } from '@/design/components/BrandBackground';
-import { Lockup } from '@/design/components/BusLogo';
+import { BusLogo, Lockup, Wordmark } from '@/design/components/BusLogo';
 import { AppleMark, GoogleMark } from '@/design/components/ProviderMarks';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import { useTranslation } from 'react-i18next';
+
+import { usePanes } from '@/features/shell/panes';
 
 import type { Provider } from './providers';
 
@@ -43,6 +45,18 @@ export function AuthLayout({
   leading?: ReactNode;
 }) {
   const [bottomHeight, setBottomHeight] = useState(0);
+  const panes = usePanes();
+  if (panes.split) {
+    return (
+      <SplitAuthLayout
+        fold={panes.fold}
+        card={card}
+        belowCard={belowCard}
+        bottom={bottom}
+        leading={leading}
+      />
+    );
+  }
   const space = Math.max(HEADER_SPACE, bottomHeight) + 20;
   return (
     <BrandBackground>
@@ -76,6 +90,64 @@ export function AuthLayout({
                   {bottom}
                 </View>
               ) : null}
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </BrandBackground>
+  );
+}
+
+/**
+ * The open Duo (scope, section 7.2): the bus, the wordmark and the tagline on
+ * the left half, the card and what goes with it on the right, which scrolls
+ * clear of the keyboard. Nothing sits on the fold.
+ */
+function SplitAuthLayout({
+  fold,
+  card,
+  belowCard,
+  bottom,
+  leading,
+}: {
+  fold: number;
+  card: ReactNode;
+  belowCard?: ReactNode;
+  bottom?: ReactNode;
+  leading?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <BrandBackground>
+      <SafeAreaView className="flex-1 flex-row">
+        <View
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={`Loopi. ${t('tagline')}`}
+          className="items-center justify-center"
+          style={{ width: fold }}
+        >
+          <BusLogo size={150} />
+          <Wordmark fontSize={64} />
+          <Text className="mt-2 text-[20px]" style={{ color: colors.logo }}>
+            {t('tagline')}
+          </Text>
+        </View>
+        <KeyboardAvoidingView
+          className="flex-1"
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView
+            contentContainerClassName="flex-grow items-center justify-center px-6 py-8"
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
+            <View className="w-full max-w-[354px]">
+              {leading ? <View className="mb-3 self-start">{leading}</View> : null}
+              <BrandCard>{card}</BrandCard>
+              {belowCard ? <View className="mt-4">{belowCard}</View> : null}
+              {bottom ? <View className="mt-6">{bottom}</View> : null}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

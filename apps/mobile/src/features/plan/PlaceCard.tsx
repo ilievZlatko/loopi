@@ -8,7 +8,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { GlassSurface } from '@/design/components/GlassSurface';
+import { FrostedSurface } from '@/design/components/Frosted';
+import { radius } from '@/design/tokens';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
@@ -36,7 +37,11 @@ export function PlaceCard({
   const { colors, glassControl } = useTheme();
   const canSwap = fromLabel !== undefined && toLabel !== undefined;
   return (
-    <GlassSurface className="flex-1 flex-row items-center rounded-card p-3" style={{ gap: 10 }}>
+    <FrostedSurface
+      radius={radius.card}
+      className="flex-1 flex-row items-center p-3"
+      style={{ gap: 10 }}
+    >
       <View className="flex-1" style={{ gap: 8 }}>
         <FieldButton
           label={t('plan.from')}
@@ -70,7 +75,7 @@ export function PlaceCard({
       >
         <ArrowsDownUpIcon size={20} color={colors.text} />
       </Pressable>
-    </GlassSurface>
+    </FrostedSurface>
   );
 }
 
@@ -135,8 +140,9 @@ export function RouteSummary({
   const round = 'h-10 w-10 items-center justify-center rounded-full';
   const roundStyle = { backgroundColor: glassControl };
   return (
-    <GlassSurface
-      className="flex-1 flex-row items-center rounded-full py-1.5 pl-1.5 pr-1.5"
+    <FrostedSurface
+      radius={999}
+      className="flex-1 flex-row items-center py-1.5 pl-1.5 pr-1.5"
       style={{ gap: 6 }}
     >
       <Pressable
@@ -172,6 +178,6 @@ export function RouteSummary({
       >
         <ArrowsDownUpIcon size={18} color={colors.text} />
       </Pressable>
-    </GlassSurface>
+    </FrostedSurface>
   );
 }

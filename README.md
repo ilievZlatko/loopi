@@ -31,13 +31,35 @@ See [Status](#status) for what's built so far.
 
 ## Screenshots
 
-|                    Sign in                    |                 Create account                 |                     Plan                     |                Route options                 |
-| :-------------------------------------------: | :--------------------------------------------: | :------------------------------------------: | :------------------------------------------: |
+From the designs in Figma, light mode.
+
+| Sign in | Create account | Plan | Route options |
+| :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/signin.png" width="200" alt="Sign in"> | <img src="docs/screenshots/create-account.png" width="200" alt="Create account"> | <img src="docs/screenshots/plan.png" width="200" alt="Plan map with stops and the active ticket"> | <img src="docs/screenshots/route-options.png" width="200" alt="Route options"> |
 
-|                  Buy tickets                  |                   My tickets                   |                Active ticket                 |                   Schedule                   |
-| :-------------------------------------------: | :--------------------------------------------: | :------------------------------------------: | :------------------------------------------: |
-| <img src="docs/screenshots/tickets-buy.png" width="200" alt="Buy tickets"> | <img src="docs/screenshots/my-tickets.png" width="200" alt="My tickets"> | <img src="docs/screenshots/active-ticket.png" width="200" alt="Active ticket with its QR code"> | <img src="docs/screenshots/schedule.png" width="200" alt="Schedule"> |
+| Route details | Live trip | Schedule | Line schedule |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/route-details.png" width="200" alt="Route details with the best ticket"> | <img src="docs/screenshots/live-trip.png" width="200" alt="Live trip with the next stop"> | <img src="docs/screenshots/schedule.png" width="200" alt="Schedule"> | <img src="docs/screenshots/line-schedule.png" width="200" alt="A line's schedule with its stops"> |
+
+| Buy tickets | My tickets | Active ticket | Share with friends |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/tickets-buy.png" width="200" alt="Buy tickets"> | <img src="docs/screenshots/my-tickets.png" width="200" alt="My tickets"> | <img src="docs/screenshots/active-ticket.png" width="200" alt="Active ticket with its QR code"> | <img src="docs/screenshots/share.png" width="200" alt="Share tickets with friends"> |
+
+### iPhone Duo
+
+Loopi uses both halves of the foldable iPhone Duo. Open, the list stays on the left and the map or details open on the right, with nothing to tap on the fold; the tabs sit in a rail low on the right edge, under the thumb, and stay there when the Duo is closed. These are from the app in the iOS Simulator, dark mode.
+
+<p align="center">
+  <img src="docs/screenshots/duo-schedule.jpg" width="100%" alt="iPhone Duo open: the lines on the left, a line's stops on the right, and the tab rail on the right edge">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/duo-active-ticket.jpg" width="100%" alt="iPhone Duo open: the active ticket across the fold, the QR code on the left and its details on the right">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/duo-closed-tickets.jpg" width="320" alt="iPhone Duo closed: the ticket shop with the tab rail in the same place">
+</p>
 
 ## Status
 
@@ -46,9 +68,14 @@ See [Status](#status) for what's built so far.
 | Accounts: sign in, create account, password reset by email code, guest mode | Done |
 | Plan map: your location, the map of Varna in light and dark | Done |
 | Journey search: place search, route options with the Best route, route details | Done |
-| Tickets: shop, checkout with test payments, My tickets, activation, the best ticket in route details | Done |
-| Offline ticket QR and sharing with friends | Planned |
-| Schedule | Planned |
+| Tickets: shop, checkout with test payments, My tickets, activation | Done |
+| Offline ticket QR that changes every 30 seconds, the active ticket pill | Done |
+| Sharing tickets with friends by code or link, and claiming them | Done |
+| Schedule: lines, a line's stops by day, a stop's timetable | Done |
+| Live trip: the trip bar, next stop, get-off alerts, background location | Done |
+| Settings, profile with a photo, saved places | Done |
+| iPhone Duo: two panes open, the tab rail open and closed | In progress |
+| Live Activities, Apple Watch | Planned |
 
 The full plan is in [implementation-plan.md](implementation-plan.md).
 

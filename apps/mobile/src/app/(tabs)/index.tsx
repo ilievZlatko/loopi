@@ -2,7 +2,7 @@ import { Camera, type CameraRef, Map, Marker } from '@maplibre/maplibre-react-na
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/design/theme';
@@ -24,7 +24,8 @@ import { TripLines } from '@/features/plan/TripLines';
 import { legPaths } from '@/features/plan/trip-progress';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
 import { StopSheet } from '@/features/schedule/StopSheet';
-import { TAB_BAR_HEIGHT, tabBarGap } from '@/features/shell/TabBar';
+import { RAIL_CLEAR, usePanes } from '@/features/shell/panes';
+import { useTabBarSpace } from '@/features/shell/TabBar';
 import { PILL_HEIGHT, useHidePill, usePillShown } from '@/features/wallet/pill';
 import { ArrivalSheet } from '@/features/trip/ArrivalSheet';
 import { useLiveTrip } from '@/features/trip/live-trip';
@@ -49,6 +50,18 @@ export default function PlanScreen() {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  // The open Duo: the cards and lists in the left column, over the map.
+  const panes = usePanes();
+  /**
+   * On the open Duo the map runs under both halves, the cards floating over the
+   * left one; what the map shows (routes, a tapped stop, the rider) centres in
+   * the right half, clear of the cards and the tab rail.
+   */
+  const fold = panes.split ? panes.fold : undefined;
+  const focus = useMemo(
+    () => (fold === undefined ? undefined : { top: 0, bottom: 0, left: fold, right: RAIL_CLEAR }),
+    [fold],
+  );
   const camera = useRef<CameraRef>(null);
   const { status, position, askAgain } = useRiderLocation();
   const { from, to, swap, clear, open, setWhen, travelling, endTrip, setEndpoint } = useTrip();
@@ -72,12 +85,33 @@ export default function PlanScreen() {
   useEffect(() => {
     if (!position || centred.current || planning) return;
     centred.current = true;
-    camera.current?.easeTo({ center: position, zoom: STREET_ZOOM, duration: 600 });
-  }, [position, planning]);
+    camera.current?.easeTo({
+      center: position,
+      zoom: STREET_ZOOM,
+      duration: 600,
+      ...(focus && { padding: focus }),
+    });
+  }, [position, planning, focus]);
 
-  const tabSpace = tabBarGap(insets.bottom) + TAB_BAR_HEIGHT + 8;
-  const aboveTabBar = tabSpace + 8 + (pillShown ? PILL_HEIGHT + 8 : 0);
-  const top = insets.top + 8;
+  const tabSpace = useTabBarSpace();
+  // On the open Duo the ticket pill is in the column, not over the map.
+  const aboveTabBar = panes.split ? 16 : tabSpace + 8 + (pillShown ? PILL_HEIGHT + 8 : 0);
+  const top = (panes.split ? Math.max(insets.top, 16) : insets.top) + 8;
+  /** The column clear of the tab rail (the left half on the open Duo); the screen on a phone. */
+  const column: ViewStyle = panes.rail
+    ? {
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        left: panes.column.left,
+        width: panes.column.width,
+      }
+    : StyleSheet.absoluteFill;
+  /** Room round a fitted route: the map's own pane on the open Duo has nothing over it. */
+  const fitPadding = (phone: { top: number; bottom: number }) =>
+    panes.split
+      ? { top: 48, bottom: 48, left: panes.fold + 48, right: RAIL_CLEAR + 24 }
+      : { ...phone, left: 40, right: panes.rail ? RAIL_CLEAR : 40 };
   const sheetFull = height - top - SUMMARY_HEIGHT - 16 - tabSpace;
   const sheetHalf = Math.round(height * 0.44);
 
@@ -88,15 +122,14 @@ export default function PlanScreen() {
     const bounds = shown && journeyBounds(shown);
     if (!bounds) return;
     camera.current?.fitBounds(bounds, {
-      padding: {
+      padding: fitPadding({
         top: top + SUMMARY_HEIGHT + 24,
         bottom: tabSpace + sheetHalf + 24,
-        left: 40,
-        right: 40,
-      },
+      }),
       duration: 500,
     });
-  }, [shown, top, tabSpace, sheetHalf]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, top, tabSpace, sheetHalf, panes.split]);
 
   // The trip: where the rider is along it, by their position when they're on
   // the route, by the timetable when not (the tracker ends it on arrival).
@@ -110,7 +143,7 @@ export default function PlanScreen() {
     const bounds = arrival && journeyBounds(arrival.journey);
     if (!bounds) return;
     camera.current?.fitBounds(bounds, {
-      padding: { top: top + 24, bottom: tabSpace + 300, left: 40, right: 40 },
+      padding: fitPadding({ top: top + 24, bottom: tabSpace + 300 }),
       duration: 500,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,7 +154,7 @@ export default function PlanScreen() {
     const bounds = travelling && journeyBounds(travelling.journey);
     if (!bounds) return;
     camera.current?.fitBounds(bounds, {
-      padding: { top: top + TRIP_CARD_HEIGHT + 24, bottom: aboveTabBar + 56, left: 40, right: 40 },
+      padding: fitPadding({ top: top + TRIP_CARD_HEIGHT + 24, bottom: aboveTabBar + 56 }),
       duration: 500,
     });
     // Only when the trip changes, not as the pill comes and goes.
@@ -135,14 +168,22 @@ export default function PlanScreen() {
     // Bring the stop into the strip above the sheet.
     camera.current?.easeTo({
       center: [tapped.lon, tapped.lat],
-      padding: { top: top + 120, bottom: tabSpace + Math.round(height * 0.5), left: 0, right: 0 },
+      padding: focus
+        ? focus
+        : { top: top + 120, bottom: tabSpace + Math.round(height * 0.5), left: 0, right: 0 },
       duration: 400,
     });
   }
 
   function locate() {
-    if (position) camera.current?.easeTo({ center: position, zoom: STREET_ZOOM, duration: 400 });
-    else void askAgain();
+    if (position) {
+      camera.current?.easeTo({
+        center: position,
+        zoom: STREET_ZOOM,
+        duration: 400,
+        ...(focus && { padding: focus }),
+      });
+    } else void askAgain();
   }
 
   function search(field: Field) {
@@ -158,8 +199,8 @@ export default function PlanScreen() {
         attribution
         tintColor={colors.primaryText}
         attributionPosition={{
-          bottom: (planning ? tabSpace + sheetHalf : aboveTabBar) - 8,
-          left: 12,
+          bottom: panes.split ? 8 : (planning ? tabSpace + sheetHalf : aboveTabBar) - 8,
+          left: (panes.split ? panes.fold : 0) + 12,
         }}
         logo={false}
         compass={false}
@@ -193,8 +234,14 @@ export default function PlanScreen() {
           the account lives in the tab bar. */}
       <View
         pointerEvents="box-none"
-        className="absolute inset-x-0 top-0 flex-row px-4"
-        style={{ paddingTop: top }}
+        className={
+          panes.rail ? 'absolute top-0 flex-row' : 'absolute inset-x-0 top-0 flex-row px-4'
+        }
+        style={
+          panes.rail
+            ? { paddingTop: top, left: panes.column.left, width: panes.column.width }
+            : { paddingTop: top }
+        }
       >
         {progress ? (
           <TripCard
@@ -233,46 +280,62 @@ export default function PlanScreen() {
       </View>
 
       {planning ? (
-        <RouteSheet
-          fullHeight={sheetFull}
-          halfHeight={sheetHalf}
-          smallHeight={SHEET_SMALL}
-          bottom={tabSpace}
-          expanded={open !== undefined}
-          header={<RouteOptionsHeader onTime={() => setChoosingTime((v) => !v)} />}
-        >
-          <RoutePanel
-            choosingTime={choosingTime}
-            onTimeChosen={(when) => {
-              setWhen(when);
-              setChoosingTime(false);
-            }}
-            fromLabel={fromLabel}
-            toLabel={toLabel ?? ''}
-            onChooseStart={() => search('from')}
-          />
-        </RouteSheet>
+        <View pointerEvents="box-none" style={column}>
+          <RouteSheet
+            fullHeight={sheetFull}
+            halfHeight={sheetHalf}
+            smallHeight={SHEET_SMALL}
+            bottom={tabSpace}
+            expanded={open !== undefined}
+            docked={panes.split}
+            header={<RouteOptionsHeader onTime={() => setChoosingTime((v) => !v)} />}
+          >
+            <RoutePanel
+              choosingTime={choosingTime}
+              onTimeChosen={(when) => {
+                setWhen(when);
+                setChoosingTime(false);
+              }}
+              fromLabel={fromLabel}
+              toLabel={toLabel ?? ''}
+              onChooseStart={() => search('from')}
+            />
+          </RouteSheet>
+        </View>
       ) : arrival && !travelling ? (
-        <ArrivalSheet arrival={arrival} bottom={tabSpace} />
+        <View pointerEvents="box-none" style={column}>
+          <ArrivalSheet arrival={arrival} bottom={tabSpace} />
+        </View>
       ) : stop ? (
-        <View pointerEvents="box-none" className="absolute inset-x-4" style={{ bottom: tabSpace }}>
-          <StopSheet stop={stop} onClose={() => setStopId(undefined)} />
+        <View pointerEvents="box-none" style={column}>
+          <View
+            pointerEvents="box-none"
+            className={panes.rail ? 'absolute inset-x-0' : 'absolute inset-x-4'}
+            style={{ bottom: tabSpace }}
+          >
+            <StopSheet stop={stop} onClose={() => setStopId(undefined)} />
+          </View>
         </View>
       ) : (
         <>
           {travelling ? (
             <View
               pointerEvents="box-none"
-              className="absolute left-4"
-              style={{ bottom: aboveTabBar + 4 }}
+              className="absolute"
+              // On the open Duo, above the map's credit button in the right half's corner.
+              style={{
+                bottom: panes.split ? 48 : aboveTabBar + 4,
+                left: (panes.split ? panes.fold : 0) + 16,
+              }}
             >
               <SimControls />
             </View>
           ) : null}
           <View
             pointerEvents="box-none"
-            className="absolute right-4"
-            style={{ bottom: aboveTabBar }}
+            className="absolute"
+            // With the tab rail in the corner, Locate sits beside it.
+            style={{ bottom: aboveTabBar, right: panes.rail ? RAIL_CLEAR : 16 }}
           >
             <LocateButton onPress={locate} active={position !== undefined} />
           </View>
