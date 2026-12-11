@@ -32,6 +32,7 @@ export function RouteSheet({
   smallHeight,
   bottom,
   expanded = false,
+  docked = false,
   header,
   children,
 }: {
@@ -48,6 +49,11 @@ export function RouteSheet({
    * can still drag it in between.
    */
   expanded?: boolean;
+  /**
+   * A fixed panel at full height instead of a sheet you drag: the open Duo's
+   * left column, where the map has its own pane (scope, section 7.2).
+   */
+  docked?: boolean;
   header?: ReactNode;
   children: ReactNode;
 }) {
@@ -99,6 +105,24 @@ export function RouteSheet({
   // The body ends at the screen's edge at every height; the content itself
   // leaves room for the tab bar (useSheetBottomSpace).
   const bodyStyle = useAnimatedStyle(() => ({ paddingBottom: y.value }));
+
+  if (docked) {
+    return (
+      <View
+        className="absolute inset-x-0 overflow-hidden rounded-sheet"
+        style={[{ bottom, height: fullHeight }, shadow]}
+      >
+        <View
+          className="absolute inset-0 rounded-sheet"
+          style={{ backgroundColor: sheet.fill, borderColor: sheet.line, borderWidth: 1 }}
+        />
+        <View className="pt-4">{header}</View>
+        <View className="flex-1">
+          <TabBarSpace.Provider value={0}>{children}</TabBarSpace.Provider>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <Animated.View

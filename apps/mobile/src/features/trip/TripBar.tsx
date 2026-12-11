@@ -1,18 +1,17 @@
-import { BlurView } from 'expo-blur';
 import { router, usePathname } from 'expo-router';
 import { PersonSimpleWalkIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReduceMotion } from '@/core/preferences';
+import { FrostedBackdrop } from '@/design/components/Frosted';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { LineBadge } from '@/features/plan/LineBadge';
 import { useStepText } from '@/features/plan/TripCard';
-import { BAR_MAX_WIDTH, BAR_SIDE_MARGIN } from '@/features/shell/tab-layout';
-import { pillBottom } from '@/features/wallet/ActiveTicketPill';
+import { useBarFrame, useTabBarSpace } from '@/features/shell/TabBar';
+import { BAR_MAX_WIDTH } from '@/features/shell/tab-layout';
 import { PILL_HEIGHT, TRIP_BAR_HEIGHT, usePillShown } from '@/features/wallet/pill';
 
 import { useTripProgress } from './useTrip';
@@ -31,8 +30,9 @@ export function TripBar() {
 
 function Bar({ progress }: { progress: NonNullable<ReturnType<typeof useTripProgress>> }) {
   const { t } = useTranslation();
-  const { colors, shadow, tabBar } = useTheme();
-  const insets = useSafeAreaInsets();
+  const { colors, shadow } = useTheme();
+  const tabSpace = useTabBarSpace();
+  const frame = useBarFrame();
   const reduceMotion = useReduceMotion();
   const pill = usePillShown();
   const { step, title, detail } = useStepText(
@@ -42,15 +42,14 @@ function Bar({ progress }: { progress: NonNullable<ReturnType<typeof useTripProg
     progress.next,
     progress.located,
   );
-  const bottom = pillBottom(insets.bottom) + (pill ? PILL_HEIGHT + 8 : 0);
+  const bottom = tabSpace + (pill ? PILL_HEIGHT + 8 : 0);
 
   return (
     <Animated.View
       entering={reduceMotion ? undefined : FadeInDown.duration(220)}
       exiting={reduceMotion ? undefined : FadeOutDown.duration(180)}
       pointerEvents="box-none"
-      className="absolute inset-x-0 items-center"
-      style={{ bottom, paddingHorizontal: BAR_SIDE_MARGIN }}
+      style={[frame, { bottom }]}
     >
       <Pressable
         accessibilityRole="button"
@@ -61,20 +60,7 @@ function Bar({ progress }: { progress: NonNullable<ReturnType<typeof useTripProg
         style={[shadow, { height: TRIP_BAR_HEIGHT, gap: 10, maxWidth: BAR_MAX_WIDTH }]}
       >
         {/* Frosted like the ticket pill and tab bar. */}
-        <BlurView
-          intensity={40}
-          tint={tabBar.blur}
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              borderRadius: 999,
-              overflow: 'hidden',
-              backgroundColor: tabBar.fill,
-              borderWidth: StyleSheet.hairlineWidth,
-              borderColor: tabBar.line,
-            },
-          ]}
-        />
+        <FrostedBackdrop radius={999} />
         <View className="h-10 min-w-10 items-center justify-center">
           {step.kind === 'board' || step.kind === 'ride' ? (
             <LineBadge leg={step.leg} />

@@ -181,7 +181,7 @@ Screens: #11, #12
 
 Screens: Duo layouts (scope, section 7.2), W1–W6
 
-- [ ] Two-pane layout for the iPhone Duo inner screen: tab rail, list on the left, map or detail on the right, nothing on the fold
+- [ ] Two-pane layout for the iPhone Duo inner screen: tab rail, list on the left, map or detail on the right, nothing on the fold. Done so far: the split (`features/shell/panes.ts`), the rail low on the right, Plan with its own map pane, the other tabs in the column, screens opened from the column (line and stop schedules, Checkout, Share, Claim, Profile edit, Saved places, place search) in the right panel (`PanelLayout`), sign in and create account in two halves
 - [ ] Reflow checks on the closed outer screen (466 × 678)
 - [ ] watchOS target with SwiftUI screens W1–W6 and WatchConnectivity
 - [ ] Watch device key and a second ticket credential for the watch

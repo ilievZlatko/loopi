@@ -100,6 +100,8 @@ export function MyTickets({ onBuy }: { onBuy: () => void }) {
 
   return (
     <View style={{ gap: 16 }}>
+      {/* First, so a rider sent a code finds it without scrolling past their tickets. */}
+      <ClaimLink />
       {active.length > 0 ? <Section title={t('tickets.activeSection')} /> : null}
       {active.map((stack) => (
         <ActiveCard key={stack.orderId} stack={stack} />
@@ -112,7 +114,6 @@ export function MyTickets({ onBuy }: { onBuy: () => void }) {
       {recent.map((ticket) => (
         <RecentRow key={ticket.id} ticket={ticket} />
       ))}
-      <ClaimLink />
     </View>
   );
 }
@@ -221,7 +222,8 @@ function ActiveCard({ stack }: { stack: TicketStack }) {
 }
 
 /** A ticket's name with its type icon, and Group or Personal under it, in ink for the band. */
-function TicketTitle({ code, name, count }: { code: string; name: string; count: number }) {
+/** The ticket type's glyph and name, and Personal or Group with riders, in ink on the band. */
+export function TicketTitle({ code, name, count }: { code: string; name: string; count: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (

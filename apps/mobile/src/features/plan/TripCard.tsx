@@ -3,7 +3,8 @@ import { CheckCircleIcon, PersonSimpleWalkIcon, XIcon } from 'phosphor-react-nat
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { GlassSurface } from '@/design/components/GlassSurface';
+import { FrostedSurface } from '@/design/components/Frosted';
+import { radius } from '@/design/tokens';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import type { NextStop } from '@/features/trip/alerts';
@@ -84,8 +85,9 @@ export function TripCard({
   const { step, title, detail } = useStepText(journey, toLabel, now, next, located);
 
   return (
-    <GlassSurface
-      className="flex-1 flex-row items-center rounded-card py-3 pl-4 pr-3"
+    <FrostedSurface
+      radius={radius.card}
+      className="flex-1 flex-row items-center py-3 pl-4 pr-3"
       style={{ gap: 12 }}
     >
       <View className="h-11 min-w-11 items-center justify-center">
@@ -115,6 +117,6 @@ export function TripCard({
       >
         <XIcon size={18} color={colors.text} />
       </Pressable>
-    </GlassSurface>
+    </FrostedSurface>
   );
 }

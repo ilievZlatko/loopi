@@ -21,9 +21,25 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { session, useSession } from '@/core/api/api';
 import { loadPreferences } from '@/core/preferences';
 import { useTheme } from '@/design/theme';
+import { usePanes } from '@/features/shell/panes';
+import { PanelLayout, panelOptions } from '@/features/shell/PanelLayout';
 import { AnimatedSplash } from '@/features/splash/AnimatedSplash';
 
 void SplashScreen.preventAutoHideAsync();
+
+/** Screens that open in the right panel on the open Duo; the rest keep the whole screen. */
+const PANEL_ROUTES = new Set([
+  'place-search',
+  'data-sources',
+  'checkout',
+  'share',
+  'profile-edit',
+  'places/index',
+  'places/edit',
+  'places/search',
+  'claim/index',
+  'claim/[code]',
+]);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -42,10 +58,12 @@ export default function RootLayout() {
   const { status } = useSession();
   const { colors } = useTheme();
   // The modal sheets are see-through glass; their screens paint it.
-  const sheetOptions = {
+  const { split } = usePanes();
+  const sheetOptions = panelOptions(split, {
     presentation: 'modal' as const,
     contentStyle: { backgroundColor: 'transparent' },
-  };
+  });
+  const pushOptions = panelOptions(split, {});
 
   // Language, clock and theme apply before the first screen draws.
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
@@ -72,17 +90,20 @@ export default function RootLayout() {
           {ready ? (
             <Stack
               screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+              screenLayout={({ route, children }) =>
+                PANEL_ROUTES.has(route.name) ? <PanelLayout>{children}</PanelLayout> : children
+              }
             >
               <Stack.Protected guard={signedIn}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="place-search" options={sheetOptions} />
                 <Stack.Screen name="pick-on-map" options={{ presentation: 'fullScreenModal' }} />
-                <Stack.Screen name="data-sources" />
+                <Stack.Screen name="data-sources" options={pushOptions} />
                 <Stack.Screen name="checkout" options={sheetOptions} />
                 <Stack.Screen name="share" options={sheetOptions} />
                 <Stack.Screen name="profile-edit" options={sheetOptions} />
-                <Stack.Screen name="places/index" />
-                <Stack.Screen name="places/edit" />
+                <Stack.Screen name="places/index" options={pushOptions} />
+                <Stack.Screen name="places/edit" options={pushOptions} />
                 <Stack.Screen name="places/search" options={sheetOptions} />
                 <Stack.Screen name="places/map" options={{ presentation: 'fullScreenModal' }} />
                 <Stack.Screen name="claim/index" options={sheetOptions} />

@@ -1,11 +1,16 @@
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
+import { useTheme } from '@/design/theme';
+import { usePanes } from '@/features/shell/panes';
 import { TabBar } from '@/features/shell/TabBar';
 import { TripBar } from '@/features/trip/TripBar';
 import { useTripTracking } from '@/features/trip/useTrip';
 import { ActiveTicketPill } from '@/features/wallet/ActiveTicketPill';
 import { useCredentialSync } from '@/features/wallet/useWallet';
+
+/** The tab screens' own padding at the sides. */
+const SCREEN_PADDING = 16;
 
 /**
  * The five tabs: Plan · Schedule · Tickets · Settings · Profile (scope,
@@ -15,9 +20,27 @@ import { useCredentialSync } from '@/features/wallet/useWallet';
 export default function TabsLayout() {
   useCredentialSync();
   useTripTracking();
+  const panes = usePanes();
+  const { colors } = useTheme();
+  // On the open Duo the tabs other than Plan keep to the left column; Plan
+  // lays out its own map pane.
+  // The screens keep their own 16 a side, so their content lines up with the column.
+  const columnScene = panes.rail
+    ? {
+        backgroundColor: colors.bg,
+        paddingLeft: panes.column.left - SCREEN_PADDING,
+        paddingRight: panes.width - panes.column.left - panes.column.width - SCREEN_PADDING,
+      }
+    : undefined;
   return (
     <View className="flex-1">
-      <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
+      <Tabs
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          sceneStyle: route.name === 'index' ? undefined : columnScene,
+        })}
+        tabBar={(props) => <TabBar {...props} />}
+      >
         <Tabs.Screen name="index" />
         <Tabs.Screen name="schedule" />
         <Tabs.Screen name="tickets" />

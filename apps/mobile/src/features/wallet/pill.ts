@@ -1,10 +1,9 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
 import { useTrip } from '@/features/plan/trip-store';
-import { TAB_BAR_HEIGHT, tabBarGap } from '@/features/shell/TabBar';
+import { useTabBarSpace } from '@/features/shell/TabBar';
 
 import { useActiveCredentials } from './useWallet';
 
@@ -40,14 +39,8 @@ export function usePillShown(): boolean {
  * floating tab bar and, when they show, the ticket pill and the trip bar.
  */
 export function useTabBottomSpace(): number {
-  const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
   const pill = usePillShown();
   const trip = useTrip((s) => s.travelling !== undefined);
-  return (
-    tabBarGap(insets.bottom) +
-    TAB_BAR_HEIGHT +
-    24 +
-    (pill ? PILL_HEIGHT + 8 : 0) +
-    (trip ? TRIP_BAR_HEIGHT + 8 : 0)
-  );
+  return tabSpace + 16 + (pill ? PILL_HEIGHT + 8 : 0) + (trip ? TRIP_BAR_HEIGHT + 8 : 0);
 }
