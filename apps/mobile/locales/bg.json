@@ -201,6 +201,8 @@
     "guestTitle": "Влезте, за да видите билетите си",
     "guestBody": "Билетите са към профила ви, затова са запазени на всеки телефон.",
     "coversRide": "Покрива пътуването · {{price}} за човек",
+    "tooShort": "Билетът „{{shorter}}“ е твърде кратък · {{price}} за човек",
+    "savesOver": "Спестявате {{saving}} спрямо {{other}}",
     "riders": "Пътници",
     "ridersCount_one": "{{count}} пътник",
     "ridersCount_other": "{{count}} пътници",

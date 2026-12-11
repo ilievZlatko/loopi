@@ -150,8 +150,8 @@ Screens: #20, #21
 
 Screens: #10 (ticket card), #22, #23
 
-- [ ] Recommendation engine (scope, section 6.4) with table-driven tests for every example
-- [ ] Best ticket card with reason and saving; "Coming back today?". Done: "Coming back today?" compares a ticket each way with a day ticket (the way-back ticket is bought later, since tickets bought together start together)
+- [x] Recommendation engine (scope, section 6.4) with table-driven tests for every example: `features/tickets/recommend.ts`, in the app so it works offline. It splits a day's rides into runs, one ticket per run, and picks the cheapest set (then fewer tickets, then longer validity), with the reason: too short, or the saving over a ticket per ride or one for everything
+- [ ] Best ticket card with reason and saving; "Coming back today?". Done: the card says when a cheaper ticket is too short, and "Coming back today?" compares a ticket each way with a day ticket and shows the saving (the way-back ticket is bought later, since tickets bought together start together). Left: the pass tip (rule 5)
 - [ ] Buy ticket straight from a route option
 - [ ] "You're covered" state and pass tip. Done: "You're covered" on route cards and in route details (Start trip, Show ticket, or buy for someone else)
 - [x] Transfers: create, claim, revoke, expire (one code can carry several tickets of a group; codes last 24 hours)

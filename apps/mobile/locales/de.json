@@ -201,6 +201,8 @@
     "guestTitle": "Melde dich an, um deine Tickets zu sehen",
     "guestBody": "Deine Tickets gehören zu deinem Konto, also sind sie auf jedem Handy sicher.",
     "coversRide": "Deckt diese Fahrt ab · je {{price}}",
+    "tooShort": "Das Ticket „{{shorter}}“ ist zu kurz · je {{price}}",
+    "savesOver": "Spart {{saving}} gegenüber {{other}}",
     "riders": "Fahrgäste",
     "ridersCount_one": "{{count}} Fahrgast",
     "ridersCount_other": "{{count}} Fahrgäste",

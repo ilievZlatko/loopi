@@ -186,7 +186,7 @@ Base path `/v1`.
 | Me | `GET, PATCH, DELETE /me` (PATCH sets the name and `locale`, `en` or `bg`: the app sends `bg` for Ukrainian and `en` for German, for the script of stop names and emails; DELETE removes the account and keeps its orders without the rider) · `GET, PUT, DELETE /me/photo` (a JPEG or PNG up to 512 KB, resized on the phone, kept in `user_photos` and readable only by its owner) · `GET, POST /me/places`, `PATCH, DELETE /me/places/{id}` (home, school and gym once each; up to 20) · `/me/favourites` · `PUT /me/device` |
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops` (built: every stop, from OpenTripPlanner, kept an hour; the map draws them from street zoom) · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` (built: Photon, `LOOPI_PHOTON_URL`) |
-| Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`) · `POST /fares/recommend` |
+| Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`). The best ticket (scope 6.4) is worked out in the app from `GET /products` and the rider's tickets, so it needs no endpoint and works offline (`features/tickets/recommend.ts`) |
 | Sales | `GET /products` · `POST /orders` (pays at once) · `GET /orders` (built) |
 | Tickets | `GET /tickets` · `POST /tickets/activate` · `GET /tickets/{id}/credential` (built) |
 | Sharing | `POST /transfers` · `GET /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
@@ -265,9 +265,9 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 | Level | Tool | Focus |
 |---|---|---|
-| API unit | Jest | Fare recommendation, ticket lifecycle, signatures, auth rules with a fake clock |
+| API unit | Jest | Ticket lifecycle, signatures, auth rules with a fake clock |
 | API integration | Jest + supertest against PostgreSQL from `pnpm services` (or a CI service); each test file migrates a throwaway database | HTTP flows through the real app; skipped when the database isn't running |
-| App unit | `jest-expo` | Session logic, API client refresh, trip state machine, QR frames |
+| App unit | `jest-expo` | Session logic, API client refresh, trip state machine, QR frames, best ticket recommendation (a table test per scope example) |
 | App components | `@testing-library/react-native` | Screens in both themes and languages |
 | End to end | Maestro (later) | Plan → buy → activate → show QR |
 | Contract | `openapi.json` and the generated client are committed; CI regenerates and fails on a difference | App and server agree |

@@ -14,9 +14,9 @@ import { useTrip } from '@/features/plan/trip-store';
 
 import { ProductIcon, useProductText } from './ProductIcon';
 import { useMyTickets, useProducts } from './queries';
+import { journeyWindow, recommend } from './recommend';
 import { RidersStepper } from './RidersStepper';
 import {
-  bestProduct,
   coveringTickets,
   formatPrice,
   returnPlan,
@@ -28,8 +28,8 @@ import {
 /**
  * The ticket card in route details (screen 10). With a held ticket that
  * lasts the ride it says "You're covered". Otherwise: the best ticket for
- * this journey, "Coming back today?", the riders stepper, the total and
- * Buy. Hidden for a walk, and while the prices can't be loaded.
+ * this journey with why it won (section 6.4), "Coming back today?" with
+ * what it saves, the riders stepper, the total and Buy. Hidden for a walk, and while the prices can't be loaded.
  */
 export function TicketCard({
   journey,
@@ -117,21 +117,36 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
   const [comingBack, setComingBack] = useState(false);
 
   const window = rideWindowMinutes(journey);
-  if (window === undefined || !products.data) return null;
-  const single = bestProduct(products.data, window, riders);
+  const travel = journeyWindow(journey);
+  if (window === undefined || travel === undefined || !products.data) return null;
+  const single = recommend(products.data, [travel], riders);
+  const singleProduct = single?.tickets[0];
   const plan: TicketPlan | undefined = comingBack
     ? returnPlan(products.data, window, riders)
-    : single && { product: single, perRider: 1 };
+    : singleProduct && { product: singleProduct, perRider: 1 };
   if (!plan) return null;
-  const { product, perRider } = plan;
+  const { product, perRider, saving } = plan;
 
   const price = (cents: number) => formatPrice(cents, i18n.language);
   const { name } = text(product.code);
-  const reason = !comingBack
-    ? t('tickets.coversRide', { price: price(product.price_cents) })
-    : perRider === 2
-      ? t('tickets.eachWay', { price: price(product.price_cents) })
-      : t('tickets.coversBoth', { price: price(product.price_cents) });
+  const each = price(product.price_cents);
+  const reason = comingBack
+    ? perRider === 2
+      ? t('tickets.eachWay', { price: each })
+      : t('tickets.coversBoth', { price: each })
+    : single?.reason.kind === 'tooShort'
+      ? t('tickets.tooShort', { shorter: text(single.reason.shorter.code).name, price: each })
+      : t('tickets.coversRide', { price: each });
+  const savingLine =
+    comingBack && saving
+      ? t('tickets.savesOver', {
+          saving: price(saving.cents),
+          other:
+            saving.over.perRider === 2
+              ? t('tickets.twoOf', { name: text(saving.over.product.code).name })
+              : text(saving.over.product.code).name,
+        })
+      : undefined;
   const buy = () => {
     if (status !== 'signedIn') {
       session.showSignIn();
@@ -160,6 +175,11 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
           <Text weight="semibold" className="text-[13px] text-text-muted">
             {reason}
           </Text>
+          {savingLine ? (
+            <Text weight="bold" className="text-[13px] text-primary-text">
+              {savingLine}
+            </Text>
+          ) : null}
         </View>
       </View>
 
