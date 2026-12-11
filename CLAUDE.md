@@ -30,7 +30,8 @@ data/                 timetable and street data (git-ignored)
 |---|---|
 | `pnpm install` | Install dependencies |
 | `pnpm services` / `pnpm services:stop` | PostgreSQL and Mailpit (inbox at http://127.0.0.1:8025) |
-| `pnpm dev` | Services, the API (restarts on change) and the Expo dev server; in it `i` opens iOS, `a` Android, `r` reloads |
+| `pnpm bootstrap` | One-time setup on a fresh checkout (`.env`, install, services, routing and place search data, iOS build); asks before downloads and the build, skips what's done |
+| `pnpm dev` | Everything: services, OpenTripPlanner and Photon (when their data is built), the API (restarts on change) and the Expo dev server; in it `i` opens iOS, `a` Android, `r` reloads. `pnpm dev:ios` / `pnpm dev:android` also open the app. Starts Docker Desktop if needed |
 | `pnpm ios` / `pnpm android` | Build the development app and open it on the simulator or emulator (`pnpm ios --device` for a connected iPhone). Needed once, and after adding a native package |
 | `pnpm api` / `pnpm app` | Just the API (needs `pnpm services`), or just the Expo dev server. These and `pnpm dev` read `.env` through `scripts/with-env.sh` |
 | `pnpm generate` | After changing a controller or DTO: rewrite `apps/api/openapi.json` and the app's types. CI fails if they drift |

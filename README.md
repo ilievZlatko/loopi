@@ -86,36 +86,25 @@ The app gets its types from the API's OpenAPI document (`packages/api-client`), 
 You need:
 
 - Node 24.13 (`.nvmrc`) and pnpm 11 (`corepack enable`)
-- Docker
+- Docker Desktop
 - Xcode for iOS; Android Studio and the Android SDK for Android
+- `brew install osmium-tool zstd`, for the routing and place search data
+
+Once, on a fresh checkout. It creates `.env`, installs dependencies, starts the services, fetches and builds the routing and place search data, and builds the iOS development app. It asks before each download and before the build, skips what's done already, and can be run again:
 
 ```bash
-cp .env.example .env
+pnpm bootstrap
 ```
+
+Then day to day, one command starts everything (PostgreSQL, Mailpit, OpenTripPlanner, Photon, the API and the Expo dev server) and opens the app on the iOS simulator:
 
 ```bash
-pnpm install
+pnpm dev:ios
 ```
 
-```bash
-pnpm services
-```
+`pnpm dev` does the same without opening a simulator (press `i` or `a` in it), and `pnpm dev:android` opens the Android emulator. It starts Docker Desktop if it isn't running. Ctrl-C stops the API and Expo; the containers keep running until `pnpm services:stop`.
 
-The first time, and after adding a package with native code, build the development app on a simulator or emulator:
-
-```bash
-pnpm ios
-```
-
-```bash
-pnpm android
-```
-
-Then day to day, the API and the Expo dev server together:
-
-```bash
-pnpm dev
-```
+After adding a package with native code, build the development app again with `pnpm ios` or `pnpm android`.
 
 The API answers at <http://127.0.0.1:8080/v1/health>. Mailpit catches email (password codes) at <http://127.0.0.1:8025>.
 
@@ -131,7 +120,7 @@ Phone and Mac must be on the same Wi-Fi.
 
 ### Journey search
 
-Journeys come from OpenTripPlanner running locally. Fetch Varna's timetable and streets (needs `brew install osmium-tool`), build the graph once, then run it:
+Journeys and schedules come from OpenTripPlanner running locally. `pnpm bootstrap` sets it up and `pnpm dev` starts it. To do it by hand: fetch Varna's timetable and streets (needs `brew install osmium-tool`), build the graph once, then run it:
 
 ```bash
 pnpm data
@@ -149,7 +138,7 @@ Its GraphQL endpoint is at <http://127.0.0.1:8180/otp/gtfs/v1>. The data goes in
 
 ### Place search
 
-Place search goes through the API to our own [Photon](https://github.com/komoot/photon), with Bulgaria's places. Fetch Photon and the data (about 150 MB, needs `brew install zstd`), build the index once (about a minute), then run it:
+Place search goes through the API to our own [Photon](https://github.com/komoot/photon), with Bulgaria's places. `pnpm bootstrap` sets it up and `pnpm dev` starts it, and points the API at it unless `.env` sets `LOOPI_PHOTON_URL`. To do it by hand: fetch Photon and the data (about 150 MB, needs `brew install zstd`), build the index once (about a minute), then run it:
 
 ```bash
 pnpm geocoder:data
@@ -163,13 +152,15 @@ pnpm geocoder:build
 pnpm geocoder
 ```
 
-It answers at <http://127.0.0.1:2322>; set `LOOPI_PHOTON_URL=http://127.0.0.1:2322` in `.env` and restart the API. Run `pnpm geocoder:data` and `pnpm geocoder:build` again for fresher places (the dump is updated weekly). The public server, `https://photon.komoot.io`, also works, but it's fair use only and sometimes doesn't answer.
+It answers at <http://127.0.0.1:2322>. Run `pnpm geocoder:data` and `pnpm geocoder:build` again for fresher places (the dump is updated weekly). The public server, `https://photon.komoot.io`, also works, but it's fair use only and sometimes doesn't answer.
 
 ## Commands
 
 | Command | Does |
 | --- | --- |
-| `pnpm dev` | Services, the API and the Expo dev server |
+| `pnpm bootstrap` | One-time setup: `.env`, dependencies, services, routing and place search data, the iOS development app |
+| `pnpm dev:ios` | Everything (services, OpenTripPlanner, Photon, the API, Expo) and the app on the iOS simulator |
+| `pnpm dev` | The same without opening a simulator; `pnpm dev:android` for the emulator |
 | `pnpm test` | API and app tests |
 | `pnpm check` | ESLint, typecheck and Prettier |
 | `pnpm generate` | Rewrite `openapi.json` and the app's API types after changing a controller or DTO |

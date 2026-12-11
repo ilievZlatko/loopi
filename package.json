@@ -6,7 +6,10 @@
     "node": ">=24.13"
   },
   "scripts": {
+    "bootstrap": "scripts/bootstrap.sh",
     "dev": "scripts/dev.sh",
+    "dev:ios": "scripts/dev.sh --ios",
+    "dev:android": "scripts/dev.sh --android",
     "services": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml up -d --wait",
     "services:stop": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml down",
     "db:reset": "scripts/db-reset.sh",
