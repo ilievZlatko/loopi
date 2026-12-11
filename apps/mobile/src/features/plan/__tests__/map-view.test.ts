@@ -1,5 +1,6 @@
 import { minimalMapStyle } from '../map-style';
 import { CITY_ZOOM, initialView, STREET_ZOOM, VARNA_CENTER } from '../map-view';
+import { STOP_NAMES_MIN_ZOOM, STOPS_MIN_ZOOM } from '../stops';
 
 describe('map view', () => {
   it('opens on Varna without the rider’s location', () => {
@@ -26,5 +27,12 @@ describe('map view', () => {
 
   it('builds each style once, so the map keeps it across renders', () => {
     expect(minimalMapStyle('en')).toBe(minimalMapStyle('en-GB'));
+  });
+});
+
+describe('opening zooms', () => {
+  it('are close enough to show the bus stops, with names around the rider', () => {
+    expect(CITY_ZOOM).toBeGreaterThanOrEqual(STOPS_MIN_ZOOM);
+    expect(STREET_ZOOM).toBeGreaterThanOrEqual(STOP_NAMES_MIN_ZOOM);
   });
 });
