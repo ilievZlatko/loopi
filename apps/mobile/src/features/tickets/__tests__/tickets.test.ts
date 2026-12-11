@@ -7,6 +7,7 @@ import {
   coveringTickets,
   formatPrice,
   minutesLeft,
+  ownRideUntil,
   returnPlan,
   rideWindowMinutes,
   sortWallet,
@@ -121,6 +122,7 @@ describe('sortWallet', () => {
     ready_until: '2027-12-07T10:00:00Z',
     activated_at: null,
     valid_until: null,
+    for_companion: false,
     shared_until: null,
     ...over,
   });
@@ -223,7 +225,12 @@ describe('coveringTickets', () => {
       },
     ],
   } as Journey;
-  const held = (id: string, status: Ticket['status'], validUntil: string | null): Ticket => ({
+  const held = (
+    id: string,
+    status: Ticket['status'],
+    validUntil: string | null,
+    forCompanion = false,
+  ): Ticket => ({
     id,
     order_id: 'o',
     product_code: 'H1',
@@ -233,7 +240,13 @@ describe('coveringTickets', () => {
     ready_until: '2027-12-08T06:00:00Z',
     activated_at: validUntil ? '2026-12-08T06:50:00Z' : null,
     valid_until: validUntil,
+    for_companion: forCompanion,
     shared_until: null,
+  });
+
+  it('leaves out a ticket started for a companion', () => {
+    const tickets = [held('friend', 'active', '2026-12-09T06:50:00Z', true)];
+    expect(coveringTickets(tickets, journey, now)).toEqual([]);
   });
 
   it('keeps active tickets lasting past the last stop plus 5 minutes, soonest ending first', () => {
@@ -278,5 +291,41 @@ describe('ticketPath', () => {
     const d = ticketPath(300, 200, { tear: 120, side: false, radius: 28, notch: 10, scoop: true });
     expect(d).toMatch(/^M 10 0 H 290 A 10 10 0 0 0 300 10 /);
     expect(d).toContain('V 190 A 10 10 0 0 0 290 200');
+  });
+});
+
+describe('ownRideUntil', () => {
+  const now = new Date('2026-12-08T07:00:00Z');
+  const active = (validUntil: string, forCompanion = false): Ticket => ({
+    id: validUntil,
+    order_id: 'o',
+    product_code: 'H1',
+    duration_minutes: 60,
+    status: 'active',
+    created_at: '2026-12-08T06:00:00Z',
+    ready_until: '2027-12-08T06:00:00Z',
+    activated_at: '2026-12-08T06:30:00Z',
+    valid_until: validUntil,
+    for_companion: forCompanion,
+    shared_until: null,
+  });
+
+  it('is the latest end of the rider’s own running tickets', () => {
+    expect(
+      ownRideUntil(
+        [
+          active('2026-12-08T07:20:00Z'),
+          active('2026-12-08T07:30:00Z'),
+          active('2026-12-09T07:00:00Z', true),
+        ],
+        now,
+      ),
+    ).toBe('2026-12-08T07:30:00Z');
+  });
+
+  it('is null when only a companion’s ticket runs, or the rider’s has ended', () => {
+    expect(ownRideUntil([active('2026-12-08T09:00:00Z', true)], now)).toBeNull();
+    expect(ownRideUntil([active('2026-12-08T07:00:00Z')], now)).toBeNull();
+    expect(ownRideUntil([], now)).toBeNull();
   });
 });

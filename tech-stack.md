@@ -169,7 +169,7 @@ loopi/
 | Personal | `saved_places`, `favourite_stops`, `favourite_lines` | label, point |
 | Transit | `feed_versions`, `routes`, `trips`, `stops`, `stop_times`, `shapes`, `calendar`, `calendar_dates` | mirrors GTFS; geometry columns |
 | Sales | `ticket_products`, `orders` | code, duration, price in cents, group or personal; riders, total, status (pending, paid, declined), idempotency key unique per rider, and the payment's provider, reference and label (no separate payments table: one order is paid once) |
-| Tickets | `tickets` (built), `transfers` | owner, order (the group), duration, ready until, activated at, valid until; status is worked out from the times. Claim code hash and expiry for transfers |
+| Tickets | `tickets` (built), `transfers` | owner, order (the group), duration, personal, for a companion, ready until, activated at, valid until; status is worked out from the times. Claim code hash and expiry for transfers |
 | Keys | `signing_keys` | key ID and public key |
 
 Money is stored as integer cents. Times are stored in UTC and shown in `Europe/Sofia`.
@@ -192,7 +192,7 @@ Base path `/v1`.
 | Sharing | `POST /transfers` · `GET /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
 | Keys | `GET /ticket-keys` (built): public signing keys for the operator's checking tools |
 
-`POST /orders` requires an `Idempotency-Key` header, so a retry never pays twice: the same key returns the same order (or the same refusal), and a key reused for a different order is refused. After a declined payment the app sends a new key. `POST /tickets/activate` is idempotent by state: activating an active ticket returns it unchanged, and it activates every ticket the rider still holds from the same order. A week or month pass bought or activated while another is running stays ready.
+`POST /orders` requires an `Idempotency-Key` header, so a retry never pays twice: the same key returns the same order (or the same refusal), and a key reused for a different order is refused. After a declined payment the app sends a new key. `POST /tickets/activate` is idempotent by state: activating an active ticket returns it unchanged, and it activates every ticket the rider still holds from the same order. While the rider's own ticket runs, activating another is refused with `ticket_already_active` unless `for_companion` is set (not for week or month passes: `personal_ticket`), and tickets bought with `activate_now` stay ready. Tickets started for a companion don't count as the rider's ride. The rider's tickets are locked for the check, so two requests at once can't both start one.
 
 ---
 

@@ -1,0 +1,1 @@
+ALTER TABLE "tickets" ADD COLUMN "for_companion" boolean DEFAULT false NOT NULL;

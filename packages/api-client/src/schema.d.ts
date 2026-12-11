@@ -444,8 +444,9 @@ export interface paths {
         put?: never;
         /**
          * Start a ticket's time, and that of every ready ticket the rider holds
-         *     from the same purchase. Safe to retry: an active ticket stays as it is.
-         *     Answers with the purchase's tickets.
+         *     from the same purchase. While the rider's own ticket runs, another
+         *     starts only for a companion. Safe to retry: an active ticket stays as it
+         *     is. Answers with the purchase's tickets.
          */
         post: operations["activateTicket"];
         delete?: never;
@@ -1013,6 +1014,8 @@ export interface components {
              * @description When an active ticket runs out.
              */
             valid_until: string | null;
+            /** @description Started for someone riding with the rider, not for the rider's own ride. */
+            for_companion: boolean;
             /**
              * Format: date-time
              * @description A shared ticket comes back to its owner then, unless a friend claims it first.
@@ -1029,6 +1032,11 @@ export interface components {
              * @description A ticket of the group to activate: every ready ticket the rider holds in it starts.
              */
             ticket_id: string;
+            /**
+             * @description Start it for someone riding with you. While your own ticket runs, only
+             *     this way can another start. Not for week or month passes.
+             */
+            for_companion?: boolean;
         };
         CredentialDto: {
             /**
@@ -2434,8 +2442,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorDto"];
                 };
             };
-            /** @description `ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `pass_running`: another week or month pass is still running. */
+            /** @description `ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `ticket_already_active`: the rider's own ticket is still running; start this one when it ends, or for a companion. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `personal_ticket`: week and month passes can't be started for a companion. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

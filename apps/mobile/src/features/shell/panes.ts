@@ -21,7 +21,7 @@ export const RAIL_MIN_ASPECT = 0.6;
 /** The rail: 54 tabs with 7 round them, 16 from the right edge, a little up from the bottom. */
 export const RAIL_WIDTH = 68;
 export const RAIL_EDGE = 16;
-export const RAIL_BOTTOM = 56;
+export const RAIL_BOTTOM = 88;
 /** What the screen's right side keeps clear for the rail: its width, its margin and a gap. */
 export const RAIL_CLEAR = RAIL_EDGE + RAIL_WIDTH + 12;
 

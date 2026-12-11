@@ -257,6 +257,11 @@ export const tickets = pgTable(
     durationMinutes: integer('duration_minutes').notNull(),
     /** A week or month pass: one runs at a time per rider. */
     personal: boolean('personal').notNull(),
+    /**
+     * Started for someone riding with the owner, not for the owner's own ride:
+     * it doesn't stop the owner starting another ticket.
+     */
+    forCompanion: boolean('for_companion').notNull().default(false),
     createdAt: createdAt(),
     /** An unactivated ticket expires then. */
     readyUntil: timestamp('ready_until', { withTimezone: true }).notNull(),

@@ -240,10 +240,10 @@
       "order_in_progress": "Deine Zahlung läuft noch. Versuch es gleich nochmal.",
       "personal_ticket": "Wochen- und Monatskarten gelten für einen Fahrgast.",
       "product_not_found": "Dieses Ticket wird nicht mehr verkauft.",
-      "pass_running": "Du hast schon eine laufende Karte. Diese wartet, bis sie endet.",
       "ticket_expired": "Dieses Ticket ist abgelaufen.",
       "unknown": "Etwas ist schiefgelaufen. Es wurde nichts doppelt abgebucht. Versuch es nochmal.",
-      "ticket_shared": "Dieses Ticket wartet auf einen Freund. Nimm das Teilen zurück, um es zu nutzen."
+      "ticket_shared": "Dieses Ticket wartet auf einen Freund. Nimm das Teilen zurück, um es zu nutzen.",
+      "ticket_already_active": "Dein eigenes Ticket läuft noch. Starte dieses, wenn es endet, oder für jemanden, der mit dir fährt."
     },
     "successTitle": "Alles erledigt",
     "successBody": "Deine Tickets sind unter Meine Tickets. Aktiviere eins, wenn du einsteigst.",
@@ -304,7 +304,16 @@
     "perPass": "pro Karte",
     "usedOn": "Benutzt am {{date}}",
     "expiredOn": "Abgelaufen am {{date}}",
-    "showQr": "QR-Code zeigen"
+    "showQr": "QR-Code zeigen",
+    "ownRunning": "Dein Ticket läuft bis {{time}}. Starte dieses, wenn es endet, oder für jemanden, der mit dir fährt.",
+    "ownRunningPass": "Dein Ticket läuft bis {{time}}. Diese Karte kann starten, wenn es endet.",
+    "startForCompanion": "Für Begleitung starten",
+    "companionTitle_one": "Für eine Begleitung starten?",
+    "companionTitle_other": "{{count}} für Begleitungen starten?",
+    "companionBody_one": "Es startet jetzt für jemanden, der mit dir fährt, und lässt sich nicht anhalten. Du fährst weiter mit deinem eigenen Ticket.",
+    "companionBody_other": "Alle {{count}} starten jetzt für Leute, die mit dir fahren, und lassen sich nicht anhalten. Du fährst weiter mit deinem eigenen Ticket.",
+    "companionTag": "Für Begleitung",
+    "checkoutWaits": "Dein Ticket läuft bis {{time}}, deshalb wartet dieses in Meine Tickets. Starte es, wenn deins endet, oder für jemanden, der mit dir fährt."
   },
   "schedule": {
     "today": "Heute",

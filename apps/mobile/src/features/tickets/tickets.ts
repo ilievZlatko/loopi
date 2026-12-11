@@ -160,8 +160,26 @@ function rideEnd(journey: Journey): number | undefined {
 }
 
 /**
- * The rider's active tickets that last the whole journey, ending soonest
- * first: with one, the ride costs nothing (section 6.4, rule 1).
+ * When the rider's own ride ends: the latest end of an active ticket they
+ * started for themselves, or null when none runs. Until then another ticket
+ * starts only for a companion (section 6.1). Tickets started for a companion
+ * don't count.
+ */
+export function ownRideUntil(tickets: Ticket[], now: Date): string | null {
+  let until: string | null = null;
+  for (const t of tickets) {
+    if (t.status !== 'active' || t.for_companion || !t.valid_until) continue;
+    const end = Date.parse(t.valid_until);
+    if (end <= now.getTime()) continue;
+    if (until === null || end > Date.parse(until)) until = t.valid_until;
+  }
+  return until;
+}
+
+/**
+ * The rider's own active tickets that last the whole journey, ending soonest
+ * first: with one, the ride costs nothing (section 6.4, rule 1). A ticket
+ * started for a companion covers the companion, not the rider.
  */
 export function coveringTickets(tickets: Ticket[], journey: Journey, now: Date): Ticket[] {
   const end = rideEnd(journey);
@@ -170,6 +188,7 @@ export function coveringTickets(tickets: Ticket[], journey: Journey, now: Date):
     .filter(
       (t) =>
         t.status === 'active' &&
+        !t.for_companion &&
         t.valid_until !== null &&
         Date.parse(t.valid_until) > now.getTime() &&
         Date.parse(t.valid_until) >= end,

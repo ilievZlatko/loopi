@@ -1,4 +1,4 @@
-import { IsUUID } from 'class-validator';
+import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
 
 export enum TicketStatus {
   /** Bought and not activated yet. */
@@ -25,6 +25,8 @@ export class TicketDto {
   activated_at: Date | null;
   /** When an active ticket runs out. */
   valid_until: Date | null;
+  /** Started for someone riding with the rider, not for the rider's own ride. */
+  for_companion: boolean;
   /** A shared ticket comes back to its owner then, unless a friend claims it first. */
   shared_until: Date | null;
 }
@@ -38,6 +40,14 @@ export class ActivateTicketDto {
   /** A ticket of the group to activate: every ready ticket the rider holds in it starts. */
   @IsUUID()
   ticket_id: string;
+
+  /**
+   * Start it for someone riding with you. While your own ticket runs, only
+   * this way can another start. Not for week or month passes.
+   */
+  @IsOptional()
+  @IsBoolean()
+  for_companion?: boolean;
 }
 
 export class CredentialDto {

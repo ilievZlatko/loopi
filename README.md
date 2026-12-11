@@ -31,34 +31,20 @@ See [Status](#status) for what's built so far.
 
 ## Screenshots
 
-From the designs in Figma, light mode.
+<p align="center">
+  <img src="docs/screenshots/app-iphone.jpg" width="100%" alt="Loopi on iPhone: the sign in screen, route options from your location with the best route, and the ticket shop">
+</p>
 
-| Sign in | Create account | Plan | Route options |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/signin.png" width="200" alt="Sign in"> | <img src="docs/screenshots/create-account.png" width="200" alt="Create account"> | <img src="docs/screenshots/plan.png" width="200" alt="Plan map with stops and the active ticket"> | <img src="docs/screenshots/route-options.png" width="200" alt="Route options"> |
+### On the iPhone Duo
 
-| Route details | Live trip | Schedule | Line schedule |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/route-details.png" width="200" alt="Route details with the best ticket"> | <img src="docs/screenshots/live-trip.png" width="200" alt="Live trip with the next stop"> | <img src="docs/screenshots/schedule.png" width="200" alt="Schedule"> | <img src="docs/screenshots/line-schedule.png" width="200" alt="A line's schedule with its stops"> |
-
-| Buy tickets | My tickets | Active ticket | Share with friends |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/tickets-buy.png" width="200" alt="Buy tickets"> | <img src="docs/screenshots/my-tickets.png" width="200" alt="My tickets"> | <img src="docs/screenshots/active-ticket.png" width="200" alt="Active ticket with its QR code"> | <img src="docs/screenshots/share.png" width="200" alt="Share tickets with friends"> |
-
-### iPhone Duo
-
-Loopi uses both halves of the foldable iPhone Duo. Open, the list stays on the left and the map or details open on the right, with nothing to tap on the fold; the tabs sit in a rail low on the right edge, under the thumb, and stay there when the Duo is closed. These are from the app in the iOS Simulator, dark mode.
+Open, Loopi uses both halves: the list on the left, the map or details on the right, nothing on the fold, and the tabs in a rail under your right thumb.
 
 <p align="center">
-  <img src="docs/screenshots/duo-schedule.jpg" width="100%" alt="iPhone Duo open: the lines on the left, a line's stops on the right, and the tab rail on the right edge">
+  <img src="docs/screenshots/app-duo.jpg" width="100%" alt="Loopi on the open iPhone Duo: the map across both halves, and the schedule with every line on the left and a line's stops on the right">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/duo-active-ticket.jpg" width="100%" alt="iPhone Duo open: the active ticket across the fold, the QR code on the left and its details on the right">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/duo-closed-tickets.jpg" width="320" alt="iPhone Duo closed: the ticket shop with the tab rail in the same place">
+  <img src="docs/screenshots/app-duo-ticket.jpg" width="100%" alt="Loopi on the open iPhone Duo: the active ticket across the fold, the QR code on the left and the time left on the right">
 </p>
 
 ## Status

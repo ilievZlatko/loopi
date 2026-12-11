@@ -5,6 +5,7 @@ import {
   ArrowLeftIcon,
   CheckIcon,
   CreditCardIcon,
+  HourglassMediumIcon,
   type Icon,
   InfoIcon,
   XIcon,
@@ -19,6 +20,8 @@ import { ErrorText } from '@/design/components/ErrorText';
 import { Segmented } from '@/design/components/Segmented';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+
+import { formatClock } from '@/features/plan/journeys';
 
 import { ProductIcon, useProductText } from './ProductIcon';
 import { useBuy } from './queries';
@@ -44,6 +47,7 @@ export function Checkout({
   onClose,
   onViewTickets,
   activateNow: startNow = false,
+  ownRideUntil = null,
   onBought,
 }: {
   product: Product;
@@ -52,6 +56,8 @@ export function Checkout({
   onViewTickets: () => void;
   /** Start the ticket at once by default: bought for a ride that leaves within minutes. */
   activateNow?: boolean;
+  /** When the rider's own ticket ends, if one runs: until then a new one can't start (scope 6.1). */
+  ownRideUntil?: string | null;
   onBought?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -61,7 +67,9 @@ export function Checkout({
 
   const [step, setStep] = useState<Step>('options');
   const [riders, setRiders] = useState(() => clampRiders(initialRiders, product));
-  const [activateNow, setActivateNow] = useState(startNow);
+  const [chosenNow, setActivateNow] = useState(startNow);
+  // While the rider's own ticket runs, a new one waits as ready: the API would keep it so anyway.
+  const activateNow = chosenNow && !ownRideUntil;
   const [method, setMethod] = useState<PaymentMethod>('test_card');
   const [order, setOrder] = useState<CreatedOrder>();
   const key = useRef<string | undefined>(undefined);
@@ -274,22 +282,40 @@ export function Checkout({
       <Text weight="extrabold" className="mb-2 ml-1 mt-6 text-[13px] uppercase text-text-muted">
         {t('tickets.whenStarts')}
       </Text>
-      <Segmented
-        role="radio"
-        onSurface
-        options={[
-          { key: 'now', label: t('tickets.activateNow') },
-          { key: 'later', label: t('tickets.keepForLater') },
-        ]}
-        value={activateNow ? 'now' : 'later'}
-        onChange={(v) => change(setActivateNow)(v === 'now')}
-      />
-      <View className="mt-2 flex-row items-center px-1" style={{ gap: 6 }}>
-        <InfoIcon size={14} color={colors.textMuted} />
-        <Text className="flex-1 text-[13px] text-text-muted">
-          {t(activateNow ? 'tickets.activateNowHint' : 'tickets.keepForLaterHint')}
-        </Text>
-      </View>
+      {ownRideUntil ? (
+        <View className="flex-row rounded-card bg-surface p-4" style={{ gap: 10 }}>
+          <HourglassMediumIcon size={20} color={colors.text} />
+          <View className="flex-1">
+            <Text weight="extrabold" className="text-[15px]">
+              {t('tickets.keepForLater')}
+            </Text>
+            <Text className="mt-1 text-[13px] leading-[18px] text-text-muted">
+              {t('tickets.checkoutWaits', {
+                time: formatClock(ownRideUntil, i18n.language),
+              })}
+            </Text>
+          </View>
+        </View>
+      ) : (
+        <>
+          <Segmented
+            role="radio"
+            onSurface
+            options={[
+              { key: 'now', label: t('tickets.activateNow') },
+              { key: 'later', label: t('tickets.keepForLater') },
+            ]}
+            value={activateNow ? 'now' : 'later'}
+            onChange={(v) => change(setActivateNow)(v === 'now')}
+          />
+          <View className="mt-2 flex-row items-center px-1" style={{ gap: 6 }}>
+            <InfoIcon size={14} color={colors.textMuted} />
+            <Text className="flex-1 text-[13px] text-text-muted">
+              {t(activateNow ? 'tickets.activateNowHint' : 'tickets.keepForLaterHint')}
+            </Text>
+          </View>
+        </>
+      )}
 
       <View className="mt-6 flex-row items-baseline justify-between px-1">
         <Text weight="semibold" className="text-[14px] text-text-muted">
