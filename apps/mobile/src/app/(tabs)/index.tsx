@@ -21,17 +21,15 @@ import { RouteSheet } from '@/features/plan/RouteSheet';
 import { endpointLabel, type Field, useTrip } from '@/features/plan/trip-store';
 import { TripCard } from '@/features/plan/TripCard';
 import { TripLines } from '@/features/plan/TripLines';
-import {
-  legPaths,
-  scheduledDistance,
-  snappedDistance,
-  tripOver,
-} from '@/features/plan/trip-progress';
+import { legPaths } from '@/features/plan/trip-progress';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
 import { StopSheet } from '@/features/schedule/StopSheet';
 import { TAB_BAR_HEIGHT, tabBarGap } from '@/features/shell/TabBar';
 import { PILL_HEIGHT, useHidePill, usePillShown } from '@/features/wallet/pill';
-import { useNow } from '@/features/wallet/useWallet';
+import { ArrivalSheet } from '@/features/trip/ArrivalSheet';
+import { useLiveTrip } from '@/features/trip/live-trip';
+import { SimControls } from '@/features/trip/SimControls';
+import { useTripProgress } from '@/features/trip/useTrip';
 
 const SUMMARY_HEIGHT = 52;
 /** The sheet at its lowest: the handle and the routes header, or a route's title. */
@@ -101,16 +99,22 @@ export default function PlanScreen() {
   }, [shown, top, tabSpace, sheetHalf]);
 
   // The trip: where the rider is along it, by their position when they're on
-  // the route, by the timetable when not.
-  const now = useNow(5000);
-  const paths = useMemo(() => (travelling ? legPaths(travelling.journey) : []), [travelling]);
-  const distance = travelling
-    ? ((position && snappedDistance(paths, position)) ?? scheduledDistance(paths, now))
-    : 0;
-  const over = travelling !== undefined && tripOver(travelling.journey, now);
+  // the route, by the timetable when not (the tracker ends it on arrival).
+  const progress = useTripProgress();
+  // After arrival: the whole route travelled, under the arrival summary.
+  const arrival = useLiveTrip((s) => (planning ? undefined : s.arrival));
+  const arrivalPaths = useMemo(() => (arrival ? legPaths(arrival.journey) : []), [arrival]);
+  const arrivalEnd = arrivalPaths.reduce((sum, p) => sum + p.length, 0);
+  useHidePill(arrival !== undefined && !travelling);
   useEffect(() => {
-    if (over) endTrip();
-  }, [over, endTrip]);
+    const bounds = arrival && journeyBounds(arrival.journey);
+    if (!bounds) return;
+    camera.current?.fitBounds(bounds, {
+      padding: { top: top + 24, bottom: tabSpace + 300, left: 40, right: 40 },
+      duration: 500,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrival]);
 
   // Show the whole trip between its card and the ticket pill when it starts.
   useEffect(() => {
@@ -164,8 +168,10 @@ export default function PlanScreen() {
       >
         <Camera ref={camera} initialViewState={initialView(position)} />
         {/* The stops step aside while routes show: each route marks its own. */}
-        {travelling ? (
-          <TripLines paths={paths} distance={distance} />
+        {progress ? (
+          <TripLines paths={progress.paths} distance={progress.distance} />
+        ) : arrival ? (
+          <TripLines paths={arrivalPaths} distance={arrivalEnd} />
         ) : planning ? (
           <RouteLines journeys={journeys} selected={selected} />
         ) : (
@@ -190,11 +196,13 @@ export default function PlanScreen() {
         className="absolute inset-x-0 top-0 flex-row px-4"
         style={{ paddingTop: top }}
       >
-        {travelling ? (
+        {progress ? (
           <TripCard
-            journey={travelling.journey}
-            toLabel={travelling.toLabel}
-            now={now}
+            journey={progress.journey}
+            toLabel={progress.toLabel}
+            now={progress.now}
+            next={progress.next}
+            located={progress.located}
             onEnd={endTrip}
           />
         ) : planning ? (
@@ -244,14 +252,31 @@ export default function PlanScreen() {
             onChooseStart={() => search('from')}
           />
         </RouteSheet>
+      ) : arrival && !travelling ? (
+        <ArrivalSheet arrival={arrival} bottom={tabSpace} />
       ) : stop ? (
         <View pointerEvents="box-none" className="absolute inset-x-4" style={{ bottom: tabSpace }}>
           <StopSheet stop={stop} onClose={() => setStopId(undefined)} />
         </View>
       ) : (
-        <View pointerEvents="box-none" className="absolute right-4" style={{ bottom: aboveTabBar }}>
-          <LocateButton onPress={locate} active={position !== undefined} />
-        </View>
+        <>
+          {travelling ? (
+            <View
+              pointerEvents="box-none"
+              className="absolute left-4"
+              style={{ bottom: aboveTabBar + 4 }}
+            >
+              <SimControls />
+            </View>
+          ) : null}
+          <View
+            pointerEvents="box-none"
+            className="absolute right-4"
+            style={{ bottom: aboveTabBar }}
+          >
+            <LocateButton onPress={locate} active={position !== undefined} />
+          </View>
+        </>
       )}
     </View>
   );

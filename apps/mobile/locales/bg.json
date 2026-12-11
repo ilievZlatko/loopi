@@ -374,7 +374,9 @@
     "reduceMotionHint": "По-спокойни анимации. Включва се и когато телефонът го поиска.",
     "location": "Местоположение",
     "locationHint": "Отваря настройките на телефона за Loopi",
-    "selected": "Избрано"
+    "selected": "Избрано",
+    "tripAlerts": "Известия за пътуване",
+    "tripAlertsHint": "Автобусът идва, слезте на следващата, пристигнахте"
   },
   "profile": {
     "edit": "Редактирай",
@@ -461,7 +463,15 @@
     "arriveIn_one": "Пристигане {{time}} · остава {{count}} мин",
     "arriveIn_other": "Пристигане {{time}} · остават {{count}} мин",
     "arrivedAt": "Пристигнахте в {{time}}",
-    "walkToStop": "Вървете до спирката"
+    "walkToStop": "Вървете до спирката",
+    "getOffNext": "Слезте на следващата спирка",
+    "nextStop_one": "Следваща: {{stop}} · още {{count}} спирка",
+    "nextStop_other": "Следваща: {{stop}} · още {{count}} спирки",
+    "estimated": "приблизително",
+    "barHint": "Отваря пътуването на картата",
+    "simulate": "Симулация",
+    "simulated": "Симулирано",
+    "simSpeed": "Възпроизвеждане ×{{speed}}"
   },
   "share": {
     "open": "Сподели",
@@ -568,5 +578,24 @@
     "saveError": "Не успяхме да го запазим. Опитай пак.",
     "pickTitle": "Премести картата до мястото",
     "goTo": "Към {{name}}"
+  },
+  "alerts": {
+    "busDueTitle": "Линия {{line}} идва",
+    "busDueBody": "Тръгва от {{stop}} след 2 мин.",
+    "getOffTitle": "Слезте на следващата спирка",
+    "getOffBody": "Следваща спирка: {{stop}}",
+    "arrivedTitle": "Пристигнахте",
+    "trackingTitle": "Loopi следи пътуването ви",
+    "trackingBody": "Спира, когато пътуването свърши."
+  },
+  "arrival": {
+    "tripTime": "Време",
+    "byBus": "С автобус",
+    "walked": "Пеша",
+    "early_one": "{{place}} · {{count}} мин по-рано от плана",
+    "early_other": "{{place}} · {{count}} мин по-рано от плана",
+    "at": "{{place}} · {{time}}",
+    "ticketLeft": "Билет · {{left}}",
+    "done": "Готово"
   }
 }

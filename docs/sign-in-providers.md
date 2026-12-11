@@ -24,7 +24,7 @@ Settings go in your local `.env`, for the server and (as `EXPO_PUBLIC_*` values)
 
 ## Apple (paid Apple Developer membership)
 
-1. In `.env`, set `LOOPI_APPLE_SIGN_IN=1`, which adds the **Sign in with Apple** capability to the iOS build, then `pnpm ios`. Xcode needs a team with a paid membership to sign it.
+1. In `.env`, set `LOOPI_APPLE_SIGN_IN=1`, which adds the **Sign in with Apple** capability to the iOS build, then `pnpm ios`. Xcode needs a team with a paid membership to sign it. Without the setting, `app.config.ts` takes the capability out, so a free Apple ID can install the app on an iPhone.
 2. Server, in `.env`:
    ```
    LOOPI_APPLE_CLIENT_IDS=dev.loopi.loopi

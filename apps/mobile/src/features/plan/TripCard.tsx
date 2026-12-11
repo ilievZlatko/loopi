@@ -6,28 +6,21 @@ import { Pressable, View } from 'react-native';
 import { GlassSurface } from '@/design/components/GlassSurface';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import type { NextStop } from '@/features/trip/alerts';
 
 import { formatClock } from './journeys';
 import { LineBadge } from './LineBadge';
 import { currentStep } from './trip-progress';
 
-/**
- * The top card while a trip runs (screen 11): what to do now, when the trip
- * arrives, and End trip.
- */
-export function TripCard({
-  journey,
-  toLabel,
-  now,
-  onEnd,
-}: {
-  journey: Journey;
-  toLabel: string;
-  now: number;
-  onEnd: () => void;
-}) {
+/** What the trip card and bar say now: the step, its title and a detail line. */
+export function useStepText(
+  journey: Journey,
+  toLabel: string,
+  now: number,
+  next: NextStop | undefined,
+  located: boolean,
+) {
   const { t, i18n } = useTranslation();
-  const { colors, glassControl } = useTheme();
   const step = currentStep(journey, now);
   const left = Math.max(0, Math.ceil((Date.parse(journey.arrival_time) - now) / 60_000));
   const arrive = formatClock(journey.arrival_time, i18n.language);
@@ -45,7 +38,8 @@ export function TripCard({
         : step.kind === 'ride'
           ? t('trip.getOff', { stop: step.stop ?? t('plan.yourStop') })
           : t('trip.arrived');
-  const detail =
+  const riding = step.kind === 'ride' && next !== undefined && next.leg === step.leg;
+  const base =
     step.kind === 'board'
       ? t('trip.departsIn', {
           time: formatClock(step.departs, i18n.language),
@@ -53,11 +47,48 @@ export function TripCard({
         })
       : step.kind === 'arrived'
         ? t('trip.arrivedAt', { time: arrive })
-        : t('trip.arriveIn', { time: arrive, count: left });
+        : riding
+          ? next.stopsLeft === 1
+            ? t('trip.getOffNext')
+            : t('trip.nextStop', {
+                stop: next.name ?? t('plan.yourStop'),
+                count: next.stopsLeft,
+              })
+          : t('trip.arriveIn', { time: arrive, count: left });
+  // Without a position on the route, the trip goes by the timetable.
+  const detail = located || step.kind === 'arrived' ? base : `${base} · ${t('trip.estimated')}`;
+  return { step, title, detail };
+}
+
+/**
+ * The top card while a trip runs (screen 11): what to do now, the next stop
+ * on a ride, when the trip arrives, and End trip.
+ */
+export function TripCard({
+  journey,
+  toLabel,
+  now,
+  next,
+  located,
+  onEnd,
+}: {
+  journey: Journey;
+  toLabel: string;
+  now: number;
+  next?: NextStop;
+  located: boolean;
+  onEnd: () => void;
+}) {
+  const { t } = useTranslation();
+  const { colors, glassControl } = useTheme();
+  const { step, title, detail } = useStepText(journey, toLabel, now, next, located);
 
   return (
-    <GlassSurface className="flex-1 flex-row items-center rounded-card p-3" style={{ gap: 12 }}>
-      <View className="h-11 w-11 items-center justify-center">
+    <GlassSurface
+      className="flex-1 flex-row items-center rounded-card py-3 pl-4 pr-3"
+      style={{ gap: 12 }}
+    >
+      <View className="h-11 min-w-11 items-center justify-center">
         {step.kind === 'board' || step.kind === 'ride' ? (
           <LineBadge leg={step.leg} />
         ) : step.kind === 'walk' ? (

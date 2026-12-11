@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import {
+  BellIcon,
   ClockIcon,
   GlobeIcon,
   MapPinIcon,
@@ -93,6 +94,13 @@ export default function SettingsScreen() {
             hint={t('settings.reduceMotionHint')}
             value={preferences.reduceMotion}
             onChange={(on) => void setPreference('reduceMotion', on)}
+          />
+          <ToggleRow
+            icon={BellIcon}
+            label={t('settings.tripAlerts')}
+            hint={t('settings.tripAlertsHint')}
+            value={preferences.tripAlerts}
+            onChange={(on) => void setPreference('tripAlerts', on)}
           />
           <LinkRow
             icon={MapPinIcon}

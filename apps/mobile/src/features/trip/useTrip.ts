@@ -1,0 +1,55 @@
+import { useEffect } from 'react';
+
+import { useRiderPosition, useTrip } from '@/features/plan/trip-store';
+import { useNow } from '@/features/wallet/useWallet';
+
+import { nextStop } from './alerts';
+import { useLiveTrip } from './live-trip';
+import { simulatedNow } from './simulation';
+import { checkTrip, startTracking, stopTracking, tripDistance, tripShape } from './tracker';
+
+/**
+ * Runs the trip while Loopi is open, on every tab: starts and stops the
+ * tracking with the trip and checks it on a timer (every second in a
+ * simulation, every five seconds otherwise).
+ */
+export function useTripTracking(): void {
+  const travelling = useTrip((s) => s.travelling);
+  const simulated = useLiveTrip((s) => s.simulation !== undefined);
+
+  useEffect(() => {
+    if (!travelling) return;
+    void startTracking();
+    return () => void stopTracking();
+  }, [travelling]);
+
+  useEffect(() => {
+    if (!travelling) return;
+    void checkTrip();
+    const id = setInterval(() => void checkTrip(), simulated ? 1000 : 5000);
+    return () => clearInterval(id);
+  }, [travelling, simulated]);
+}
+
+/** Where the running trip is now, for its card, map and bar; undefined without a trip. */
+export function useTripProgress() {
+  const travelling = useTrip((s) => s.travelling);
+  const simulation = useLiveTrip((s) => s.simulation);
+  // Re-renders as the rider moves.
+  useRiderPosition((s) => s.position);
+  const real = useNow(simulation ? 1000 : 5000);
+  if (!travelling) return undefined;
+  const now = simulation ? simulatedNow(simulation, real) : real;
+  const { paths, rides } = tripShape(travelling.journey);
+  const { distance, located } = tripDistance(paths, now);
+  return {
+    ...travelling,
+    now,
+    paths,
+    distance,
+    /** False when the position is a timetable estimate. */
+    located,
+    next: nextStop(rides, distance),
+    simulation,
+  };
+}

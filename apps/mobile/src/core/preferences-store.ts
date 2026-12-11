@@ -13,6 +13,8 @@ export interface Preferences {
   theme: ThemeChoice;
   /** On: always calm motion. Off: follow the phone's setting. */
   reduceMotion: boolean;
+  /** Bus due, get off next and arrived notifications during a trip. */
+  tripAlerts: boolean;
 }
 
 export const defaultPreferences: Preferences = {
@@ -20,6 +22,7 @@ export const defaultPreferences: Preferences = {
   clock: '24h',
   theme: 'system',
   reduceMotion: false,
+  tripAlerts: true,
 };
 
 export const usePreferences = create<Preferences>(() => defaultPreferences);
@@ -38,6 +41,7 @@ export function parsePreferences(raw: string | null): Preferences {
     clock: saved.clock === '12h' ? '12h' : '24h',
     theme: saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : 'system',
     reduceMotion: saved.reduceMotion === true,
+    tripAlerts: saved.tripAlerts !== false,
   };
 }
 

@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { withEntitlementsPlist } from 'expo/config-plugins';
 
 /**
  * app.json plus the sign-in providers, which are added only when they are
@@ -15,11 +16,28 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme }]);
   }
 
-  // Sign in with Apple needs a paid Apple Developer membership.
-  if (process.env.LOOPI_APPLE_SIGN_IN === '1') {
+  // Sign in with Apple needs a paid Apple Developer membership. Without one,
+  // the entitlement Expo adds for the installed package is taken out again,
+  // so the app can be signed with a free Apple ID.
+  const appleSignIn = process.env.LOOPI_APPLE_SIGN_IN === '1';
+  if (appleSignIn) {
     plugins.push('expo-apple-authentication');
     ios.usesAppleSignIn = true;
   }
 
-  return { ...config, name: config.name ?? 'Loopi', slug: config.slug ?? 'loopi', ios, plugins };
+  const result = {
+    ...config,
+    name: config.name ?? 'Loopi',
+    slug: config.slug ?? 'loopi',
+    ios,
+    plugins,
+  };
+  return appleSignIn ? result : withoutAppleSignIn(result);
 };
+
+function withoutAppleSignIn(config: ExpoConfig): ExpoConfig {
+  return withEntitlementsPlist(config, (mod) => {
+    delete mod.modResults['com.apple.developer.applesignin'];
+    return mod;
+  });
+}

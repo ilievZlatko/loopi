@@ -1,5 +1,6 @@
 import '../../global.css';
 import '@/core/i18n';
+import '@/features/trip/setup';
 
 import {
   Inter_300Light,
