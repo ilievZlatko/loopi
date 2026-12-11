@@ -422,7 +422,9 @@
     "reduceMotionHint": "Спокійніші анімації. Вмикається й тоді, коли цього просить телефон.",
     "location": "Місцезнаходження",
     "locationHint": "Відкриває налаштування телефона для Loopi",
-    "selected": "Вибрано"
+    "selected": "Вибрано",
+    "tripAlerts": "Сповіщення в поїздці",
+    "tripAlertsHint": "Автобус прибуває, виходьте на наступній, ви прибули"
   },
   "profile": {
     "edit": "Змінити",
@@ -517,7 +519,17 @@
     "arriveIn_many": "Прибуття о {{time}} · лишилося {{count}} хв",
     "arriveIn_other": "Прибуття о {{time}} · лишилося {{count}} хв",
     "arrivedAt": "Прибули о {{time}}",
-    "walkToStop": "Ідіть до своєї зупинки"
+    "walkToStop": "Ідіть до своєї зупинки",
+    "getOffNext": "Виходьте на наступній зупинці",
+    "nextStop_one": "Наступна: {{stop}} · ще {{count}} зупинка",
+    "nextStop_few": "Наступна: {{stop}} · ще {{count}} зупинки",
+    "nextStop_many": "Наступна: {{stop}} · ще {{count}} зупинок",
+    "nextStop_other": "Наступна: {{stop}} · ще {{count}} зупинки",
+    "estimated": "орієнтовно",
+    "barHint": "Відкриває поїздку на карті",
+    "simulate": "Симуляція",
+    "simulated": "Симульовано",
+    "simSpeed": "Відтворити ×{{speed}}"
   },
   "share": {
     "open": "Поділитися",
@@ -652,5 +664,26 @@
     "saveError": "Не вдалося зберегти. Спробуйте ще раз.",
     "pickTitle": "Перемістіть мапу до місця",
     "goTo": "До {{name}}"
+  },
+  "alerts": {
+    "busDueTitle": "Лінія {{line}} скоро прибуде",
+    "busDueBody": "Відправляється від {{stop}} за 2 хв.",
+    "getOffTitle": "Виходьте на наступній зупинці",
+    "getOffBody": "Наступна зупинка: {{stop}}",
+    "arrivedTitle": "Ви прибули",
+    "trackingTitle": "Loopi стежить за вашою поїздкою",
+    "trackingBody": "Зупиняється, коли поїздка закінчується."
+  },
+  "arrival": {
+    "tripTime": "Час у дорозі",
+    "byBus": "Автобусом",
+    "walked": "Пішки",
+    "early_one": "{{place}} · на {{count}} хв раніше, ніж планувалося",
+    "early_few": "{{place}} · на {{count}} хв раніше, ніж планувалося",
+    "early_many": "{{place}} · на {{count}} хв раніше, ніж планувалося",
+    "early_other": "{{place}} · на {{count}} хв раніше, ніж планувалося",
+    "at": "{{place}} · {{time}}",
+    "ticketLeft": "Квиток · {{left}}",
+    "done": "Готово"
   }
 }

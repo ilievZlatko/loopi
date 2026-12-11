@@ -44,7 +44,7 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 - [x] pnpm workspace: `apps/mobile`, `apps/api`, `packages/api-client`; shared TypeScript, ESLint and Prettier settings
 - [x] pnpm scripts and `scripts/dev.sh` for the new stack
 - [x] CI: lint, typecheck, test and the generated client check (`.github/workflows/ci.yml`; required before merging to `main`)
-- [ ] First development build of the app on the iOS simulator and the Android emulator (`expo run:ios`, `expo run:android`)
+- [x] First development build of the app on the iOS simulator and the Android emulator (`expo run:ios`, `expo run:android`)
 - [x] Fetch the GTFS feed and OSM extract with a script, into git-ignored `data/` (`pnpm data`; the map is cut to the box around the feed's stops with osmium)
 - [x] **Spike (7 Dec 2026):** both load into OpenTripPlanner 2.10.0 (32 lines, graph built in about 5 s); railway station → Golden Sands gives bus 9 in 48 min, Cathedral → VAMO gives bus 18 or 22 in about 18 min. Notes for phase 4: stop names come as "Bulgarian / Latin" with direction hints ("ЗА КК") to clean up, and the feed ends on 2026-12-31
 
@@ -167,12 +167,12 @@ Screens: #10 (ticket card), #22, #23
 Screens: #11, #12
 
 - [ ] Trip state machine: walk, wait, ride, walk, arrived. Done: the trip starts on buying (or Start trip), the current step comes from the timetable, it ends a minute after arrival
-- [ ] Match position to the route shape; next stop and progress. Done: progress snaps to the route within 150 m and falls back to the timetable; the map greys the travelled part; next stop not yet
-- [ ] Foreground and background location on both platforms
-- [ ] Alerts: bus due, get off next, arrived
+- [x] Match position to the route shape; next stop and progress: progress snaps to the route within 150 m and falls back to the timetable (marked "estimated"); the map greys the travelled part; the card names the next stop
+- [x] Foreground and background location on both platforms (`expo-task-manager`; asks for "Always" when a trip starts, falls back to the timetable without it)
+- [x] Alerts: bus due, get off next, arrived: local notifications scheduled by the timetable, sooner by position, each once; a Trip alerts switch in Settings
 - [ ] Off route re-planning, weak GPS estimate, "I'm on board" button
-- [ ] **Simulated trip** (developer builds) with 1×, 5× and 20× speed
-- [ ] Live trip bar and arrival summary
+- [x] **Simulated trip** (developer builds) with 1×, 5× and 20× speed
+- [x] Live trip bar and arrival summary (Save route still to come)
 - [ ] Live trip Live Activity: next stop, progress, "Get off next" alert; push updates if needed when the app is suspended
 
 **Done when:** recorded location tracks replay correctly in tests, a simulated trip completes with a transfer, and one real walk test works with the screen locked. Anything that can only be confirmed by riding in Varna is listed in the README as untested.
@@ -243,7 +243,7 @@ Cut in this order, from first to drop:
 
 ## 8. Next
 
-1. First development builds on iOS and Android (the map needs one; Expo Go can't run it). iOS works on the simulator; the Android build fails and needs a look.
+1. Development builds work on the iOS simulator and the Android emulator (the map needs one; Expo Go can't run it). `pnpm android` finds the SDK in `~/Library/Android/sdk` by itself; plain Gradle (`./gradlew assembleDebug`) needs `ANDROID_HOME` set to it. After changing `app.json` (icon, splash), run `npx expo prebuild` or `pnpm ios` / `pnpm android` again so the native projects pick it up. If an Android build stops halfway, the next one can fail in prefab (`configureCMakeDebug`); delete `apps/mobile/android/app/.cxx` and `app/build` and build again. On an iPhone: add your Apple ID in Xcode → Settings → Accounts (a free one works), turn on Developer Mode on the phone, then `pnpm ios --device`; free installs expire after 7 days. If `pod install` fails with a Unicode error, set `LANG=en_US.UTF-8`.
 2. Phase 4 is done apart from saved places (they come with accounts' saved places).
 3. The location permission screen (#3) before the map.
 4. Components: cards, chips, line badge, bottom sheet, skeleton.

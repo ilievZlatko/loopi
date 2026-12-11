@@ -374,7 +374,9 @@
     "reduceMotionHint": "Ruhigere Animationen. Auch an, wenn dein Handy es verlangt.",
     "location": "Standort",
     "locationHint": "Öffnet die Handy-Einstellungen für Loopi",
-    "selected": "Ausgewählt"
+    "selected": "Ausgewählt",
+    "tripAlerts": "Fahrthinweise",
+    "tripAlertsHint": "Bus kommt, nächste aussteigen, angekommen"
   },
   "profile": {
     "edit": "Bearbeiten",
@@ -461,7 +463,15 @@
     "arriveIn_one": "Ankunft {{time}} · noch {{count}} Min.",
     "arriveIn_other": "Ankunft {{time}} · noch {{count}} Min.",
     "arrivedAt": "Angekommen um {{time}}",
-    "walkToStop": "Geh zu deiner Haltestelle"
+    "walkToStop": "Geh zu deiner Haltestelle",
+    "getOffNext": "Nächste Haltestelle aussteigen",
+    "nextStop_one": "Nächste: {{stop}} · noch {{count}} Haltestelle",
+    "nextStop_other": "Nächste: {{stop}} · noch {{count}} Haltestellen",
+    "estimated": "geschätzt",
+    "barHint": "Öffnet die Fahrt auf der Karte",
+    "simulate": "Simulieren",
+    "simulated": "Simuliert",
+    "simSpeed": "Abspielen mit {{speed}}×"
   },
   "share": {
     "open": "Teilen",
@@ -568,5 +578,24 @@
     "saveError": "Das konnten wir nicht speichern. Versuch es noch mal.",
     "pickTitle": "Schieb die Karte zum Ort",
     "goTo": "Zu {{name}}"
+  },
+  "alerts": {
+    "busDueTitle": "Linie {{line}} kommt gleich",
+    "busDueBody": "Sie fährt in 2 Min. ab {{stop}}.",
+    "getOffTitle": "Nächste Haltestelle aussteigen",
+    "getOffBody": "Nächste Haltestelle: {{stop}}",
+    "arrivedTitle": "Du bist angekommen",
+    "trackingTitle": "Loopi begleitet deine Fahrt",
+    "trackingBody": "Endet, wenn die Fahrt endet."
+  },
+  "arrival": {
+    "tripTime": "Fahrtzeit",
+    "byBus": "Mit dem Bus",
+    "walked": "Zu Fuß",
+    "early_one": "{{place}} · {{count}} Min. früher als geplant",
+    "early_other": "{{place}} · {{count}} Min. früher als geplant",
+    "at": "{{place}} · {{time}}",
+    "ticketLeft": "Ticket · {{left}}",
+    "done": "Fertig"
   }
 }

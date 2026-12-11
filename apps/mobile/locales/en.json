@@ -374,7 +374,9 @@
     "reduceMotionHint": "Calmer animations. Also on when your phone asks for it.",
     "location": "Location",
     "locationHint": "Opens your phone’s settings for Loopi",
-    "selected": "Selected"
+    "selected": "Selected",
+    "tripAlerts": "Trip alerts",
+    "tripAlertsHint": "Bus due, get off next and arrived"
   },
   "profile": {
     "edit": "Edit",
@@ -461,7 +463,15 @@
     "arriveIn_one": "Arrive {{time}} · {{count}} min left",
     "arriveIn_other": "Arrive {{time}} · {{count}} min left",
     "arrivedAt": "Arrived at {{time}}",
-    "walkToStop": "Walk to your stop"
+    "walkToStop": "Walk to your stop",
+    "getOffNext": "Get off at the next stop",
+    "nextStop_one": "Next: {{stop}} · {{count}} stop to go",
+    "nextStop_other": "Next: {{stop}} · {{count}} stops to go",
+    "estimated": "estimated",
+    "barHint": "Opens the trip on the map",
+    "simulate": "Simulate",
+    "simulated": "Simulated",
+    "simSpeed": "Replay at {{speed}}×"
   },
   "share": {
     "open": "Share",
@@ -568,5 +578,24 @@
     "saveError": "We couldn't save that. Try again.",
     "pickTitle": "Move the map to the place",
     "goTo": "Go to {{name}}"
+  },
+  "alerts": {
+    "busDueTitle": "Line {{line}} is due",
+    "busDueBody": "It leaves {{stop}} in 2 min.",
+    "getOffTitle": "Get off at the next stop",
+    "getOffBody": "Next stop: {{stop}}",
+    "arrivedTitle": "You've arrived",
+    "trackingTitle": "Loopi is following your trip",
+    "trackingBody": "It stops when the trip ends."
+  },
+  "arrival": {
+    "tripTime": "Trip time",
+    "byBus": "By bus",
+    "walked": "Walked",
+    "early_one": "{{place}} · {{count}} min earlier than planned",
+    "early_other": "{{place}} · {{count}} min earlier than planned",
+    "at": "{{place}} · {{time}}",
+    "ticketLeft": "Ticket · {{left}}",
+    "done": "Done"
   }
 }

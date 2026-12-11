@@ -60,7 +60,7 @@ Versions below were checked on **2026-12-07**, when the app moved from Flutter a
 | QR | `react-native-qrcode-svg`; `expo-camera` for the claim QR | | |
 | Signatures | `@noble/ed25519` | | Device signatures for the ticket QR frames |
 | Animation | `react-native-reanimated` | | Respects reduce motion |
-| Notifications | `expo-notifications` | | Local notifications only |
+| Notifications | `expo-notifications` | | Local notifications only: trip alerts are scheduled by the timetable at trip start and shown sooner by the background location task. Remote push is off (`enableRemoteNotifications: false`), so a free Apple ID can sign the iOS build |
 | Apple targets | `@bacons/apple-targets`, `expo-live-activity` | | Watch app, widgets, Live Activities (Phase 8b) |
 | Tests | `jest-expo`, `@testing-library/react-native` | | |
 
