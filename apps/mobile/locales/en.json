@@ -240,10 +240,10 @@
       "order_in_progress": "Your payment is still going through. Try again in a moment.",
       "personal_ticket": "Week and month passes are for one rider.",
       "product_not_found": "This ticket isn't sold any more.",
-      "pass_running": "You already have a pass running. This one waits until it ends.",
       "ticket_expired": "This ticket has expired.",
       "unknown": "Something went wrong. Nothing was charged twice. Try again.",
-      "ticket_shared": "This ticket is waiting for a friend. Revoke the share to use it."
+      "ticket_shared": "This ticket is waiting for a friend. Revoke the share to use it.",
+      "ticket_already_active": "Your own ticket is still running. Start this one when it ends, or for someone riding with you."
     },
     "successTitle": "You're all set",
     "successBody": "Your tickets are in My tickets. Activate one when you get on.",
@@ -304,7 +304,16 @@
     "perPass": "per pass",
     "usedOn": "Used {{date}}",
     "expiredOn": "Expired {{date}}",
-    "showQr": "Show QR code"
+    "showQr": "Show QR code",
+    "ownRunning": "Your ticket runs until {{time}}. Start this one when it ends, or for someone riding with you.",
+    "ownRunningPass": "Your ticket runs until {{time}}. This pass can start when it ends.",
+    "startForCompanion": "Start for a companion",
+    "companionTitle_one": "Start it for a companion?",
+    "companionTitle_other": "Start {{count}} for companions?",
+    "companionBody_one": "It starts now for someone riding with you and can't be stopped. Your own ticket stays the one you ride on.",
+    "companionBody_other": "All {{count}} start now for people riding with you and can't be stopped. Your own ticket stays the one you ride on.",
+    "companionTag": "For a companion",
+    "checkoutWaits": "Your ticket runs until {{time}}, so this one waits in My tickets. Start it when yours ends, or for someone riding with you."
   },
   "schedule": {
     "today": "Today",

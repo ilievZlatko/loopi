@@ -24,31 +24,27 @@ describeWithDatabase('tickets and orders', () => {
   const myTickets = async (as = token) =>
     (await http().get('/v1/tickets').set('Authorization', `Bearer ${as}`).expect(200)).body
       .tickets as { id: string; status: string; product_code: string; order_id: string }[];
-  const activate = (ticketId: string, as = token) =>
+  const activate = (ticketId: string, as = token, forCompanion?: boolean) =>
     http()
       .post('/v1/tickets/activate')
       .set('Authorization', `Bearer ${as}`)
-      .send({ ticket_id: ticketId });
+      .send({ ticket_id: ticketId, for_companion: forCompanion });
+  const register = async (email: string) =>
+    (await http().post('/v1/auth/register').send({ email, password: 'correct horse' }).expect(201))
+      .body.access_token as string;
 
   beforeAll(async () => {
     t = await createTestApp();
-    const register = async (email: string) =>
-      (
-        await http()
-          .post('/v1/auth/register')
-          .send({ email, password: 'correct horse' })
-          .expect(201)
-      ).body.access_token as string;
     token = await register('rider@example.com');
     other = await register('friend@example.com');
   });
 
+  const login = async (email: string) =>
+    (await http().post('/v1/auth/login').send({ email, password: 'correct horse' }).expect(200))
+      .body.access_token as string;
   /** Moves time on, signing both riders in again: access tokens last 15 minutes. */
   const advance = async (ms: number) => {
     t.clock.advance(ms);
-    const login = async (email: string) =>
-      (await http().post('/v1/auth/login').send({ email, password: 'correct horse' }).expect(200))
-        .body.access_token as string;
     token = await login('rider@example.com');
     other = await login('friend@example.com');
   };
@@ -170,7 +166,7 @@ describeWithDatabase('tickets and orders', () => {
     );
     expect(second.body.tickets[0].status).toBe('ready');
     expect((await activate(second.body.tickets[0].id, other).expect(409)).body.error.code).toBe(
-      'pass_running',
+      'ticket_already_active',
     );
     await advance(7 * 24 * 60 * minute);
     await activate(second.body.tickets[0].id, other).expect(200);
@@ -184,6 +180,35 @@ describeWithDatabase('tickets and orders', () => {
     const theirs = await myTickets(other);
     expect(theirs.every((x) => !mine.some((m) => m.id === x.id))).toBe(true);
   });
+
+  it('runs one ticket at a time for the rider, and more only for companions', async () => {
+    let solo = await register('solo@example.com');
+    const own = await buy({ product_code: 'H1', activate_now: true }, key(), solo).expect(201);
+    expect(own.body.tickets[0]).toMatchObject({ status: 'active', for_companion: false });
+
+    // Bought to start now while their own runs: it waits as ready.
+    const day = await buy({ product_code: 'DAY', activate_now: true }, key(), solo).expect(201);
+    expect(day.body.tickets[0].status).toBe('ready');
+    const dayId = day.body.tickets[0].id as string;
+    expect((await activate(dayId, solo).expect(409)).body.error.code).toBe('ticket_already_active');
+
+    const forFriend = await activate(dayId, solo, true).expect(200);
+    expect(forFriend.body.tickets[0]).toMatchObject({ status: 'active', for_companion: true });
+
+    const week = (await buy({ product_code: 'WEEK' }, key(), solo).expect(201)).body.tickets[0]
+      .id as string;
+    expect((await activate(week, solo, true).expect(422)).body.error.code).toBe('personal_ticket');
+    expect((await activate(week, solo).expect(409)).body.error.code).toBe('ticket_already_active');
+
+    // Their own ticket has ended; the companion's day ticket doesn't hold them back.
+    await advance(60 * minute);
+    solo = await login('solo@example.com');
+    const started = await activate(week, solo).expect(200);
+    expect(started.body.tickets[0]).toMatchObject({ status: 'active', for_companion: false });
+  });
+
+  /** Lets the rider's own tickets run out, so the next one can start. */
+  const rideOver = () => advance(24 * 60 * minute);
 
   describe('credentials for the offline QR', () => {
     const phone = generateKeyPairSync('ed25519');
@@ -210,14 +235,11 @@ describeWithDatabase('tickets and orders', () => {
     });
 
     it('asks for the phone first, and for an active ticket', async () => {
+      await rideOver();
       const ready = (await buy({ product_code: 'H1' }).expect(201)).body.tickets[0].id as string;
       expect((await credential(ready).expect(409)).body.error.code).toBe('ticket_not_active');
       await activate(ready).expect(200);
-      const third = await http()
-        .post('/v1/auth/register')
-        .send({ email: 'third@example.com', password: 'correct horse' })
-        .expect(201);
-      const thirdToken = third.body.access_token as string;
+      const thirdToken = await register('third@example.com');
       const theirs = (
         await buy({ product_code: 'M30', activate_now: true }, key(), thirdToken).expect(201)
       ).body.tickets[0].id as string;
@@ -225,6 +247,7 @@ describeWithDatabase('tickets and orders', () => {
     });
 
     it('signs a credential a checker accepts offline, covering every rider', async () => {
+      await rideOver();
       await registerPhone(phoneKey.toString('base64url')).expect(204);
       const bought = await buy({ product_code: 'M30', riders: 3, activate_now: true }).expect(201);
       const res = await credential(bought.body.tickets[1].id).expect(200);
@@ -249,6 +272,7 @@ describeWithDatabase('tickets and orders', () => {
     });
 
     it("refuses a frame signed by a phone the credential wasn't issued to", async () => {
+      await rideOver();
       const bought = await buy({ product_code: 'H1', activate_now: true }).expect(201);
       const res = await credential(bought.body.tickets[0].id).expect(200);
       const thief = generateKeyPairSync('ed25519');

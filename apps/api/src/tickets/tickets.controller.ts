@@ -15,6 +15,7 @@ import {
   ApiNotFoundResponse,
   ApiTags,
   ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 
 import { AccessTokenGuard, CurrentUser } from '../authn/access-token.guard';
@@ -39,8 +40,9 @@ export class TicketsController {
 
   /**
    * Start a ticket's time, and that of every ready ticket the rider holds
-   * from the same purchase. Safe to retry: an active ticket stays as it is.
-   * Answers with the purchase's tickets.
+   * from the same purchase. While the rider's own ticket runs, another
+   * starts only for a companion. Safe to retry: an active ticket stays as it
+   * is. Answers with the purchase's tickets.
    */
   @Post('activate')
   @HttpCode(HttpStatus.OK)
@@ -48,13 +50,19 @@ export class TicketsController {
   @ApiConflictResponse({
     type: ErrorDto,
     description:
-      '`ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `pass_running`: another week or month pass is still running.',
+      "`ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `ticket_already_active`: the rider's own ticket is still running; start this one when it ends, or for a companion.",
+  })
+  @ApiUnprocessableEntityResponse({
+    type: ErrorDto,
+    description: "`personal_ticket`: week and month passes can't be started for a companion.",
   })
   async activateTicket(
     @CurrentUser() principal: Principal,
     @Body() body: ActivateTicketDto,
   ): Promise<TicketsDto> {
-    return { tickets: await this.tickets.activate(principal.userId, body.ticket_id) };
+    return {
+      tickets: await this.tickets.activate(principal.userId, body.ticket_id, body.for_companion),
+    };
   }
 
   /**

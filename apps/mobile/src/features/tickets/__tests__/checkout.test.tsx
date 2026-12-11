@@ -42,6 +42,7 @@ const order = (riders: number): CreatedOrder => ({
     ready_until: '2027-12-07T10:00:00Z',
     activated_at: null,
     valid_until: null,
+    for_companion: false,
     shared_until: null,
   })),
 });
@@ -49,7 +50,11 @@ const order = (riders: number): CreatedOrder => ({
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-function show(product: Product, riders = 1) {
+function show(
+  product: Product,
+  riders = 1,
+  extra: { activateNow?: boolean; ownRideUntil?: string } = {},
+) {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -58,6 +63,7 @@ function show(product: Product, riders = 1) {
         initialRiders={riders}
         onClose={jest.fn()}
         onViewTickets={jest.fn()}
+        {...extra}
       />
     </QueryClientProvider>,
   );
@@ -115,6 +121,18 @@ describe('Checkout', () => {
     const [first, retry, afterDecline] = keys();
     expect(retry).toBe(first);
     expect(afterDecline).not.toBe(first);
+  });
+
+  it('keeps a new ticket for later while the rider’s own runs', async () => {
+    fetchMock.mockImplementation(async () => json(order(1), 201));
+    await show(m30, 1, { activateNow: true, ownRideUntil: '2026-12-07T10:30:00Z' });
+    expect(screen.queryByRole('radio', { name: 'Activate now' })).toBeNull();
+    expect(screen.getByText(/so this one waits in My tickets/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue to payment' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pay €0.80' }));
+    expect(await screen.findByText("You're all set")).toBeTruthy();
+    const request = fetchMock.mock.calls[0]![0] as Request;
+    expect(await request.json()).toMatchObject({ activate_now: false });
   });
 
   it('keeps a pass to one rider', async () => {

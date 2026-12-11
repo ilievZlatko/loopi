@@ -1714,7 +1714,17 @@
             }
           },
           "409": {
-            "description": "`ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `pass_running`: another week or month pass is still running.",
+            "description": "`ticket_expired`, `ticket_shared` (waiting for a friend to claim it), or `ticket_already_active`: the rider's own ticket is still running; start this one when it ends, or for a companion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`personal_ticket`: week and month passes can't be started for a companion.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1729,7 +1739,7 @@
             "bearer": []
           }
         ],
-        "summary": "Start a ticket's time, and that of every ready ticket the rider holds\nfrom the same purchase. Safe to retry: an active ticket stays as it is.\nAnswers with the purchase's tickets.",
+        "summary": "Start a ticket's time, and that of every ready ticket the rider holds\nfrom the same purchase. While the rider's own ticket runs, another\nstarts only for a companion. Safe to retry: an active ticket stays as it\nis. Answers with the purchase's tickets.",
         "tags": [
           "tickets"
         ]
@@ -3416,6 +3426,10 @@
             "nullable": true,
             "description": "When an active ticket runs out."
           },
+          "for_companion": {
+            "type": "boolean",
+            "description": "Started for someone riding with the rider, not for the rider's own ride."
+          },
           "shared_until": {
             "format": "date-time",
             "type": "string",
@@ -3433,6 +3447,7 @@
           "ready_until",
           "activated_at",
           "valid_until",
+          "for_companion",
           "shared_until"
         ]
       },
@@ -3458,6 +3473,10 @@
             "type": "string",
             "description": "A ticket of the group to activate: every ready ticket the rider holds in it starts.",
             "format": "uuid"
+          },
+          "for_companion": {
+            "type": "boolean",
+            "description": "Start it for someone riding with you. While your own ticket runs, only\nthis way can another start. Not for week or month passes."
           }
         },
         "required": [

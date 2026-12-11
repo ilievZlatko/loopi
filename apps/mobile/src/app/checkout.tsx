@@ -9,7 +9,8 @@ import { EmptyState } from '@/design/components/EmptyState';
 import { useTheme } from '@/design/theme';
 import { useTrip } from '@/features/plan/trip-store';
 import { Checkout } from '@/features/tickets/Checkout';
-import { useProducts } from '@/features/tickets/queries';
+import { useMyTickets, useProducts } from '@/features/tickets/queries';
+import { ownRideUntil } from '@/features/tickets/tickets';
 
 /** Screens 17 to 19: riders and options, checkout and success. Opened from a route, buying starts the trip. */
 export default function CheckoutScreen() {
@@ -28,6 +29,7 @@ export default function CheckoutScreen() {
   const { colors, sheet } = useTheme();
   const products = useProducts();
   const product = products.data?.find((p) => p.code === code);
+  const held = useMyTickets().data;
 
   return (
     <SafeAreaView
@@ -40,6 +42,7 @@ export default function CheckoutScreen() {
           product={product}
           initialRiders={Number(riders) || 1}
           activateNow={activate === '1'}
+          ownRideUntil={held ? ownRideUntil(held, new Date()) : null}
           // Bought from a route: the trip starts, so the map shows it once this closes.
           onBought={trip === '1' ? () => useTrip.getState().startBought() : undefined}
           onClose={() => router.back()}

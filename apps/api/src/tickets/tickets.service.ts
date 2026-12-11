@@ -34,6 +34,53 @@ export function ticketStatus(
 export const notShared = (now: Date) =>
   or(isNull(tickets.sharedUntil), lte(tickets.sharedUntil, now));
 
+/**
+ * When the rider's own ride ends: the latest end of a ticket they started for
+ * themselves that is still running, or null when none is. Tickets started for
+ * a companion don't count.
+ */
+export function ownRideUntil(
+  held: Pick<Ticket, 'forCompanion' | 'validUntil'>[],
+  now: Date,
+): Date | null {
+  let until: Date | null = null;
+  for (const t of held) {
+    if (t.forCompanion || !t.validUntil || t.validUntil <= now) continue;
+    if (!until || t.validUntil > until) until = t.validUntil;
+  }
+  return until;
+}
+
+/**
+ * Why a ready ticket can't start now, or null when it can (scope 6.1): one
+ * ticket at a time for the rider's own ride; more only for companions, and
+ * never a week or month pass, which belongs to the rider.
+ */
+export function activationRefusal(
+  ticket: Pick<Ticket, 'personal'>,
+  held: Pick<Ticket, 'forCompanion' | 'validUntil'>[],
+  forCompanion: boolean,
+  now: Date,
+): ApiError | null {
+  if (forCompanion) {
+    return ticket.personal
+      ? new ApiError(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'personal_ticket',
+          'Week and month passes are only for the rider who bought them.',
+        )
+      : null;
+  }
+  const until = ownRideUntil(held, now);
+  return until
+    ? new ApiError(
+        HttpStatus.CONFLICT,
+        'ticket_already_active',
+        `Your ticket runs until ${until.toISOString()}. Start another when it ends, or start this one for a companion.`,
+      )
+    : null;
+}
+
 export function readyUntil(now: Date): Date {
   const d = new Date(now);
   d.setUTCMonth(d.getUTCMonth() + READY_MONTHS);
@@ -46,8 +93,9 @@ export interface IssueRequest {
   productCode: string;
   durationMinutes: number;
   count: number;
+  /** Unless the rider's own ticket is still running: then they wait as ready. */
   activateNow: boolean;
-  /** Week and month passes: one runs at a time, so a second waits as ready. */
+  /** Week and month passes: they belong to the rider who bought them. */
   personal: boolean;
 }
 
@@ -65,7 +113,7 @@ export class TicketsService {
   async issue(tx: Executor, req: IssueRequest): Promise<Ticket[]> {
     const now = this.clock.now();
     const start =
-      req.activateNow && !(req.personal && (await this.hasRunningPass(tx, req.ownerId, now)));
+      req.activateNow && ownRideUntil(await this.lockHeld(tx, req.ownerId), now) === null;
     const rows = Array.from({ length: req.count }, () => ({
       ownerId: req.ownerId,
       orderId: req.orderId,
@@ -96,17 +144,15 @@ export class TicketsService {
 
   /**
    * Starts a ticket and every other ready ticket the rider holds from the
-   * same purchase (scope 6.2). Activating an active ticket again changes
-   * nothing, so a retry is safe.
+   * same purchase (scope 6.2). While the rider's own ticket runs, another
+   * starts only for a companion (scope 6.1). Activating an active ticket
+   * again changes nothing, so a retry is safe.
    */
-  async activate(ownerId: string, ticketId: string): Promise<TicketDto[]> {
+  async activate(ownerId: string, ticketId: string, forCompanion = false): Promise<TicketDto[]> {
     const now = this.clock.now();
     return this.db.transaction(async (tx) => {
-      const [ticket] = await tx
-        .select()
-        .from(tickets)
-        .where(and(eq(tickets.id, ticketId), eq(tickets.ownerId, ownerId)))
-        .for('update');
+      const held = await this.lockHeld(tx, ownerId);
+      const ticket = held.find((t) => t.id === ticketId);
       if (!ticket) throw new ApiError(HttpStatus.NOT_FOUND, 'ticket_not_found', 'No such ticket.');
       const status = ticketStatus(ticket, now);
       if (status === TicketStatus.Expired) {
@@ -120,16 +166,12 @@ export class TicketsService {
         );
       }
       if (status === TicketStatus.Ready) {
-        if (ticket.personal && (await this.hasRunningPass(tx, ownerId, now))) {
-          throw new ApiError(
-            HttpStatus.CONFLICT,
-            'pass_running',
-            'Another pass is still running. Activate this one when it ends.',
-          );
-        }
+        const refusal = activationRefusal(ticket, held, forCompanion, now);
+        if (refusal) throw refusal;
         await tx
           .update(tickets)
           .set({
+            forCompanion,
             activatedAt: now,
             validUntil: new Date(now.getTime() + ticket.durationMinutes * minute),
           })
@@ -204,16 +246,12 @@ export class TicketsService {
     };
   }
 
-  /** Whether the rider has a week or month pass running now. */
-  private async hasRunningPass(tx: Executor, ownerId: string, now: Date): Promise<boolean> {
-    const [running] = await tx
-      .select({ id: tickets.id })
-      .from(tickets)
-      .where(
-        and(eq(tickets.ownerId, ownerId), eq(tickets.personal, true), gt(tickets.validUntil, now)),
-      )
-      .limit(1);
-    return running !== undefined;
+  /**
+   * The rider's tickets, locked until the transaction ends, so two
+   * activations or purchases at once can't both see no ticket running.
+   */
+  private async lockHeld(tx: Executor, ownerId: string): Promise<Ticket[]> {
+    return tx.select().from(tickets).where(eq(tickets.ownerId, ownerId)).for('update');
   }
 }
 
@@ -228,6 +266,7 @@ export function toDto(t: Ticket, now: Date): TicketDto {
     ready_until: t.readyUntil,
     activated_at: t.activatedAt,
     valid_until: t.validUntil,
+    for_companion: t.forCompanion,
     shared_until: ticketStatus(t, now) === TicketStatus.Shared ? t.sharedUntil : null,
   };
 }

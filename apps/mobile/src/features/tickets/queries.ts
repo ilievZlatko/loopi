@@ -46,9 +46,22 @@ export function useBuy() {
 export function useActivate() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (ticketId: string): Promise<Ticket[]> =>
-      (await guardApi(() => api.POST('/v1/tickets/activate', { body: { ticket_id: ticketId } })))
-        .tickets,
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['tickets'] }),
+    mutationFn: async ({
+      ticketId,
+      forCompanion = false,
+    }: {
+      ticketId: string;
+      /** For someone riding with the rider: the only way to start one while theirs runs. */
+      forCompanion?: boolean;
+    }): Promise<Ticket[]> =>
+      (
+        await guardApi(() =>
+          api.POST('/v1/tickets/activate', {
+            body: { ticket_id: ticketId, for_companion: forCompanion },
+          }),
+        )
+      ).tickets,
+    // Refused too: the list may be stale, e.g. a ticket started on another phone.
+    onSettled: () => void client.invalidateQueries({ queryKey: ['tickets'] }),
   });
 }

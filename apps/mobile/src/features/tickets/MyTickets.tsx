@@ -1,11 +1,13 @@
 import type { Ticket } from '@loopi/api-client';
 import {
   CaretRightIcon,
+  ClockIcon,
   GiftIcon,
   HourglassMediumIcon,
   QrCodeIcon,
   ShareNetworkIcon,
   TicketIcon,
+  UsersIcon,
   WarningCircleIcon,
   WifiSlashIcon,
 } from 'phosphor-react-native';
@@ -28,6 +30,7 @@ import { TicketBand, TicketField, TicketShape } from './TicketShape';
 import {
   formatTicketDate,
   minutesLeft,
+  ownRideUntil,
   sortWallet,
   type TicketStack,
   timeLeftParts,
@@ -43,12 +46,23 @@ function useNow(): Date {
   return now;
 }
 
+/** An end time: the clock today, with the date on another day. */
+function formatUntil(iso: string, language: string, now: Date): string {
+  const clock = formatClock(iso, language);
+  return formatTicketDate(iso, language) === formatTicketDate(now.toISOString(), language)
+    ? clock
+    : `${formatTicketDate(iso, language)}, ${clock}`;
+}
+
 /** My tickets (screen 20): active, ready to use, and recent. */
 export function MyTickets({ onBuy }: { onBuy: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const tickets = useMyTickets();
   const wallet = useMemo(() => sortWallet(tickets.data ?? []), [tickets.data]);
+  const now = useNow();
+  // While the rider's own ticket runs, another starts only for a companion (scope 6.1).
+  const ownUntil = ownRideUntil(tickets.data ?? [], now);
 
   if (tickets.isPending) {
     return (
@@ -108,7 +122,7 @@ export function MyTickets({ onBuy }: { onBuy: () => void }) {
       ))}
       {ready.length > 0 ? <Section title={t('tickets.readySection')} /> : null}
       {ready.map((stack) => (
-        <ReadyCard key={stack.orderId} stack={stack} />
+        <ReadyCard key={stack.orderId} stack={stack} ownUntil={ownUntil} now={now} />
       ))}
       {recent.length > 0 ? <Section title={t('tickets.recentSection')} /> : null}
       {recent.map((ticket) => (
@@ -161,10 +175,6 @@ function ActiveCard({ stack }: { stack: TicketStack }) {
   const first = stack.tickets[0]!;
   const count = stack.tickets.length;
   const left = timeLeftParts(minutesLeft(first.valid_until!, now));
-  const until = formatClock(first.valid_until!, i18n.language);
-  const sameDay =
-    formatTicketDate(first.valid_until!, i18n.language) ===
-    formatTicketDate(now.toISOString(), i18n.language);
   return (
     <Pressable
       accessibilityRole="button"
@@ -184,14 +194,18 @@ function ActiveCard({ stack }: { stack: TicketStack }) {
               />
               <TicketField
                 label={t('tickets.field.validUntil')}
-                value={
-                  sameDay
-                    ? until
-                    : `${formatTicketDate(first.valid_until!, i18n.language)}, ${until}`
-                }
+                value={formatUntil(first.valid_until!, i18n.language, now)}
               />
               <TicketField label={t('tickets.field.riders')} value={String(count)} />
             </View>
+            {first.for_companion ? (
+              <View className="flex-row items-center" style={{ gap: 6 }}>
+                <UsersIcon size={16} color={colors.textMuted} />
+                <Text weight="semibold" className="text-[13px] text-text-muted">
+                  {t('tickets.companionTag')}
+                </Text>
+              </View>
+            ) : null}
             <View
               className="flex-row items-center rounded-full bg-field px-4 py-3"
               style={{ gap: 8 }}
@@ -243,7 +257,16 @@ export function TicketTitle({ code, name, count }: { code: string; name: string;
   );
 }
 
-function ReadyCard({ stack }: { stack: TicketStack }) {
+function ReadyCard({
+  stack,
+  ownUntil,
+  now,
+}: {
+  stack: TicketStack;
+  /** When the rider's own running ticket ends, if one runs. */
+  ownUntil: string | null;
+  now: Date;
+}) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const activate = useActivate();
@@ -263,7 +286,15 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('tickets.activate'),
-        onPress: () => activate.mutate(first.id),
+        onPress: () => activate.mutate({ ticketId: first.id }),
+      },
+    ]);
+  const confirmCompanion = () =>
+    Alert.alert(t('tickets.companionTitle', { count }), t('tickets.companionBody', { count }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('tickets.startForCompanion'),
+        onPress: () => activate.mutate({ ticketId: first.id, forCompanion: true }),
       },
     ]);
 
@@ -303,6 +334,33 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
               <CaretRightIcon size={16} color={colors.textMuted} />
             </Pressable>
           ) : null}
+          {count > 0 && ownUntil ? (
+            <View
+              className="rounded-field bg-field px-3 py-3"
+              style={{ gap: 10 }}
+              accessibilityLiveRegion="polite"
+            >
+              <View className="flex-row" style={{ gap: 8 }}>
+                <ClockIcon size={18} color={colors.text} />
+                <Text weight="semibold" className="flex-1 text-[14px] leading-[19px]">
+                  {t(shareable ? 'tickets.ownRunning' : 'tickets.ownRunningPass', {
+                    time: formatUntil(ownUntil, i18n.language, now),
+                  })}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => router.push('/active-ticket')}
+                accessibilityRole="link"
+                className="flex-row items-center self-start"
+                style={{ gap: 6 }}
+              >
+                <QrCodeIcon size={18} color={colors.primaryText} />
+                <Text weight="extrabold" className="text-[14px] text-primary-text underline">
+                  {t('tickets.showTicket')}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
           {count > 0 ? (
             <View className="flex-row" style={{ gap: 10 }}>
               {shareable ? (
@@ -319,14 +377,30 @@ function ReadyCard({ stack }: { stack: TicketStack }) {
                   </Text>
                 </Pressable>
               ) : null}
-              <View className="flex-1">
-                <Button
-                  label={count > 1 ? t('tickets.activateGroup', { count }) : t('tickets.activate')}
-                  variant="positive"
-                  loading={activate.isPending}
-                  onPress={confirm}
-                />
-              </View>
+              {ownUntil ? (
+                // Week and month passes are only the rider's own: no companion for them.
+                shareable ? (
+                  <View className="flex-1">
+                    <Button
+                      label={t('tickets.startForCompanion')}
+                      variant="quiet"
+                      loading={activate.isPending}
+                      onPress={confirmCompanion}
+                    />
+                  </View>
+                ) : null
+              ) : (
+                <View className="flex-1">
+                  <Button
+                    label={
+                      count > 1 ? t('tickets.activateGroup', { count }) : t('tickets.activate')
+                    }
+                    variant="positive"
+                    loading={activate.isPending}
+                    onPress={confirm}
+                  />
+                </View>
+              )}
             </View>
           ) : null}
         </View>

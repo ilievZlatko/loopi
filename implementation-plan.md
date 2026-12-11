@@ -135,7 +135,7 @@ Screens: #16, #17, #18, #19, #24, #27
 
 Screens: #20, #21
 
-- [ ] Ticket lifecycle and activation
+- [ ] Ticket lifecycle and activation. Done: one ticket at a time for the rider's own ride (scope, section 6.1); more only for companions (`for_companion`, refused with `ticket_already_active` otherwise); "Activate now" while one runs keeps the new tickets ready
 - [x] Device keys, server signing, credentials
 - [x] QR frame format with shared test vectors for the API and the app
 - [x] Wallet tabs, active ticket with rotating QR, countdown ring, brightness boost
