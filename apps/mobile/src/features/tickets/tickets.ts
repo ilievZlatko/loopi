@@ -200,6 +200,8 @@ export function coveringTickets(tickets: Ticket[], journey: Journey, now: Date):
 export interface TicketPlan {
   product: Product;
   perRider: 1 | 2;
+  /** What this saves over the other choice, for all riders; absent when it saves nothing. */
+  saving?: { cents: number; over: { product: Product; perRider: 1 | 2 } };
 }
 
 /** Minutes a ticket must last to cover any return later the same day. */
@@ -207,7 +209,8 @@ export const WHOLE_DAY_MINUTES = 24 * 60;
 
 /**
  * The cheapest way to ride there and back today: one ticket each way, or
- * one that lasts the day. On equal price, fewer tickets win.
+ * one that lasts the day. On equal price, fewer tickets win. Says what
+ * it saves over the other way (section 6.4, rule 4).
  */
 export function returnPlan(
   products: Product[],
@@ -220,7 +223,14 @@ export function returnPlan(
     ...(day ? [{ product: day, perRider: 1 as const }] : []),
     ...(single ? [{ product: single, perRider: 2 as const }] : []),
   ];
-  return plans.sort(
-    (a, b) => a.product.price_cents * a.perRider - b.product.price_cents * b.perRider,
-  )[0];
+  const cost = (p: TicketPlan) => p.product.price_cents * p.perRider;
+  const [best, other] = plans.sort((a, b) => cost(a) - cost(b));
+  if (!best || !other || cost(other) === cost(best)) return best;
+  return {
+    ...best,
+    saving: {
+      cents: (cost(other) - cost(best)) * riders,
+      over: { product: other.product, perRider: other.perRider },
+    },
+  };
 }

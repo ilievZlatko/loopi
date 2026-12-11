@@ -202,6 +202,17 @@ describe('returnPlan', () => {
     expect(plan?.perRider).toBe(perRider);
   });
 
+  it('says what it saves over the other way, for all riders', () => {
+    expect(returnPlan(products, 25, 2)?.saving).toEqual({
+      cents: 280,
+      over: { product: products[3], perRider: 1 },
+    });
+    expect(returnPlan(products, 75, 1)?.saving).toEqual({
+      cents: 100,
+      over: { product: products[2], perRider: 2 },
+    });
+  });
+
   it('prefers one ticket on equal price', () => {
     const even = [product('A', 30, 150), product('D', 1440, 300)];
     expect(returnPlan(even, 20, 1)).toEqual({ product: even[1], perRider: 1 });

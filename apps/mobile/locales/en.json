@@ -201,6 +201,8 @@
     "guestTitle": "Sign in to see your tickets",
     "guestBody": "Your tickets belong to your account, so they're safe on any phone.",
     "coversRide": "Covers this ride · {{price}} each",
+    "tooShort": "The {{shorter}} ticket is too short · {{price}} each",
+    "savesOver": "Saves {{saving}} over {{other}}",
     "riders": "Riders",
     "ridersCount_one": "{{count}} rider",
     "ridersCount_other": "{{count}} riders",
