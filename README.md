@@ -40,6 +40,11 @@ See [Status](#status) for what's built so far.
 Open, Loopi uses both halves: the list on the left, the map or details on the right, nothing on the fold, and the tabs in a rail under your right thumb.
 
 <p align="center">
+  <a href="docs/screenshots/app-duo-walkthrough.mp4"><img src="docs/screenshots/app-duo-walkthrough.jpg" width="100%" alt="Play the 39-second walkthrough: planning a trip to School, showing the active ticket across the fold, the schedule in two panes and the ticket shop"></a>
+  <br><sub>Watch it in 39 seconds: plan a trip, show your ticket, check a line, buy another ticket.</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/app-duo.jpg" width="100%" alt="Loopi on the open iPhone Duo: the map across both halves, and the schedule with every line on the left and a line's stops on the right">
 </p>
 
