@@ -381,7 +381,12 @@
     "tomorrowFirst": "Erste Abfahrten morgen",
     "scheduledTimes": "Zeiten laut Fahrplan",
     "now": "Jetzt",
-    "departureRow": "Linie {{line}} nach {{to}} um {{time}}"
+    "departureRow": "Linie {{line}} nach {{to}} um {{time}}",
+    "pickDate": "Datum wählen",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "stopRow": "{{name}}, Haltestelle. Zeigt sie mit ihren Abfahrten auf der Karte",
+    "stopOnMap": "Haltestelle · auf der Karte zeigen"
   },
   "settings": {
     "account": "Konto",

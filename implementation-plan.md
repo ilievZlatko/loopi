@@ -99,7 +99,8 @@ Screens: #6, #13, #14, #14b, #15
 - [x] Endpoints for lines, stops, departures: `GET /v1/lines`, `GET /v1/lines/{id}` (both directions, stops, minutes from the first stop, frequency, first and last bus for a day), `GET /v1/stops/{id}/departures`. They read the timetable from OpenTripPlanner; a line's two directions are worked out from its patterns, since the feed has no direction ids
 - [ ] Scheduled vehicle positions, interpolated along shapes
 - [x] Line picker (13), line schedule with calendar day tiles for the next 7 days (14), whole-day stop timetable (14b), stop sheet from a map pin (15)
-- [ ] Still on those screens: the calendar for any date, "Show on map", and stop search in the Schedule search
+- [x] The calendar for any date (a month sheet after the day tiles, on the line and stop timetables) and stop search in the Schedule search (a Stops section; a stop opens on the map with its departures)
+- [ ] Still on those screens: "Show on map" for a line
 - [ ] Favourites and offline cache
 
 **Done when:** all lines in the feed can be browsed, a stop shows correct next departures against the timetable, and the list opens offline.

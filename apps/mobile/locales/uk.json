@@ -433,7 +433,12 @@
     "tomorrowFirst": "Перші відправлення завтра",
     "scheduledTimes": "Час за розкладом",
     "now": "Зараз",
-    "departureRow": "Лінія {{line}} до {{to}} о {{time}}"
+    "departureRow": "Лінія {{line}} до {{to}} о {{time}}",
+    "pickDate": "Виберіть дату",
+    "previousMonth": "Попередній місяць",
+    "nextMonth": "Наступний місяць",
+    "stopRow": "{{name}}, зупинка. Показує її на мапі з відправленнями",
+    "stopOnMap": "Зупинка · показати на мапі"
   },
   "settings": {
     "account": "Акаунт",

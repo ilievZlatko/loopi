@@ -1,5 +1,5 @@
 import { Camera, type CameraRef, Map, Marker } from '@maplibre/maplibre-react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
@@ -161,6 +161,16 @@ export default function PlanScreen() {
     // Only when the trip changes, not as the pill comes and goes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [travelling]);
+
+  // A stop chosen in the Schedule search: select it here, once the stops load.
+  const { stop: stopParam } = useLocalSearchParams<{ stop?: string }>();
+  useEffect(() => {
+    if (!stopParam || !stops.data) return;
+    selectStop(stopParam);
+    router.setParams({ stop: undefined });
+    // selectStop reads the latest layout; run only for a new stop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stopParam, stops.data]);
 
   function selectStop(id: string) {
     setStopId(id);

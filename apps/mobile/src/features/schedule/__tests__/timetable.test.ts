@@ -1,6 +1,9 @@
 import {
+  addMonths,
   dayParts,
   filterLines,
+  filterStops,
+  monthWeeks,
   hourRows,
   type LineSummary,
   minutesUntil,
@@ -110,5 +113,61 @@ describe('walkTo', () => {
 
   it('is at least a minute', () => {
     expect(walkTo([27.91, 43.2], { lat: 43.2, lon: 27.91 }).minutes).toBe(1);
+  });
+});
+
+describe('filterStops', () => {
+  const stops = [
+    { id: '1', name: 'Sea Garden' },
+    { id: '2', name: 'Garden Street' },
+    { id: '3', name: 'Cathedral' },
+    { id: '4', name: 'Garden Street' },
+  ];
+
+  it('puts names starting with the text first, and needs two letters', () => {
+    expect(filterStops(stops, 'gar').map((s) => s.id)).toEqual(['2', '4', '1']);
+    expect(filterStops(stops, 'g')).toEqual([]);
+    expect(filterStops(stops, '  CATH ').map((s) => s.id)).toEqual(['3']);
+  });
+
+  it('keeps to the limit', () => {
+    expect(filterStops(stops, 'garden', 2)).toHaveLength(2);
+  });
+});
+
+describe('monthWeeks', () => {
+  it('starts weeks on Monday and pads both ends', () => {
+    // 1 December 2026 is a Tuesday; the 31st a Thursday.
+    const weeks = monthWeeks('2026-12');
+    expect(weeks[0]).toEqual([
+      undefined,
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
+    ]);
+    expect(weeks.at(-1)).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(weeks).toHaveLength(5);
+  });
+
+  it('handles a leap February', () => {
+    expect(monthWeeks('2028-02').flat().filter(Boolean)).toHaveLength(29);
+  });
+});
+
+describe('addMonths', () => {
+  it('crosses years both ways', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01');
+    expect(addMonths('2027-01', -1)).toBe('2026-12');
   });
 });

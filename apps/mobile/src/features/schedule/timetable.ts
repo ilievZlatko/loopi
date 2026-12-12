@@ -163,3 +163,46 @@ export function walkTo(
   const meters = Math.round((straight * 1.3) / 10) * 10;
   return { meters, minutes: Math.max(1, Math.round(meters / 80)) };
 }
+
+/**
+ * Stops whose name contains the search text, for the Schedule search: names
+ * starting with it first, then by name. Empty text finds none.
+ */
+export function filterStops<T extends { id: string; name: string }>(
+  stops: readonly T[],
+  text: string,
+  limit = 8,
+): T[] {
+  const q = text.trim().toLocaleLowerCase();
+  if (q.length < 2) return [];
+  return stops
+    .filter((s) => s.name.toLocaleLowerCase().includes(q))
+    .sort((a, b) => {
+      const sa = a.name.toLocaleLowerCase().startsWith(q) ? 0 : 1;
+      const sb = b.name.toLocaleLowerCase().startsWith(q) ? 0 : 1;
+      return sa - sb || a.name.localeCompare(b.name);
+    })
+    .slice(0, limit);
+}
+
+/** A month as `YYYY-MM`, moved by `by` months. */
+export function addMonths(month: string, by: number): string {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const d = new Date(Date.UTC(y, m - 1 + by, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/**
+ * A month's calendar weeks, Monday first: each a row of seven `YYYY-MM-DD`
+ * dates, with undefined before the 1st and after the last day.
+ */
+export function monthWeeks(month: string): (string | undefined)[][] {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const lead = (first.getUTCDay() + 6) % 7;
+  const cells: (string | undefined)[] = Array.from({ length: lead }, () => undefined);
+  for (let d = 1; d <= days; d++) cells.push(`${month}-${String(d).padStart(2, '0')}`);
+  while (cells.length % 7 !== 0) cells.push(undefined);
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}

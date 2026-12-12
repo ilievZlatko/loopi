@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import {
   ArrowLeftIcon,
+  CalendarDotsIcon,
   CalendarXIcon,
   ClockIcon,
   WarningCircleIcon,
   WifiSlashIcon,
 } from 'phosphor-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -16,6 +18,7 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { formatClock } from '@/features/plan/journeys';
 
+import { DatePicker } from './DatePicker';
 import { dayParts, hourLabel, type HourRow, minutesUntil, twoDigits } from './timetable';
 
 /** The round back button at the top of a schedule screen. */
@@ -35,7 +38,9 @@ export function BackButton() {
 
 /**
  * Today and the next days as calendar tiles: the weekday small above the
- * date. Today says "Today" for its weekday; the chosen day is lavender.
+ * date. Today says "Today" for its weekday; the chosen day is lavender with
+ * bolder ink. A day picked from the calendar further on gets its own tile,
+ * and the calendar button (any day from today) comes last.
  */
 export function DayChips({
   days,
@@ -47,7 +52,9 @@ export function DayChips({
   onChange: (date: string) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const { paperShadow } = useTheme();
+  const { colors, paperShadow } = useTheme();
+  const [calendar, setCalendar] = useState(false);
+  const shown = days.includes(value) ? days : [...days, value];
   return (
     <ScrollView
       horizontal
@@ -56,7 +63,7 @@ export function DayChips({
       contentContainerClassName="px-4"
       contentContainerStyle={{ gap: 8 }}
     >
-      {days.map((day, i) => {
+      {shown.map((day, i) => {
         const selected = day === value;
         const { weekday, day: number } = dayParts(day, i18n.language);
         const top = i === 0 ? t('schedule.today') : weekday;
@@ -84,6 +91,22 @@ export function DayChips({
           </Pressable>
         );
       })}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('schedule.pickDate')}
+        onPress={() => setCalendar(true)}
+        className="h-[64px] w-[54px] items-center justify-center rounded-[18px] bg-surface active:opacity-80"
+        style={paperShadow}
+      >
+        <CalendarDotsIcon size={22} color={colors.text} />
+      </Pressable>
+      <DatePicker
+        visible={calendar}
+        value={value}
+        today={days[0]!}
+        onPick={onChange}
+        onClose={() => setCalendar(false)}
+      />
     </ScrollView>
   );
 }
