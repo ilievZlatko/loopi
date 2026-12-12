@@ -2,6 +2,7 @@
   "expo": {
     "name": "Loopi",
     "slug": "loopi",
+    "platforms": ["ios", "android"],
     "scheme": "loopi",
     "version": "0.1.0",
     "orientation": "default",
