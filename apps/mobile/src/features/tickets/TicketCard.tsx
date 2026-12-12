@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Switch, View } from 'react-native';
 
-import { session, useSession } from '@/core/api/api';
+import { useSession } from '@/core/api/api';
 import { Button } from '@/design/components/Button';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -18,12 +18,12 @@ import { ProductIcon, useProductText } from './ProductIcon';
 import { useMyTickets, useProducts } from './queries';
 import { journeyWindow, recommend } from './recommend';
 import { RidersStepper } from './RidersStepper';
+import { useBuyForJourney } from './useBuyForJourney';
 import {
   coveringTickets,
   formatPrice,
   returnPlan,
   rideWindowMinutes,
-  startsNow,
   type TicketPlan,
 } from './tickets';
 
@@ -115,7 +115,7 @@ function CoveredCard({
 }
 
 function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string; now: Date }) {
-  const setBuyingFor = useTrip((s) => s.setBuyingFor);
+  const buyForJourney = useBuyForJourney();
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const { status } = useSession();
@@ -161,22 +161,7 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
     riders === 1 && orders.data
       ? passTip(orders.data, products.data, now.getTime(), product.price_cents * perRider)
       : undefined;
-  const buy = () => {
-    if (status !== 'signedIn') {
-      session.showSignIn();
-      return;
-    }
-    setBuyingFor({ journey, toLabel });
-    router.push({
-      pathname: '/checkout',
-      params: {
-        product: product.code,
-        riders: String(riders),
-        trip: '1',
-        ...(startsNow(journey, now.getTime()) ? { activate: '1' } : {}),
-      },
-    });
-  };
+  const buy = () => buyForJourney(journey, toLabel, product, riders, now);
 
   return (
     <View className="mt-4 rounded-card border border-line bg-surface p-4" style={{ gap: 14 }}>

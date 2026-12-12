@@ -154,7 +154,7 @@ Screens: #10 (ticket card), #22, #23
 
 - [x] Recommendation engine (scope, section 6.4) with table-driven tests for every example: `features/tickets/recommend.ts`, in the app so it works offline. It splits a day's rides into runs, one ticket per run, and picks the cheapest set (then fewer tickets, then longer validity), with the reason: too short, or the saving over a ticket per ride or one for everything
 - [x] Best ticket card with reason and saving; "Coming back today?": the card says when a cheaper ticket is too short, and "Coming back today?" compares a ticket each way with a day ticket and shows the saving (the way-back ticket is bought later, since tickets bought together start together). The pass tip (rule 5): when the rider's own single tickets in the last 30 or 7 days, with this one, cost more than a month or week pass, a quiet note says so with a link to the pass; purchases for several riders don't count
-- [ ] Buy ticket straight from a route option
+- [x] Buy ticket straight from a route option: a Buy button with the price on each route card, for one rider, starting the trip once paid
 - [x] "You're covered" state and pass tip: "You're covered" on route cards and in route details (Start trip, Show ticket, or buy for someone else); the pass tip on the best ticket card
 - [x] Transfers: create, claim, revoke, expire (one code can carry several tickets of a group; codes last 24 hours)
 - [x] Group QR that shrinks correctly after tickets are sent

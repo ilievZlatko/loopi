@@ -164,7 +164,9 @@
     "waitAtStop": "Чакане {{minutes}} мин на спирката",
     "missedTitle": "Изпуснахте {{line}}",
     "missedBody": "Как да продължите от {{stop}}: първо с най-малко чакане и ходене",
-    "nextLine": "Следващ {{line}}"
+    "nextLine": "Следващ {{line}}",
+    "buyPrice": "Купи {{price}}",
+    "buyRoute": "Купи билет за този маршрут, {{price}}, и започни пътуването"
   },
   "tickets": {
     "ticketHeader": "LOOPI · ВАРНА",

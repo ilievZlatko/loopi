@@ -164,7 +164,9 @@
     "waitAtStop": "Wait {{minutes}} min at the stop",
     "missedTitle": "Missed {{line}}",
     "missedBody": "Ways on from {{stop}}, least waiting and walking first",
-    "nextLine": "Next {{line}}"
+    "nextLine": "Next {{line}}",
+    "buyPrice": "Buy {{price}}",
+    "buyRoute": "Buy a ticket for this route, {{price}}, and start the trip"
   },
   "tickets": {
     "ticketHeader": "LOOPI · VARNA",
