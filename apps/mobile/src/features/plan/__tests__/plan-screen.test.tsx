@@ -12,7 +12,8 @@ import { useRecentPlaces } from '../recent-places';
 import { useRiderPosition, useTrip } from '../trip-store';
 
 jest.mock('expo-router', () => ({
-  router: { navigate: jest.fn(), push: jest.fn() },
+  router: { navigate: jest.fn(), push: jest.fn(), setParams: jest.fn() },
+  useLocalSearchParams: () => ({}),
   useFocusEffect: (effect: () => void) =>
     jest.requireActual<typeof React>('react').useEffect(effect, [effect]),
 }));

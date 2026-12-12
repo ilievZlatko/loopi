@@ -38,9 +38,7 @@ export function StopTimetable({
   const now = new Date(useNow(30_000));
   const todayDate = todayIn(now);
   const days = nextDays(new Date(`${todayDate}T12:00:00Z`), DAYS);
-  const [date, setDate] = useState(
-    initialDate && days.includes(initialDate) ? initialDate : days[0]!,
-  );
+  const [date, setDate] = useState(initialDate && initialDate >= days[0]! ? initialDate : days[0]!);
   const today = date === days[0];
   const departures = useStopDepartures(stopId, date, { line: lineId, direction });
   const line = useLine(lineId, date);

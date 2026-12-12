@@ -381,7 +381,12 @@
     "tomorrowFirst": "Tomorrow's first departures",
     "scheduledTimes": "Scheduled times",
     "now": "Now",
-    "departureRow": "Line {{line}} to {{to}} at {{time}}"
+    "departureRow": "Line {{line}} to {{to}} at {{time}}",
+    "pickDate": "Pick a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "stopRow": "{{name}}, stop. Shows it on the map with its departures",
+    "stopOnMap": "Stop · show on map"
   },
   "settings": {
     "account": "Account",
