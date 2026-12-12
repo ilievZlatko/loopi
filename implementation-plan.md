@@ -128,7 +128,7 @@ Screens: #16, #17, #18, #19, #24, #27
 - [x] Shop, options, checkout and success (one modal with three steps), My tickets with activation, and the ticket card in route details (best ticket, riders stepper, Buy)
 - [x] History and receipts (#24): purchases by month with totals, the receipt with order number, "Email the receipt" (in the account's language, marked as a test payment) and "See these tickets"
 - [x] Payment methods (#27): until launch, the provider's two test cards; the rider picks the default, which checkout starts with. Adding a card waits for a real provider
-- [ ] Success animation
+- [x] Success animation: the chartreuse check settles in (0.85 to 1 scale, 420 ms ease-out) with eight confetti dots that burst out and stay, then the ticket row rises in; with reduce motion, fades only (`features/tickets/SuccessBurst.tsx`)
 - [ ] Optional: Stripe test mode
 
 **Done when:** every ticket type can be bought, a double tap or retry never charges twice, and declined payments recover cleanly.
