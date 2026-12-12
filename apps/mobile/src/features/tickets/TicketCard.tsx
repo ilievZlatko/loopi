@@ -1,6 +1,6 @@
 import type { Journey, Ticket } from '@loopi/api-client';
 import { router } from 'expo-router';
-import { CheckCircleIcon } from 'phosphor-react-native';
+import { CheckCircleIcon, LightbulbIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Switch, View } from 'react-native';
@@ -9,9 +9,11 @@ import { session, useSession } from '@/core/api/api';
 import { Button } from '@/design/components/Button';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { useOrders } from '@/features/history/queries';
 import { formatClock } from '@/features/plan/journeys';
 import { useTrip } from '@/features/plan/trip-store';
 
+import { type PassTip, passTip } from './pass-tip';
 import { ProductIcon, useProductText } from './ProductIcon';
 import { useMyTickets, useProducts } from './queries';
 import { journeyWindow, recommend } from './recommend';
@@ -119,6 +121,7 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
   const { status } = useSession();
   const text = useProductText();
   const products = useProducts();
+  const orders = useOrders();
   const [riders, setRiders] = useState(1);
   const [comingBack, setComingBack] = useState(false);
 
@@ -152,6 +155,11 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
               ? t('tickets.twoOf', { name: text(saving.over.product.code).name })
               : text(saving.over.product.code).name,
         })
+      : undefined;
+  // Passes are personal: the tip is only for a rider buying for themself.
+  const tip =
+    riders === 1 && orders.data
+      ? passTip(orders.data, products.data, now.getTime(), product.price_cents * perRider)
       : undefined;
   const buy = () => {
     if (status !== 'signedIn') {
@@ -237,6 +245,8 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
         </Text>
       </View>
 
+      {tip ? <PassTipNote tip={tip} /> : null}
+
       <Button
         label={
           status === 'signedIn'
@@ -246,6 +256,37 @@ function BuyCard({ journey, toLabel, now }: { journey: Journey; toLabel: string;
         variant={status === 'signedIn' ? 'positive' : 'primary'}
         onPress={buy}
       />
+    </View>
+  );
+}
+
+/** The gentle pass tip (scope 6.4, rule 5): a quiet note with a way to the pass. */
+function PassTipNote({ tip }: { tip: PassTip }) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const span = tip.days >= 28 ? 'month' : 'week';
+  const price = (cents: number) => formatPrice(cents, i18n.language);
+  return (
+    <View className="flex-row rounded-[16px] bg-field p-3" style={{ gap: 10 }}>
+      <LightbulbIcon size={20} color={colors.textMuted} />
+      <View className="flex-1" style={{ gap: 4 }}>
+        <Text className="text-[13px] leading-[18px] text-text-muted">
+          {t(`tickets.passTip.${span}`, {
+            spent: price(tip.spentCents),
+            price: price(tip.pass.price_cents),
+          })}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() => router.push({ pathname: '/checkout', params: { product: tip.pass.code } })}
+          className="self-start active:opacity-70"
+        >
+          <Text weight="semibold" className="text-[13px] text-primary-text">
+            {t(`tickets.passTipAction.${span}`)}
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

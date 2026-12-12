@@ -245,7 +245,7 @@ Ready ──activate──▶ Active ──time runs out──▶ Expired
 2. For the others, find the cheapest set of tickets that covers every travel window. A ticket must stay valid until the rider gets off.
 3. On equal price, prefer fewer tickets, then longer validity.
 4. Show the winner, the total and a one-line reason with the saving compared with the next best choice.
-5. Separately, if recent spending is higher than a week or month pass, show a gentle tip.
+5. Separately, if recent spending is higher than a week or month pass, show a gentle tip: the rider's own single tickets in the last 30 or 7 days, with this one, against the month or week price (month first). Purchases for several riders don't count, since passes are personal.
 
 **Examples** (placeholder prices)
 
