@@ -1,7 +1,8 @@
 import { CheckIcon, XIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Button } from '@/design/components/Button';
 import { FrostedSurface } from '@/design/components/Frosted';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -20,7 +21,7 @@ import { markBoarded } from './live-trip';
  */
 export function BoardingCheck({ question }: { question: BoardingQuestion }) {
   const { t, i18n } = useTranslation();
-  const { colors, glassControl } = useTheme();
+  const { glassControl } = useTheme();
   const { leg, index } = question;
   const line = leg.line?.name ?? '';
   const stop = leg.from.name ?? t('plan.yourStop');
@@ -42,32 +43,26 @@ export function BoardingCheck({ question }: { question: BoardingQuestion }) {
         </View>
       </View>
       <View className="flex-row" style={{ gap: 8 }}>
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={t('trip.onBoard')}
+          icon={CheckIcon}
+          size="medium"
+          className="flex-1"
           onPress={() => markBoarded(index)}
-          className="h-11 flex-1 flex-row items-center justify-center rounded-full bg-cta active:opacity-80"
-          style={{ gap: 6 }}
-        >
-          <CheckIcon size={18} weight="bold" color={colors.onCta} />
-          <Text weight="extrabold" className="text-[15px] text-on-cta">
-            {t('trip.onBoard')}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+        />
+        <Button
+          label={t('trip.missedIt')}
+          icon={XIcon}
+          variant="quiet"
+          size="medium"
+          className="flex-1"
+          style={{ backgroundColor: glassControl }}
           onPress={() =>
             useTrip
               .getState()
               .missedRide(leg, stop, useRiderPosition.getState().position, Date.now())
           }
-          className="h-11 flex-1 flex-row items-center justify-center rounded-full active:opacity-80"
-          style={{ gap: 6, backgroundColor: glassControl }}
-        >
-          <XIcon size={18} weight="bold" color={colors.text} />
-          <Text weight="extrabold" className="text-[15px]">
-            {t('trip.missedIt')}
-          </Text>
-        </Pressable>
+        />
       </View>
     </FrostedSurface>
   );

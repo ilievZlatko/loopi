@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
+import { IconButton } from '@/design/components/IconButton';
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
 import { Text } from '@/design/components/Text';
@@ -67,15 +68,7 @@ export function ShareSheet({ orderId, onClose }: { orderId: string; onClose: () 
             </View>
           ) : null}
         </View>
-        <Pressable
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.close')}
-          hitSlop={8}
-          className="h-10 w-10 items-center justify-center rounded-full bg-field"
-        >
-          <XIcon size={18} color={colors.text} />
-        </Pressable>
+        <IconButton icon={XIcon} label={t('common.close')} onPress={onClose} size="small" />
       </View>
 
       {created ? (

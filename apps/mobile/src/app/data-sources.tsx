@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { IconButton } from '@/design/components/IconButton';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
@@ -24,14 +25,7 @@ export default function DataSourcesScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-bg">
       <View className="flex-row items-center px-4 pb-2 pt-2" style={{ gap: 12 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => router.back()}
-          className="h-11 w-11 items-center justify-center rounded-full bg-field"
-        >
-          <ArrowLeftIcon size={22} color={colors.text} />
-        </Pressable>
+        <IconButton icon={ArrowLeftIcon} label={t('common.back')} onPress={() => router.back()} />
         <Text weight="black" accessibilityRole="header" className="flex-1 text-xl">
           {t('sources.title')}
         </Text>

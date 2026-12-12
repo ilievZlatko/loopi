@@ -9,6 +9,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import { Button } from '@/design/components/Button';
+import { IconButton } from '@/design/components/IconButton';
 import { GlassSurface } from '@/design/components/GlassSurface';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -93,15 +95,7 @@ export function StopSheet({ stop, onClose }: { stop: Stop; onClose: () => void }
               : t('schedule.stop')}
           </Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.close')}
-          onPress={onClose}
-          hitSlop={8}
-          className="h-10 w-10 items-center justify-center rounded-full bg-field active:opacity-70"
-        >
-          <XIcon size={18} color={colors.text} />
-        </Pressable>
+        <IconButton icon={XIcon} label={t('common.close')} onPress={onClose} size="small" />
       </View>
 
       {lines.length ? (
@@ -114,31 +108,22 @@ export function StopSheet({ stop, onClose }: { stop: Stop; onClose: () => void }
       ) : null}
 
       <View className="flex-row" style={{ gap: 8 }}>
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={t('schedule.routeFromHere')}
+          icon={PathIcon}
+          size="medium"
+          className="flex-1"
           onPress={routeFromHere}
-          className="h-12 flex-1 flex-row items-center justify-center rounded-full bg-cta active:opacity-80"
-          style={{ gap: 6 }}
-        >
-          <PathIcon size={18} color={colors.onCta} />
-          <Text weight="extrabold" className="text-[15px] text-on-cta">
-            {t('schedule.routeFromHere')}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+        />
+        <Button
+          label={t('schedule.timetable')}
+          icon={CalendarBlankIcon}
+          variant="quiet"
+          size="medium"
+          className="flex-1"
           disabled={!first}
           onPress={() => first && openTimetable(first)}
-          className={`h-12 flex-1 flex-row items-center justify-center rounded-full bg-field active:opacity-80 ${
-            first ? '' : 'opacity-50'
-          }`}
-          style={{ gap: 6 }}
-        >
-          <CalendarBlankIcon size={18} color={colors.text} />
-          <Text weight="extrabold" className="text-[15px]">
-            {t('schedule.timetable')}
-          </Text>
-        </Pressable>
+        />
       </View>
 
       <View>

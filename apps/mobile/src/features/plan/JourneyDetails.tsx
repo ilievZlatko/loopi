@@ -1,8 +1,9 @@
 import type { Journey, Leg } from '@loopi/api-client';
 import { ArrowLeftIcon, HourglassMediumIcon, PersonSimpleWalkIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { IconButton } from '@/design/components/IconButton';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
@@ -30,22 +31,13 @@ export function JourneyDetails({
   now: Date;
 }) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const words = useDurationWords();
   const clock = (iso: string) => formatClock(iso, i18n.language);
 
   return (
     <View>
       <View className="mb-4 flex-row items-center" style={{ gap: 12 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('plan.allRoutes')}
-          onPress={onBack}
-          hitSlop={8}
-          className="h-11 w-11 items-center justify-center rounded-full bg-field"
-        >
-          <ArrowLeftIcon size={20} color={colors.text} />
-        </Pressable>
+        <IconButton icon={ArrowLeftIcon} label={t('plan.allRoutes')} onPress={onBack} />
         <View className="flex-1">
           <Text weight="black" accessibilityRole="header" className="text-xl">
             {formatDuration(journey.duration_seconds, words)}
