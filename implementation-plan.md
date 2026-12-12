@@ -205,6 +205,7 @@ Screens: Duo layouts (scope, section 7.2), W1–W6
 - [ ] README with setup, architecture picture and screenshots
 - [ ] Terms of use, privacy policy, store listings
 - [x] Hosted test server: the API in a Docker image on Railway with the PostGIS database, and OpenTripPlanner with Varna's graph built into its image (`deploy/railway.md`, `deploy/otp/`). Photon and email there are still to do
+- [x] App updates over the air: release builds take app changes merged into `main` through EAS Update, published by CI (`deploy/eas-update.md`)
 - [ ] Launch checklist (scope, section 10, "Before launch"): operator agreement, feed permission, live payments, hosting. Until it's done, test-mode payments are labelled in checkout
 
 **Done when:** every item in scope section 12 is true on a clean checkout.

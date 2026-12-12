@@ -124,6 +124,8 @@ Phone and Mac must be on the same Wi-Fi.
 
 The API, its database and OpenTripPlanner can run on Railway, built from `apps/api/Dockerfile` and `deploy/otp/Dockerfile`, so the app reaches it from anywhere. Steps in [deploy/railway.md](deploy/railway.md).
 
+Release builds of the app then get app changes merged into `main` over the air, through EAS Update, without a reinstall: [deploy/eas-update.md](deploy/eas-update.md).
+
 ### Journey search
 
 Journeys and schedules come from OpenTripPlanner running locally. `pnpm bootstrap` sets it up and `pnpm dev` starts it. To do it by hand: fetch Varna's timetable and streets (needs `brew install osmium-tool`), build the graph once, then run it:
@@ -185,7 +187,7 @@ It answers at <http://127.0.0.1:2322>. Run `pnpm geocoder:data` and `pnpm geocod
 apps/mobile/          Expo app: routes in src/app/, features in src/features/
 apps/api/             NestJS API, Drizzle migrations, openapi.json
 packages/api-client/  The app's typed API client, generated from openapi.json
-deploy/               Docker Compose for development; railway.md and otp/ for a hosted test server
+deploy/               Docker Compose for development; railway.md and otp/ for a hosted test server, eas-update.md for app updates
 docs/                 Guides and screenshots
 ```
 

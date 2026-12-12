@@ -73,6 +73,21 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "daa26fd6-4d0f-43b9-9dbe-866fd58b533a"
+      }
+    },
+    "owner": "ilievzlatko",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/daa26fd6-4d0f-43b9-9dbe-866fd58b533a",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     }
   }
 }
