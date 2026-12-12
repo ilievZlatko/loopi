@@ -18,7 +18,7 @@ import {
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 
 import { AccessTokenGuard, CurrentUser } from '../authn/access-token.guard';
 import type { Principal } from '../authn/tokens.service';
@@ -44,7 +44,7 @@ const claimErrors =
 /** Sharing ready tickets with friends by claim code, QR or link. */
 @ApiTags('transfers')
 @ApiBearerAuth()
-@UseGuards(AccessTokenGuard, ThrottlerGuard)
+@UseGuards(AccessTokenGuard)
 @ApiUnauthorizedResponse({ type: ErrorDto, description: '`unauthorized`: sign in first.' })
 @Controller('transfers')
 export class TransfersController {

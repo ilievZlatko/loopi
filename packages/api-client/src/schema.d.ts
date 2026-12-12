@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Check that the API is running. */
+        /** Check that the API is running and can reach its database. */
         get: operations["getHealth"];
         put?: never;
         post?: never;
@@ -594,6 +594,15 @@ export interface components {
             /** @example ok */
             status: string;
         };
+        ErrorBodyDto: {
+            /** @description Machine-readable, such as `invalid_request` or `email_taken`. */
+            code: string;
+            /** @description A short English explanation for developers. Apps show their own text. */
+            message: string;
+        };
+        ErrorDto: {
+            error: components["schemas"]["ErrorBodyDto"];
+        };
         UserDto: {
             /** @example 01938a5e-7c2b-7d1e-9f3a-2b4c6d8e0f12 */
             id: string;
@@ -611,15 +620,6 @@ export interface components {
              * @description When the photo last changed; null without one. Read it from `GET /me/photo`.
              */
             photo_updated_at: string | null;
-        };
-        ErrorBodyDto: {
-            /** @description Machine-readable, such as `invalid_request` or `email_taken`. */
-            code: string;
-            /** @description A short English explanation for developers. Apps show their own text. */
-            message: string;
-        };
-        ErrorDto: {
-            error: components["schemas"]["ErrorBodyDto"];
         };
         UpdateMeDto: {
             /** @description 1 to 100 characters; null clears the name. */
@@ -1217,6 +1217,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthDto"];
+                };
+            };
+            /** @description `unavailable`: the database can’t be reached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
                 };
             };
         };

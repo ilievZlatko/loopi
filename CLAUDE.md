@@ -63,6 +63,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
 - Each module owns its tables (`src/database/schema.ts` marks which) and is the only one that queries them. Others use its exported service.
 - Endpoints that need a rider use `@UseGuards(AccessTokenGuard)` and `@CurrentUser()`; they answer 401 without one.
+- Every route is rate-limited by a global `ThrottlerGuard` (120 a minute per address); set tighter limits with `@Throttle`, and `@SkipThrottle` only for the health check.
 - Injected classes must be value imports (not `import type`): Nest reads them at runtime.
 - Time comes from the injected `Clock`; tests use `FakeClock`. Mail goes through `Mailer`; tests use `MemoryMailer`.
 - Tests: `*.spec.ts` beside the code; HTTP and database tests in `test/*.e2e.ts` with `createTestApp()`, which migrates a throwaway database.

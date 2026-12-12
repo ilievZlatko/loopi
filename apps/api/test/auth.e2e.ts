@@ -2,6 +2,7 @@ import request from 'supertest';
 
 import type { IdTokenVerifier, ProviderIdentity } from '../src/auth/id-token.verifier';
 import { TokenInvalidError } from '../src/auth/id-token.verifier';
+import { DATABASE, type Database } from '../src/database/database';
 import { createTestApp, describeWithDatabase, type TestApp } from './test-app';
 
 const minute = 60_000;
@@ -41,6 +42,14 @@ describeWithDatabase('auth', () => {
   it('reports health and the sign-in methods', async () => {
     await http().get('/v1/health').expect(200, { status: 'ok' });
     await http().get('/v1/auth/providers').expect(200, { email: true, google: true, apple: false });
+  });
+
+  it('reports the API unhealthy when it can’t reach the database', async () => {
+    const db = t.app.get<Database>(DATABASE);
+    const execute = jest.spyOn(db, 'execute').mockRejectedValueOnce(new Error('down'));
+    const res = await http().get('/v1/health').expect(503);
+    expect(res.body.error.code).toBe('unavailable');
+    execute.mockRestore();
   });
 
   it('registers, signs in and reads /me', async () => {
@@ -338,5 +347,19 @@ describeWithDatabase('rate limits', () => {
       .expect(429);
     expect(limited.body.error.code).toBe('rate_limited');
     expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
+  });
+
+  it('limits signed-in routes too: 120 requests a minute from one address', async () => {
+    const http = () => request(t.app.getHttpServer());
+    const { access_token } = (
+      await http()
+        .post('/v1/auth/login')
+        .send({ email: 'rider0@example.com', password: 'correct horse' })
+        .expect(200)
+    ).body as { access_token: string };
+    const me = () => http().get('/v1/me').set('Authorization', `Bearer ${access_token}`);
+    for (let i = 0; i < 120; i++) await me().expect(200);
+    const limited = await me().expect(429);
+    expect(limited.body.error.code).toBe('rate_limited');
   });
 });

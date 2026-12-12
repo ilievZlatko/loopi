@@ -43,23 +43,6 @@ export class AuthStore {
     return row;
   }
 
-  async insertPassword(userId: string, passwordHash: string, at: Date) {
-    await this.db
-      .insert(passwordCredentials)
-      .values({ userId, passwordHash, createdAt: at, updatedAt: at });
-  }
-
-  /** Sets a new password and clears wrong tries and a lock. */
-  async setPassword(userId: string, passwordHash: string, at: Date) {
-    await this.db
-      .insert(passwordCredentials)
-      .values({ userId, passwordHash, createdAt: at, updatedAt: at })
-      .onConflictDoUpdate({
-        target: passwordCredentials.userId,
-        set: { passwordHash, failedAttempts: 0, lockedUntil: null, updatedAt: at },
-      });
-  }
-
   async setPasswordFailures(
     userId: string,
     failedAttempts: number,
@@ -101,13 +84,6 @@ export class AuthStore {
       .where(and(eq(refreshTokens.familyId, familyId), isNull(refreshTokens.revokedAt)));
   }
 
-  async revokeUserRefreshTokens(userId: string, at: Date) {
-    await this.db
-      .update(refreshTokens)
-      .set({ revokedAt: at })
-      .where(and(eq(refreshTokens.userId, userId), isNull(refreshTokens.revokedAt)));
-  }
-
   async findPasswordReset(userId: string): Promise<PasswordReset | undefined> {
     const [row] = await this.db
       .select()
@@ -140,6 +116,40 @@ export class AuthStore {
       .where(eq(passwordResets.userId, userId))
       .returning({ attempts: passwordResets.attempts });
     return row?.attempts;
+  }
+
+  /** Adds email sign-in to a new account: the identity and its password, together. */
+  async insertEmailSignIn(userId: string, email: string, passwordHash: string, at: Date) {
+    await this.db.transaction(async (tx) => {
+      await tx
+        .insert(authIdentities)
+        .values({ userId, provider: 'email', subject: email, createdAt: at })
+        .onConflictDoNothing();
+      await tx
+        .insert(passwordCredentials)
+        .values({ userId, passwordHash, createdAt: at, updatedAt: at });
+    });
+  }
+
+  /**
+   * Finishes a password reset in one step: uses up the code, sets the new
+   * password (clearing wrong tries and a lock) and signs out every device.
+   */
+  async completePasswordReset(userId: string, passwordHash: string, at: Date) {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(passwordResets).where(eq(passwordResets.userId, userId));
+      await tx
+        .insert(passwordCredentials)
+        .values({ userId, passwordHash, createdAt: at, updatedAt: at })
+        .onConflictDoUpdate({
+          target: passwordCredentials.userId,
+          set: { passwordHash, failedAttempts: 0, lockedUntil: null, updatedAt: at },
+        });
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: at })
+        .where(and(eq(refreshTokens.userId, userId), isNull(refreshTokens.revokedAt)));
+    });
   }
 
   async deletePasswordReset(userId: string) {

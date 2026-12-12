@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiServiceUnavailableResponse,
@@ -6,14 +6,13 @@ import {
   ApiTooManyRequestsResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 
 import { ErrorDto } from '../common/error.dto';
 import { JourneysDto, PlanJourneysDto } from './journeys.dto';
 import { JourneysService } from './journeys.service';
 
 @ApiTags('journeys')
-@UseGuards(ThrottlerGuard)
 @Controller('journeys')
 export class JourneysController {
   constructor(private readonly journeys: JourneysService) {}
