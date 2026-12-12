@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
-import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Platform, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/design/theme';
 
@@ -9,9 +9,28 @@ import { useTheme } from '@/design/theme';
  * bar, the ticket pill, the trip bar and the cards at the top. A blur tinted
  * with `tabBar.fill` and a thin rim, so they all look the same in light and
  * dark. Put it first inside a view that has the shape's radius.
+ *
+ * Android blurs only content wrapped in a `BlurTargetView`, which the map
+ * (its own GL view) can't be. There the glass is solid instead, so
+ * stop pins and list text don't show through the fields and the tab bar.
  */
 export function FrostedBackdrop({ radius }: { radius: number }) {
   const { tabBar } = useTheme();
+  if (Platform.OS === 'android') {
+    return (
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            borderRadius: radius,
+            backgroundColor: tabBar.solidFill,
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: tabBar.line,
+          },
+        ]}
+      />
+    );
+  }
   return (
     <BlurView
       intensity={40}

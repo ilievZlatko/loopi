@@ -108,6 +108,8 @@ function extras(scheme: Scheme) {
      */
     tabBar: {
       fill: isDark ? 'rgba(26,26,29,0.66)' : 'rgba(255,255,255,0.66)',
+      /** On Android, where the glass has nothing to blur: solid card colour, so what's behind can't show through. */
+      solidFill: isDark ? '#1A1A1D' : '#FFFFFF',
       line: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.9)',
       blur: (isDark ? 'dark' : 'light') as 'dark' | 'light',
       selected: colors.cta,
