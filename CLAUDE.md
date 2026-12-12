@@ -60,6 +60,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 ## API notes
 
 - Never edit generated files: `apps/api/openapi.json`, `packages/api-client/src/schema.d.ts`, `apps/api/drizzle/`. Change the code or the schema and run `pnpm generate` or `pnpm migration`.
+- Swagger UI for trying the API is at `/docs` while it runs (`LOOPI_API_DOCS=off` turns it off).
 - The OpenAPI document comes from the controllers and DTOs through the `@nestjs/swagger` CLI plugin: DTOs live in `*.dto.ts` files, doc comments become descriptions, the method name is the `operationId`. Document error answers with `@Api…Response({ type: ErrorDto })`.
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
 - Each module owns its tables (`src/database/schema.ts` marks which) and is the only one that queries them. Others use its exported service.

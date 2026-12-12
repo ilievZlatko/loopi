@@ -40,6 +40,13 @@ export const configSchema = z.object({
   LOOPI_OTP_URL: z.string().url().default('http://127.0.0.1:8180/otp/gtfs/v1'),
   /** A Photon server for place search. The public one is fair use only. */
   LOOPI_PHOTON_URL: z.string().url().default('https://photon.komoot.io'),
+  /** Interactive API docs (Swagger UI) at /docs. Turn off where the API is public. */
+  LOOPI_API_DOCS: z.enum(['on', 'off']).default('on'),
+  /**
+   * How many proxies sit in front of the API (1 on Railway), so rate limits
+   * count each rider's own address rather than the proxy's.
+   */
+  LOOPI_TRUSTED_PROXIES: z.coerce.number().int().min(0).default(0),
 });
 
 export type Config = z.infer<typeof configSchema>;

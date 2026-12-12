@@ -1,0 +1,12 @@
+# Only the API is built into an image; keep the build context small and free
+# of secrets and the git-ignored data.
+**/node_modules
+**/dist
+.git
+.env
+.env.*
+data
+apps/mobile
+docs
+.vscode
+.claude

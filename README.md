@@ -81,6 +81,8 @@ The full plan is in [implementation-plan.md](implementation-plan.md).
 
 The app gets its types from the API's OpenAPI document (`packages/api-client`), so the two stay in step. More in [tech-stack.md](tech-stack.md).
 
+While the API runs, its interactive docs are at <http://127.0.0.1:8080/docs> (Swagger UI; the document itself at `/docs/openapi.json`). To call signed-in routes, use `POST /v1/auth/login`, copy `access_token` from the answer and paste it under **Authorize**. `LOOPI_API_DOCS=off` turns the page off.
+
 ## Getting started
 
 You need:
@@ -117,6 +119,10 @@ pnpm ios --device
 ```
 
 Phone and Mac must be on the same Wi-Fi.
+
+### A hosted test server
+
+The API and its database can run on Railway, built from `apps/api/Dockerfile`, so the app reaches it from anywhere. Steps in [deploy/railway.md](deploy/railway.md).
 
 ### Journey search
 
@@ -179,7 +185,7 @@ It answers at <http://127.0.0.1:2322>. Run `pnpm geocoder:data` and `pnpm geocod
 apps/mobile/          Expo app: routes in src/app/, features in src/features/
 apps/api/             NestJS API, Drizzle migrations, openapi.json
 packages/api-client/  The app's typed API client, generated from openapi.json
-deploy/               Docker Compose: PostgreSQL, Mailpit, OpenTripPlanner
+deploy/               Docker Compose for development; railway.md for a hosted test server
 docs/                 Guides and screenshots
 ```
 
