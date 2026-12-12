@@ -46,3 +46,4 @@ osmium extract --overwrite --strategy complete_ways --bbox "$BBOX" \
 [ -f "$DATA/otp/build-config.json" ] || echo "{}" > "$DATA/otp/build-config.json"
 
 ls -lh "$DATA/otp/varna.gtfs.zip" "$DATA/otp/varna.osm.pbf"
+"$ROOT/scripts/feed-info.sh" "$DATA/otp/varna.gtfs.zip"

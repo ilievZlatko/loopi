@@ -41,6 +41,7 @@ data/                 timetable and street data (git-ignored)
 | `pnpm fmt` | Prettier |
 | `pnpm db:reset` | Delete the local database and start empty (asks first) |
 | `pnpm data` | Fetch the Varna GTFS feed and the OpenStreetMap extract into `data/otp/`, cut to Varna (needs `brew install osmium-tool`) |
+| `pnpm feed` | Look for a newer timetable feed; when there is one, rebuild the routing graph and restart OpenTripPlanner. `pnpm dev` and the API warn two weeks before the feed ends |
 | `pnpm routing:build` / `pnpm routing` | Build the OpenTripPlanner graph, then run OpenTripPlanner (GraphQL at http://127.0.0.1:8180/otp/gtfs/v1). `pnpm routing:stop` stops it |
 
 Node is pinned by `.nvmrc`, pnpm by `packageManager` in `package.json`. TypeScript is 6.0 (the Nest CLI and its Swagger plugin need it).

@@ -52,3 +52,26 @@ export function utcOffsetMs(at: Date, timeZone: string): number {
   const minutes = Number(match[2]) * 60 + Number(match[3]);
   return (match[1] === '-' ? -minutes : minutes) * 60_000;
 }
+
+/** How long before the feed ends to start warning. */
+export const FEED_WARNING_DAYS = 14;
+
+/**
+ * A warning for whoever runs the API when the timetable is about to run out
+ * or has run out, or null while it has more than two weeks left. Riders
+ * see "estimated" times instead (`timetable_estimated`).
+ */
+export function feedNotice(range: ServiceRange, now: Date): string | null {
+  const daysLeft = Math.ceil((range.end.getTime() - now.getTime()) / day);
+  if (daysLeft > FEED_WARNING_DAYS) return null;
+  const last = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Sofia',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(range.end.getTime() - 1));
+  const renew = 'Run `pnpm feed` to look for a newer one.';
+  return daysLeft <= 0
+    ? `The timetable ended on ${last}: journey and schedule times are estimated. ${renew}`
+    : `The timetable ends on ${last}, in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}. ${renew}`;
+}

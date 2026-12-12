@@ -94,8 +94,8 @@ Screens: #4, #5, #25, #26, #28
 
 Screens: #6, #13, #14, #14b, #15
 
-- [ ] GTFS importer: validate, load into a new feed version, switch over in one step
-- [x] **Date fallback:** outside the feed's dates the planner plans on the same weekday and local time in the feed's nearest week, moves the times back and says so (`timetable_estimated`). Still to do: check for a newer feed
+- [ ] GTFS importer: validate, load into a new feed version, switch over in one step. Done for now: `pnpm feed` downloads a newer feed when the source has one, checks it has stops, trips and times, rebuilds the OpenTripPlanner graph and restarts it; `pnpm data`, `pnpm dev` and the API's log warn from two weeks before the feed ends. The feed comes from the operator through Bulgaria's national access point (sipbg.gov.bg), mirrored by the Mobility Database; as of 12 Dec 2026 neither has one past 31 Dec 2026
+- [x] **Date fallback:** outside the feed's dates the planner plans on the same weekday and local time in the feed's nearest week, moves the times back and says so (`timetable_estimated`). Checking for a newer feed is `pnpm feed`
 - [x] Endpoints for lines, stops, departures: `GET /v1/lines`, `GET /v1/lines/{id}` (both directions, stops, minutes from the first stop, frequency, first and last bus for a day), `GET /v1/stops/{id}/departures`. They read the timetable from OpenTripPlanner; a line's two directions are worked out from its patterns, since the feed has no direction ids
 - [ ] Scheduled vehicle positions, interpolated along shapes
 - [x] Line picker (13), line schedule with calendar day tiles for the next 7 days (14), whole-day stop timetable (14b), stop sheet from a map pin (15)
