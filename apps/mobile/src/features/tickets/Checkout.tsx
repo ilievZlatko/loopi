@@ -14,6 +14,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { IconButton } from '@/design/components/IconButton';
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
 import { ErrorText } from '@/design/components/ErrorText';
@@ -341,18 +342,7 @@ function RoundButton({
   label: string;
   onPress: () => void;
 }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={8}
-      className="h-11 w-11 items-center justify-center rounded-full bg-field"
-    >
-      <Glyph size={20} color={colors.text} />
-    </Pressable>
-  );
+  return <IconButton icon={Glyph} label={label} onPress={onPress} />;
 }
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {

@@ -69,7 +69,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 - Routes live in `src/app/` (Expo Router); nothing else goes there, tests included. Signed-out riders only see `(auth)`, guarded by `Stack.Protected` in the root layout.
 - Style with NativeWind classes and the theme tokens (`bg-surface`, `text-text-muted`, `bg-primary`, `rounded-card`). Raw values only where a class can't go (SVG, gradients, icon colours), through `useTheme()`. Colours are in `src/design/tokens.ts` and `global.css`; a test keeps them in step.
-- Text goes through the `Text` component, which picks the Nunito file for the weight (`weight="black"`).
+- Text goes through the `Text` component, which picks the Inter file for the weight (`weight="semibold"`); only the "loopi" wordmark is Nunito Black.
 - Strings live in `locales/en.json` and `locales/bg.json`; a test checks both have the same keys.
 - Call the API through `api` (signed-in, refreshes once on 401) or `publicApi` from `src/core/api/api.ts`, wrapped in `guardApi`, which throws `ApiException` with the API's error code (`offline` without a connection).
 - Build settings come from `EXPO_PUBLIC_*` variables in `.env`; see `src/core/config.ts`. Google and Apple sign-in are added to the native build only when set up (`app.config.ts`).
@@ -89,10 +89,10 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 ## Design rules
 
-- Font: **Nunito**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states). Apple and Google buttons use their own logos.
-- Brand colour is soft lime `#B6E08E` with ink `#1E211D` text on it; accent text and icons use `primaryText` (`#41701C`, `#CFEBB2` on dark). Backgrounds `#F5F7F2` and `#121411`. Full token table in `project-scope.md` §7.2.
+- Font: **Inter** (Light for big titles and numbers); the "loopi" wordmark alone is **Nunito Black**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states). Apple and Google buttons use their own logos.
+- Brand colour is soft lavender `#B4ABF0` with ink `#111111` text on it; accent text and icons use `primaryText` (`#5A4EC2`, `#CFC8FA` on dark). Chartreuse `#E0EF4B` is for stop pins and positive actions. Backgrounds `#E9E9E4` and `#0E0E10`, cards white and `#1A1A1D`. Full token table in `project-scope.md` §7.2.
 - Style: soft and rounded, modern. Frosted-glass cards and menus over the map, a floating pill tab bar, radii 16–32.
-- Use colour sparingly inside the app: neutral screens, white or glass cards; green only for the main action, selected tab, line badges and status (e.g. active ticket). Only the brand screens (splash, sign in, create account) use the lime gradient background.
+- Use colour sparingly inside the app: neutral screens, white or glass cards. Buttons: main actions are black (`cta`, white in dark); actions that commit something good (Buy, Pay, Activate, Start trip) are chartreuse (`accent`, the `positive` variant); lavender (`primary`) is for selections, never a main button. Only the brand screens (splash, sign in, create account) use the misty gradient background.
 - Designs live in the Figma file "Loopi mobile app" (core screens, variables, components).
 - Use theme tokens, not hard-coded colours in components.
 - Motion explains change. Respect reduce motion.

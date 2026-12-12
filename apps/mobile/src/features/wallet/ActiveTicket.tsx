@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
+import { IconButton } from '@/design/components/IconButton';
 import { EmptyState } from '@/design/components/EmptyState';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -49,15 +50,7 @@ export function ActiveTicket({ onClose }: { onClose: () => void }) {
           </Text>
           <Text className="text-[15px] text-text-muted">{t('wallet.subtitle')}</Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.close')}
-          onPress={onClose}
-          hitSlop={8}
-          className="h-11 w-11 items-center justify-center rounded-full bg-field"
-        >
-          <XIcon size={20} color={colors.text} />
-        </Pressable>
+        <IconButton icon={XIcon} label={t('common.close')} onPress={onClose} />
       </View>
 
       {credential ? (

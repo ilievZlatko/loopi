@@ -1,8 +1,9 @@
 import type { Journey } from '@loopi/api-client';
 import { CheckCircleIcon, PersonSimpleWalkIcon, XIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { IconButton } from '@/design/components/IconButton';
 import { FrostedSurface } from '@/design/components/Frosted';
 import { radius } from '@/design/tokens';
 import { Text } from '@/design/components/Text';
@@ -81,7 +82,7 @@ export function TripCard({
   onEnd: () => void;
 }) {
   const { t } = useTranslation();
-  const { colors, glassControl } = useTheme();
+  const { colors } = useTheme();
   const { step, title, detail } = useStepText(journey, toLabel, now, next, located);
 
   return (
@@ -107,16 +108,7 @@ export function TripCard({
           {detail}
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('trip.end')}
-        onPress={onEnd}
-        hitSlop={6}
-        className="h-10 w-10 items-center justify-center rounded-full"
-        style={{ backgroundColor: glassControl }}
-      >
-        <XIcon size={18} color={colors.text} />
-      </Pressable>
+      <IconButton icon={XIcon} label={t('trip.end')} onPress={onEnd} size="small" tone="glass" />
     </FrostedSurface>
   );
 }

@@ -1,8 +1,9 @@
 import { TicketIcon, WarningCircleIcon, XIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, TextInput, View } from 'react-native';
 
+import { IconButton } from '@/design/components/IconButton';
 import { session, useSession } from '@/core/api/api';
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
@@ -36,7 +37,6 @@ export function ClaimSheet({
   onClaimed: () => void;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const guest = useSession().status === 'guest';
   const [code, setCode] = useState(() => (initialCode ? parseClaimInput(initialCode) : undefined));
 
@@ -46,15 +46,7 @@ export function ClaimSheet({
         <Text weight="black" accessibilityRole="header" className="flex-1 text-2xl">
           {t('claim.title')}
         </Text>
-        <Pressable
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.close')}
-          hitSlop={8}
-          className="h-10 w-10 items-center justify-center rounded-full bg-field"
-        >
-          <XIcon size={18} color={colors.text} />
-        </Pressable>
+        <IconButton icon={XIcon} label={t('common.close')} onPress={onClose} size="small" />
       </View>
 
       {guest ? (

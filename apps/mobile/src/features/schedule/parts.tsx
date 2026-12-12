@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { IconButton } from '@/design/components/IconButton';
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
 import { Text } from '@/design/components/Text';
@@ -20,18 +21,15 @@ import { dayParts, hourLabel, type HourRow, minutesUntil, twoDigits } from './ti
 /** The round back button at the top of a schedule screen. */
 export function BackButton() {
   const { t } = useTranslation();
-  const { colors, shadow } = useTheme();
+  const { shadow } = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('common.back')}
+    <IconButton
+      icon={ArrowLeftIcon}
+      label={t('common.back')}
       onPress={() => router.back()}
-      hitSlop={6}
-      className="h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-80"
+      tone="surface"
       style={shadow}
-    >
-      <ArrowLeftIcon size={22} color={colors.text} />
-    </Pressable>
+    />
   );
 }
 

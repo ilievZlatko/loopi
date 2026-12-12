@@ -112,17 +112,13 @@ export default function ProfileScreen() {
             {t('tabs.profile')}
           </Text>
           {signedIn ? (
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label={t('profile.edit')}
+              icon={PencilSimpleIcon}
+              variant="quiet"
+              size="small"
               onPress={() => router.push('/profile-edit')}
-              className="h-10 flex-row items-center rounded-full bg-field px-4 active:opacity-70"
-              style={{ gap: 6 }}
-            >
-              <PencilSimpleIcon size={16} color={colors.text} />
-              <Text weight="bold" className="text-[15px]">
-                {t('profile.edit')}
-              </Text>
-            </Pressable>
+            />
           ) : null}
         </View>
 
