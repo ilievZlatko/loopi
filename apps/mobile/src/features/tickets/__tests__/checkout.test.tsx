@@ -1,11 +1,30 @@
 import type { CreatedOrder, Product } from '@loopi/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import type * as ReactNative from 'react-native';
 
 import { Checkout } from '../Checkout';
 
 let mockUuid = 0;
 jest.mock('expo-crypto', () => ({ randomUUID: () => `key-${++mockUuid}-0000` }));
+jest.mock('react-native-reanimated', () => {
+  const { View } = jest.requireActual<typeof ReactNative>('react-native');
+  // Entering animations chain .delay().duration().easing(): each step returns the same builder.
+  const builder: Record<string, unknown> = {};
+  for (const step of ['delay', 'duration', 'easing']) builder[step] = () => builder;
+  return {
+    __esModule: true,
+    default: { View },
+    Easing: { bezier: () => (t: number) => t },
+    FadeIn: builder,
+    FadeInDown: builder,
+    useReducedMotion: () => false,
+    useSharedValue: (initial: number) => ({ get: () => initial, set: () => undefined }),
+    useAnimatedStyle: (style: () => object) => style(),
+    withTiming: (to: number) => to,
+    withDelay: (_ms: number, value: number) => value,
+  };
+});
 
 const m30: Product = {
   code: 'M30',

@@ -13,7 +13,9 @@ import {
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
+import Animated, { Easing, FadeIn, FadeInDown } from 'react-native-reanimated';
 
+import { useReduceMotion } from '@/core/preferences';
 import { IconButton } from '@/design/components/IconButton';
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
@@ -26,11 +28,14 @@ import { formatClock } from '@/features/plan/journeys';
 import { usePaymentMethods } from '@/features/history/queries';
 
 import { ProductIcon, useProductText } from './ProductIcon';
+import { SuccessBurst } from './SuccessBurst';
 import { useBuy } from './queries';
 import { RidersStepper } from './RidersStepper';
 import { clampRiders, formatPrice } from './tickets';
 
 type Step = 'options' | 'pay' | 'done';
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 /** Test cards of the fake payment provider: one pays, one is declined. */
 const METHODS: { method: PaymentMethod; label: string }[] = [
@@ -65,6 +70,7 @@ export function Checkout({
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const text = useProductText()(product.code);
+  const calm = useReduceMotion();
   const price = (cents: number) => formatPrice(cents, i18n.language);
 
   const [step, setStep] = useState<Step>('options');
@@ -139,17 +145,19 @@ export function Checkout({
           <RoundButton icon={XIcon} label={t('common.close')} onPress={onClose} />
         </View>
         <View className="items-center">
-          <View className="h-20 w-20 items-center justify-center rounded-full bg-primary">
-            <CheckIcon size={40} weight="bold" color={colors.ink} />
-          </View>
-          <Text weight="black" accessibilityRole="header" className="mt-5 text-center text-2xl">
+          <SuccessBurst />
+          {/* Room for the confetti round the badge. */}
+          <Text weight="black" accessibilityRole="header" className="mt-10 text-center text-2xl">
             {t('tickets.successTitle')}
           </Text>
           <Text className="mt-2 text-center text-[15px] leading-[21px] text-text-muted">
             {ready === order.tickets.length ? t('tickets.successBody') : t('tickets.successActive')}
           </Text>
         </View>
-        <View
+        <Animated.View
+          entering={
+            calm ? FadeIn.duration(200) : FadeInDown.delay(260).duration(320).easing(EASE_OUT)
+          }
           className="mt-6 flex-row items-center rounded-card bg-surface p-4"
           style={{ gap: 12 }}
         >
@@ -169,7 +177,7 @@ export function Checkout({
               × {order.tickets.length}
             </Text>
           </View>
-        </View>
+        </Animated.View>
         <Text weight="semibold" className="mt-3 text-center text-[13px] text-text-muted">
           {t('tickets.paidWith', { price: price(order.total_cents), method: order.payment_label })}
         </Text>
