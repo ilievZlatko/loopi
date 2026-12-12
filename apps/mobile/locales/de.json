@@ -396,7 +396,9 @@
     "locationHint": "Öffnet die Handy-Einstellungen für Loopi",
     "selected": "Ausgewählt",
     "tripAlerts": "Fahrthinweise",
-    "tripAlertsHint": "Bus kommt, nächste aussteigen, angekommen"
+    "tripAlertsHint": "Bus kommt, nächste aussteigen, angekommen",
+    "expiryAlerts": "Ticket läuft ab",
+    "expiryAlertsHint": "5 Minuten vor Ablauf, einen Tag vorher bei Wochen- und Monatstickets"
   },
   "profile": {
     "edit": "Bearbeiten",
@@ -659,5 +661,11 @@
     "addCard": "Karte hinzufügen",
     "testOnly": "Eigene Karten kannst du hinzufügen, sobald echte Zahlungen starten. Bis dahin funktionieren nur Testkarten, und es wird kein Geld abgebucht.",
     "lockNote": "Karten liegen bei unserem Zahlungsanbieter. Loopi sieht und speichert nie deine vollständige Kartennummer."
+  },
+  "expiry": {
+    "soonTitle": "Dein Ticket läuft in 5 Minuten ab",
+    "dayTitle": "Dein Ticket läuft morgen ab",
+    "body": "{{name}} läuft um {{time}} ab.",
+    "companionBody": "{{name}} deiner Begleitung läuft um {{time}} ab."
   }
 }

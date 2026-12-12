@@ -396,7 +396,9 @@
     "locationHint": "Opens your phone’s settings for Loopi",
     "selected": "Selected",
     "tripAlerts": "Trip alerts",
-    "tripAlertsHint": "Bus due, get off next and arrived"
+    "tripAlertsHint": "Bus due, get off next and arrived",
+    "expiryAlerts": "Ticket ending",
+    "expiryAlertsHint": "5 minutes before a ticket ends, a day before for week and month"
   },
   "profile": {
     "edit": "Edit",
@@ -659,5 +661,11 @@
     "addCard": "Add a card",
     "testOnly": "You can add your own card once payments go live. Until then only test cards work, and no money is taken.",
     "lockNote": "Cards are kept by our payment provider. Loopi never sees or stores your full card number."
+  },
+  "expiry": {
+    "soonTitle": "Your ticket ends in 5 minutes",
+    "dayTitle": "Your ticket ends tomorrow",
+    "body": "{{name}} ends at {{time}}.",
+    "companionBody": "Your companion’s {{name}} ends at {{time}}."
   }
 }

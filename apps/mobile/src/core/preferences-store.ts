@@ -15,6 +15,8 @@ export interface Preferences {
   reduceMotion: boolean;
   /** Bus due, get off next and arrived notifications during a trip. */
   tripAlerts: boolean;
+  /** A warning before a ticket ends: 5 minutes ahead, a day ahead for week and month. */
+  expiryAlerts: boolean;
 }
 
 export const defaultPreferences: Preferences = {
@@ -23,6 +25,7 @@ export const defaultPreferences: Preferences = {
   theme: 'system',
   reduceMotion: false,
   tripAlerts: true,
+  expiryAlerts: true,
 };
 
 export const usePreferences = create<Preferences>(() => defaultPreferences);
@@ -42,6 +45,7 @@ export function parsePreferences(raw: string | null): Preferences {
     theme: saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : 'system',
     reduceMotion: saved.reduceMotion === true,
     tripAlerts: saved.tripAlerts !== false,
+    expiryAlerts: saved.expiryAlerts !== false,
   };
 }
 

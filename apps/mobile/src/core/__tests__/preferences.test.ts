@@ -12,10 +12,17 @@ describe('saved preferences', () => {
       theme: 'dark',
       reduceMotion: false,
       tripAlerts: true,
+      expiryAlerts: true,
     });
     expect(
       parsePreferences(
-        JSON.stringify({ language: 'fr', clock: 'x', reduceMotion: 'yes', tripAlerts: false }),
+        JSON.stringify({
+          language: 'fr',
+          clock: 'x',
+          reduceMotion: 'yes',
+          tripAlerts: false,
+          expiryAlerts: false,
+        }),
       ),
     ).toEqual({
       language: null,
@@ -23,6 +30,7 @@ describe('saved preferences', () => {
       theme: 'system',
       reduceMotion: false,
       tripAlerts: false,
+      expiryAlerts: false,
     });
     expect(parsePreferences('{broken')).toMatchObject({ clock: '24h' });
     expect(parsePreferences(null)).toMatchObject({ language: null });

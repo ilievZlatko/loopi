@@ -8,6 +8,7 @@ import {
   MapTrifoldIcon,
   MoonIcon,
   SparkleIcon,
+  TimerIcon,
 } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView } from 'react-native';
@@ -101,6 +102,13 @@ export default function SettingsScreen() {
             hint={t('settings.tripAlertsHint')}
             value={preferences.tripAlerts}
             onChange={(on) => void setPreference('tripAlerts', on)}
+          />
+          <ToggleRow
+            icon={TimerIcon}
+            label={t('settings.expiryAlerts')}
+            hint={t('settings.expiryAlertsHint')}
+            value={preferences.expiryAlerts}
+            onChange={(on) => void setPreference('expiryAlerts', on)}
           />
           <LinkRow
             icon={MapPinIcon}
