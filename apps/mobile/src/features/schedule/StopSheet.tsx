@@ -117,11 +117,11 @@ export function StopSheet({ stop, onClose }: { stop: Stop; onClose: () => void }
         <Pressable
           accessibilityRole="button"
           onPress={routeFromHere}
-          className="h-12 flex-1 flex-row items-center justify-center rounded-full bg-primary active:opacity-80"
+          className="h-12 flex-1 flex-row items-center justify-center rounded-full bg-cta active:opacity-80"
           style={{ gap: 6 }}
         >
-          <PathIcon size={18} color={colors.ink} />
-          <Text weight="extrabold" className="text-[15px] text-ink">
+          <PathIcon size={18} color={colors.onCta} />
+          <Text weight="extrabold" className="text-[15px] text-on-cta">
             {t('schedule.routeFromHere')}
           </Text>
         </Pressable>

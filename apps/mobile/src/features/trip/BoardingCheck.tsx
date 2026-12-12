@@ -45,11 +45,11 @@ export function BoardingCheck({ question }: { question: BoardingQuestion }) {
         <Pressable
           accessibilityRole="button"
           onPress={() => markBoarded(index)}
-          className="h-11 flex-1 flex-row items-center justify-center rounded-full bg-primary active:opacity-80"
+          className="h-11 flex-1 flex-row items-center justify-center rounded-full bg-cta active:opacity-80"
           style={{ gap: 6 }}
         >
-          <CheckIcon size={18} weight="bold" color={colors.ink} />
-          <Text weight="extrabold" className="text-[15px] text-ink">
+          <CheckIcon size={18} weight="bold" color={colors.onCta} />
+          <Text weight="extrabold" className="text-[15px] text-on-cta">
             {t('trip.onBoard')}
           </Text>
         </Pressable>
