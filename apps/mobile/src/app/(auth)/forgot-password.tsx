@@ -80,7 +80,8 @@ export default function ForgotPasswordScreen() {
             <AuthHeading title={t('auth.resetTitle')} subtitle={t('auth.resetSubtitle')} />
             <TextField
               icon={EnvelopeSimpleIcon}
-              placeholder={t('auth.emailHint')}
+              label={t('auth.emailHint')}
+              placeholder={t('auth.emailExample')}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -109,6 +110,7 @@ export default function ForgotPasswordScreen() {
             <View style={{ gap: 12 }}>
               <TextField
                 icon={PasswordIcon}
+                label={t('auth.codeLabel')}
                 placeholder={t('auth.codeHint')}
                 value={code}
                 onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, 6))}
@@ -120,7 +122,7 @@ export default function ForgotPasswordScreen() {
               />
               <TextField
                 icon={LockSimpleIcon}
-                placeholder={t('auth.newPasswordHint')}
+                label={t('auth.newPasswordHint')}
                 value={password}
                 onChangeText={setPassword}
                 secret

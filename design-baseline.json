@@ -62,14 +62,16 @@
       "category": "formsInput",
       "summary": "Sign in and Create account use placeholders as labels",
       "tell": 34,
-      "status": "open"
+      "status": "fixed",
+      "note": "Labels inside the fields (Field component Label / Show label)."
     },
     {
       "id": "FINDING-007",
       "impact": "medium",
       "category": "color",
       "summary": "Small white text on the light top of the misty brand background (\"or sign in with\", \"Continue as guest\", subtitles) is likely under 4.5:1",
-      "status": "open"
+      "status": "fixed",
+      "note": "Form cards on light brand screens use the Light mode; text below the card sits on the darker part of the background."
     },
     {
       "id": "FINDING-008",
@@ -123,7 +125,8 @@
       "category": "screenAnatomy",
       "summary": "Delete account is grey, not red; Sign out has a chevron though it pushes nothing",
       "tell": 21,
-      "status": "open"
+      "status": "fixed",
+      "note": "Delete account red with its icon; Sign out has no chevron."
     },
     {
       "id": "FINDING-015",
@@ -160,7 +163,8 @@
       "impact": "medium",
       "category": "formsInput",
       "summary": "Apple Pay row and the round Apple sign-in button don't follow Apple's button rules",
-      "status": "open"
+      "status": "fixed",
+      "note": "Solid black (white in dark) round Apple button; Apple Pay checkout uses the Pay with Apple Pay button."
     },
     {
       "id": "FINDING-020",

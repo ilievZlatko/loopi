@@ -203,7 +203,7 @@ export default function ProfileScreen() {
                 onPress={confirmDelete}
                 className="min-h-[48px] items-center justify-center active:opacity-70"
               >
-                <Text weight="semibold" className="text-[15px] text-text-muted">
+                <Text weight="semibold" className="text-[15px] text-danger">
                   {remove.isPending ? '…' : t('profile.deleteAccount')}
                 </Text>
               </Pressable>

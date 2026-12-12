@@ -54,7 +54,8 @@ export default function SignInScreen() {
           <View style={{ gap: 12 }}>
             <TextField
               icon={EnvelopeSimpleIcon}
-              placeholder={t('auth.emailHint')}
+              label={t('auth.emailHint')}
+              placeholder={t('auth.emailExample')}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -68,7 +69,7 @@ export default function SignInScreen() {
             <TextField
               ref={passwordRef}
               icon={LockSimpleIcon}
-              placeholder={t('auth.passwordHint')}
+              label={t('auth.passwordHint')}
               value={password}
               onChangeText={setPassword}
               secret
