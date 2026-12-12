@@ -10,6 +10,7 @@ import { Clock, FakeClock } from '../src/common/clock';
 import { loadConfig } from '../src/common/config';
 import { setUpApp } from '../src/common/setup';
 import { createPool, runMigrations } from '../src/database/database';
+import { serveApiDocs } from '../src/openapi-document';
 import { TripPlanner } from '../src/journeys/trip-planner';
 import { Mailer, MemoryMailer } from '../src/mail/mailer';
 import { Geocoder } from '../src/places/geocoder';
@@ -34,7 +35,15 @@ export interface TestApp {
   close(): Promise<void>;
 }
 
-export async function createTestApp(verifiers: IdTokenVerifiers = {}): Promise<TestApp> {
+export interface TestAppOptions {
+  /** Serve Swagger UI at /docs, as `LOOPI_API_DOCS=on` does. */
+  apiDocs?: boolean;
+}
+
+export async function createTestApp(
+  verifiers: IdTokenVerifiers = {},
+  options: TestAppOptions = {},
+): Promise<TestApp> {
   const adminUrl = new URL(testDatabaseUrl!);
   const name = `loopi_test_${randomBytes(6).toString('hex')}`;
   const admin = new Client({ connectionString: adminUrl.toString() });
@@ -74,6 +83,7 @@ export async function createTestApp(verifiers: IdTokenVerifiers = {}): Promise<T
     .compile();
   const app = moduleRef.createNestApplication({ logger: false });
   setUpApp(app);
+  if (options.apiDocs) serveApiDocs(app);
   await app.init();
 
   return {
