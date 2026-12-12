@@ -114,6 +114,67 @@ jobs:
         working-directory: apps/mobile
         run: pnpm exec expo export --platform ios --platform android --output-dir /tmp/expo-export
 
+  # Sends app changes merged into main to installed release builds over the
+  # air with EAS Update (channel "production"). Only JavaScript, styles and
+  # images travel this way: a new native package or an app.json change needs
+  # a new build (deploy/eas-update.md). Skipped until the EXPO_TOKEN secret
+  # is set, and when a push changes nothing the app bundles.
+  update:
+    name: Publish app update
+    needs: [backend, mobile]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether to publish
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::notice::EXPO_TOKEN is not set, so no app update is published. See deploy/eas-update.md."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif git cat-file -e "$BEFORE" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- apps/mobile packages/api-client pnpm-lock.yaml; then
+            echo "No app changes in this push."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changes.outputs.publish == 'true'
+        uses: pnpm/action-setup@v6
+
+      - if: steps.changes.outputs.publish == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - if: steps.changes.outputs.publish == 'true'
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - if: steps.changes.outputs.publish == 'true'
+        name: Install
+        run: pnpm install --frozen-lockfile
+
+      # Build settings (EXPO_PUBLIC_*) come from the EAS "production"
+      # environment, not from a .env file.
+      - if: steps.changes.outputs.publish == 'true'
+        name: Publish to the production channel
+        working-directory: apps/mobile
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: eas update --channel production --environment production --message "$(printf '%s' "$MESSAGE" | head -n 1)" --non-interactive
+
   # The native builds make the ios/ and android/ projects from app.json with
   # `expo prebuild`, as `pnpm ios` and `pnpm android` do; they are not committed.
   # They take a long time, so for now they run only when the workflow is run
