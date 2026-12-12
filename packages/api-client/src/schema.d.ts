@@ -586,6 +586,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email the receipt for one of the rider's purchases to their account's address. */
+        post: operations["emailReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payment-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ways the rider can pay, with the default marked. Only test cards until launch. */
+        get: operations["listPaymentMethods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payment-methods/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the method checkout picks first. */
+        put: operations["setDefaultPaymentMethod"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1163,6 +1214,11 @@ export interface components {
             /** @description The tickets this order bought, one per rider. */
             tickets: components["schemas"]["TicketDto"][];
             id: string;
+            /**
+             * @description For the receipt and support.
+             * @example LP-4F7K-2941
+             */
+            number: string;
             product_code: string;
             riders: number;
             unit_price_cents: number;
@@ -1177,6 +1233,11 @@ export interface components {
         };
         OrderDto: {
             id: string;
+            /**
+             * @description For the receipt and support.
+             * @example LP-4F7K-2941
+             */
+            number: string;
             product_code: string;
             riders: number;
             unit_price_cents: number;
@@ -1192,6 +1253,33 @@ export interface components {
         OrdersDto: {
             /** @description Paid orders, newest first. */
             orders: components["schemas"]["OrderDto"][];
+        };
+        PaymentMethodDto: {
+            /** @enum {string} */
+            method: "test_card" | "test_card_declined";
+            /**
+             * @description Card brand.
+             * @example visa
+             */
+            brand: string;
+            /** @example 4242 */
+            last4: string;
+            /**
+             * @description MM/YY.
+             * @example 12/30
+             */
+            expires: string;
+            label: string;
+            /** @description Picked first at checkout. Exactly one method is the default. */
+            default: boolean;
+        };
+        PaymentMethodsDto: {
+            /** @description Only test cards until launch. */
+            methods: components["schemas"]["PaymentMethodDto"][];
+        };
+        SetDefaultPaymentMethodDto: {
+            /** @enum {string} */
+            method: "test_card" | "test_card_declined";
         };
     };
     responses: never;
@@ -2869,6 +2957,131 @@ export interface operations {
                 };
             };
             /** @description `personal_ticket` (more than 1 rider on a pass) or `idempotency_key_reused` (the key bought something else). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    emailReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sent. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `order_not_found`: not one of the rider’s purchases. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `no_email`: the account has no email. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listPaymentMethods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethodsDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    setDefaultPaymentMethod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDefaultPaymentMethodDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethodsDto"];
+                };
+            };
+            /** @description `invalid_request`: an unknown method. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `unauthorized`: sign in first. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `payment_method_unavailable`. */
             422: {
                 headers: {
                     [name: string]: unknown;

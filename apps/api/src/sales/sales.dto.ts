@@ -44,6 +44,8 @@ export class CreateOrderDto {
 
 export class OrderDto {
   id: string;
+  /** For the receipt and support. @example LP-4F7K-2941 */
+  number: string;
   product_code: string;
   riders: number;
   unit_price_cents: number;
@@ -63,4 +65,28 @@ export class CreatedOrderDto extends OrderDto {
 export class OrdersDto {
   /** Paid orders, newest first. */
   orders: OrderDto[];
+}
+
+export class PaymentMethodDto {
+  method: PaymentMethod;
+  /** Card brand. @example visa */
+  brand: string;
+  /** @example 4242 */
+  last4: string;
+  /** MM/YY. @example 12/30 */
+  expires: string;
+  /** @example Test card ·· 4242 */
+  label: string;
+  /** Picked first at checkout. Exactly one method is the default. */
+  default: boolean;
+}
+
+export class PaymentMethodsDto {
+  /** Only test cards until launch. */
+  methods: PaymentMethodDto[];
+}
+
+export class SetDefaultPaymentMethodDto {
+  @IsEnum(PaymentMethod)
+  method: PaymentMethod;
 }

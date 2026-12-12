@@ -28,6 +28,7 @@ export type Order = Schemas['OrderDto'];
 export type CreatedOrder = Schemas['CreatedOrderDto'];
 export type CreateOrder = Schemas['CreateOrderDto'];
 export type PaymentMethod = CreateOrder['payment_method'];
+export type PaymentMethodOption = Schemas['PaymentMethodDto'];
 export type Ticket = Schemas['TicketDto'];
 export type TicketStatus = Ticket['status'];
 export type Transfer = Schemas['TransferDto'];

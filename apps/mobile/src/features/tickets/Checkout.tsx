@@ -23,6 +23,7 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
 import { formatClock } from '@/features/plan/journeys';
+import { usePaymentMethods } from '@/features/history/queries';
 
 import { ProductIcon, useProductText } from './ProductIcon';
 import { useBuy } from './queries';
@@ -71,7 +72,10 @@ export function Checkout({
   const [chosenNow, setActivateNow] = useState(startNow);
   // While the rider's own ticket runs, a new one waits as ready: the API would keep it so anyway.
   const activateNow = chosenNow && !ownRideUntil;
-  const [method, setMethod] = useState<PaymentMethod>('test_card');
+  // The rider's default from Payment methods, until they pick another here.
+  const defaultMethod = usePaymentMethods().data?.find((m) => m.default)?.method;
+  const [pickedMethod, setMethod] = useState<PaymentMethod>();
+  const method: PaymentMethod = pickedMethod ?? defaultMethod ?? 'test_card';
   const [order, setOrder] = useState<CreatedOrder>();
   const key = useRef<string | undefined>(undefined);
   const buy = useBuy();

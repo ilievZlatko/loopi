@@ -2303,6 +2303,169 @@
           "sales"
         ]
       }
+    },
+    "/v1/orders/{id}/receipt": {
+      "post": {
+        "operationId": "emailReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sent."
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`order_not_found`: not one of the rider’s purchases.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`no_email`: the account has no email.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Email the receipt for one of the rider's purchases to their account's address.",
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/v1/payment-methods": {
+      "get": {
+        "operationId": "listPaymentMethods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMethodsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The ways the rider can pay, with the default marked. Only test cards until launch.",
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/v1/payment-methods/default": {
+      "put": {
+        "operationId": "setDefaultPaymentMethod",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDefaultPaymentMethodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMethodsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: an unknown method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`payment_method_unavailable`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose the method checkout picks first.",
+        "tags": [
+          "sales"
+        ]
+      }
     }
   },
   "info": {
@@ -3783,6 +3946,11 @@
           "id": {
             "type": "string"
           },
+          "number": {
+            "type": "string",
+            "description": "For the receipt and support.",
+            "example": "LP-4F7K-2941"
+          },
           "product_code": {
             "type": "string"
           },
@@ -3814,6 +3982,7 @@
         "required": [
           "tickets",
           "id",
+          "number",
           "product_code",
           "riders",
           "unit_price_cents",
@@ -3829,6 +3998,11 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "description": "For the receipt and support.",
+            "example": "LP-4F7K-2941"
           },
           "product_code": {
             "type": "string"
@@ -3860,6 +4034,7 @@
         },
         "required": [
           "id",
+          "number",
           "product_code",
           "riders",
           "unit_price_cents",
@@ -3883,6 +4058,77 @@
         },
         "required": [
           "orders"
+        ]
+      },
+      "PaymentMethodDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "test_card",
+              "test_card_declined"
+            ]
+          },
+          "brand": {
+            "type": "string",
+            "description": "Card brand.",
+            "example": "visa"
+          },
+          "last4": {
+            "type": "string",
+            "example": "4242"
+          },
+          "expires": {
+            "type": "string",
+            "description": "MM/YY.",
+            "example": "12/30"
+          },
+          "label": {
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Picked first at checkout. Exactly one method is the default."
+          }
+        },
+        "required": [
+          "method",
+          "brand",
+          "last4",
+          "expires",
+          "label",
+          "default"
+        ]
+      },
+      "PaymentMethodsDto": {
+        "type": "object",
+        "properties": {
+          "methods": {
+            "description": "Only test cards until launch.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentMethodDto"
+            }
+          }
+        },
+        "required": [
+          "methods"
+        ]
+      },
+      "SetDefaultPaymentMethodDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "test_card",
+              "test_card_declined"
+            ]
+          }
+        },
+        "required": [
+          "method"
         ]
       }
     }

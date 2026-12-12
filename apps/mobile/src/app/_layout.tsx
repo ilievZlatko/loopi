@@ -37,6 +37,9 @@ const PANEL_ROUTES = new Set([
   'places/index',
   'places/edit',
   'places/search',
+  'history/index',
+  'history/[id]',
+  'payment-methods',
   'claim/index',
   'claim/[code]',
 ]);
@@ -106,6 +109,9 @@ export default function RootLayout() {
                 <Stack.Screen name="places/edit" options={pushOptions} />
                 <Stack.Screen name="places/search" options={sheetOptions} />
                 <Stack.Screen name="places/map" options={{ presentation: 'fullScreenModal' }} />
+                <Stack.Screen name="history/index" options={pushOptions} />
+                <Stack.Screen name="history/[id]" options={pushOptions} />
+                <Stack.Screen name="payment-methods" options={pushOptions} />
                 <Stack.Screen name="claim/index" options={sheetOptions} />
                 <Stack.Screen name="claim/[code]" options={sheetOptions} />
                 <Stack.Screen name="active-ticket" options={{ presentation: 'fullScreenModal' }} />

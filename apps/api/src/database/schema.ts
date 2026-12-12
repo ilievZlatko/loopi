@@ -236,6 +236,18 @@ export const orders = pgTable(
   ],
 );
 
+/**
+ * The rider's chosen default way to pay, picked first at checkout. Only the
+ * choice is kept: cards themselves stay with the payment provider.
+ */
+export const paymentPreferences = pgTable('payment_preferences', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  defaultMethod: text('default_method').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ── tickets module ──────────────────────────────────────────────────────────
 
 /**

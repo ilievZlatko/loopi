@@ -168,7 +168,7 @@ loopi/
 | Identity | `users`, `auth_identities`, `password_credentials`, `refresh_tokens`, `devices` | role, locale; password and token hashes; device public key |
 | Personal | `saved_places`, `favourite_stops`, `favourite_lines` | label, point |
 | Transit | `feed_versions`, `routes`, `trips`, `stops`, `stop_times`, `shapes`, `calendar`, `calendar_dates` | mirrors GTFS; geometry columns |
-| Sales | `ticket_products`, `orders` | code, duration, price in cents, group or personal; riders, total, status (pending, paid, declined), idempotency key unique per rider, and the payment's provider, reference and label (no separate payments table: one order is paid once) |
+| Sales | `ticket_products`, `orders`, `payment_preferences` | code, duration, price in cents, group or personal; riders, total, status (pending, paid, declined), idempotency key unique per rider, and the payment's provider, reference and label (no separate payments table: one order is paid once); the rider's default payment method (only the choice, cards stay with the provider) |
 | Tickets | `tickets` (built), `transfers` | owner, order (the group), duration, personal, for a companion, ready until, activated at, valid until; status is worked out from the times. Claim code hash and expiry for transfers |
 | Keys | `signing_keys` | key ID and public key |
 
@@ -187,7 +187,7 @@ Base path `/v1`.
 | Transit | `GET /lines` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops` (built: every stop, from OpenTripPlanner, kept an hour; the map draws them from street zoom) · `GET /stops/{id}/departures` |
 | Places | `GET /places/search` · `GET /places/reverse` (built: Photon, `LOOPI_PHOTON_URL`) |
 | Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`). The best ticket (scope 6.4) is worked out in the app from `GET /products` and the rider's tickets, so it needs no endpoint and works offline (`features/tickets/recommend.ts`) |
-| Sales | `GET /products` · `POST /orders` (pays at once) · `GET /orders` (built) |
+| Sales | `GET /products` · `POST /orders` (pays at once) · `GET /orders` (each with an order number such as `LP-4F7K-2941`) · `POST /orders/{id}/receipt` (emails it) · `GET /payment-methods` · `PUT /payment-methods/default` (built) |
 | Tickets | `GET /tickets` · `POST /tickets/activate` · `GET /tickets/{id}/credential` (built) |
 | Sharing | `POST /transfers` · `GET /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
 | Keys | `GET /ticket-keys` (built): public signing keys for the operator's checking tools |

@@ -64,6 +64,13 @@
       "when": 1796977809648,
       "tag": "0008_ticket_for_companion",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797060819873,
+      "tag": "0009_payment_preferences",
+      "breakpoints": true
     }
   ]
 }
