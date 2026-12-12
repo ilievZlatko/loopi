@@ -151,7 +151,7 @@ loopi/
   apps/mobile/          # Expo app
   apps/api/             # NestJS API
   packages/api-client/  # types generated from apps/api/openapi.json
-  deploy/               # docker-compose.yml (development), railway.md (hosted test server)
+  deploy/               # docker-compose.yml (development), railway.md and otp/ (hosted test server)
   scripts/              # dev.sh, with-env.sh (loads .env), db-reset.sh, fetch-data.sh (GTFS and OSM)
   data/                 # git-ignored
   package.json  pnpm-workspace.yaml  tsconfig.base.json

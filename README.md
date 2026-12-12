@@ -122,7 +122,7 @@ Phone and Mac must be on the same Wi-Fi.
 
 ### A hosted test server
 
-The API and its database can run on Railway, built from `apps/api/Dockerfile`, so the app reaches it from anywhere. Steps in [deploy/railway.md](deploy/railway.md).
+The API, its database and OpenTripPlanner can run on Railway, built from `apps/api/Dockerfile` and `deploy/otp/Dockerfile`, so the app reaches it from anywhere. Steps in [deploy/railway.md](deploy/railway.md).
 
 ### Journey search
 
@@ -185,7 +185,7 @@ It answers at <http://127.0.0.1:2322>. Run `pnpm geocoder:data` and `pnpm geocod
 apps/mobile/          Expo app: routes in src/app/, features in src/features/
 apps/api/             NestJS API, Drizzle migrations, openapi.json
 packages/api-client/  The app's typed API client, generated from openapi.json
-deploy/               Docker Compose for development; railway.md for a hosted test server
+deploy/               Docker Compose for development; railway.md and otp/ for a hosted test server
 docs/                 Guides and screenshots
 ```
 
