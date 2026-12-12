@@ -52,6 +52,8 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 ## Agent skills
 
 - `.claude/skills/`: Draftbit's mobile-taste suite (MIT, `MOBILE-TASTE-LICENSE`): `mobile-taste` for building screens, `mobile-design-review` for audits, `mobile-design-system`, `mobile-nav-plan` and the redesign skills. Loopi's own design rules below win where they differ.
+- `.claude/skills/`: Emil Kowalski's animation skills (MIT, `EMIL-SKILLS-LICENSE`, from `emilkowalski/skills`): `animate-expo` for building motion with Reanimated and Gesture Handler, `gestures`, `choreograph`, `interrupt-ui`, `emil-design-eng`, and for audits `review-animations` (run by name), `improve-animations`, `find-animation-opportunities` and `remove-animations`. Their web examples don't apply. Loopi's own rules win: the floating pill tab bar stays (not `NativeTabs`), and every animation respects reduce motion.
+- `.claude/skills/nestjs-best-practices`: Kadajett's NestJS rules (MIT, per its `SKILL.md`, from `Kadajett/agent-nestjs-skills`), for writing and reviewing API code. Its TypeORM, microservice and queue rules don't apply; the API notes below win where they differ (Drizzle, `ApiError`, one module per table set).
 - `.claude/settings.json` turns on Expo's official plugin (`expo@claude-plugins-official`): Expo skills and the Expo MCP server. Run `/mcp` once to sign in to Expo.
 
 ## API notes
