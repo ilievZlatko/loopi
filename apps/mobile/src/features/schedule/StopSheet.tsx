@@ -58,15 +58,19 @@ export function StopSheet({ stop, onClose }: { stop: Stop; onClose: () => void }
     router.push({ pathname: '/place-search', params: { field: 'to' } });
   };
   const openTimetable = (d: Departure) =>
-    router.push({
-      pathname: '/schedule/stop/[id]',
-      params: {
-        id: stop.id,
-        line: d.line_id,
-        direction: String(d.direction),
-        date: needTomorrow ? tomorrow : today,
+    router.push(
+      {
+        pathname: '/schedule/stop/[id]',
+        params: {
+          id: stop.id,
+          line: d.line_id,
+          direction: String(d.direction),
+          date: needTomorrow ? tomorrow : today,
+        },
       },
-    });
+      // Another tab: load the line picker under it (see the Schedule layout).
+      { withAnchor: true },
+    );
 
   return (
     <GlassSurface className="rounded-sheet p-4" style={{ gap: 14 }}>
