@@ -7,7 +7,7 @@ import {
 } from 'phosphor-react-native';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Switch, View } from 'react-native';
+import { Platform, Pressable, Switch, View } from 'react-native';
 
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -98,7 +98,11 @@ export function ToggleRow({
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: colors.accent, false: colors.field }}
+        // Android draws the off track flat against the card: muted grey keeps it visible.
+        trackColor={{
+          true: colors.accent,
+          false: Platform.OS === 'android' ? colors.textMuted : colors.field,
+        }}
         thumbColor="#FFFFFF"
         ios_backgroundColor={colors.field}
       />
