@@ -164,7 +164,9 @@
     "waitAtStop": "{{minutes}} Min. an der Haltestelle warten",
     "missedTitle": "{{line}} verpasst",
     "missedBody": "Weiter ab {{stop}}: zuerst mit der kürzesten Warte- und Gehzeit",
-    "nextLine": "Nächste {{line}}"
+    "nextLine": "Nächste {{line}}",
+    "buyPrice": "{{price}} kaufen",
+    "buyRoute": "Ticket für diese Route kaufen, {{price}}, und die Fahrt starten"
   },
   "tickets": {
     "ticketHeader": "LOOPI · WARNA",

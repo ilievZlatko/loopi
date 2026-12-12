@@ -1,5 +1,5 @@
 import type { Journey } from '@loopi/api-client';
-import { CaretRightIcon, CheckCircleIcon } from 'phosphor-react-native';
+import { CaretRightIcon, CheckCircleIcon, TicketIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
@@ -26,6 +26,7 @@ export function useDurationWords() {
  * ticket lasts the ride. It lifts off the sheet on a soft shadow; the Best one has a lavender border. Opens Route details.
  * The note says how long the rider waits at stops. After a missed bus it
  * counts from then, and the next bus of the missed line is tagged.
+ * With onBuy, the price is a Buy button (and a screen reader action).
  */
 export function JourneyCard({
   journey,
@@ -33,12 +34,15 @@ export function JourneyCard({
   ticket,
   missed,
   onPress,
+  onBuy,
 }: {
   journey: Journey;
   now: Date;
   ticket: RideTicket;
   missed?: Missed;
   onPress: () => void;
+  /** Buys its best ticket and starts the trip, without opening details. */
+  onBuy?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors, cardShadow } = useTheme();
@@ -79,6 +83,7 @@ export function JourneyCard({
       : undefined;
   const price =
     ticket.kind === 'buy' ? formatPrice(ticket.product.price_cents, i18n.language) : undefined;
+  const buy = price !== undefined && onBuy !== undefined;
 
   return (
     <Pressable
@@ -93,6 +98,12 @@ export function JourneyCard({
         .filter(Boolean)
         .join(', ')}
       accessibilityHint={t('plan.openDetails')}
+      accessibilityActions={
+        buy ? [{ name: 'buy', label: t('plan.buyRoute', { price }) }] : undefined
+      }
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'buy') onBuy?.();
+      }}
       onPress={onPress}
       className="flex-row items-center rounded-card bg-surface p-4 active:opacity-80"
       style={[
@@ -133,6 +144,19 @@ export function JourneyCard({
                 {t('plan.covered')}
               </Text>
             </View>
+          ) : buy ? (
+            <Pressable
+              accessible={false}
+              onPress={onBuy}
+              hitSlop={8}
+              className="h-9 flex-row items-center rounded-full bg-accent px-3.5 active:scale-[0.97]"
+              style={{ gap: 6 }}
+            >
+              <TicketIcon size={15} weight="bold" color={colors.onAccent} />
+              <Text weight="extrabold" className="text-[13px] text-on-accent">
+                {t('plan.buyPrice', { price })}
+              </Text>
+            </Pressable>
           ) : price ? (
             <Text weight="extrabold" className="text-[14px]">
               {price}
