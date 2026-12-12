@@ -38,6 +38,7 @@
     "check": "pnpm lint && pnpm fmt:check"
   },
   "devDependencies": {
+    "@babel/plugin-transform-react-jsx": "7.29.17",
     "@eslint/js": "^10.0.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.1.8",
