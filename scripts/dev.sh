@@ -76,6 +76,8 @@ fi
 PROFILES=()
 if [ -f "$ROOT/data/otp/graph.obj" ]; then
   PROFILES+=(--profile routing)
+  feed_warning=$("$ROOT/scripts/feed-info.sh" --quiet || true)
+  [ -z "$feed_warning" ] || note "$feed_warning"
 else
   note "Journeys and schedules are off: no routing graph. Run \`pnpm bootstrap\` (or \`pnpm data\` and \`pnpm routing:build\`)."
 fi

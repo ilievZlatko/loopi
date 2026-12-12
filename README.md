@@ -136,6 +136,12 @@ pnpm routing
 
 Its GraphQL endpoint is at <http://127.0.0.1:8180/otp/gtfs/v1>. The data goes in `data/`, which is never committed.
 
+Varna's timetable feed covers a few months at a time. When it runs out, journey and schedule times are marked estimated, and `pnpm dev` warns from two weeks before. To pick up a newer feed, rebuild the graph and restart OpenTripPlanner:
+
+```bash
+pnpm feed
+```
+
 ### Place search
 
 Place search goes through the API to our own [Photon](https://github.com/komoot/photon), with Bulgaria's places. `pnpm bootstrap` sets it up and `pnpm dev` starts it, and points the API at it unless `.env` sets `LOOPI_PHOTON_URL`. To do it by hand: fetch Photon and the data (about 150 MB, needs `brew install zstd`), build the index once (about a minute), then run it:

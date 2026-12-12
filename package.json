@@ -14,6 +14,7 @@
     "services:stop": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml down",
     "db:reset": "scripts/db-reset.sh",
     "data": "scripts/fetch-data.sh",
+    "feed": "scripts/renew-feed.sh",
     "routing:build": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml --profile routing run --rm otp --build --save",
     "routing": "scripts/with-env.sh docker compose -f deploy/docker-compose.yml --profile routing up -d --wait otp",
     "geocoder:data": "scripts/fetch-geocoder.sh",

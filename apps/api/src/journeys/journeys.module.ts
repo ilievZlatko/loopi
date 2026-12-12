@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { Clock } from '../common/clock';
 import { CONFIG, type Config } from '../common/config';
+import { FeedWatch } from './feed-watch';
 import { JourneysController } from './journeys.controller';
 import { JourneysService } from './journeys.service';
 import { LinesController } from './lines.controller';
@@ -15,6 +16,7 @@ import { TripPlanner } from './trip-planner';
 @Module({
   controllers: [JourneysController, LinesController, StopsController],
   providers: [
+    FeedWatch,
     JourneysService,
     StopsService,
     TimetableService,

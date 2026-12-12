@@ -1,4 +1,4 @@
-import { planTime, utcOffsetMs } from './service-dates';
+import { feedNotice, planTime, utcOffsetMs } from './service-dates';
 
 // The Varna feed checked on 2026-12-07: 13 August to 31 December 2026, Sofia time.
 const range = {
@@ -53,5 +53,24 @@ describe('utcOffsetMs', () => {
   it('knows Sofia winter and summer time', () => {
     expect(utcOffsetMs(new Date('2026-12-08T12:00:00Z'), 'Europe/Sofia')).toBe(2 * hour);
     expect(utcOffsetMs(new Date('2026-07-08T12:00:00Z'), 'Europe/Sofia')).toBe(3 * hour);
+  });
+});
+
+describe('feedNotice', () => {
+  it('says nothing while the feed has more than two weeks left', () => {
+    expect(feedNotice(range, new Date('2026-12-16T12:00:00+02:00'))).toBeNull();
+  });
+
+  it('warns in the last two weeks, with the last day and the days left', () => {
+    expect(feedNotice(range, new Date('2026-12-18T12:00:00+02:00'))).toBe(
+      'The timetable ends on 31 Dec 2026, in 14 days. Run `pnpm feed` to look for a newer one.',
+    );
+    expect(feedNotice(range, new Date('2026-12-31T12:00:00+02:00'))).toMatch(/in 1 day\./);
+  });
+
+  it('says the times are estimated once the feed has ended', () => {
+    expect(feedNotice(range, new Date('2027-01-01T00:00:00+02:00'))).toBe(
+      'The timetable ended on 31 Dec 2026: journey and schedule times are estimated. Run `pnpm feed` to look for a newer one.',
+    );
   });
 });
