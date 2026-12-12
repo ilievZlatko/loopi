@@ -6,33 +6,54 @@ A private test server: the API and its database on [Railway](https://railway.com
 
 | Piece | On Railway | Notes |
 |---|---|---|
-| API | A service built from `apps/api/Dockerfile` | Settings in `apps/api/railway.json`. Migrations run when it starts |
-| Database | The **PostGIS** template | Railway's standard PostgreSQL has no PostGIS, which our first migration turns on |
+| API | A service built from `apps/api/Dockerfile` | Migrations run when it starts |
+| Database | PostgreSQL **18** with PostGIS: the `postgis/postgis:18-3.6` image | Railway's standard PostgreSQL has no PostGIS, and PostgreSQL 17 lacks `uuidv7()`, which the migrations use |
 | Place search | Not yet: the public Photon server | Fair use only; fine for testing |
 | Journey planning | Not yet | Until OpenTripPlanner runs there too, journeys and schedules answer with an error |
 | Email | Not yet | Without `LOOPI_SMTP_ADDR` the API logs "Email not sent" instead (password reset, receipts) |
 
 ## Set it up
 
-You need a Railway account with a payment method; the API and database together are a few dollars a month at this size.
+You need a Railway account with a payment method; the API and database together are a few dollars a month at this size. Railway collects changes in an **Apply changes** bar at the top of the canvas: click **Deploy** there after each step.
 
-1. **New project:** in Railway, create an empty project and pick an EU region in its settings.
-2. **Database:** add a service from the template marketplace: search for **PostGIS** and deploy it. Railway gives it a volume, so the data survives restarts.
-3. **API:** add a service from this GitHub repository. In its settings:
-   - **Config file** (Config-as-code): `/apps/api/railway.json`. Leave the root directory as the repository root: the Dockerfile needs the workspace files.
-   - **Networking:** generate a public domain. The API listens on the `PORT` Railway gives it.
-4. **Variables** on the API service (replace `PostGIS` with the database service's name if it differs):
+### 1. The database
 
-   | Variable | Value |
-   |---|---|
-   | `LOOPI_DATABASE_URL` | `${{PostGIS.DATABASE_URL}}` (the private network, no egress cost) |
-   | `LOOPI_AUTH_SECRET` | The output of `openssl rand -hex 32` |
-   | `LOOPI_TICKET_SIGNING_KEY` | The output of `openssl rand -base64 32 \| tr '+/' '-_' \| tr -d '='` |
-   | `LOOPI_TRUSTED_PROXIES` | `1`, so rate limits count each rider's own address, not Railway's proxy |
-   | `LOOPI_API_DOCS` | `on` while you test (Swagger UI at `/docs`), `off` once anyone else has the address |
+1. Create an empty project.
+2. **+ Add → Template**, search **PostGIS**, pick a template that runs the official `postgis/postgis` image and adds a volume, and deploy it. Templates are community-made; the image is what matters.
+3. Open the service's **Settings → Source** and set the image to `postgis/postgis:18-3.6`, whatever version the template came with.
+4. **Settings → Scale → Regions:** EU West (Amsterdam), 1 replica. A memory limit of about 1 GB is plenty for now.
+5. Deploy, then check its **Deploy Logs** end with "database system is ready to accept connections".
 
-   Generate the two secrets on your own machine and paste them only into Railway. Never put them in the repository or in chat. Without them the API still starts, but signs with random keys, so every restart signs riders out and invalidates tickets.
-5. **Deploy.** Railway builds the image (a few minutes the first time), runs the migrations and waits for `/v1/health` to answer before switching over. Pushes to the branch it watches deploy again, but only when `apps/api/`, `package.json` or `pnpm-lock.yaml` change.
+If the logs say the data directory "was initialized by PostgreSQL version 17", the volume still holds files from an earlier image: click the volume → **Settings → Wipe volume**, then redeploy the database. Only do that while it holds nothing you need.
+
+### 2. The API
+
+**+ Add → GitHub Repository → this repository**, then on the new service:
+
+| Where | Setting |
+|---|---|
+| Settings → Source | Branch `main`; root directory empty (the Dockerfile needs the workspace files) |
+| Settings → Source | **Wait for CI** on, so a merge deploys only after GitHub Actions passes |
+| Settings → Config-as-code | Railway config file: `/apps/api/railway.json` |
+| Settings → Build | Watch paths: `/apps/api/**`, `/package.json`, `/pnpm-lock.yaml`, so app-only changes don't redeploy the API |
+| Settings → Deploy | Healthcheck path: `/v1/health`, so a broken version never replaces a working one |
+| Settings → Scale | EU West (Amsterdam), 1 replica |
+| Settings → Networking | Generate a domain. The API listens on the `PORT` Railway gives it |
+
+`railway.json` holds the build, watch path and health check settings, but Railway doesn't always pick it up from a subfolder: set them in the dashboard as well. If a build log says "Railpack failed", Railway ignored the Dockerfile; the `RAILWAY_DOCKERFILE_PATH` variable below fixes that.
+
+**Variables** on the API service (the Raw Editor takes them all at once; replace `PostGIS` with the database service's name if it differs):
+
+| Variable | Value |
+|---|---|
+| `RAILWAY_DOCKERFILE_PATH` | `apps/api/Dockerfile` |
+| `LOOPI_DATABASE_URL` | `${{PostGIS.DATABASE_URL}}` (the private network, no egress cost) |
+| `LOOPI_AUTH_SECRET` | The output of `openssl rand -hex 32` |
+| `LOOPI_TICKET_SIGNING_KEY` | The output of `openssl rand -base64 32 \| tr '+/' '-_' \| tr -d '='` |
+| `LOOPI_TRUSTED_PROXIES` | `1`, so rate limits count each rider's own address, not Railway's proxy |
+| `LOOPI_API_DOCS` | `on` while you test (Swagger UI at `/docs`), `off` once anyone else has the address |
+
+Generate the two secrets on your own machine and paste them only into Railway. Never put them in the repository or in chat. Without them the API still starts, but signs with random keys, so every restart signs riders out and invalidates tickets.
 
 ## Check it
 
@@ -40,11 +61,17 @@ You need a Railway account with a payment method; the API and database together 
 curl https://<your-domain>/v1/health
 ```
 
-It answers `{"status":"ok"}` once the API reaches the database. The docs are at `https://<your-domain>/docs`.
+It answers `{"status":"ok"}` once the API reaches the database; the docs are at `https://<your-domain>/docs`.
+
+"Deployment successful" only means the container started. If the address answers **502 "Application failed to respond"**, the API is crashing or restarting: open its **Deploy Logs**. The usual causes are the database (wrong version, not ready, a wrong `LOOPI_DATABASE_URL`) and a domain pointing at another port than the "API listening on" line shows. After fixing the database, **Redeploy** the API: Railway stops retrying a crashing service after a few attempts.
+
+## How changes reach it
+
+Merging into `main` deploys by itself: GitHub Actions runs CI, Railway waits for it (Wait for CI), then builds, runs the migrations and switches over once `/v1/health` answers. A failed CI run or health check leaves the running version in place. No deploy job in GitHub Actions is needed.
 
 ## Point the app at it
 
-Set `EXPO_PUBLIC_LOOPI_API_URL=https://<your-domain>` in `.env` and restart `pnpm dev`. The address is left as it is (only home-network addresses and `lan` are rewritten), and the phone no longer needs to be on your Wi-Fi to reach the API. Set it back to `lan` to use the API on your Mac again.
+Set `EXPO_PUBLIC_LOOPI_API_URL=https://<your-domain>` in `.env` and restart `pnpm dev`. The address is left as it is (only home-network addresses and `lan` are rewritten), so the phone reaches the API from anywhere, though a development build still loads its JavaScript from your Mac. The hosted database starts empty: sign up again there. Set the value back to `lan` to use the API on your Mac.
 
 ## Build the image yourself
 
