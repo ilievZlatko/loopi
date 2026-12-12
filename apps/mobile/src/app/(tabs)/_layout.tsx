@@ -8,6 +8,7 @@ import { TripBar } from '@/features/trip/TripBar';
 import { useTripTracking } from '@/features/trip/useTrip';
 import { ActiveTicketPill } from '@/features/wallet/ActiveTicketPill';
 import { useCredentialSync } from '@/features/wallet/useWallet';
+import { useExpiryNotifications } from '@/features/tickets/expiry-notifications';
 
 /** The tab screens' own padding at the sides. */
 const SCREEN_PADDING = 16;
@@ -19,6 +20,7 @@ const SCREEN_PADDING = 16;
  */
 export default function TabsLayout() {
   useCredentialSync();
+  useExpiryNotifications();
   useTripTracking();
   const panes = usePanes();
   const { colors } = useTheme();

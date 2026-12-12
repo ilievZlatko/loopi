@@ -275,7 +275,7 @@ Ready ──activate──▶ Active ──time runs out──▶ Expired
 
 ### 6.7 Notifications
 
-All are local notifications on the device: ticket expiring (5 min before for short tickets, 1 day before for week and month), departure reminder, get off next stop, arrived. Each type can be switched off.
+All are local notifications on the device: ticket expiring (5 min before for short tickets, 1 day before for week and month), departure reminder, get off next stop, arrived. Each type can be switched off: Settings has Trip alerts and Ticket ending. A warning covers companion tickets too, and goes when its ticket ends early or is shared.
 
 ### 6.8 Accounts
 

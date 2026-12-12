@@ -144,7 +144,7 @@ Screens: #20, #21
 - [x] Active ticket pill across tabs
 - [ ] Active ticket Live Activity (Dynamic Island and Lock Screen; scope, section 5.7) with the `live_activities` plugin and a SwiftUI widget extension
 - [x] Command-line QR verifier for development, and a written QR format and key endpoint for the operator's checking tools
-- [ ] Expiry notifications
+- [x] Expiry notifications: a local notification 5 minutes before an active ticket ends (a day before for week and month), the rider's own or a companion's; kept in step with the tickets, so a shared or ended ticket's warning is cancelled; a Ticket ending switch in Settings
 
 **Done when:** in airplane mode a ticket still displays and the verifier, also offline, accepts a frame read from the screen. A stale screenshot and an expired ticket are rejected with the right reason.
 
