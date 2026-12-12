@@ -13,6 +13,18 @@ export interface ChargeRequest {
   orderId: string;
 }
 
+/** A way to pay the provider offers the rider, as listed in Payment methods. */
+export interface ProviderMethod {
+  method: PaymentMethod;
+  /** Card brand, such as `visa`. */
+  brand: string;
+  last4: string;
+  /** MM/YY. */
+  expires: string;
+  /** What receipts show, such as "Test card ·· 4242". */
+  label: string;
+}
+
 export type ChargeResult =
   { status: 'paid'; reference: string; label: string } | { status: 'declined' };
 
@@ -20,7 +32,26 @@ export type ChargeResult =
 export abstract class PaymentProvider {
   abstract readonly name: string;
   abstract charge(request: ChargeRequest): Promise<ChargeResult>;
+  /** The methods the rider can pay with, the usual first. */
+  abstract methods(): ProviderMethod[];
 }
+
+const TEST_METHODS: ProviderMethod[] = [
+  {
+    method: PaymentMethod.TestCard,
+    brand: 'visa',
+    last4: '4242',
+    expires: '12/30',
+    label: 'Test card ·· 4242',
+  },
+  {
+    method: PaymentMethod.TestCardDeclined,
+    brand: 'visa',
+    last4: '0002',
+    expires: '12/30',
+    label: 'Declined test card ·· 0002',
+  },
+];
 
 /** Pays or declines by test card, without any money or card data. */
 export class FakePaymentProvider extends PaymentProvider {
@@ -31,6 +62,10 @@ export class FakePaymentProvider extends PaymentProvider {
   async charge(request: ChargeRequest): Promise<ChargeResult> {
     this.charges.push(request);
     if (request.method === PaymentMethod.TestCardDeclined) return { status: 'declined' };
-    return { status: 'paid', reference: `fake_${request.orderId}`, label: 'Test card ·· 4242' };
+    return { status: 'paid', reference: `fake_${request.orderId}`, label: TEST_METHODS[0]!.label };
+  }
+
+  methods(): ProviderMethod[] {
+    return TEST_METHODS;
   }
 }

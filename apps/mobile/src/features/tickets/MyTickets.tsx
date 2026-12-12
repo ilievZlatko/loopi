@@ -5,6 +5,7 @@ import {
   GiftIcon,
   HourglassMediumIcon,
   QrCodeIcon,
+  ReceiptIcon,
   ShareNetworkIcon,
   TicketIcon,
   UsersIcon,
@@ -128,7 +129,28 @@ export function MyTickets({ onBuy }: { onBuy: () => void }) {
       {recent.map((ticket) => (
         <RecentRow key={ticket.id} ticket={ticket} />
       ))}
+      <HistoryLink />
     </View>
+  );
+}
+
+/** "All past tickets and receipts" (screen 24). */
+function HistoryLink() {
+  const { t } = useTranslation();
+  const { colors, shadow } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push('/history')}
+      className="min-h-[56px] flex-row items-center rounded-card bg-surface px-4 py-3 active:opacity-70"
+      style={[shadow, { gap: 12 }]}
+    >
+      <ReceiptIcon size={22} color={colors.text} />
+      <Text weight="bold" className="flex-1 text-[15px]">
+        {t('history.allPast')}
+      </Text>
+      <CaretRightIcon size={16} color={colors.textMuted} />
+    </Pressable>
   );
 }
 

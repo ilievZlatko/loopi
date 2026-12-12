@@ -24,6 +24,7 @@ const week: Product = {
 
 const order = (riders: number): CreatedOrder => ({
   id: 'o1',
+  number: 'LP-0000-0001',
   product_code: 'M30',
   riders,
   unit_price_cents: 80,

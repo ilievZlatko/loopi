@@ -149,4 +149,67 @@ describeWithDatabase('sales', () => {
     const riderIds = new Set((await sales.ordersFor(rider)).map((o) => o.id));
     expect(history.some((o) => riderIds.has(o.id))).toBe(false);
   });
+
+  it('numbers each order for its receipt', async () => {
+    const created = await sales.createOrder(rider, order(), key());
+    expect(created.number).toMatch(/^LP-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    expect((await sales.ordersFor(rider)).find((o) => o.id === created.id)?.number).toBe(
+      created.number,
+    );
+  });
+
+  it('emails a receipt for the rider’s own paid order, and nobody else’s', async () => {
+    const created = await sales.createOrder(rider, order({ product_code: 'H1', riders: 3 }), key());
+    const sent = t.mailer.sent.length;
+    await sales.emailReceipt(rider, created.id);
+    const mail = t.mailer.sent[sent]!;
+    expect(mail.to).toBe('sales-rider@example.com');
+    expect(mail.subject).toContain(created.number);
+    expect(mail.text).toContain('Total: €3.60');
+
+    expect((await refusal(sales.emailReceipt(friend, created.id))).error.code).toBe(
+      'order_not_found',
+    );
+    expect(t.mailer.sent.length).toBe(sent + 1);
+  });
+
+  it('lists the test cards with the first as default, and remembers a new default', async () => {
+    const before = await sales.paymentMethods(friend);
+    expect(before.map((m) => [m.method, m.default])).toEqual([
+      [PaymentMethod.TestCard, true],
+      [PaymentMethod.TestCardDeclined, false],
+    ]);
+    const after = await sales.setDefaultPaymentMethod(friend, PaymentMethod.TestCardDeclined);
+    expect(after.filter((m) => m.default).map((m) => m.method)).toEqual([
+      PaymentMethod.TestCardDeclined,
+    ]);
+    expect((await sales.paymentMethods(rider)).find((m) => m.default)?.method).toBe(
+      PaymentMethod.TestCard,
+    );
+  });
+
+  it('serves receipts and payment methods over HTTP, signed in only', async () => {
+    const { access_token } = (
+      await http()
+        .post('/v1/auth/login')
+        .send({ email: 'sales-rider@example.com', password: 'correct horse' })
+        .expect(200)
+    ).body as { access_token: string };
+    const auth = { Authorization: `Bearer ${access_token}` };
+    const created = await sales.createOrder(rider, order(), key());
+
+    await http().post(`/v1/orders/${created.id}/receipt`).set(auth).expect(204);
+    await http().post('/v1/orders/not-a-uuid/receipt').set(auth).expect(400);
+    await http().post(`/v1/orders/${created.id}/receipt`).expect(401);
+
+    const methods = await http().get('/v1/payment-methods').set(auth).expect(200);
+    expect(methods.body.methods[0]).toMatchObject({ method: 'test_card', last4: '4242' });
+    await http()
+      .put('/v1/payment-methods/default')
+      .set(auth)
+      .send({ method: 'test_card_declined' })
+      .expect(200);
+    await http().put('/v1/payment-methods/default').set(auth).send({ method: 'cash' }).expect(400);
+    await http().get('/v1/payment-methods').expect(401);
+  });
 });

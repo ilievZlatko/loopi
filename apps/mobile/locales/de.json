@@ -621,5 +621,43 @@
     "at": "{{place}} · {{time}}",
     "ticketLeft": "Ticket · {{left}}",
     "done": "Fertig"
+  },
+  "history": {
+    "title": "Verlauf",
+    "receipt": "Beleg",
+    "profileLink": "Ticketverlauf",
+    "allPast": "Alle früheren Tickets und Belege",
+    "orderTitle_one": "{{name}} × {{count}} Fahrgast",
+    "orderTitle_other": "{{name}} × {{count}} Fahrgäste",
+    "today": "Heute",
+    "openReceipt": "Öffnet den Beleg",
+    "loadError": "Deine Käufe konnten nicht geladen werden. Versuch es noch einmal.",
+    "emptyTitle": "Noch keine Käufe",
+    "emptyBody": "Gekaufte Tickets erscheinen hier, jeweils mit Beleg.",
+    "notFound": "Dieser Kauf ist nicht in deinem Verlauf.",
+    "paidOn": "Bezahlt · {{date}}",
+    "ticketType": "Ticketart",
+    "paidWith": "Bezahlt mit",
+    "order": "Bestellung",
+    "emailReceipt": "Beleg per E-Mail senden",
+    "seeTickets": "Diese Tickets ansehen",
+    "emailSent": "An {{email}} gesendet.",
+    "noEmail": "Dein Konto hat keine E-Mail-Adresse, daher können wir den Beleg nicht senden.",
+    "emailError": "Der Beleg konnte nicht gesendet werden. Versuch es noch einmal."
+  },
+  "payments": {
+    "title": "Zahlungsarten",
+    "loadError": "Deine Zahlungsarten konnten nicht geladen werden. Versuch es noch einmal.",
+    "makeDefault": "Als Standard festlegen",
+    "default": "Standard",
+    "expires": "Gültig bis {{date}}",
+    "hint": {
+      "test_card": "Testkarte · zahlt immer",
+      "test_card_declined": "Testkarte · wird immer abgelehnt"
+    },
+    "saveError": "Die Änderung konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "addCard": "Karte hinzufügen",
+    "testOnly": "Eigene Karten kannst du hinzufügen, sobald echte Zahlungen starten. Bis dahin funktionieren nur Testkarten, und es wird kein Geld abgebucht.",
+    "lockNote": "Karten liegen bei unserem Zahlungsanbieter. Loopi sieht und speichert nie deine vollständige Kartennummer."
   }
 }

@@ -621,5 +621,43 @@
     "at": "{{place}} · {{time}}",
     "ticketLeft": "Ticket · {{left}}",
     "done": "Done"
+  },
+  "history": {
+    "title": "History",
+    "receipt": "Receipt",
+    "profileLink": "Ticket history",
+    "allPast": "All past tickets and receipts",
+    "orderTitle_one": "{{name}} × {{count}} rider",
+    "orderTitle_other": "{{name}} × {{count}} riders",
+    "today": "Today",
+    "openReceipt": "Opens the receipt",
+    "loadError": "Your purchases couldn't load. Try again.",
+    "emptyTitle": "No purchases yet",
+    "emptyBody": "Tickets you buy show here, each with its receipt.",
+    "notFound": "This purchase isn't in your history.",
+    "paidOn": "Paid · {{date}}",
+    "ticketType": "Ticket type",
+    "paidWith": "Paid with",
+    "order": "Order",
+    "emailReceipt": "Email the receipt",
+    "seeTickets": "See these tickets",
+    "emailSent": "Sent to {{email}}.",
+    "noEmail": "Your account has no email address, so we can't send the receipt.",
+    "emailError": "The receipt couldn't be sent. Try again."
+  },
+  "payments": {
+    "title": "Payment methods",
+    "loadError": "Your payment methods couldn't load. Try again.",
+    "makeDefault": "Make default",
+    "default": "Default",
+    "expires": "Expires {{date}}",
+    "hint": {
+      "test_card": "Test card · always pays",
+      "test_card_declined": "Test card · always declined"
+    },
+    "saveError": "That change couldn't be saved. Try again.",
+    "addCard": "Add a card",
+    "testOnly": "You can add your own card once payments go live. Until then only test cards work, and no money is taken.",
+    "lockNote": "Cards are kept by our payment provider. Loopi never sees or stores your full card number."
   }
 }

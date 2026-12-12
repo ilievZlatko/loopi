@@ -2,8 +2,10 @@ import { router } from 'expo-router';
 import {
   CameraIcon,
   CaretRightIcon,
+  CreditCardIcon,
   MapPinIcon,
   PencilSimpleIcon,
+  ReceiptIcon,
   UserCircleIcon,
 } from 'phosphor-react-native';
 import { useState } from 'react';
@@ -31,7 +33,7 @@ import { useTabBottomSpace } from '@/features/wallet/pill';
 /**
  * Screen 25, Profile: the rider's account (initials, name, email, edit,
  * sign out, delete), or for a guest, why to sign in. Photo, ride stats,
- * saved places, payment methods and ticket history come with their features.
+ * and links to saved places, payment methods and ticket history.
  */
 export default function ProfileScreen() {
   const bottomSpace = useTabBottomSpace();
@@ -166,21 +168,44 @@ export default function ProfileScreen() {
               ) : null}
             </View>
 
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/places')}
-              className="mt-4 min-h-[56px] flex-row items-center rounded-card bg-surface px-4 py-3 active:opacity-70"
-              style={[shadow, { gap: 12 }]}
-            >
-              <MapPinIcon size={22} color={colors.text} />
-              <Text weight="bold" className="flex-1 text-[15px]">
-                {t('places.title')}
-              </Text>
-              {places.data ? (
-                <Text className="text-[15px] text-text-muted">{places.data.length}</Text>
-              ) : null}
-              <CaretRightIcon size={16} color={colors.textMuted} />
-            </Pressable>
+            <View className="mt-4 overflow-hidden rounded-card bg-surface" style={shadow}>
+              {[
+                {
+                  icon: MapPinIcon,
+                  label: t('places.title'),
+                  count: places.data?.length,
+                  href: '/places' as const,
+                },
+                {
+                  icon: CreditCardIcon,
+                  label: t('payments.title'),
+                  href: '/payment-methods' as const,
+                },
+                { icon: ReceiptIcon, label: t('history.profileLink'), href: '/history' as const },
+              ].map((link, i) => (
+                <Pressable
+                  key={link.href}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    link.count === undefined ? link.label : `${link.label}, ${link.count}`
+                  }
+                  onPress={() => router.push(link.href)}
+                  className={`min-h-[56px] flex-row items-center px-4 py-3 active:opacity-70 ${
+                    i === 0 ? '' : 'border-t border-line'
+                  }`}
+                  style={{ gap: 12 }}
+                >
+                  <link.icon size={22} color={colors.text} />
+                  <Text weight="bold" className="flex-1 text-[15px]">
+                    {link.label}
+                  </Text>
+                  {link.count !== undefined ? (
+                    <Text className="text-[15px] text-text-muted">{link.count}</Text>
+                  ) : null}
+                  <CaretRightIcon size={16} color={colors.textMuted} />
+                </Pressable>
+              ))}
+            </View>
 
             <View className="mt-6" style={{ gap: 12 }}>
               <Button

@@ -4,10 +4,20 @@ import { and, asc, desc, eq } from 'drizzle-orm';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { DATABASE, type Database } from '../database/database';
-import { orders, ticketProducts } from '../database/schema';
+import { orders, paymentPreferences, ticketProducts } from '../database/schema';
+import { Mailer } from '../mail/mailer';
 import { TicketsService, toDto as ticketDto } from '../tickets/tickets.service';
-import { PaymentProvider } from './payments';
-import type { CreateOrderDto, CreatedOrderDto, OrderDto, ProductDto } from './sales.dto';
+import { UsersService } from '../users/users.service';
+import { orderNumber } from './order-number';
+import { type PaymentMethod, PaymentProvider } from './payments';
+import { receiptEmail } from './receipt-email';
+import type {
+  CreateOrderDto,
+  CreatedOrderDto,
+  OrderDto,
+  PaymentMethodDto,
+  ProductDto,
+} from './sales.dto';
 
 type Product = typeof ticketProducts.$inferSelect;
 type Order = typeof orders.$inferSelect;
@@ -67,7 +77,7 @@ export const PRODUCT_SEED: (typeof ticketProducts.$inferInsert)[] = [
   },
 ];
 
-/** Owns `ticket_products` and `orders`: the shop, purchases and payments. */
+/** Owns `ticket_products`, `orders` and `payment_preferences`: the shop, purchases and payments. */
 @Injectable()
 export class SalesService implements OnModuleInit {
   constructor(
@@ -75,6 +85,8 @@ export class SalesService implements OnModuleInit {
     private readonly clock: Clock,
     private readonly payments: PaymentProvider,
     private readonly tickets: TicketsService,
+    private readonly users: UsersService,
+    private readonly mailer: Mailer,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -173,6 +185,76 @@ export class SalesService implements OnModuleInit {
     return rows.map(orderDto);
   }
 
+  /** Emails the receipt for one of the rider's paid orders to their account's address. */
+  async emailReceipt(userId: string, orderId: string): Promise<void> {
+    const [order] = await this.db
+      .select()
+      .from(orders)
+      .where(and(eq(orders.id, orderId), eq(orders.userId, userId), eq(orders.status, 'paid')));
+    if (!order) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'order_not_found', 'No such purchase.');
+    }
+    const user = await this.users.get(userId);
+    if (!user?.email) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'no_email',
+        'This account has no email address to send the receipt to.',
+      );
+    }
+    await this.mailer.send(
+      receiptEmail(user.email, user.locale, {
+        number: orderNumber(order.id),
+        productCode: order.productCode,
+        riders: order.riders,
+        unitPriceCents: order.unitPriceCents,
+        totalCents: order.totalCents,
+        paymentLabel: order.paymentLabel ?? '',
+        paidAt: order.paidAt ?? order.createdAt,
+      }),
+    );
+  }
+
+  /** The ways the rider can pay, with their default marked; the provider's first until they pick one. */
+  async paymentMethods(userId: string): Promise<PaymentMethodDto[]> {
+    const [pref] = await this.db
+      .select({ method: paymentPreferences.defaultMethod })
+      .from(paymentPreferences)
+      .where(eq(paymentPreferences.userId, userId));
+    const methods = this.payments.methods();
+    const chosen = methods.find((m) => m.method === pref?.method)?.method ?? methods[0]?.method;
+    return methods.map(({ method, brand, last4, expires, label }) => ({
+      method,
+      brand,
+      last4,
+      expires,
+      label,
+      default: method === chosen,
+    }));
+  }
+
+  async setDefaultPaymentMethod(
+    userId: string,
+    method: PaymentMethod,
+  ): Promise<PaymentMethodDto[]> {
+    if (!this.payments.methods().some((m) => m.method === method)) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'payment_method_unavailable',
+        'That payment method is not available.',
+      );
+    }
+    const now = this.clock.now();
+    await this.db
+      .insert(paymentPreferences)
+      .values({ userId, defaultMethod: method, updatedAt: now })
+      .onConflictDoUpdate({
+        target: paymentPreferences.userId,
+        set: { defaultMethod: method, updatedAt: now },
+      });
+    return this.paymentMethods(userId);
+  }
+
   /** The answer to a key already used: the same order, or the same refusal. */
   private async replay(
     userId: string,
@@ -230,6 +312,7 @@ function productDto(p: Product): ProductDto {
 function orderDto(o: Order): OrderDto {
   return {
     id: o.id,
+    number: orderNumber(o.id),
     product_code: o.productCode,
     riders: o.riders,
     unit_price_cents: o.unitPriceCents,
