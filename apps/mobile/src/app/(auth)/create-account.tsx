@@ -57,6 +57,7 @@ export default function CreateAccountScreen() {
           <View style={{ gap: 12 }}>
             <TextField
               icon={UserIcon}
+              label={t('auth.nameLabel')}
               placeholder={t('auth.nameHint')}
               value={name}
               onChangeText={setName}
@@ -71,7 +72,8 @@ export default function CreateAccountScreen() {
             <TextField
               ref={emailRef}
               icon={EnvelopeSimpleIcon}
-              placeholder={t('auth.emailHint')}
+              label={t('auth.emailHint')}
+              placeholder={t('auth.emailExample')}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -85,7 +87,7 @@ export default function CreateAccountScreen() {
             <TextField
               ref={passwordRef}
               icon={LockSimpleIcon}
-              placeholder={t('auth.passwordHint')}
+              label={t('auth.passwordHint')}
               value={password}
               onChangeText={setPassword}
               secret
