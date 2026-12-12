@@ -15,9 +15,19 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "`unavailable`: the database can’t be reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
           }
         },
-        "summary": "Check that the API is running.",
+        "summary": "Check that the API is running and can reach its database.",
         "tags": [
           "system"
         ]
@@ -2328,6 +2338,34 @@
           "status"
         ]
       },
+      "ErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable, such as `invalid_request` or `email_taken`."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short English explanation for developers. Apps show their own text."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "ErrorDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBodyDto"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
       "UserDto": {
         "type": "object",
         "properties": {
@@ -2376,34 +2414,6 @@
           "locale",
           "created_at",
           "photo_updated_at"
-        ]
-      },
-      "ErrorBodyDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "description": "Machine-readable, such as `invalid_request` or `email_taken`."
-          },
-          "message": {
-            "type": "string",
-            "description": "A short English explanation for developers. Apps show their own text."
-          }
-        },
-        "required": [
-          "code",
-          "message"
-        ]
-      },
-      "ErrorDto": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "$ref": "#/components/schemas/ErrorBodyDto"
-          }
-        },
-        "required": [
-          "error"
         ]
       },
       "UpdateMeDto": {

@@ -52,6 +52,8 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 ## Agent skills
 
 - `.claude/skills/`: Draftbit's mobile-taste suite (MIT, `MOBILE-TASTE-LICENSE`): `mobile-taste` for building screens, `mobile-design-review` for audits, `mobile-design-system`, `mobile-nav-plan` and the redesign skills. Loopi's own design rules below win where they differ.
+- `.claude/skills/`: Emil Kowalski's animation skills (MIT, `EMIL-SKILLS-LICENSE`, from `emilkowalski/skills`): `animate-expo` for building motion with Reanimated and Gesture Handler, `gestures`, `choreograph`, `interrupt-ui`, `emil-design-eng`, and for audits `review-animations` (run by name), `improve-animations`, `find-animation-opportunities` and `remove-animations`. Their web examples don't apply. Loopi's own rules win: the floating pill tab bar stays (not `NativeTabs`), and every animation respects reduce motion.
+- `.claude/skills/nestjs-best-practices`: Kadajett's NestJS rules (MIT, per its `SKILL.md`, from `Kadajett/agent-nestjs-skills`), for writing and reviewing API code. Its TypeORM, microservice and queue rules don't apply; the API notes below win where they differ (Drizzle, `ApiError`, one module per table set).
 - `.claude/settings.json` turns on Expo's official plugin (`expo@claude-plugins-official`): Expo skills and the Expo MCP server. Run `/mcp` once to sign in to Expo.
 
 ## API notes
@@ -61,6 +63,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
 - Each module owns its tables (`src/database/schema.ts` marks which) and is the only one that queries them. Others use its exported service.
 - Endpoints that need a rider use `@UseGuards(AccessTokenGuard)` and `@CurrentUser()`; they answer 401 without one.
+- Every route is rate-limited by a global `ThrottlerGuard` (120 a minute per address); set tighter limits with `@Throttle`, and `@SkipThrottle` only for the health check.
 - Injected classes must be value imports (not `import type`): Nest reads them at runtime.
 - Time comes from the injected `Clock`; tests use `FakeClock`. Mail goes through `Mailer`; tests use `MemoryMailer`.
 - Tests: `*.spec.ts` beside the code; HTTP and database tests in `test/*.e2e.ts` with `createTestApp()`, which migrates a throwaway database.

@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -7,7 +7,7 @@ import {
   ApiTooManyRequestsResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 
 import { ErrorDto } from '../common/error.dto';
 import { PlaceDto, PlacesDto, ReversePlaceQueryDto, SearchPlacesQueryDto } from './places.dto';
@@ -20,7 +20,6 @@ const unavailable = {
 const rateLimited = { type: ErrorDto, description: '`rate_limited`: try again in a moment.' };
 
 @ApiTags('places')
-@UseGuards(ThrottlerGuard)
 @Controller('places')
 export class PlacesController {
   constructor(private readonly places: PlacesService) {}

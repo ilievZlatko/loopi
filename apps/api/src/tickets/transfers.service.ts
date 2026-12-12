@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, gt, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull } from 'drizzle-orm';
 
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
@@ -129,12 +129,15 @@ export class TransfersService {
           expiresAt,
         })
         .returning();
-      for (const t of ready.slice(0, count)) {
-        await tx
-          .update(tickets)
-          .set({ transferId: transfer!.id, sharedUntil: expiresAt })
-          .where(eq(tickets.id, t.id));
-      }
+      await tx
+        .update(tickets)
+        .set({ transferId: transfer!.id, sharedUntil: expiresAt })
+        .where(
+          inArray(
+            tickets.id,
+            ready.slice(0, count).map((t) => t.id),
+          ),
+        );
       return { transfer: toTransferDto(transfer!, now), code, link: claimLink(code) };
     });
   }

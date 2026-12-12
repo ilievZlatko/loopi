@@ -97,8 +97,7 @@ export class AuthService {
       throw error;
     }
     const now = this.clock.now();
-    await this.store.insertIdentity(user.id, 'email', email, now);
-    await this.store.insertPassword(user.id, passwordHash, now);
+    await this.store.insertEmailSignIn(user.id, email, passwordHash, now);
     return this.startSession(user, true, randomUUID());
   }
 
@@ -199,9 +198,7 @@ export class AuthService {
     }
 
     const passwordHash = await hashPassword(password);
-    await this.store.deletePasswordReset(userId);
-    await this.store.setPassword(userId, passwordHash, now);
-    await this.store.revokeUserRefreshTokens(userId, now);
+    await this.store.completePasswordReset(userId, passwordHash, now);
     const user = await this.users.get(userId);
     if (!user) throw errors.codeInvalid();
     return this.startSession(user, false, randomUUID());

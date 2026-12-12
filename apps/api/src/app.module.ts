@@ -1,5 +1,6 @@
 import { DynamicModule, Global, Module } from '@nestjs/common';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AuthModule } from './auth/auth.module';
 import { AuthnModule } from './authn/authn.module';
@@ -38,7 +39,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         CoreModule.forRoot(config),
-        // Limits are set per route; this is the fallback.
+        // Every route is limited: tighter limits are set per route, this is the fallback.
         ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
         DatabaseModule,
         MailModule,
@@ -52,6 +53,7 @@ export class AppModule {
         SalesModule,
       ],
       controllers: [HealthController],
+      providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
     };
   }
 }
