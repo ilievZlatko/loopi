@@ -49,6 +49,11 @@ Node is pinned by `.nvmrc`, pnpm by `packageManager` in `package.json`. TypeScri
 
 Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages and tools (Expo, Expo Router, NativeWind, NestJS, Drizzle, OpenTripPlanner) instead of relying on memory. For Expo, also read the versioned docs for the SDK in `apps/mobile/package.json` (see `apps/mobile/AGENTS.md`).
 
+## Agent skills
+
+- `.claude/skills/`: Draftbit's mobile-taste suite (MIT, `MOBILE-TASTE-LICENSE`): `mobile-taste` for building screens, `mobile-design-review` for audits, `mobile-design-system`, `mobile-nav-plan` and the redesign skills. Loopi's own design rules below win where they differ.
+- `.claude/settings.json` turns on Expo's official plugin (`expo@claude-plugins-official`): Expo skills and the Expo MCP server. Run `/mcp` once to sign in to Expo.
+
 ## API notes
 
 - Never edit generated files: `apps/api/openapi.json`, `packages/api-client/src/schema.d.ts`, `apps/api/drizzle/`. Change the code or the schema and run `pnpm generate` or `pnpm migration`.

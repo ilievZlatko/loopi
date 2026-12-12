@@ -1,0 +1,182 @@
+{
+  "tool": "mobile-design-review",
+  "version": 1,
+  "date": "2026-12-12",
+  "target": "Figma file \"Loopi mobile app\" (tFQJ5hNjRA2yhdUT1e2qx2): 34 light phone screens, spot checks of 2 dark and 1 Duo",
+  "designScore": "B+",
+  "slopScore": "A",
+  "categories": {
+    "navigation": "C",
+    "screenAnatomy": "A-",
+    "typography": "A",
+    "color": "C",
+    "surfaces": "C+",
+    "states": "B",
+    "interactionMotion": "A",
+    "formsInput": "B",
+    "performance": "A",
+    "copy": "A-"
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "impact": "medium",
+      "category": "copy",
+      "summary": "Clipped text: \"€0.80 eac\" on the Route details ticket card (phone, dark, Duo) and the Riders sheet; \"until tomorrow 09:1\" on Share",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-002",
+      "impact": "medium",
+      "category": "color",
+      "summary": "Three primary-button styles (black, chartreuse, lavender); project-scope says black CTAs and chartreuse only as a brand-screen glow",
+      "status": "fixed",
+      "note": "Main buttons black; chartreuse kept on purpose for pay/start/activate (the app Button \"positive\" variant). App still uses lavender for Route from here and I'm on board."
+    },
+    {
+      "id": "FINDING-003",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "Settings and Profile are both tabs, and Settings repeats the profile card",
+      "tell": 25,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-004",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "Profile tab root shows a back arrow; Saved places and Payment methods (opened from Profile) highlight the Settings tab",
+      "status": "fixed",
+      "note": "Saved places and Payment methods light Profile; Profile has no back arrow. History still lights Tickets."
+    },
+    {
+      "id": "FINDING-005",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "Five icon-only tabs with no labels",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-006",
+      "impact": "medium",
+      "category": "formsInput",
+      "summary": "Sign in and Create account use placeholders as labels",
+      "tell": 34,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-007",
+      "impact": "medium",
+      "category": "color",
+      "summary": "Small white text on the light top of the misty brand background (\"or sign in with\", \"Continue as guest\", subtitles) is likely under 4.5:1",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-008",
+      "impact": "medium",
+      "category": "surfaces",
+      "summary": "Tinted icon chips lead almost every list row (Settings, Profile, Saved places, Payment, History, Receipt, Checkout, Success, sheets)",
+      "tell": 4,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-009",
+      "impact": "medium",
+      "category": "surfaces",
+      "summary": "Buy and My tickets are drawn two ways: big ticket stubs (16, 20) and compact rows behind the sheets (17-19, 22-23)",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-010",
+      "impact": "medium",
+      "category": "color",
+      "summary": "Ticket stubs use four extra saturated pastels outside the palette and stay light in dark mode",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-011",
+      "impact": "medium",
+      "category": "states",
+      "summary": "Only My tickets has an empty state; no loading, error or offline frames for routes, schedule, stop sheet, checkout (declined card) or live trip (weak GPS)",
+      "status": "partial",
+      "note": "Added route loading/offline/error and checkout declined (light). Schedule, stop sheet and live-trip GPS states still missing."
+    },
+    {
+      "id": "FINDING-012",
+      "impact": "medium",
+      "category": "states",
+      "summary": "Figma lacks features now in the app: wait at the stop, \"Did you get on?\", missed-bus Route options; Live trip layout differs from the app",
+      "status": "partial",
+      "note": "Added wait step, boarding check and missed-bus frames (light phone). Duo and dark not done; Live trip layout still differs from the app."
+    },
+    {
+      "id": "FINDING-013",
+      "impact": "medium",
+      "category": "surfaces",
+      "summary": "Stat triplets on Arrival summary and Profile",
+      "tell": 8,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-014",
+      "impact": "medium",
+      "category": "screenAnatomy",
+      "summary": "Delete account is grey, not red; Sign out has a chevron though it pushes nothing",
+      "tell": 21,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-015",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "Duo frames put the tab rail on the left; the app has it on the right",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-016",
+      "impact": "medium",
+      "category": "color",
+      "summary": "CLAUDE.md design rules (Nunito, lime #B6E08E, green main action) contradict project-scope.md, the tokens and Figma",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-017",
+      "impact": "polish",
+      "category": "copy",
+      "summary": "\"You're all set\" on Success",
+      "tell": 33,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-018",
+      "impact": "polish",
+      "category": "surfaces",
+      "summary": "Pastel initials avatars (AK, MK)",
+      "tell": 12,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-019",
+      "impact": "medium",
+      "category": "formsInput",
+      "summary": "Apple Pay row and the round Apple sign-in button don't follow Apple's button rules",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-020",
+      "impact": "polish",
+      "category": "screenAnatomy",
+      "summary": "Lists run under the ticket pill (Settings version line, last Schedule row): keep a bottom inset above pill and tab bar",
+      "status": "open"
+    }
+  ],
+  "unverified": [
+    "dark mode beyond two frames",
+    "Duo beyond one frame",
+    "Watch and Live Activity frames",
+    "motion and press feedback (static frames)",
+    "large text",
+    "the app itself (no live pass)"
+  ],
+  "updated": "2026-12-12"
+}
