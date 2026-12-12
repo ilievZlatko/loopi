@@ -324,7 +324,15 @@
     "companionBody_one": "Es startet jetzt für jemanden, der mit dir fährt, und lässt sich nicht anhalten. Du fährst weiter mit deinem eigenen Ticket.",
     "companionBody_other": "Alle {{count}} starten jetzt für Leute, die mit dir fahren, und lassen sich nicht anhalten. Du fährst weiter mit deinem eigenen Ticket.",
     "companionTag": "Für Begleitung",
-    "checkoutWaits": "Dein Ticket läuft bis {{time}}, deshalb wartet dieses in Meine Tickets. Starte es, wenn deins endet, oder für jemanden, der mit dir fährt."
+    "checkoutWaits": "Dein Ticket läuft bis {{time}}, deshalb wartet dieses in Meine Tickets. Starte es, wenn deins endet, oder für jemanden, der mit dir fährt.",
+    "passTip": {
+      "week": "Mit diesem Ticket hast du in 7 Tagen {{spent}} für Tickets ausgegeben. Ein Wochenticket kostet {{price}} und gilt für jede Fahrt.",
+      "month": "Mit diesem Ticket hast du in 30 Tagen {{spent}} für Tickets ausgegeben. Ein Monatsticket kostet {{price}} und gilt für jede Fahrt."
+    },
+    "passTipAction": {
+      "week": "Wochenticket ansehen",
+      "month": "Monatsticket ansehen"
+    }
   },
   "schedule": {
     "today": "Heute",

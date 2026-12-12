@@ -324,7 +324,15 @@
     "companionBody_one": "It starts now for someone riding with you and can't be stopped. Your own ticket stays the one you ride on.",
     "companionBody_other": "All {{count}} start now for people riding with you and can't be stopped. Your own ticket stays the one you ride on.",
     "companionTag": "For a companion",
-    "checkoutWaits": "Your ticket runs until {{time}}, so this one waits in My tickets. Start it when yours ends, or for someone riding with you."
+    "checkoutWaits": "Your ticket runs until {{time}}, so this one waits in My tickets. Start it when yours ends, or for someone riding with you.",
+    "passTip": {
+      "week": "With this ticket you’ll have spent {{spent}} on tickets in 7 days. A week pass is {{price}} and covers every ride.",
+      "month": "With this ticket you’ll have spent {{spent}} on tickets in 30 days. A month pass is {{price}} and covers every ride."
+    },
+    "passTipAction": {
+      "week": "See the week pass",
+      "month": "See the month pass"
+    }
   },
   "schedule": {
     "today": "Today",
