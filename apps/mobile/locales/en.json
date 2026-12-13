@@ -406,7 +406,8 @@
     "unfavourite": "Remove {{name}} from favourites",
     "lineName": "Line {{line}}",
     "departureIn_one": "line {{line}} in {{count}} minute",
-    "departureIn_other": "line {{line}} in {{count}} minutes"
+    "departureIn_other": "line {{line}} in {{count}} minutes",
+    "savedCopy": "Saved timetable · from {{time}}"
   },
   "settings": {
     "account": "Account",

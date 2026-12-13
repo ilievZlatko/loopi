@@ -11,6 +11,7 @@ import {
   nextDeparture,
   todayIn,
   walkTo,
+  savedAtLabel,
 } from '../timetable';
 
 // Varna is UTC+2 in December.
@@ -169,5 +170,19 @@ describe('addMonths', () => {
   it('crosses years both ways', () => {
     expect(addMonths('2026-12', 1)).toBe('2027-01');
     expect(addMonths('2027-01', -1)).toBe('2026-12');
+  });
+});
+
+describe('savedAtLabel', () => {
+  const now = new Date('2026-12-13T12:00:00Z'); // 14:00 in Varna
+
+  it('says just the time for today', () => {
+    expect(savedAtLabel(Date.parse('2026-12-13T07:05:00Z'), now, 'en', '24h')).toBe('09:05');
+  });
+
+  it('adds the day for an older copy', () => {
+    expect(savedAtLabel(Date.parse('2026-12-11T16:30:00Z'), now, 'en', '24h')).toBe(
+      '11 Dec, 18:30',
+    );
   });
 });

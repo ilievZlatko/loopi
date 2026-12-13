@@ -207,3 +207,29 @@ export function monthWeeks(month: string): (string | undefined)[][] {
   while (cells.length % 7 !== 0) cells.push(undefined);
   return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
 }
+
+/**
+ * When a saved timetable answer was loaded, for the offline note: the time
+ * alone today ("14:05"), with the day before that ("12 Dec, 14:05").
+ */
+export function savedAtLabel(
+  at: number,
+  now: Date,
+  locale: string,
+  clock: ClockFormat = clockFormat(),
+): string {
+  const instant = new Date(at);
+  const time = new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: TIME_ZONE,
+    hour: clock === '12h' ? 'numeric' : '2-digit',
+    minute: '2-digit',
+    hourCycle: clock === '12h' ? 'h12' : 'h23',
+  }).format(instant);
+  if (partsIn(instant).date === partsIn(now).date) return time;
+  const day = new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: TIME_ZONE,
+    day: 'numeric',
+    month: 'short',
+  }).format(instant);
+  return `${day}, ${time}`;
+}

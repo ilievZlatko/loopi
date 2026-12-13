@@ -15,7 +15,16 @@ import { useNow } from '@/features/wallet/useWallet';
 import { useTabBottomSpace } from '@/features/wallet/pill';
 
 import { FavouriteStar } from './FavouriteStar';
-import { BackButton, DayChips, HourTimes, LoadError, NextAt, NoService, Skeleton } from './parts';
+import {
+  BackButton,
+  DayChips,
+  HourTimes,
+  LoadError,
+  NextAt,
+  NoService,
+  SavedCopyNote,
+  Skeleton,
+} from './parts';
 import { useLine, useStopDepartures } from './queries';
 import {
   hourRows,
@@ -71,6 +80,9 @@ export function LineSchedule({ id }: { id: string }) {
           </View>
         ) : detail && direction ? (
           <>
+            <View className="px-4 pt-3">
+              <SavedCopyNote query={line} />
+            </View>
             {detail.directions.length > 1 ? (
               <View className="px-4 pt-4">
                 <Segmented
@@ -279,7 +291,7 @@ function StopTimes({
     <View className="mb-2 mt-1 rounded-card bg-surface p-4" style={[shadow, { gap: 10 }]}>
       {departures.isPending ? (
         <View className="h-24 rounded-tile bg-field opacity-60" />
-      ) : departures.isError ? (
+      ) : departures.isError && !departures.data ? (
         <LoadError error={departures.error} onRetry={() => void departures.refetch()} />
       ) : list.length === 0 ? (
         <Text className="text-[14px] text-text-muted">{t('schedule.noDepartures')}</Text>

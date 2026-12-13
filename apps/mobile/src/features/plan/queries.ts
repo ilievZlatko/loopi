@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { publicApi } from '@/core/api/api';
 import { guardApi } from '@/core/api/errors';
+import { OFFLINE_MAX_AGE } from '@/core/api/offline-cache';
 
 import type { Stop } from './stops';
 import { endpointPoint, useRiderPosition, useTrip } from './trip-store';
@@ -125,7 +126,7 @@ export function useStops() {
   return useQuery({
     queryKey: ['stops', locale],
     staleTime: 6 * 60 * 60_000,
-    gcTime: 24 * 60 * 60_000,
+    gcTime: OFFLINE_MAX_AGE,
     queryFn: async (): Promise<Stop[]> => {
       const res = await guardApi(() =>
         publicApi.GET('/v1/stops', { params: { query: { locale } } }),

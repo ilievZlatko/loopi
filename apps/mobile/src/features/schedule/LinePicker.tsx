@@ -20,7 +20,7 @@ import { useTabBottomSpace } from '@/features/wallet/pill';
 import { useNow } from '@/features/wallet/useWallet';
 
 import { pickFavourites, useFavourites } from './favourites';
-import { LoadError, Skeleton } from './parts';
+import { LoadError, SavedCopyNote, Skeleton } from './parts';
 import { useLines, useStopDepartures } from './queries';
 import {
   filterLines,
@@ -104,7 +104,10 @@ export function LinePicker() {
             {t('schedule.noMatch')}
           </Text>
         ) : (
-          <LineList lines={shown} />
+          <>
+            <SavedCopyNote query={lines} />
+            <LineList lines={shown} />
+          </>
         )}
       </ScrollView>
     </SafeAreaView>

@@ -1,5 +1,11 @@
 import { router } from 'expo-router';
-import { ArrowLeftIcon, CalendarDotsIcon, CalendarXIcon, ClockIcon } from 'phosphor-react-native';
+import {
+  ArrowLeftIcon,
+  CalendarDotsIcon,
+  CalendarXIcon,
+  ClockIcon,
+  CloudSlashIcon,
+} from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -12,7 +18,14 @@ import { useTheme } from '@/design/theme';
 import { formatClock } from '@/features/plan/journeys';
 
 import { DatePicker } from './DatePicker';
-import { dayParts, hourLabel, type HourRow, minutesUntil, twoDigits } from './timetable';
+import {
+  dayParts,
+  hourLabel,
+  type HourRow,
+  minutesUntil,
+  savedAtLabel,
+  twoDigits,
+} from './timetable';
 
 /** The round back button at the top of a schedule screen. */
 export function BackButton() {
@@ -198,6 +211,36 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
       body={t('schedule.errorBody')}
       offlineBody={t('schedule.offlineBody')}
     />
+  );
+}
+
+/**
+ * Under a timetable shown from the copy on the phone, because loading a
+ * fresh one failed (offline, or the timetable down): when it was saved.
+ * The icon and the words say it, not colour.
+ */
+export function SavedCopyNote({
+  query,
+}: {
+  query: { isError: boolean; data?: unknown; dataUpdatedAt: number };
+}) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  if (!query.isError || query.data === undefined || !query.dataUpdatedAt) return null;
+  return (
+    <View
+      accessible
+      accessibilityRole="text"
+      className="mb-2 flex-row items-center self-start rounded-full bg-field px-3 py-1.5"
+      style={{ gap: 6 }}
+    >
+      <CloudSlashIcon size={14} weight="bold" color={colors.textMuted} />
+      <Text weight="semibold" className="text-[12px] text-text-muted">
+        {t('schedule.savedCopy', {
+          time: savedAtLabel(query.dataUpdatedAt, new Date(), i18n.language),
+        })}
+      </Text>
+    </View>
   );
 }
 

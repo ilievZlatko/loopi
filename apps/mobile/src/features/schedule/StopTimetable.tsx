@@ -10,7 +10,16 @@ import { LineNumberBadge } from '@/features/plan/LineBadge';
 import { useNow } from '@/features/wallet/useWallet';
 import { useTabBottomSpace } from '@/features/wallet/pill';
 
-import { BackButton, DayChips, HourTimes, LoadError, NextAt, NoService, Skeleton } from './parts';
+import {
+  BackButton,
+  DayChips,
+  HourTimes,
+  LoadError,
+  NextAt,
+  NoService,
+  SavedCopyNote,
+  Skeleton,
+} from './parts';
 import { useLine, useStopDepartures } from './queries';
 import { hourRows, nextDays, nextDeparture, todayIn } from './timetable';
 
@@ -114,6 +123,7 @@ export function StopTimetable({
           <NoService outside={!data?.in_timetable} />
         ) : (
           <>
+            <SavedCopyNote query={departures} />
             <View
               className="mb-3 flex-row items-center rounded-card bg-primary-soft px-4 py-3"
               style={{ gap: 8 }}

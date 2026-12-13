@@ -10,7 +10,8 @@ import {
   useFonts,
 } from '@expo-google-fonts/inter';
 import { Nunito_900Black } from '@expo-google-fonts/nunito';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -19,6 +20,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { session, useSession } from '@/core/api/api';
+import { offlinePersistOptions } from '@/core/api/offline-cache';
 import { loadPreferences } from '@/core/preferences';
 import { useTheme } from '@/design/theme';
 import { usePanes } from '@/features/shell/panes';
@@ -88,7 +90,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={offlinePersistOptions}>
           <StatusBar style="auto" />
           {ready ? (
             <Stack
@@ -135,7 +137,7 @@ export default function RootLayout() {
           {!splashDone || !ready ? (
             <AnimatedSplash onDone={finishSplash} onLayout={onSplashLayout} />
           ) : null}
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
