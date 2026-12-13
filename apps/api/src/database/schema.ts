@@ -104,6 +104,35 @@ export const userPhotos = pgTable('user_photos', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * The rider's favourite lines, by the timetable's line id (`1:TASRUD_2`).
+ * Shown on top of Schedule; deleted with the account.
+ */
+export const favouriteLines = pgTable(
+  'favourite_lines',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    lineId: text('line_id').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lineId] })],
+);
+
+/** The rider's favourite stops, by the timetable's stop id (`1:1000`). */
+export const favouriteStops = pgTable(
+  'favourite_stops',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    stopId: text('stop_id').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.stopId] })],
+);
+
 // ── auth module ─────────────────────────────────────────────────────────────
 
 /** How a user signs in: an email, a Google account or an Apple ID. */

@@ -97,12 +97,12 @@ Screens: #6, #13, #14, #14b, #15
 - [ ] GTFS importer: validate, load into a new feed version, switch over in one step. Done for now: `pnpm feed` downloads a newer feed when the source has one, checks it has stops, trips and times, rebuilds the OpenTripPlanner graph and restarts it; `pnpm data`, `pnpm dev` and the API's log warn from two weeks before the feed ends. The feed comes from the operator through Bulgaria's national access point (sipbg.gov.bg), mirrored by the Mobility Database; as of 12 Dec 2026 neither has one past 31 Dec 2026
 - [x] **Date fallback:** outside the feed's dates the planner plans on the same weekday and local time in the feed's nearest week, moves the times back and says so (`timetable_estimated`). Checking for a newer feed is `pnpm feed`
 - [x] Endpoints for lines, stops, departures: `GET /v1/lines`, `GET /v1/lines/{id}` (both directions, stops, minutes from the first stop, frequency, first and last bus for a day), `GET /v1/stops/{id}/departures`. They read the timetable from OpenTripPlanner; a line's two directions are worked out from its patterns, since the feed has no direction ids
-- [ ] Scheduled vehicle positions, interpolated along shapes
+- [x] Scheduled vehicle positions, interpolated along shapes
 - [x] Line picker (13), line schedule with calendar day tiles for the next 7 days (14), whole-day stop timetable (14b), stop sheet from a map pin (15)
 - [x] The calendar for any date (a month sheet after the day tiles, on the line and stop timetables) and stop search in the Schedule search (a Stops section; a stop opens on the map with its departures)
 - [x] "Show on map" for a line: the direction's shape from the timetable in the line's colour, its stops as rings that open their sheet, fitted in view under a card with the line and a close button
 - [x] Scheduled vehicle markers on that map (`GET /lines/{id}/vehicles`): where each running trip should be by the timetable, along the street between the stops it is due to leave and reach, refreshed every 15 s, as chartreuse discs with an arrow turned to each bus's heading; the card says how many run, "by the timetable", since they aren't live
-- [ ] Favourites and offline cache
+- [ ] Favourites and offline cache. Done: favourite lines and stops (`/me/favourites`), a star on 14 and 15, "Favourites" on top of 13 with each stop's next departures; the last list stays on the phone. Left: an offline cache of lines and timetables (needs a storage package, so a new native build)
 
 **Done when:** all lines in the feed can be browsed, a stop shows correct next departures against the timetable, and the list opens offline.
 
@@ -203,7 +203,7 @@ Screens: Duo layouts (scope, section 7.2), W1–W6
 - [ ] Review all Bulgarian text with a native reader
 - [ ] Security checklist
 - [ ] End-to-end test of the success story
-- [ ] README with setup, architecture picture and screenshots
+- [x] README with setup, architecture picture and screenshots
 - [ ] Terms of use, privacy policy, store listings
 - [x] Hosted test server: the API in a Docker image on Railway with the PostGIS database, and OpenTripPlanner with Varna's graph built into its image (`deploy/railway.md`, `deploy/otp/`). Photon and email there are still to do
 - [x] App updates over the air: release builds take app changes merged into `main` through EAS Update, published by CI (`deploy/eas-update.md`)

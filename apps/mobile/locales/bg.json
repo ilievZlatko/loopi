@@ -395,7 +395,13 @@
     "loadingLine": "Линията се зарежда",
     "lineMapError": "Линията не се зареди",
     "running": "{{count}} в движение по разписание",
-    "noneRunning": "сега няма в движение"
+    "noneRunning": "сега няма в движение",
+    "favourites": "Любими",
+    "favourite": "Добави {{name}} в любими",
+    "unfavourite": "Махни {{name}} от любими",
+    "lineName": "Линия {{line}}",
+    "departureIn_one": "линия {{line}} след {{count}} минута",
+    "departureIn_other": "линия {{line}} след {{count}} минути"
   },
   "settings": {
     "account": "Профил",

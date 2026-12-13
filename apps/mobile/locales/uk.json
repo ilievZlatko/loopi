@@ -449,7 +449,15 @@
     "loadingLine": "Лінія завантажується",
     "lineMapError": "Не вдалося завантажити лінію",
     "running": "{{count}} у дорозі за розкладом",
-    "noneRunning": "зараз немає в дорозі"
+    "noneRunning": "зараз немає в дорозі",
+    "favourites": "Улюблені",
+    "favourite": "Додати {{name}} до улюблених",
+    "unfavourite": "Прибрати {{name}} з улюблених",
+    "lineName": "Лінія {{line}}",
+    "departureIn_one": "лінія {{line}} за {{count}} хвилину",
+    "departureIn_few": "лінія {{line}} за {{count}} хвилини",
+    "departureIn_many": "лінія {{line}} за {{count}} хвилин",
+    "departureIn_other": "лінія {{line}} за {{count}} хвилини"
   },
   "settings": {
     "account": "Акаунт",
