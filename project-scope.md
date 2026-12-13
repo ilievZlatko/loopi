@@ -312,7 +312,7 @@ Soft, light and rounded (chosen 8 Dec 2026 from a reference the user picked, rep
 | `onAccent` | `#111111` | `#111111` | Icons on chartreuse |
 | `cta` / `onCta` | `#111111` / `#FFFFFF` | `#F4F4F2` / `#111111` | Main action bars (continue, sign in, retry), the selected tab, Show on the ticket pill. Actions that commit something good use `accent` |
 | `coral` | `#F2654F` | `#FF7A69` | Warnings and expiry |
-| `danger` | `#D93A2F` | `#FF5A4F` | Errors |
+| `danger` | `#BE2F25` | `#FF5A4F` | Errors (4.5:1 or more on every background) |
 | `ink` | `#111111` | `#111111` | Text on lavender |
 | `text` / `textMuted` | `#111111` / `#66666C` | `#F4F4F2` / `#9C9CA3` | Body text, secondary text |
 | `bg` | `#E9E9E4` | `#0E0E10` | Screen background |

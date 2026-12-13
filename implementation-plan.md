@@ -199,7 +199,7 @@ Screens: Duo layouts (scope, section 7.2), W1–W6
 
 - [ ] Animation pass against the motion table
 - [ ] Performance profiling on a mid-range Android phone
-- [ ] Accessibility pass: screen reader, large text, contrast
+- [ ] Accessibility pass: screen reader, large text, contrast. Done in code: every text colour pair is 4.5:1 or more in both themes (a test checks the tokens; the light danger red is now #BE2F25); every control has a role and a name; text grows with the phone's text size up to 2× (`MAX_FONT_SCALE`) and buttons, chips and the segmented switch grow with it; small targets reach 44 points. Left: a VoiceOver and TalkBack run through the main flows, and large text checked on screen
 - [ ] Review all Bulgarian text with a native reader
 - [ ] Security checklist
 - [ ] End-to-end test of the success story

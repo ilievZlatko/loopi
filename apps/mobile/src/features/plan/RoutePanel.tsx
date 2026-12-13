@@ -72,6 +72,7 @@ export function RouteOptionsHeader({ onTime }: { onTime: () => void }) {
           ) : null}
         </View>
         <Pressable
+          hitSlop={4}
           accessibilityRole="button"
           accessibilityLabel={t('plan.changeTime', { when: whenLabel })}
           onPress={onTime}

@@ -36,3 +36,45 @@ describe('radius tokens', () => {
     expect(classes).toEqual(radius);
   });
 });
+
+/** WCAG 2.1 contrast ratio between two `#RRGGBB` colours. */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
+
+describe('contrast', () => {
+  // Text colours and the backgrounds they sit on (WCAG AA, 4.5:1 for body text).
+  const pairs = [
+    ['text', 'bg'],
+    ['text', 'surface'],
+    ['text', 'field'],
+    ['textMuted', 'bg'],
+    ['textMuted', 'surface'],
+    ['textMuted', 'field'],
+    ['primaryText', 'bg'],
+    ['primaryText', 'surface'],
+    ['primaryText', 'primarySoft'],
+    ['ink', 'primary'],
+    ['onAccent', 'accent'],
+    ['onCta', 'cta'],
+    ['danger', 'bg'],
+    ['danger', 'surface'],
+    ['danger', 'field'],
+  ] as const;
+
+  it.each(['light', 'dark'] as const)('reads at 4.5:1 or more in %s', (scheme) => {
+    const p = palettes[scheme];
+    for (const [fg, bg] of pairs) {
+      expect({ pair: `${fg} on ${bg}`, ratio: contrast(p[fg], p[bg]) >= 4.5 }).toEqual({
+        pair: `${fg} on ${bg}`,
+        ratio: true,
+      });
+    }
+  });
+});

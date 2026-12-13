@@ -212,6 +212,7 @@ function WaitingRow({ transfer }: { transfer: Transfer }) {
         </Text>
       </View>
       <Pressable
+        hitSlop={4}
         onPress={confirm}
         disabled={revoke.isPending}
         accessibilityRole="button"

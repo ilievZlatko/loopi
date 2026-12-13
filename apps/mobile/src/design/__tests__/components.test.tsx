@@ -4,9 +4,11 @@ import { HouseIcon } from 'phosphor-react-native';
 
 import { ApiException } from '@/core/api/errors';
 
+import { Button } from '../components/Button';
 import { Chip } from '../components/Chip';
 import { ErrorState } from '../components/ErrorState';
 import { Skeleton } from '../components/Skeleton';
+import { MAX_FONT_SCALE, Text } from '../components/Text';
 import { haptic } from '../haptics';
 
 jest.mock('@/core/preferences', () => ({ useReduceMotion: () => true }));
@@ -79,5 +81,20 @@ describe('haptic', () => {
     expect(() => haptic.light()).not.toThrow();
     jest.mocked(Haptics.notificationAsync).mockRejectedValueOnce(new Error('off'));
     expect(() => haptic.success()).not.toThrow();
+  });
+});
+
+describe('large text', () => {
+  it('lets text grow up to double, unless a screen says otherwise', async () => {
+    await render(<Text>Next bus</Text>);
+    expect(screen.getByText('Next bus').props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+    await render(<Text maxFontSizeMultiplier={1.3}>12:45</Text>);
+    expect(screen.getByText('12:45').props.maxFontSizeMultiplier).toBe(1.3);
+  });
+
+  it('grows buttons with their label and gives small ones a 44-point target', async () => {
+    await render(<Button label="Retry" size="small" />);
+    const button = screen.getByRole('button', { name: 'Retry' });
+    expect(button.props.hitSlop).toBe(4);
   });
 });

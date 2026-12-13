@@ -40,7 +40,8 @@ export function Segmented<T extends string>({
             accessibilityRole={role}
             accessibilityState={role === 'tab' ? { selected } : { checked: selected }}
             onPress={() => onChange(o.key)}
-            className={`h-10 flex-1 items-center justify-center rounded-full px-3 ${selected ? 'bg-cta' : ''}`}
+            hitSlop={{ top: 4, bottom: 4 }}
+            className={`min-h-10 py-1.5 flex-1 items-center justify-center rounded-full px-3 ${selected ? 'bg-cta' : ''}`}
           >
             <Text
               weight={selected ? 'extrabold' : 'bold'}
