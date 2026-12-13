@@ -176,7 +176,7 @@ Screens: #11, #12
 - [x] Alerts: bus due, get off next, arrived: local notifications scheduled by the timetable, sooner by position, each once; a Trip alerts switch in Settings
 - [x] "Did you get on?" with I'm on board and I missed it; a missed ride plans again from the stop, least waiting and walking first, the same line's next bus tagged
 - [x] Waiting time at stops in route details and on route cards
-- [ ] Off route re-planning, weak GPS estimate
+- [x] Off route re-planning, weak GPS estimate: over 150 m from the route for a minute (by a usable fix, from departure, never in a simulation) shows a card with New route (from here, to the same B, easiest ways first) and Keep going; a fix weaker than 75 m or older than 30 s doesn't place the rider, so progress goes by the timetable, marked estimated
 - [x] **Simulated trip** (developer builds) with 1×, 5× and 20× speed
 - [x] Live trip bar and arrival summary (Save route still to come)
 - [ ] Live trip Live Activity: next stop, progress, "Get off next" alert; push updates if needed when the app is suspended

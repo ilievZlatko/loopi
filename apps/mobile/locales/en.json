@@ -169,7 +169,9 @@
     "missedBody": "Ways on from {{stop}}, least waiting and walking first",
     "nextLine": "Next {{line}}",
     "buyPrice": "Buy {{price}}",
-    "buyRoute": "Buy a ticket for this route, {{price}}, and start the trip"
+    "buyRoute": "Buy a ticket for this route, {{price}}, and start the trip",
+    "offRouteTitle": "New route from here",
+    "offRouteBody": "You left the route. These go from where you are now."
   },
   "tickets": {
     "ticketHeader": "LOOPI · VARNA",
@@ -530,7 +532,11 @@
     "boardQuestion": "Did you get on {{line}}?",
     "boardFrom": "From {{stop}} at {{time}}",
     "onBoard": "I'm on board",
-    "missedIt": "I missed it"
+    "missedIt": "I missed it",
+    "offRouteTitle": "You've left the route",
+    "offRouteBody": "About {{meters}} m from it. Get a new route from here?",
+    "newRoute": "New route",
+    "keepGoing": "Keep going"
   },
   "share": {
     "open": "Share",

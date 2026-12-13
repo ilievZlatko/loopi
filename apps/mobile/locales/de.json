@@ -169,7 +169,9 @@
     "missedBody": "Weiter ab {{stop}}: zuerst mit der kürzesten Warte- und Gehzeit",
     "nextLine": "Nächste {{line}}",
     "buyPrice": "{{price}} kaufen",
-    "buyRoute": "Ticket für diese Route kaufen, {{price}}, und die Fahrt starten"
+    "buyRoute": "Ticket für diese Route kaufen, {{price}}, und die Fahrt starten",
+    "offRouteTitle": "Neue Route von hier",
+    "offRouteBody": "Du hast die Route verlassen. Diese starten dort, wo du jetzt bist."
   },
   "tickets": {
     "ticketHeader": "LOOPI · WARNA",
@@ -530,7 +532,11 @@
     "boardQuestion": "Bist du in die {{line}} eingestiegen?",
     "boardFrom": "Ab {{stop}} um {{time}}",
     "onBoard": "Ich bin drin",
-    "missedIt": "Verpasst"
+    "missedIt": "Verpasst",
+    "offRouteTitle": "Du hast die Route verlassen",
+    "offRouteBody": "Etwa {{meters}} m davon entfernt. Neue Route von hier?",
+    "newRoute": "Neue Route",
+    "keepGoing": "Weiter so"
   },
   "share": {
     "open": "Teilen",

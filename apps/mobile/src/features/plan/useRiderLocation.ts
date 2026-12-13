@@ -13,7 +13,7 @@ import { useRiderPosition } from './trip-store';
  */
 export function useRiderLocation() {
   const [status, setStatus] = useState<LocationStatus>('unknown');
-  const [position, setPosition] = useState<LngLat>();
+  const [fix, setFix] = useState<{ position: LngLat; accuracy?: number; at: number }>();
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +41,12 @@ export function useRiderLocation() {
     let cancelled = false;
     void Location.watchPositionAsync(
       { accuracy: Location.Accuracy.Balanced, distanceInterval: 10 },
-      ({ coords }) => setPosition([coords.longitude, coords.latitude]),
+      ({ coords, timestamp }) =>
+        setFix({
+          position: [coords.longitude, coords.latitude],
+          accuracy: coords.accuracy ?? undefined,
+          at: timestamp,
+        }),
     )
       .then((sub) => {
         if (cancelled) sub.remove();
@@ -64,10 +69,15 @@ export function useRiderLocation() {
   }, [status]);
 
   // A position from before the rider turned location off is not shown.
-  const shown = status === 'granted' ? position : undefined;
-  // Place search and planning read it from here.
+  const granted = status === 'granted' ? fix : undefined;
+  const shown = granted?.position;
+  // Place search, planning and the live trip read it from here.
   useEffect(() => {
-    useRiderPosition.setState({ position: shown });
-  }, [shown]);
+    useRiderPosition.setState({
+      position: granted?.position,
+      accuracy: granted?.accuracy,
+      at: granted?.at,
+    });
+  }, [granted]);
   return { status, position: shown, askAgain };
 }

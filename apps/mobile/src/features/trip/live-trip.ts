@@ -1,6 +1,7 @@
 import type { Journey } from '@loopi/api-client';
 import { create } from 'zustand';
 
+import { ON_ROUTE, type OffRouteWatch } from './off-route';
 import type { Simulation } from './simulation';
 
 /** A trip that has ended at its destination, for the arrival summary (screen 12). */
@@ -21,12 +22,15 @@ interface LiveTrip {
   arrival?: Arrival;
   /** Rides (by leg index) the rider said they're on. */
   boarded: ReadonlySet<number>;
+  /** Whether, and since when, the rider is off the route. */
+  offRoute: OffRouteWatch;
 }
 
 export const useLiveTrip = create<LiveTrip>(() => ({
   shown: new Set(),
   scheduled: {},
   boarded: new Set(),
+  offRoute: ON_ROUTE,
 }));
 
 /** Starts the next trip with nothing shown and no simulation. */
@@ -37,7 +41,13 @@ export function resetLiveTrip(): void {
     simulation: undefined,
     arrival: undefined,
     boarded: new Set(),
+    offRoute: ON_ROUTE,
   });
+}
+
+/** "Keep going": stops offering a new route until the rider is back on this one. */
+export function dismissOffRoute(): void {
+  useLiveTrip.setState((s) => ({ offRoute: { ...s.offRoute, dismissed: true } }));
 }
 
 /** "I'm on board": stops asking about the ride at `index`. */

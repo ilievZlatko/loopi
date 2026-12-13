@@ -57,11 +57,17 @@ export function RouteOptionsHeader({ onTime }: { onTime: () => void }) {
       <View className="flex-row items-center justify-between">
         <View className="flex-1 pr-3">
           <Text weight="black" accessibilityRole="header" numberOfLines={1} className="text-xl">
-            {missed ? t('plan.missedTitle', { line: missed.line }) : t('plan.routes')}
+            {missed?.reason === 'offRoute'
+              ? t('plan.offRouteTitle')
+              : missed
+                ? t('plan.missedTitle', { line: missed.line })
+                : t('plan.routes')}
           </Text>
           {missed ? (
             <Text weight="semibold" className="text-[13px] text-text-muted">
-              {t('plan.missedBody', { stop: missed.stop })}
+              {missed.reason === 'offRoute'
+                ? t('plan.offRouteBody')
+                : t('plan.missedBody', { stop: missed.stop })}
             </Text>
           ) : null}
         </View>

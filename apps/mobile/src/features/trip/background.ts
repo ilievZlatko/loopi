@@ -20,7 +20,11 @@ export function defineTripLocationTask(onLocation: () => void): void {
       if (error || !data) return;
       const last = data.locations.at(-1);
       if (!last) return;
-      useRiderPosition.setState({ position: [last.coords.longitude, last.coords.latitude] });
+      useRiderPosition.setState({
+        position: [last.coords.longitude, last.coords.latitude],
+        accuracy: last.coords.accuracy ?? undefined,
+        at: last.timestamp,
+      });
       onLocation();
     },
   );

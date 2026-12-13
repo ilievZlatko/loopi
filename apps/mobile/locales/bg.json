@@ -169,7 +169,9 @@
     "missedBody": "Как да продължите от {{stop}}: първо с най-малко чакане и ходене",
     "nextLine": "Следващ {{line}}",
     "buyPrice": "Купи {{price}}",
-    "buyRoute": "Купи билет за този маршрут, {{price}}, и започни пътуването"
+    "buyRoute": "Купи билет за този маршрут, {{price}}, и започни пътуването",
+    "offRouteTitle": "Нов маршрут оттук",
+    "offRouteBody": "Излезе от маршрута. Тези тръгват оттам, където си сега."
   },
   "tickets": {
     "ticketHeader": "LOOPI · ВАРНА",
@@ -530,7 +532,11 @@
     "boardQuestion": "Качихте ли се на {{line}}?",
     "boardFrom": "От {{stop}} в {{time}}",
     "onBoard": "Качих се",
-    "missedIt": "Изпуснах го"
+    "missedIt": "Изпуснах го",
+    "offRouteTitle": "Излезе от маршрута",
+    "offRouteBody": "На около {{meters}} м от него. Нов маршрут оттук?",
+    "newRoute": "Нов маршрут",
+    "keepGoing": "Продължи"
   },
   "share": {
     "open": "Сподели",
