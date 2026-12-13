@@ -1,4 +1,4 @@
-import { GeoJSONSource, Layer } from '@maplibre/maplibre-react-native';
+import { GeoJSONSource, Images, Layer } from '@maplibre/maplibre-react-native';
 import { ArrowsClockwiseIcon, XIcon } from 'phosphor-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -93,27 +93,40 @@ export function LineRoute({
   );
 }
 
+// Bus markers: a chartreuse disc with an ink ring and an arrow pointing north,
+// turned to the bus's heading; without one, a dot. Drawn at 30 by 30 points.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const busHeading = require('../../../assets/map/bus-heading.png') as number;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const busStill = require('../../../assets/map/bus-still.png') as number;
+
 /**
- * Where the line's buses should be by the timetable: solid ink dots with a
- * light ring, so they stand apart from the hollow stops by lightness, not
- * only colour. They move as the positions refresh.
+ * Where the line's buses should be by the timetable: chartreuse discs, far
+ * lighter than the line and its stops so they stand apart without colour,
+ * with an arrow turned the way each bus is heading. The arrow follows the
+ * map when it's rotated. They move as the positions refresh.
  */
 export function LineVehicles({ vehicles }: { vehicles: ScheduledVehicle[] }) {
-  const { colors } = useTheme();
   const data = useMemo(() => vehiclesGeoJson(vehicles), [vehicles]);
   return (
-    <GeoJSONSource id="line-vehicles" data={data}>
-      <Layer
-        type="circle"
-        id="line-vehicles-dots"
-        paint={{
-          'circle-radius': 8,
-          'circle-color': colors.text,
-          'circle-stroke-color': colors.surface,
-          'circle-stroke-width': 3,
-        }}
-      />
-    </GeoJSONSource>
+    <>
+      <Images images={{ 'bus-heading': busHeading, 'bus-still': busStill }} />
+      <GeoJSONSource id="line-vehicles" data={data}>
+        <Layer
+          type="symbol"
+          id="line-vehicles-markers"
+          layout={{
+            'icon-image': ['case', ['>=', ['get', 'heading'], 0], 'bus-heading', 'bus-still'],
+            'icon-rotate': ['max', ['get', 'heading'], 0],
+            'icon-rotation-alignment': 'map',
+            'icon-size': 0.85,
+            // Always shown, over the stops and their names.
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+          }}
+        />
+      </GeoJSONSource>
+    </>
   );
 }
 

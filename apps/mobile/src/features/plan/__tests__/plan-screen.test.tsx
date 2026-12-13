@@ -22,7 +22,14 @@ jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => true }));
 jest.mock('@maplibre/maplibre-react-native', () => {
   const { View } = jest.requireActual<typeof ReactNative>('react-native');
   const Pass = ({ children }: { children?: React.ReactNode }) => <View>{children}</View>;
-  return { Map: Pass, Camera: Pass, Marker: Pass, GeoJSONSource: Pass, Layer: Pass };
+  return {
+    Map: Pass,
+    Camera: Pass,
+    Marker: Pass,
+    GeoJSONSource: Pass,
+    Layer: Pass,
+    Images: Pass,
+  };
 });
 
 // The sheet's drag runs on Reanimated, which needs a native runtime; its content is what's tested.

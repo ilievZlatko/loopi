@@ -95,7 +95,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 ## Design rules
 
 - Font: **Inter** (Light for big titles and numbers); the "loopi" wordmark alone is **Nunito Black**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states). Apple and Google buttons use their own logos.
-- Brand colour is soft lavender `#B4ABF0` with ink `#111111` text on it; accent text and icons use `primaryText` (`#5A4EC2`, `#CFC8FA` on dark). Chartreuse `#E0EF4B` is for stop pins and positive actions. Backgrounds `#E9E9E4` and `#0E0E10`, cards white and `#1A1A1D`. Full token table in `project-scope.md` §7.2.
+- Brand colour is soft lavender `#B4ABF0` with ink `#111111` text on it; accent text and icons use `primaryText` (`#5A4EC2`, `#CFC8FA` on dark). Chartreuse `#E0EF4B` is for stop pins, bus markers on the line map and positive actions. Backgrounds `#E9E9E4` and `#0E0E10`, cards white and `#1A1A1D`. Full token table in `project-scope.md` §7.2.
 - Style: soft and rounded, modern. Frosted-glass cards and menus over the map, a floating pill tab bar, radii 16–32.
 - Use colour sparingly inside the app: neutral screens, white or glass cards. Buttons: main actions are black (`cta`, white in dark); actions that commit something good (Buy, Pay, Activate, Start trip) are chartreuse (`accent`, the `positive` variant); lavender (`primary`) is for selections, never a main button. Only the brand screens (splash, sign in, create account) use the misty gradient background.
 - Designs live in the Figma file "Loopi mobile app" (core screens, variables, components).
