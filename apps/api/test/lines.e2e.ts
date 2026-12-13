@@ -14,7 +14,7 @@ const nine = {
   mode: 'bus' as const,
   color: '326B00',
   patterns: [
-    { code: 'out', stops: [station, opera, republika], trips: 30 },
+    { code: 'out', stops: [station, opera, republika], trips: 30, geometry: 'abc_shape' },
     { code: 'back', stops: [republika, opera, station], trips: 28 },
     { code: 'short', stops: [opera, republika], trips: 2 },
   ],
@@ -95,6 +95,7 @@ describeWithDatabase('lines and stop departures', () => {
     expect(out).toMatchObject({
       id: 0,
       to: 'Republika',
+      shape: 'abc_shape',
       trips: 4,
       every_minutes: 10,
       first_departure: t0('08:00').toISOString(),
@@ -105,7 +106,13 @@ describeWithDatabase('lines and stop departures', () => {
       ['Opera', 4],
       ['Republika', 8],
     ]);
-    expect(back).toMatchObject({ id: 1, to: 'Railway Station', trips: 1, every_minutes: null });
+    expect(back).toMatchObject({
+      id: 1,
+      to: 'Railway Station',
+      shape: null,
+      trips: 1,
+      every_minutes: null,
+    });
     expect(back.stops[2].minutes).toBe(10);
   });
 

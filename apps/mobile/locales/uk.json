@@ -438,7 +438,16 @@
     "previousMonth": "Попередній місяць",
     "nextMonth": "Наступний місяць",
     "stopRow": "{{name}}, зупинка. Показує її на мапі з відправленнями",
-    "stopOnMap": "Зупинка · показати на мапі"
+    "stopOnMap": "Зупинка · показати на мапі",
+    "showOnMap": "На карті",
+    "showOnMapLabel": "Показати лінію {{line}} до {{place}} на карті",
+    "closeLineMap": "Закрити лінію",
+    "stopCount_one": "{{count}} зупинка",
+    "stopCount_few": "{{count}} зупинки",
+    "stopCount_many": "{{count}} зупинок",
+    "stopCount_other": "{{count}} зупинки",
+    "loadingLine": "Лінія завантажується",
+    "lineMapError": "Не вдалося завантажити лінію"
   },
   "settings": {
     "account": "Акаунт",

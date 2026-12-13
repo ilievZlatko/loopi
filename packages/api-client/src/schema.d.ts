@@ -939,6 +939,8 @@ export interface components {
             to: string;
             /** @description The main route's stops in order. Short turns use some of them. */
             stops: components["schemas"]["LineStopDto"][];
+            /** @description The main route's path as an encoded polyline (precision 5), for drawing it on a map. Null when the timetable has none. */
+            shape: string | null;
             /** @description Trips that day. */
             trips: number;
             /** @description The usual minutes between departures from the first stop that day. Null for fewer than two. */

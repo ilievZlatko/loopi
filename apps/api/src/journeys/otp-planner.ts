@@ -64,7 +64,7 @@ const LINES = `
 {
   routes {
     gtfsId shortName longName mode color
-    patterns { code stops { gtfsId name lat lon } trips { gtfsId } }
+    patterns { code stops { gtfsId name lat lon } trips { gtfsId } patternGeometry { points } }
   }
 }`;
 
@@ -199,7 +199,12 @@ export class OtpTripPlanner extends TripPlanner {
         longName: string | null;
         mode: string;
         color: string | null;
-        patterns: { code: string; stops: OtpStop[]; trips: { gtfsId: string }[] }[];
+        patterns: {
+          code: string;
+          stops: OtpStop[];
+          trips: { gtfsId: string }[];
+          patternGeometry: { points: string } | null;
+        }[];
       }[];
     }>(LINES, {});
     return data.routes
@@ -214,6 +219,7 @@ export class OtpTripPlanner extends TripPlanner {
           code: p.code,
           stops: p.stops.map(toStop),
           trips: p.trips.length,
+          geometry: p.patternGeometry?.points || undefined,
         })),
       }));
   }

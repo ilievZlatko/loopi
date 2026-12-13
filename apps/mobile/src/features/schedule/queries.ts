@@ -26,16 +26,19 @@ export function useLines() {
   });
 }
 
-/** A line's directions and stops on a day (screen 14). */
-export function useLine(id: string, date: string) {
+/** A line's directions and stops on a day (screen 14). Waits while `id` is undefined. */
+export function useLine(id: string | undefined, date: string) {
   const locale = useLocale();
   return useQuery({
     queryKey: ['line', id, date, locale],
+    enabled: id !== undefined,
     staleTime: 30 * 60_000,
     placeholderData: keepPreviousData,
     queryFn: (): Promise<LineDetail> =>
       guardApi(() =>
-        publicApi.GET('/v1/lines/{id}', { params: { path: { id }, query: { date, locale } } }),
+        publicApi.GET('/v1/lines/{id}', {
+          params: { path: { id: id! }, query: { date, locale } },
+        }),
       ),
   });
 }

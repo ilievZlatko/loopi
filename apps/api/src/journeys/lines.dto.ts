@@ -68,6 +68,8 @@ export class LineDirectionDto {
   to: string;
   /** The main route's stops in order. Short turns use some of them. */
   stops: LineStopDto[];
+  /** The main route's path as an encoded polyline (precision 5), for drawing it on a map. Null when the timetable has none. */
+  shape: string | null;
   /** Trips that day. */
   trips: number;
   /** The usual minutes between departures from the first stop that day. Null for fewer than two. */

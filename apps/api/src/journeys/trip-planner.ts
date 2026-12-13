@@ -61,6 +61,8 @@ export interface PlannerPattern {
   code: string;
   stops: PlannerStop[];
   trips: number;
+  /** The path the pattern drives, as an encoded polyline (precision 5). */
+  geometry?: string;
 }
 
 /** A bus or trolleybus line with every way it runs. */

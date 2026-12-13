@@ -386,7 +386,14 @@
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "stopRow": "{{name}}, stop. Shows it on the map with its departures",
-    "stopOnMap": "Stop · show on map"
+    "stopOnMap": "Stop · show on map",
+    "showOnMap": "Show on map",
+    "showOnMapLabel": "Show line {{line}} to {{place}} on the map",
+    "closeLineMap": "Close the line",
+    "stopCount_one": "{{count}} stop",
+    "stopCount_other": "{{count}} stops",
+    "loadingLine": "Loading the line",
+    "lineMapError": "Couldn't load the line"
   },
   "settings": {
     "account": "Account",

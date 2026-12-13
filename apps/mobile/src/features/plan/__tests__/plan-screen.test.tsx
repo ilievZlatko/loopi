@@ -1,7 +1,7 @@
 import type { Journeys } from '@loopi/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import type * as React from 'react';
 import type * as ReactNative from 'react-native';
 
@@ -13,7 +13,7 @@ import { useRiderPosition, useTrip } from '../trip-store';
 
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), push: jest.fn(), setParams: jest.fn() },
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: jest.fn(() => ({})),
   useFocusEffect: (effect: () => void) =>
     jest.requireActual<typeof React>('react').useEffect(effect, [effect]),
 }));
@@ -108,6 +108,7 @@ describe('Plan home', () => {
     Object.assign(permission, { granted: false, status: 'denied' });
     useTrip.getState().clear();
     useRiderPosition.setState({ position: undefined });
+    jest.mocked(useLocalSearchParams).mockReturnValue({});
   });
 
   it('leaves A empty without location permission', async () => {
@@ -200,6 +201,72 @@ describe('Plan home', () => {
     expect(screen.queryByText('Routes')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'End trip' }));
     expect(useTrip.getState().travelling).toBeUndefined();
+    expect(await screen.findByText('Where to?')).toBeTruthy();
+  });
+
+  it('shows a line from the Schedule’s Show on map, and closes it', async () => {
+    const stop = (id: string, name: string, minutes: number) => ({
+      id,
+      name,
+      lat: 43.2,
+      lon: 27.91 + minutes / 1000,
+      minutes,
+    });
+    fetchMock.mockImplementation(async (request: Request) =>
+      request.url.includes('/v1/lines/')
+        ? json({
+            line: {
+              id: '1:9',
+              name: '9',
+              mode: 'bus',
+              color: '#326B00',
+              from: 'Railway Station',
+              to: 'Republika',
+            },
+            date: '2026-12-13',
+            in_timetable: true,
+            directions: [
+              {
+                id: 0,
+                to: 'Republika',
+                stops: [stop('a', 'Railway Station', 0), stop('b', 'Republika', 8)],
+                shape: null,
+                trips: 30,
+                every_minutes: 10,
+                first_departure: null,
+                last_departure: null,
+              },
+              {
+                id: 1,
+                to: 'Railway Station',
+                stops: [
+                  stop('b', 'Republika', 0),
+                  stop('c', 'Opera', 4),
+                  stop('a', 'Railway Station', 8),
+                ],
+                shape: null,
+                trips: 28,
+                every_minutes: 10,
+                first_departure: null,
+                last_departure: null,
+              },
+            ],
+          })
+        : json({ stops: [] }),
+    );
+    jest.mocked(useLocalSearchParams).mockReturnValue({ line: '1:9', direction: '1' });
+    await render(wrap(<PlanScreen />));
+
+    // The direction asked for, in place of the A and B fields.
+    expect(await screen.findByText('To Railway Station')).toBeTruthy();
+    expect(screen.getByText('3 stops')).toBeTruthy();
+    expect(screen.queryByText('Where to?')).toBeNull();
+    const asked = fetchMock.mock.calls.map(([r]) => (r as Request).url);
+    expect(asked.some((url) => url.includes('/v1/lines/1%3A9'))).toBe(true);
+    expect(router.setParams).toHaveBeenCalledWith({ line: undefined, direction: undefined });
+
+    jest.mocked(useLocalSearchParams).mockReturnValue({});
+    await fireEvent.press(screen.getByRole('button', { name: 'Close the line' }));
     expect(await screen.findByText('Where to?')).toBeTruthy();
   });
 

@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { CaretRightIcon } from 'phosphor-react-native';
+import { CaretRightIcon, MapTrifoldIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/design/components/Button';
 import { Segmented } from '@/design/components/Segmented';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -81,9 +82,27 @@ export function LineSchedule({ id }: { id: string }) {
               <DayChips days={days} value={date} onChange={setDate} />
             </View>
             <View className="px-4 pt-5">
-              <Text weight="black" accessibilityRole="header" className="mb-3 text-xl">
-                {t('schedule.stops')}
-              </Text>
+              <View className="mb-3 flex-row items-center justify-between" style={{ gap: 12 }}>
+                <Text weight="black" accessibilityRole="header" className="text-xl">
+                  {t('schedule.stops')}
+                </Text>
+                <Button
+                  label={t('schedule.showOnMap')}
+                  accessibilityLabel={t('schedule.showOnMapLabel', {
+                    line: detail.line.name,
+                    place: direction.to,
+                  })}
+                  variant="quiet"
+                  size="small"
+                  icon={MapTrifoldIcon}
+                  onPress={() =>
+                    router.navigate({
+                      pathname: '/',
+                      params: { line: id, direction: String(direction.id) },
+                    })
+                  }
+                />
+              </View>
               {!detail.in_timetable || direction.trips === 0 ? (
                 <View className="mb-4">
                   <NoService outside={!detail.in_timetable} />
