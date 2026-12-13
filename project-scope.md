@@ -282,7 +282,7 @@ All are local notifications on the device: ticket expiring (5 min before for sho
 - Sign in with an email and a password; Google and Apple are optional. "Forgot password?" emails a 6-digit code that works for 15 minutes; a link needs a web page the app doesn't have yet.
 - With Google or Apple, the new account takes its name, email and, from Google, the profile photo from the provider. Apple shares the name only on the first sign-in and never a photo. The rider can change all of it later.
 - A rider can add a profile photo from the camera or gallery, or remove it. It is resized on the phone, stored by our backend, and shown in the avatar. Without a photo the avatar shows the rider's initials.
-- Guests are asked to sign in only when they need to (checkout, claim, save).
+- Guests are asked to sign in only when they need to (checkout, claim, save, favourites): a short sheet says why, with Sign in and Not now, so declining leaves them where they were.
 - Account deletion removes personal data, the photo included.
 
 ---
