@@ -393,7 +393,9 @@
     "stopCount_one": "{{count}} stop",
     "stopCount_other": "{{count}} stops",
     "loadingLine": "Loading the line",
-    "lineMapError": "Couldn't load the line"
+    "lineMapError": "Couldn't load the line",
+    "running": "{{count}} running by the timetable",
+    "noneRunning": "none running now"
   },
   "settings": {
     "account": "Account",

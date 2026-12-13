@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { publicApi } from '@/core/api/api';
 import { guardApi } from '@/core/api/errors';
 
-import type { LineDetail, LineSummary, StopDepartures } from './timetable';
+import type { LineDetail, LineSummary, ScheduledVehicle, StopDepartures } from './timetable';
 import { apiLocale } from '@/core/locale';
 
 type Locale = 'en' | 'bg';
@@ -22,6 +22,35 @@ export function useLines() {
         publicApi.GET('/v1/lines', { params: { query: { locale } } }),
       );
       return res.lines;
+    },
+  });
+}
+
+/** How often the line map asks where the buses are. */
+export const VEHICLES_REFRESH_MS = 15_000;
+
+/**
+ * Where a line's buses should be now by the timetable, one way (screen 14),
+ * asked again every few seconds while the line is on the map. Waits while
+ * `id` is undefined.
+ */
+export function useLineVehicles(id: string | undefined, direction: number | undefined) {
+  const locale = useLocale();
+  return useQuery({
+    queryKey: ['line-vehicles', id, direction, locale],
+    enabled: id !== undefined,
+    refetchInterval: VEHICLES_REFRESH_MS,
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<ScheduledVehicle[]> => {
+      const res = await guardApi(() =>
+        publicApi.GET('/v1/lines/{id}/vehicles', {
+          params: {
+            path: { id: id! },
+            query: { locale, direction: direction === 1 ? 1 : 0 },
+          },
+        }),
+      );
+      return res.vehicles;
     },
   });
 }

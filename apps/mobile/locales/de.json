@@ -393,7 +393,9 @@
     "stopCount_one": "{{count}} Haltestelle",
     "stopCount_other": "{{count}} Haltestellen",
     "loadingLine": "Linie wird geladen",
-    "lineMapError": "Linie konnte nicht geladen werden"
+    "lineMapError": "Linie konnte nicht geladen werden",
+    "running": "{{count}} unterwegs laut Fahrplan",
+    "noneRunning": "gerade keine unterwegs"
   },
   "settings": {
     "account": "Konto",

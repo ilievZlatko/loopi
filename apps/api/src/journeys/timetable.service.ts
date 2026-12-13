@@ -12,6 +12,7 @@ import {
   LineMode,
   type LinesDto,
   type LineSummaryDto,
+  type LineVehiclesDto,
   type StopDeparturesDto,
 } from './lines.dto';
 import type { StopDto } from './stops.dto';
@@ -26,13 +27,17 @@ import {
 import {
   type PlannerLine,
   type PlannerStop,
+  type PlannerTrip,
   PlannerUnavailableError,
   TripPlanner,
 } from './trip-planner';
+import { type PlacedPath, placeStops, vehicleAt } from './vehicles';
 
 /** Lines change only with a new timetable, so they're kept for an hour. */
 const TTL_MS = 60 * 60_000;
 const GREY = '#8E8E93';
+/** A day's trips are asked for again after this long, for scheduled bus positions. */
+const TRIPS_TTL_MS = 10 * 60_000;
 
 interface Catalogue {
   lines: { line: PlannerLine; directions: Direction[] }[];
@@ -53,6 +58,10 @@ const byNumber = (a: PlannerLine, b: PlannerLine) =>
 export class TimetableService {
   private readonly logger = new Logger('Timetable');
   private cache?: { value: Catalogue; fetchedAt: number };
+  /** Each line's trips on a day, by `line date`, for the bus positions polled every few seconds. */
+  private readonly tripsCache = new Map<string, { trips: PlannerTrip[]; fetchedAt: number }>();
+  /** Each pattern's stops placed along its path, built once per timetable. */
+  private readonly paths = new Map<string, PlacedPath>();
 
   constructor(
     private readonly planner: TripPlanner,
@@ -116,6 +125,52 @@ export class TimetableService {
     };
   }
 
+  /**
+   * Where the line's buses should be now by the timetable (screen 14): one
+   * per trip that has left its first stop and not yet reached its last.
+   */
+  async vehicles(
+    id: string,
+    direction?: 0 | 1,
+    locale: Locale = Locale.Bg,
+  ): Promise<LineVehiclesDto> {
+    const catalogue = await this.catalogue();
+    const entry = catalogue.byId.get(id);
+    if (!entry)
+      throw new ApiError(HttpStatus.NOT_FOUND, 'line_not_found', 'There is no such line.');
+    const now = this.clock.now();
+    const day = localDate(now);
+    const covered = dateCovered(day, await this.guard(() => this.planner.serviceRange()));
+    if (!covered) return { at: now, in_timetable: false, vehicles: [] };
+
+    const trips = await this.tripsOn(id, day);
+    const vehicles = trips.flatMap((trip) => {
+      const known = catalogue.patterns.get(trip.pattern);
+      const pattern = entry.line.patterns.find((p) => p.code === trip.pattern);
+      if (!known || !pattern) return [];
+      if (direction !== undefined && known.direction !== direction) return [];
+      let path = this.paths.get(pattern.code);
+      if (!path) {
+        path = placeStops(pattern.stops, pattern.geometry);
+        this.paths.set(pattern.code, path);
+      }
+      const at = vehicleAt(trip, pattern, path, now);
+      if (!at) return [];
+      return [
+        {
+          id: `${trip.pattern} ${trip.calls[0]!.at.toISOString()}`,
+          direction: known.direction,
+          lat: round(at.lat),
+          lon: round(at.lon),
+          heading: at.heading,
+          next_stop: stop(pattern.stops[at.nextStop]!, locale),
+          next_at: trip.calls[at.nextStop]!.at,
+        },
+      ];
+    });
+    return { at: now, in_timetable: true, vehicles };
+  }
+
   async stopDepartures(
     stopId: string,
     query: { date?: string; line?: string; direction?: 0 | 1 },
@@ -164,6 +219,19 @@ export class TimetableService {
     };
   }
 
+  /** A line's trips on a day, kept for a few minutes: the app asks every few seconds. */
+  private async tripsOn(lineId: string, day: string): Promise<PlannerTrip[]> {
+    const key = `${lineId} ${day}`;
+    const now = this.clock.now().getTime();
+    const kept = this.tripsCache.get(key);
+    if (kept && now - kept.fetchedAt < TRIPS_TTL_MS) return kept.trips;
+    const trips = (await this.guard(() => this.planner.lineTrips(lineId, day))) ?? [];
+    // Only today's are worth keeping; drop the rest so the map can't grow.
+    for (const k of this.tripsCache.keys()) if (!k.endsWith(` ${day}`)) this.tripsCache.delete(k);
+    this.tripsCache.set(key, { trips, fetchedAt: now });
+    return trips;
+  }
+
   private today(): string {
     return localDate(this.clock.now());
   }
@@ -172,6 +240,8 @@ export class TimetableService {
     const now = this.clock.now().getTime();
     if (this.cache && now - this.cache.fetchedAt < TTL_MS) return this.cache.value;
     const lines = (await this.guard(() => this.planner.lines())).sort(byNumber);
+    // A new timetable can change the patterns' paths.
+    this.paths.clear();
     const value: Catalogue = {
       lines: [],
       byId: new Map(),
@@ -248,4 +318,9 @@ function summary(line: PlannerLine, directions: Direction[], locale: Locale): Li
     color: color(line),
     ...lineEnds(line.longName, locale, fallback),
   };
+}
+
+/** Five decimals: about a metre, plenty for a marker. */
+function round(degrees: number): number {
+  return Math.round(degrees * 1e5) / 1e5;
 }

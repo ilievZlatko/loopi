@@ -43,3 +43,18 @@ export function lineBounds(
   const lats = points.map((p) => p[1]);
   return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)];
 }
+
+/** The line's buses as points, with which way they head (degrees from north, or -1). */
+export function vehiclesGeoJson(
+  vehicles: { id: string; lat: number; lon: number; heading: number | null }[],
+) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: vehicles.map((v) => ({
+      type: 'Feature' as const,
+      id: v.id,
+      properties: { id: v.id, heading: v.heading ?? -1 },
+      geometry: { type: 'Point' as const, coordinates: [v.lon, v.lat] as LngLat },
+    })),
+  };
+}

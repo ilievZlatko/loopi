@@ -447,7 +447,9 @@
     "stopCount_many": "{{count}} зупинок",
     "stopCount_other": "{{count}} зупинки",
     "loadingLine": "Лінія завантажується",
-    "lineMapError": "Не вдалося завантажити лінію"
+    "lineMapError": "Не вдалося завантажити лінію",
+    "running": "{{count}} у дорозі за розкладом",
+    "noneRunning": "зараз немає в дорозі"
   },
   "settings": {
     "account": "Акаунт",

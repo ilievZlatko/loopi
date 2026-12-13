@@ -1259,6 +1259,93 @@
         ]
       }
     },
+    "/v1/lines/{id}/vehicles": {
+      "get": {
+        "operationId": "getLineVehicles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "description": "Only the buses going this way (a direction's `id`).",
+            "schema": {
+              "type": "number",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineVehiclesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale` or `direction`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`line_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where the line's buses should be right now, by the timetable (screen 14).\nNot live positions: a late bus isn't shown late. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
     "/v1/stops": {
       "get": {
         "operationId": "listStops",
@@ -3378,6 +3465,80 @@
           "name",
           "lat",
           "lon"
+        ]
+      },
+      "ScheduledVehicleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stays the same for one trip while it runs, to keep its marker."
+          },
+          "direction": {
+            "type": "number",
+            "description": "Which way it goes: a direction's `id` from the line."
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.2051
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.9112
+          },
+          "heading": {
+            "type": "number",
+            "nullable": true,
+            "description": "Degrees clockwise from north, or null when it can't be told.",
+            "example": 45
+          },
+          "next_stop": {
+            "description": "The next stop it reaches.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StopDto"
+              }
+            ]
+          },
+          "next_at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When it's due there."
+          }
+        },
+        "required": [
+          "id",
+          "direction",
+          "lat",
+          "lon",
+          "heading",
+          "next_stop",
+          "next_at"
+        ]
+      },
+      "LineVehiclesDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The moment the positions are for."
+          },
+          "in_timetable": {
+            "type": "boolean",
+            "description": "False when the timetable doesn't cover today: there are no buses to show."
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledVehicleDto"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "in_timetable",
+          "vehicles"
         ]
       },
       "StopsDto": {

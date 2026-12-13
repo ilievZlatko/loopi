@@ -101,7 +101,7 @@ Screens: #6, #13, #14, #14b, #15
 - [x] Line picker (13), line schedule with calendar day tiles for the next 7 days (14), whole-day stop timetable (14b), stop sheet from a map pin (15)
 - [x] The calendar for any date (a month sheet after the day tiles, on the line and stop timetables) and stop search in the Schedule search (a Stops section; a stop opens on the map with its departures)
 - [x] "Show on map" for a line: the direction's shape from the timetable in the line's colour, its stops as rings that open their sheet, fitted in view under a card with the line and a close button
-- [ ] Scheduled vehicle markers on that map (`GET /lines/{id}/vehicles`)
+- [x] Scheduled vehicle markers on that map (`GET /lines/{id}/vehicles`): where each running trip should be by the timetable, along the street between the stops it is due to leave and reach, refreshed every 15 s; the card says how many run, "by the timetable", since they aren't live
 - [ ] Favourites and offline cache
 
 **Done when:** all lines in the feed can be browsed, a stop shows correct next departures against the timetable, and the list opens offline.

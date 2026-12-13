@@ -8,11 +8,11 @@ import { ApiException } from '@/core/api/errors';
 import { FrostedSurface } from '@/design/components/Frosted';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
-import type { LineDetail, LineDirection } from '@/features/schedule/timetable';
+import type { LineDetail, LineDirection, ScheduledVehicle } from '@/features/schedule/timetable';
 
 import { LineNumberBadge } from './LineBadge';
 import { lineColor } from './line-colors';
-import { lineGeoJson } from './line-map';
+import { lineGeoJson, vehiclesGeoJson } from './line-map';
 import { STOP_NAMES_MIN_ZOOM } from './stops';
 
 /**
@@ -94,6 +94,30 @@ export function LineRoute({
 }
 
 /**
+ * Where the line's buses should be by the timetable: solid ink dots with a
+ * light ring, so they stand apart from the hollow stops by lightness, not
+ * only colour. They move as the positions refresh.
+ */
+export function LineVehicles({ vehicles }: { vehicles: ScheduledVehicle[] }) {
+  const { colors } = useTheme();
+  const data = useMemo(() => vehiclesGeoJson(vehicles), [vehicles]);
+  return (
+    <GeoJSONSource id="line-vehicles" data={data}>
+      <Layer
+        type="circle"
+        id="line-vehicles-dots"
+        paint={{
+          'circle-radius': 8,
+          'circle-color': colors.text,
+          'circle-stroke-color': colors.surface,
+          'circle-stroke-width': 3,
+        }}
+      />
+    </GeoJSONSource>
+  );
+}
+
+/**
  * The card over the map while a line is shown: its badge, which way it goes
  * and how many stops, and a button to close it. While the line loads it says
  * so; when it can't load, why, with a retry.
@@ -105,9 +129,12 @@ export function LineMapCard({
   error,
   onRetry,
   onClose,
+  running,
 }: {
   detail?: LineDetail;
   direction?: LineDirection;
+  /** How many buses run this way now by the timetable, once known. */
+  running?: number;
   loading: boolean;
   error: unknown;
   onRetry: () => void;
@@ -145,6 +172,9 @@ export function LineMapCard({
             </Text>
             <Text numberOfLines={1} className="text-[12px] text-text-muted">
               {t('schedule.stopCount', { count: direction.stops.length })}
+              {running === undefined
+                ? ''
+                : ` · ${running === 0 ? t('schedule.noneRunning') : t('schedule.running', { count: running })}`}
             </Text>
           </View>
         </>

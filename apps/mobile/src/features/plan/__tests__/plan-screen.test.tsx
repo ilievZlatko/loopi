@@ -212,57 +212,71 @@ describe('Plan home', () => {
       lon: 27.91 + minutes / 1000,
       minutes,
     });
+    const bus = (direction: number) => ({
+      id: `p${direction}`,
+      direction,
+      lat: 43.2,
+      lon: 27.912,
+      heading: 90,
+      next_stop: stop('c', 'Opera', 4),
+      next_at: '2026-12-13T10:04:00.000Z',
+    });
     fetchMock.mockImplementation(async (request: Request) =>
-      request.url.includes('/v1/lines/')
-        ? json({
-            line: {
-              id: '1:9',
-              name: '9',
-              mode: 'bus',
-              color: '#326B00',
-              from: 'Railway Station',
-              to: 'Republika',
-            },
-            date: '2026-12-13',
-            in_timetable: true,
-            directions: [
-              {
-                id: 0,
+      request.url.includes('/vehicles')
+        ? json({ at: '2026-12-13T10:02:00.000Z', in_timetable: true, vehicles: [bus(1)] })
+        : request.url.includes('/v1/lines/')
+          ? json({
+              line: {
+                id: '1:9',
+                name: '9',
+                mode: 'bus',
+                color: '#326B00',
+                from: 'Railway Station',
                 to: 'Republika',
-                stops: [stop('a', 'Railway Station', 0), stop('b', 'Republika', 8)],
-                shape: null,
-                trips: 30,
-                every_minutes: 10,
-                first_departure: null,
-                last_departure: null,
               },
-              {
-                id: 1,
-                to: 'Railway Station',
-                stops: [
-                  stop('b', 'Republika', 0),
-                  stop('c', 'Opera', 4),
-                  stop('a', 'Railway Station', 8),
-                ],
-                shape: null,
-                trips: 28,
-                every_minutes: 10,
-                first_departure: null,
-                last_departure: null,
-              },
-            ],
-          })
-        : json({ stops: [] }),
+              date: '2026-12-13',
+              in_timetable: true,
+              directions: [
+                {
+                  id: 0,
+                  to: 'Republika',
+                  stops: [stop('a', 'Railway Station', 0), stop('b', 'Republika', 8)],
+                  shape: null,
+                  trips: 30,
+                  every_minutes: 10,
+                  first_departure: null,
+                  last_departure: null,
+                },
+                {
+                  id: 1,
+                  to: 'Railway Station',
+                  stops: [
+                    stop('b', 'Republika', 0),
+                    stop('c', 'Opera', 4),
+                    stop('a', 'Railway Station', 8),
+                  ],
+                  shape: null,
+                  trips: 28,
+                  every_minutes: 10,
+                  first_departure: null,
+                  last_departure: null,
+                },
+              ],
+            })
+          : json({ stops: [] }),
     );
+    const asked = () => fetchMock.mock.calls.map(([r]) => (r as Request).url);
     jest.mocked(useLocalSearchParams).mockReturnValue({ line: '1:9', direction: '1' });
     await render(wrap(<PlanScreen />));
 
     // The direction asked for, in place of the A and B fields.
     expect(await screen.findByText('To Railway Station')).toBeTruthy();
-    expect(screen.getByText('3 stops')).toBeTruthy();
+    // The stops, and how many buses run this way by the timetable.
+    expect(await screen.findByText('3 stops · 1 running by the timetable')).toBeTruthy();
+    expect(asked().some((url) => url.includes('/v1/lines/1%3A9/vehicles?'))).toBe(true);
+    expect(asked().find((url) => url.includes('/vehicles'))).toContain('direction=1');
     expect(screen.queryByText('Where to?')).toBeNull();
-    const asked = fetchMock.mock.calls.map(([r]) => (r as Request).url);
-    expect(asked.some((url) => url.includes('/v1/lines/1%3A9'))).toBe(true);
+    expect(asked().some((url) => url.includes('/v1/lines/1%3A9'))).toBe(true);
     expect(router.setParams).toHaveBeenCalledWith({ line: undefined, direction: undefined });
 
     jest.mocked(useLocalSearchParams).mockReturnValue({});
