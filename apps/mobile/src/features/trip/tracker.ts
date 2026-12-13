@@ -20,6 +20,7 @@ import {
 } from './alerts';
 import { startTripLocation, stopTripLocation } from './background';
 import { markShown, resetLiveTrip, useLiveTrip } from './live-trip';
+import { metersOffRoute, usablePosition, watchOffRoute } from './off-route';
 import { allowNotifications, cancelAlert, scheduleAlert, showAlert } from './notifications';
 import { type SimSpeed, simulate, simulatedNow } from './simulation';
 
@@ -58,7 +59,8 @@ export function tripDistance(
   if (useLiveTrip.getState().simulation) {
     return { distance: scheduledDistance(paths, now), located: true };
   }
-  const position = useRiderPosition.getState().position;
+  // A weak or old fix doesn't place the rider: the timetable does, marked estimated.
+  const position = usablePosition(useRiderPosition.getState(), now);
   const snapped = position ? snappedDistance(paths, position) : undefined;
   return snapped !== undefined
     ? { distance: snapped, located: true }
@@ -80,6 +82,7 @@ export async function checkTrip(real: number = Date.now()): Promise<void> {
     const now = tripNow(real);
     const { paths, alerts } = tripShape(trip.journey);
     const { distance, located } = tripDistance(paths, now);
+    watchRoute(trip.journey, paths, real);
     const due = dueAlerts(
       alerts,
       now,
@@ -102,6 +105,18 @@ export async function checkTrip(real: number = Date.now()): Promise<void> {
   } finally {
     running = false;
   }
+}
+
+/**
+ * Keeps the off-route watch up to date (scope 6.5). Only from the trip's
+ * departure, and never in a simulation, which follows the route by design.
+ */
+function watchRoute(journey: Journey, paths: LegPath[], real: number): void {
+  const { simulation, offRoute } = useLiveTrip.getState();
+  if (simulation || real < Date.parse(journey.departure_time)) return;
+  const off = metersOffRoute(paths, usablePosition(useRiderPosition.getState(), real));
+  const next = watchOffRoute(offRoute, off, real);
+  if (next !== offRoute) useLiveTrip.setState({ offRoute: next });
 }
 
 /** Ends the trip at its destination and opens the arrival summary. */

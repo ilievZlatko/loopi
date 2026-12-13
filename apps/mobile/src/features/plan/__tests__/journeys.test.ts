@@ -296,7 +296,7 @@ describe('missedRide', () => {
     expect(s.to).toMatchObject({ place: { id: 'h' } });
     expect(s.when).toEqual({ mode: 'now' });
     expect(s.sort).toBe('best');
-    expect(s.missed).toEqual({ line: '409', stop: 'Letishte', at: 1000 });
+    expect(s.missed).toEqual({ reason: 'missed', line: '409', stop: 'Letishte', at: 1000 });
   });
 
   it('plans from the rider when they have walked away from the stop', () => {

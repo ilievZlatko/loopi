@@ -23,6 +23,7 @@ import { RouteSheet } from '@/features/plan/RouteSheet';
 import { endpointLabel, type Field, useTrip } from '@/features/plan/trip-store';
 import { TripCard } from '@/features/plan/TripCard';
 import { BoardingCheck } from '@/features/trip/BoardingCheck';
+import { OffRouteCard } from '@/features/trip/OffRouteCard';
 import { TripLines } from '@/features/plan/TripLines';
 import { legPaths } from '@/features/plan/trip-progress';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
@@ -317,7 +318,11 @@ export default function PlanScreen() {
               located={progress.located}
               onEnd={endTrip}
             />
-            {progress.boarding ? <BoardingCheck question={progress.boarding} /> : null}
+            {progress.offRoute ? (
+              <OffRouteCard meters={progress.offRoute.meters} />
+            ) : progress.boarding ? (
+              <BoardingCheck question={progress.boarding} />
+            ) : null}
           </View>
         ) : planning ? (
           <RouteSummary

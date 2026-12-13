@@ -67,10 +67,13 @@ export function scheduledDistance(paths: LegPath[], now: number): number {
 }
 
 /**
- * The point of the route nearest the rider, as metres along the trip, or
- * undefined when they're more than SNAP_METERS from it.
+ * The nearest point of the route to `position`: how far away the rider is
+ * (`off`, metres) and how far along the route that point is (`along`).
  */
-export function snappedDistance(paths: LegPath[], position: LngLat): number | undefined {
+export function nearestOnRoute(
+  paths: LegPath[],
+  position: LngLat,
+): { off: number; along: number } | undefined {
   const lat = position[1];
   const [px, py] = toLocal(position, lat);
   let best: { off: number; along: number } | undefined;
@@ -93,6 +96,12 @@ export function snappedDistance(paths: LegPath[], position: LngLat): number | un
       along += length;
     }
   }
+  return best;
+}
+
+/** How far along the route the rider is, when they're within 150 m of it. */
+export function snappedDistance(paths: LegPath[], position: LngLat): number | undefined {
+  const best = nearestOnRoute(paths, position);
   return best && best.off <= SNAP_METERS ? best.along : undefined;
 }
 

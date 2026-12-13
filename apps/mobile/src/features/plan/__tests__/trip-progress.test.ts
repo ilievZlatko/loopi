@@ -179,3 +179,19 @@ describe('starting a trip', () => {
     expect(useTrip.getState()).toMatchObject({ travelling: undefined, to: undefined });
   });
 });
+
+describe('replanFromHere', () => {
+  it('ends the trip and plans from the rider to the same B, now', () => {
+    const journey = {
+      legs: [{ to: { name: 'Sea Garden', lat: 43.2, lon: 27.92 } }],
+    } as unknown as Journey;
+    useTrip.setState({ travelling: { journey, toLabel: 'Sea Garden' }, to: undefined });
+    useTrip.getState().replanFromHere(5_000);
+    const s = useTrip.getState();
+    expect(s.travelling).toBeUndefined();
+    expect(s.from).toEqual({ kind: 'current' });
+    expect(s.to).toMatchObject({ kind: 'place', place: { name: 'Sea Garden', lat: 43.2 } });
+    expect(s.when).toEqual({ mode: 'now' });
+    expect(s.missed).toEqual({ reason: 'offRoute', line: '', stop: '', at: 5_000 });
+  });
+});
