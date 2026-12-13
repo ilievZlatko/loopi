@@ -589,7 +589,6 @@
     "codeLabel": "Abholcode",
     "codeHint": "7 Buchstaben und Zahlen. Gilt einmal.",
     "continue": "Weiter",
-    "scanHint": "Hast du einen QR-Code? Scanne ihn mit der Handykamera.",
     "sharedBy_one": "{{name}} hat ein Ticket geteilt",
     "sharedBy_other": "{{name}} hat {{count}} Tickets geteilt",
     "sharedByFriend_one": "Ein Freund hat ein Ticket geteilt",
@@ -615,7 +614,17 @@
       "rate_limited": "Zu viele Versuche. Warte eine Minute und versuch es nochmal.",
       "offline": "Du bist offline. Zum Abholen brauchst du Internet.",
       "unknown": "Das Ticket konnte nicht abgeholt werden. Versuch es nochmal."
-    }
+    },
+    "scanQr": "QR-Code scannen",
+    "scannerLabel": "Kamera, sucht einen Ticket-QR-Code",
+    "scanAim": "Richte sie auf den QR-Code auf dem Handy deiner Freundin oder deines Freundes",
+    "notLoopiCode": "Dieser QR-Code ist kein Loopi-Ticket",
+    "typeInstead": "Code eintippen",
+    "cameraTitle": "Mit der Kamera scannen",
+    "cameraBody": "Loopi braucht die Kamera, um den QR-Code zu lesen. Sie sucht nur den Code, nichts wird gespeichert.",
+    "cameraBlocked": "Der Kamerazugriff ist für Loopi aus. Schalte ihn in den Einstellungen ein oder tippe den Code ein.",
+    "allowCamera": "Kamera erlauben",
+    "openSettings": "Einstellungen öffnen"
   },
   "places": {
     "title": "Gespeicherte Orte",
