@@ -108,6 +108,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - English and Bulgarian strings (`locales/*.json`), light and dark themes.
 - Loading, empty, error and offline states.
 - Tests for the logic. Run `pnpm test` and `pnpm check` before calling it done.
+- Keep `README.md` true, but don't touch it on every PR. Update it in the same change only when the change makes it wrong or incomplete: above all, how to run Loopi on your own machine (prerequisites, setup and dev commands, env variables, local addresses, test payments), and also its feature list or "How it works" when something big changes. Keep it compact.
 
 ## Safety
 
