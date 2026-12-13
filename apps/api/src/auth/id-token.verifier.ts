@@ -9,6 +9,8 @@ export interface ProviderIdentity {
   email?: string;
   emailVerified: boolean;
   name?: string;
+  /** Google's profile photo address; Apple sends none. */
+  picture?: string;
 }
 
 export class TokenInvalidError extends Error {
@@ -66,6 +68,7 @@ export class JwtIdTokenVerifier implements IdTokenVerifier {
       emailVerified: verified === true || verified === 'true',
       name:
         typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim() : undefined,
+      picture: typeof payload.picture === 'string' ? payload.picture : undefined,
     };
   }
 }

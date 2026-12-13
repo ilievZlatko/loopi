@@ -16,6 +16,7 @@ import { EmailTakenError, type User, UsersService } from '../users/users.service
 import type { OAuthProvider, SessionDto } from './auth.dto';
 import { AuthStore } from './auth.store';
 import { ID_TOKEN_VERIFIERS, type IdTokenVerifiers, TokenInvalidError } from './id-token.verifier';
+import { ProfilePhotos } from './profile-photos';
 import { hashPassword, normaliseEmail, passwordIsStrongEnough, verifyPassword } from './passwords';
 import { resetEmail } from './reset-email';
 
@@ -62,6 +63,7 @@ export class AuthService {
     private readonly mailer: Mailer,
     @Inject(ID_TOKEN_VERIFIERS) private readonly verifiers: IdTokenVerifiers,
     keys: AuthKeys,
+    private readonly photos: ProfilePhotos,
   ) {
     this.resetKey = keys.derive('password reset code');
     this.dummyHash = hashPassword(randomUUID());
@@ -246,7 +248,27 @@ export class AuthService {
       if (!linked) throw errors.tokenInvalid();
       return this.startSession(linked, false, randomUUID());
     }
+    user = await this.fillProfile(user, name, identity.picture);
     return this.startSession(user, isNew, randomUUID());
+  }
+
+  /**
+   * The first time a Google or Apple identity joins an account, fills in
+   * what the account lacks: the name, and Google's photo. Never replaces
+   * what the rider set, and a photo that fails to load is just skipped.
+   */
+  private async fillProfile(user: User, name: string | null, picture?: string): Promise<User> {
+    let filled = user;
+    if (!filled.displayName && name) {
+      filled = (await this.users.update(filled.id, { displayName: name })) ?? filled;
+    }
+    if (!filled.photoUpdatedAt && picture) {
+      const photo = await this.photos.fetch(picture);
+      if (photo) {
+        filled = (await this.users.setPhoto(filled.id, photo.image, photo.contentType)) ?? filled;
+      }
+    }
+    return filled;
   }
 
   /** A refresh token works once; a used one revokes its whole family. */

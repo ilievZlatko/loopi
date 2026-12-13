@@ -5,6 +5,7 @@ import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AuthStore } from './auth.store';
+import { HttpProfilePhotos, ProfilePhotos } from './profile-photos';
 import {
   appleVerifier,
   googleVerifier,
@@ -18,6 +19,7 @@ import {
   providers: [
     AuthStore,
     AuthService,
+    { provide: ProfilePhotos, useValue: new HttpProfilePhotos() },
     {
       // Google and Apple stay off until their client IDs are set.
       provide: ID_TOKEN_VERIFIERS,
