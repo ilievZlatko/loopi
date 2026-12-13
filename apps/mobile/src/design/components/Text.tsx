@@ -45,15 +45,23 @@ export function defaultColorClass(className: string): string {
   return hasColor ? '' : 'text-text';
 }
 
-/** Text in Inter; the weight picks the font file. */
+/**
+ * How far text grows with the phone's text size: up to double, so large
+ * text stays readable without breaking the layout at the largest sizes.
+ */
+export const MAX_FONT_SCALE = 2;
+
+/** Text in Inter; the weight picks the font file. It grows with the phone's text size. */
 export function Text({
   weight = 'medium',
   className = '',
+  maxFontSizeMultiplier = MAX_FONT_SCALE,
   ...props
 }: TextProps & { weight?: Weight; className?: string }) {
   return (
     <RNText
       className={`${fontFor(weight).className} ${defaultColorClass(className)} ${className}`}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       {...props}
     />
   );

@@ -19,7 +19,7 @@ const light = {
   cta: '#111111',
   onCta: '#FFFFFF',
   coral: '#F2654F',
-  danger: '#D93A2F',
+  danger: '#BE2F25',
   ink: '#111111',
   text: '#111111',
   textMuted: '#66666C',

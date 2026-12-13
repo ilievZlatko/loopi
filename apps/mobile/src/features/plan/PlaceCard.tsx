@@ -155,6 +155,7 @@ export function RouteSummary({
         <XIcon size={18} color={colors.text} />
       </Pressable>
       <Pressable
+        hitSlop={4}
         accessibilityRole="button"
         accessibilityLabel={t('plan.editRoute', { from: fromLabel, to: toLabel })}
         onPress={onEdit}

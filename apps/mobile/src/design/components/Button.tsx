@@ -28,9 +28,10 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
 };
 
 const sizes: Record<Size, { box: string; text: string; icon: number }> = {
-  large: { box: 'h-14 px-6', text: 'text-base', icon: 20 },
-  medium: { box: 'h-12 px-5', text: 'text-[15px]', icon: 18 },
-  small: { box: 'h-10 px-4', text: 'text-[15px]', icon: 16 },
+  // Minimum heights, so the button grows with large text instead of clipping it.
+  large: { box: 'min-h-14 px-6 py-2', text: 'text-base', icon: 20 },
+  medium: { box: 'min-h-12 px-5 py-2', text: 'text-[15px]', icon: 18 },
+  small: { box: 'min-h-10 px-4 py-1.5', text: 'text-[15px]', icon: 16 },
 };
 
 /**
@@ -64,6 +65,8 @@ export function Button({
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
+      // Small buttons are 40 high: a little extra reaches the 44-point target.
+      hitSlop={size === 'small' ? 4 : undefined}
       onPress={(event) => {
         haptic.light();
         onPress?.(event);

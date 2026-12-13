@@ -34,13 +34,16 @@ export function Chip({
   tone = 'plain',
 }: Props) {
   const { colors, shadow } = useTheme();
-  const box = size === 'small' ? 'h-9 px-4' : 'h-11 px-4';
+  // Minimum heights, so a chip grows with large text.
+  const box = size === 'small' ? 'min-h-9 px-4 py-1.5' : 'min-h-11 px-4 py-2';
   const rest = { plain: '', field: 'bg-field', surface: 'bg-surface' }[tone];
   return (
     <Pressable
       accessibilityRole={role}
       accessibilityState={{ selected }}
       accessibilityLabel={label}
+      // Small chips are 36 high: the extra reaches the 44-point target.
+      hitSlop={size === 'small' ? { top: 4, bottom: 4 } : undefined}
       onPress={() => {
         if (!selected) haptic.selection();
         onPress();

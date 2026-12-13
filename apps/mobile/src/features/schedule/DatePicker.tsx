@@ -58,6 +58,7 @@ export function DatePicker({
       onShow={() => setMonth(value.slice(0, 7))}
     >
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel={t('common.close')}
         onPress={onClose}
         className="flex-1 justify-end bg-black/30"

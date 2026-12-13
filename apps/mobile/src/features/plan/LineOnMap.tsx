@@ -202,6 +202,7 @@ export function LineMapCard({
         </View>
       ) : (
         <Pressable
+          hitSlop={4}
           accessibilityRole="button"
           onPress={onRetry}
           className="h-10 flex-1 flex-row items-center"
