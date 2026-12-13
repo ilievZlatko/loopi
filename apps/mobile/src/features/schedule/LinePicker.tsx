@@ -16,10 +16,19 @@ import { LineNumberBadge } from '@/features/plan/LineBadge';
 import { useStops } from '@/features/plan/queries';
 import type { Stop } from '@/features/plan/stops';
 import { useTabBottomSpace } from '@/features/wallet/pill';
+import { useNow } from '@/features/wallet/useWallet';
 
+import { pickFavourites, useFavourites } from './favourites';
 import { LoadError, Skeleton } from './parts';
-import { useLines } from './queries';
-import { filterLines, filterStops, type LineSummary, type ModeFilter } from './timetable';
+import { useLines, useStopDepartures } from './queries';
+import {
+  filterLines,
+  filterStops,
+  type LineSummary,
+  minutesUntil,
+  type ModeFilter,
+  todayIn,
+} from './timetable';
 
 const inputFont = fontFor('regular');
 
@@ -33,6 +42,17 @@ export function LinePicker() {
   const shown = useMemo(() => filterLines(lines.data ?? [], text, mode), [lines.data, text, mode]);
   const stops = useStops();
   const stopMatches = useMemo(() => filterStops(stops.data ?? [], text), [stops.data, text]);
+  const { favourites } = useFavourites();
+  const favouriteLines = useMemo(
+    () => pickFavourites(lines.data ?? [], favourites.lines),
+    [lines.data, favourites.lines],
+  );
+  const favouriteStops = useMemo(
+    () => pickFavourites(stops.data ?? [], favourites.stops),
+    [stops.data, favourites.stops],
+  );
+  // Favourites sit on top while the rider isn't searching; hidden when there are none.
+  const showFavourites = !text.trim() && (favouriteLines.length > 0 || favouriteStops.length > 0);
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
@@ -47,6 +67,18 @@ export function LinePicker() {
         </Text>
         <SearchField value={text} onChange={setText} />
         <ModeChips value={mode} onChange={setMode} />
+
+        {showFavourites ? (
+          <>
+            <Text weight="black" accessibilityRole="header" className="mb-2 mt-5 text-xl">
+              {t('schedule.favourites')}
+            </Text>
+            <View style={{ gap: 10 }}>
+              {favouriteLines.length > 0 ? <LineList lines={favouriteLines} /> : null}
+              {favouriteStops.length > 0 ? <FavouriteStopList stops={favouriteStops} /> : null}
+            </View>
+          </>
+        ) : null}
 
         {stopMatches.length > 0 ? (
           <>
@@ -213,5 +245,76 @@ function LineList({ lines }: { lines: LineSummary[] }) {
         </Pressable>
       ))}
     </View>
+  );
+}
+
+/** How many departures a favourite stop shows. */
+const FAVOURITE_DEPARTURES = 3;
+
+/** Favourite stops, each with its next departures (13); a row opens it on the map. */
+function FavouriteStopList({ stops }: { stops: Stop[] }) {
+  const { shadow } = useTheme();
+  return (
+    <View className="overflow-hidden rounded-card bg-surface" style={shadow}>
+      {stops.map((stop, i) => (
+        <FavouriteStopRow key={stop.id} stop={stop} first={i === 0} />
+      ))}
+    </View>
+  );
+}
+
+function FavouriteStopRow({ stop, first }: { stop: Stop; first: boolean }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const now = new Date(useNow(30_000));
+  const departures = useStopDepartures(stop.id, todayIn(now));
+  const next = (departures.data?.departures ?? [])
+    .filter((d) => Date.parse(d.time) >= now.getTime() - 59_000)
+    .slice(0, FAVOURITE_DEPARTURES);
+  const spoken = next
+    .map((d) => t('schedule.departureIn', { line: d.line, count: minutesUntil(d.time, now) }))
+    .join(', ');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[t('schedule.stopRow', { name: stop.name }), spoken]
+        .filter(Boolean)
+        .join('. ')}
+      onPress={() => router.navigate({ pathname: '/', params: { stop: stop.id } })}
+      className={`flex-row items-center px-4 py-3 active:opacity-70 ${
+        first ? '' : 'border-t border-line'
+      }`}
+      style={{ gap: 12 }}
+    >
+      <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-primary-soft">
+        <MapPinIcon size={20} weight="duotone" color={colors.primaryText} />
+      </View>
+      <View className="flex-1">
+        <Text weight="extrabold" className="text-[16px]" numberOfLines={2}>
+          {stop.name}
+        </Text>
+        {next.length > 0 ? (
+          <View className="mt-1 flex-row flex-wrap items-center" style={{ gap: 8 }}>
+            {next.map((d) => (
+              <View
+                key={`${d.line_id}-${d.time}`}
+                className="flex-row items-center"
+                style={{ gap: 4 }}
+              >
+                <LineNumberBadge name={d.line} color={d.color} mode={d.mode} size="sm" />
+                <Text className="text-[13px] text-text-muted">
+                  {t('schedule.minutes', { count: minutesUntil(d.time, now) })}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <Text className="mt-0.5 text-[13px] text-text-muted">
+            {departures.isPending ? ' ' : t('schedule.noMoreToday')}
+          </Text>
+        )}
+      </View>
+      <CaretRightIcon size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }

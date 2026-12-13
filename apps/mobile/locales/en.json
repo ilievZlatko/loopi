@@ -395,7 +395,13 @@
     "loadingLine": "Loading the line",
     "lineMapError": "Couldn't load the line",
     "running": "{{count}} running by the timetable",
-    "noneRunning": "none running now"
+    "noneRunning": "none running now",
+    "favourites": "Favourites",
+    "favourite": "Add {{name}} to favourites",
+    "unfavourite": "Remove {{name}} from favourites",
+    "lineName": "Line {{line}}",
+    "departureIn_one": "line {{line}} in {{count}} minute",
+    "departureIn_other": "line {{line}} in {{count}} minutes"
   },
   "settings": {
     "account": "Account",

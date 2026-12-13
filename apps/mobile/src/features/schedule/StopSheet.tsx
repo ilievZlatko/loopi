@@ -20,6 +20,7 @@ import type { Stop } from '@/features/plan/stops';
 import { useRiderPosition, useTrip } from '@/features/plan/trip-store';
 import { useNow } from '@/features/wallet/useWallet';
 
+import { FavouriteStar } from './FavouriteStar';
 import { LoadError } from './parts';
 import { useStopDepartures } from './queries';
 import { type Departure, minutesUntil, nextDays, todayIn, walkTo } from './timetable';
@@ -95,6 +96,7 @@ export function StopSheet({ stop, onClose }: { stop: Stop; onClose: () => void }
               : t('schedule.stop')}
           </Text>
         </View>
+        <FavouriteStar kind="stops" id={stop.id} name={stop.name} tone="glass" />
         <IconButton icon={XIcon} label={t('common.close')} onPress={onClose} size="small" />
       </View>
 

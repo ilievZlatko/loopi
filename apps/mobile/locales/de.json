@@ -395,7 +395,13 @@
     "loadingLine": "Linie wird geladen",
     "lineMapError": "Linie konnte nicht geladen werden",
     "running": "{{count}} unterwegs laut Fahrplan",
-    "noneRunning": "gerade keine unterwegs"
+    "noneRunning": "gerade keine unterwegs",
+    "favourites": "Favoriten",
+    "favourite": "{{name}} zu den Favoriten hinzufügen",
+    "unfavourite": "{{name}} aus den Favoriten entfernen",
+    "lineName": "Linie {{line}}",
+    "departureIn_one": "Linie {{line}} in {{count}} Minute",
+    "departureIn_other": "Linie {{line}} in {{count}} Minuten"
   },
   "settings": {
     "account": "Konto",

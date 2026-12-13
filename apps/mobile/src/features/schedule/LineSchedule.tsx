@@ -14,6 +14,7 @@ import { lineColor } from '@/features/plan/line-colors';
 import { useNow } from '@/features/wallet/useWallet';
 import { useTabBottomSpace } from '@/features/wallet/pill';
 
+import { FavouriteStar } from './FavouriteStar';
 import { BackButton, DayChips, HourTimes, LoadError, NextAt, NoService, Skeleton } from './parts';
 import { useLine, useStopDepartures } from './queries';
 import {
@@ -51,6 +52,13 @@ export function LineSchedule({ id }: { id: string }) {
         <View className="flex-row items-center px-4 pt-2" style={{ gap: 12 }}>
           <BackButton />
           {detail ? <Title detail={detail} direction={direction} /> : <View className="flex-1" />}
+          {detail ? (
+            <FavouriteStar
+              kind="lines"
+              id={detail.line.id}
+              name={t('schedule.lineName', { line: detail.line.name })}
+            />
+          ) : null}
         </View>
 
         {line.isPending ? (
