@@ -386,7 +386,14 @@
     "previousMonth": "Vorheriger Monat",
     "nextMonth": "Nächster Monat",
     "stopRow": "{{name}}, Haltestelle. Zeigt sie mit ihren Abfahrten auf der Karte",
-    "stopOnMap": "Haltestelle · auf der Karte zeigen"
+    "stopOnMap": "Haltestelle · auf der Karte zeigen",
+    "showOnMap": "Auf der Karte",
+    "showOnMapLabel": "Linie {{line}} nach {{place}} auf der Karte zeigen",
+    "closeLineMap": "Linie schließen",
+    "stopCount_one": "{{count}} Haltestelle",
+    "stopCount_other": "{{count}} Haltestellen",
+    "loadingLine": "Linie wird geladen",
+    "lineMapError": "Linie konnte nicht geladen werden"
   },
   "settings": {
     "account": "Konto",

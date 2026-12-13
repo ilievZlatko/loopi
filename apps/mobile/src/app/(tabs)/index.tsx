@@ -9,6 +9,8 @@ import { useTheme } from '@/design/theme';
 import { asPlace } from '@/features/places/kinds';
 import { SavedPlaceChips } from '@/features/places/SavedPlaceChips';
 import { journeyBounds } from '@/features/plan/journeys';
+import { lineBounds } from '@/features/plan/line-map';
+import { LineMapCard, LineRoute } from '@/features/plan/LineOnMap';
 import { LocateButton, RiderDot } from '@/features/plan/MapButtons';
 import { initialView, STREET_ZOOM } from '@/features/plan/map-view';
 import { minimalMapStyle } from '@/features/plan/map-style';
@@ -24,7 +26,9 @@ import { BoardingCheck } from '@/features/trip/BoardingCheck';
 import { TripLines } from '@/features/plan/TripLines';
 import { legPaths } from '@/features/plan/trip-progress';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
+import { useLine } from '@/features/schedule/queries';
 import { StopSheet } from '@/features/schedule/StopSheet';
+import { todayIn } from '@/features/schedule/timetable';
 import { RAIL_CLEAR, usePanes } from '@/features/shell/panes';
 import { useTabBarSpace } from '@/features/shell/TabBar';
 import { PILL_HEIGHT, useHidePill, usePillShown } from '@/features/wallet/pill';
@@ -44,7 +48,8 @@ const TRIP_CARD_HEIGHT = 76;
  * Screens 6, 9, 10 and 11: the map with the A and B fields; once B is set, the
  * routes on the map and in a sheet, and one route's details; once its ticket
  * is bought, the trip on the map with the rider's progress and the ticket pill.
- * Tapping a stop opens its sheet (screen 15).
+ * Tapping a stop opens its sheet (screen 15). A line's "Show on map" (screen
+ * 14) draws that line and its stops in place of the others.
  */
 export default function PlanScreen() {
   const { t, i18n } = useTranslation();
@@ -77,6 +82,14 @@ export default function PlanScreen() {
   const [stopId, setStopId] = useState<string>();
   const stops = useStops();
   const stop = !planning && !travelling ? stops.data?.find((s) => s.id === stopId) : undefined;
+  // A line from the Schedule's "Show on map", while neither routes nor a trip are on the map.
+  const [lineShown, setLineShown] = useState<{ id: string; direction: number }>();
+  const showingLine = !planning && !travelling ? lineShown : undefined;
+  const line = useLine(showingLine?.id, todayIn(new Date()));
+  const lineDetail = showingLine ? line.data : undefined;
+  const lineDirection =
+    lineDetail?.directions.find((d) => d.id === showingLine?.direction) ??
+    lineDetail?.directions[0];
   // The route sheet and the stop's sheet take the bottom of the screen, so the ticket pill steps aside.
   useHidePill(planning || stop !== undefined);
   const pillShown = usePillShown();
@@ -162,15 +175,45 @@ export default function PlanScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [travelling]);
 
-  // A stop chosen in the Schedule search: select it here, once the stops load.
-  const { stop: stopParam } = useLocalSearchParams<{ stop?: string }>();
+  // A stop chosen in the Schedule search, or a line's "Show on map".
+  const {
+    stop: stopParam,
+    line: lineParam,
+    direction: directionParam,
+  } = useLocalSearchParams<{ stop?: string; line?: string; direction?: string }>();
+  useEffect(() => {
+    if (!lineParam) return;
+    showLine(lineParam, Number(directionParam ?? 0));
+    router.setParams({ line: undefined, direction: undefined });
+  }, [lineParam, directionParam]);
+
+  // Fit the line between its card and the tab bar.
+  useEffect(() => {
+    const bounds = lineDirection && lineBounds(lineDirection);
+    if (!bounds) return;
+    camera.current?.fitBounds(bounds, {
+      padding: fitPadding({ top: top + SUMMARY_HEIGHT + 32, bottom: aboveTabBar + 32 }),
+      duration: 500,
+    });
+    // Only when the line or its direction changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lineDirection]);
+
+  // Select the searched stop once the stops load.
   useEffect(() => {
     if (!stopParam || !stops.data) return;
+    showLine(undefined);
     selectStop(stopParam);
     router.setParams({ stop: undefined });
     // selectStop reads the latest layout; run only for a new stop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stopParam, stops.data]);
+
+  /** Draws a line's direction in place of the other stops, or the stops again with no line. */
+  function showLine(id: string | undefined, direction = 0) {
+    setStopId(undefined);
+    setLineShown(id === undefined ? undefined : { id, direction });
+  }
 
   function selectStop(id: string) {
     setStopId(id);
@@ -226,6 +269,10 @@ export default function PlanScreen() {
           <TripLines paths={arrivalPaths} distance={arrivalEnd} />
         ) : planning ? (
           <RouteLines journeys={journeys} selected={selected} />
+        ) : showingLine ? (
+          lineDetail && lineDirection ? (
+            <LineRoute detail={lineDetail} direction={lineDirection} onStop={selectStop} />
+          ) : null
         ) : (
           <StopMarkers onPress={selectStop} />
         )}
@@ -276,6 +323,15 @@ export default function PlanScreen() {
               setChoosingTime(false);
               clear();
             }}
+          />
+        ) : showingLine ? (
+          <LineMapCard
+            detail={lineDetail}
+            direction={lineDirection}
+            loading={line.isPending}
+            error={line.error}
+            onRetry={() => void line.refetch()}
+            onClose={() => showLine(undefined)}
           />
         ) : (
           <View pointerEvents="box-none" className="flex-1">

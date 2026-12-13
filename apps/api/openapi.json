@@ -3284,6 +3284,11 @@
               "$ref": "#/components/schemas/LineStopDto"
             }
           },
+          "shape": {
+            "type": "string",
+            "nullable": true,
+            "description": "The main route's path as an encoded polyline (precision 5), for drawing it on a map. Null when the timetable has none."
+          },
           "trips": {
             "type": "number",
             "description": "Trips that day."
@@ -3310,6 +3315,7 @@
           "id",
           "to",
           "stops",
+          "shape",
           "trips",
           "every_minutes",
           "first_departure",

@@ -386,7 +386,14 @@
     "previousMonth": "Предишен месец",
     "nextMonth": "Следващ месец",
     "stopRow": "{{name}}, спирка. Показва я на картата с тръгванията",
-    "stopOnMap": "Спирка · покажи на картата"
+    "stopOnMap": "Спирка · покажи на картата",
+    "showOnMap": "На картата",
+    "showOnMapLabel": "Покажи линия {{line}} към {{place}} на картата",
+    "closeLineMap": "Затвори линията",
+    "stopCount_one": "{{count}} спирка",
+    "stopCount_other": "{{count}} спирки",
+    "loadingLine": "Линията се зарежда",
+    "lineMapError": "Линията не се зареди"
   },
   "settings": {
     "account": "Профил",

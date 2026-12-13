@@ -100,6 +100,7 @@ export class TimetableService {
               begin !== undefined && call ? Math.round((call.at.getTime() - begin) / 60_000) : null,
           };
         }),
+        shape: direction.main.geometry ?? null,
         trips: own.length,
         every_minutes: usualGap(starts),
         first_departure: starts[0] ?? null,
