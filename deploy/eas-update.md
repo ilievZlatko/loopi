@@ -10,7 +10,7 @@ Release builds of the app check for new app code when they start. When `main` ge
 | A package with native code, an `app.json` / `app.config.ts` change, an Expo SDK upgrade, the app icon | A new build (`pnpm ios --device --configuration Release`) |
 | API changes | Neither: Railway deploys the API, and the app uses it straight away |
 
-Updates only reach builds with the same **runtime version**. The policy is `appVersion`, so that's `version` in `app.json` (`0.1.0` now). When a change needs a new build, raise `version` in the same PR. Builds on the old version then stop receiving updates they couldn't run.
+Updates only reach builds with the same **runtime version**. The policy is `appVersion`, so that's `version` in `app.json` (`0.2.0` now). When a change needs a new build, raise `version` in the same PR. Builds on the old version then stop receiving updates they couldn't run.
 
 ## How it's set up
 

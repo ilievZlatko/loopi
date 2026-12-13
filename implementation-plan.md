@@ -102,7 +102,7 @@ Screens: #6, #13, #14, #14b, #15
 - [x] The calendar for any date (a month sheet after the day tiles, on the line and stop timetables) and stop search in the Schedule search (a Stops section; a stop opens on the map with its departures)
 - [x] "Show on map" for a line: the direction's shape from the timetable in the line's colour, its stops as rings that open their sheet, fitted in view under a card with the line and a close button
 - [x] Scheduled vehicle markers on that map (`GET /lines/{id}/vehicles`): where each running trip should be by the timetable, along the street between the stops it is due to leave and reach, refreshed every 15 s, as chartreuse discs with an arrow turned to each bus's heading; the card says how many run, "by the timetable", since they aren't live
-- [ ] Favourites and offline cache. Done: favourite lines and stops (`/me/favourites`), a star on 14 and 15, "Favourites" on top of 13 with each stop's next departures; the last list stays on the phone. Left: an offline cache of lines and timetables (needs a storage package, so a new native build)
+- [x] Favourites and offline cache: favourite lines and stops (`/me/favourites`), a star on 14 and 15, "Favourites" on top of 13 with each stop's next departures; the last list stays on the phone. Stops, lines, line timetables and stop departures are kept on the phone for a week (TanStack Query persisted to AsyncStorage, `core/api/offline-cache.ts`; nothing about the rider), so 13, 14, 15 and the map's stops open offline with a "Saved timetable · from 14:05" note. Days not opened before aren't saved
 
 **Done when:** all lines in the feed can be browsed, a stop shows correct next departures against the timetable, and the list opens offline.
 

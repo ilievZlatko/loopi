@@ -21,7 +21,7 @@ import { useRiderPosition, useTrip } from '@/features/plan/trip-store';
 import { useNow } from '@/features/wallet/useWallet';
 
 import { FavouriteStar } from './FavouriteStar';
-import { LoadError } from './parts';
+import { LoadError, SavedCopyNote } from './parts';
 import { useStopDepartures } from './queries';
 import { type Departure, minutesUntil, nextDays, todayIn, walkTo } from './timetable';
 
@@ -137,23 +137,26 @@ export function StopSheet({ stop, onClose }: { stop: Stop; onClose: () => void }
         </View>
         {todays.isPending || (needTomorrow && tomorrows.isPending) ? (
           <View className="h-40 rounded-card bg-surface opacity-60" />
-        ) : todays.isError ? (
+        ) : todays.isError && !todays.data ? (
           <LoadError error={todays.error} onRetry={() => void todays.refetch()} />
         ) : list.length === 0 ? (
           <Text className="py-3 text-[14px] text-text-muted">{t('schedule.noDepartures')}</Text>
         ) : (
-          <View className="overflow-hidden rounded-card bg-surface">
-            {list.slice(0, SHOWN).map((d, i) => (
-              <DepartureRow
-                key={`${d.line_id}-${d.time}-${i}`}
-                departure={d}
-                soonest={i === 0 && !needTomorrow}
-                showMinutes={!needTomorrow}
-                now={now}
-                divider={i > 0}
-                onPress={() => openTimetable(d)}
-              />
-            ))}
+          <View>
+            <SavedCopyNote query={todays} />
+            <View className="overflow-hidden rounded-card bg-surface">
+              {list.slice(0, SHOWN).map((d, i) => (
+                <DepartureRow
+                  key={`${d.line_id}-${d.time}-${i}`}
+                  departure={d}
+                  soonest={i === 0 && !needTomorrow}
+                  showMinutes={!needTomorrow}
+                  now={now}
+                  divider={i > 0}
+                  onPress={() => openTimetable(d)}
+                />
+              ))}
+            </View>
           </View>
         )}
       </View>

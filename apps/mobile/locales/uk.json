@@ -462,7 +462,8 @@
     "departureIn_one": "лінія {{line}} за {{count}} хвилину",
     "departureIn_few": "лінія {{line}} за {{count}} хвилини",
     "departureIn_many": "лінія {{line}} за {{count}} хвилин",
-    "departureIn_other": "лінія {{line}} за {{count}} хвилини"
+    "departureIn_other": "лінія {{line}} за {{count}} хвилини",
+    "savedCopy": "Збережений розклад · з {{time}}"
   },
   "settings": {
     "account": "Акаунт",

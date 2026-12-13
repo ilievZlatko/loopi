@@ -47,6 +47,7 @@ Versions below were checked on **2026-12-07**, when the app moved from Flutter a
 | Navigation | `expo-router` | 58 | File-based routes; tabs Plan · Tickets · Schedule · Settings |
 | Styling | `nativewind` + `tailwindcss` 3 | 4.2 | Tokens in `tailwind.config.js` as CSS variables in `global.css`, light at the root and dark under `prefers-color-scheme`; the brand screens override them with `vars()` |
 | Server state | `@tanstack/react-query` | 5 | Caching, retries, offline-friendly |
+| Offline timetable | `@tanstack/react-query-persist-client`, `@tanstack/query-async-storage-persister`, `@react-native-async-storage/async-storage` | 5, 5, 2 | Stops, lines and timetables kept on the phone for a week; public data only |
 | Local state | `zustand` | 5 | Session and small app state |
 | API client | `openapi-fetch` + generated types | 0.17 | From `packages/api-client` |
 | Localisation | `i18next`, `react-i18next`, `expo-localization` | | English and Bulgarian JSON files |

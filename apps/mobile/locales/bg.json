@@ -406,7 +406,8 @@
     "unfavourite": "Махни {{name}} от любими",
     "lineName": "Линия {{line}}",
     "departureIn_one": "линия {{line}} след {{count}} минута",
-    "departureIn_other": "линия {{line}} след {{count}} минути"
+    "departureIn_other": "линия {{line}} след {{count}} минути",
+    "savedCopy": "Запазено разписание · от {{time}}"
   },
   "settings": {
     "account": "Профил",

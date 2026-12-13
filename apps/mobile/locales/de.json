@@ -406,7 +406,8 @@
     "unfavourite": "{{name}} aus den Favoriten entfernen",
     "lineName": "Linie {{line}}",
     "departureIn_one": "Linie {{line}} in {{count}} Minute",
-    "departureIn_other": "Linie {{line}} in {{count}} Minuten"
+    "departureIn_other": "Linie {{line}} in {{count}} Minuten",
+    "savedCopy": "Gespeicherter Fahrplan · von {{time}}"
   },
   "settings": {
     "account": "Konto",

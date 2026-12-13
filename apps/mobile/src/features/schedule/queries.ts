@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { publicApi } from '@/core/api/api';
 import { guardApi } from '@/core/api/errors';
+import { OFFLINE_MAX_AGE } from '@/core/api/offline-cache';
 
 import type { LineDetail, LineSummary, ScheduledVehicle, StopDepartures } from './timetable';
 import { apiLocale } from '@/core/locale';
@@ -16,7 +17,7 @@ export function useLines() {
   return useQuery({
     queryKey: ['lines', locale],
     staleTime: 6 * 60 * 60_000,
-    gcTime: 24 * 60 * 60_000,
+    gcTime: OFFLINE_MAX_AGE,
     queryFn: async (): Promise<LineSummary[]> => {
       const res = await guardApi(() =>
         publicApi.GET('/v1/lines', { params: { query: { locale } } }),
@@ -62,6 +63,7 @@ export function useLine(id: string | undefined, date: string) {
     queryKey: ['line', id, date, locale],
     enabled: id !== undefined,
     staleTime: 30 * 60_000,
+    gcTime: OFFLINE_MAX_AGE,
     placeholderData: keepPreviousData,
     queryFn: (): Promise<LineDetail> =>
       guardApi(() =>
@@ -86,6 +88,7 @@ export function useStopDepartures(
     queryKey: ['stop-departures', stopId, date, only?.line, only?.direction, locale],
     enabled: stopId !== undefined,
     staleTime: 30 * 60_000,
+    gcTime: OFFLINE_MAX_AGE,
     placeholderData: keepPreviousData,
     queryFn: (): Promise<StopDepartures> =>
       guardApi(() =>
