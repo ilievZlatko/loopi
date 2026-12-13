@@ -115,3 +115,37 @@ export class StopDeparturesDto {
   /** The whole service day in time order, past ones included. A trip's last stop isn't a departure. */
   departures: DepartureDto[];
 }
+
+export class LineVehiclesQueryDto extends ListLinesQueryDto {
+  /** Only the buses going this way (a direction's `id`). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsIn([0, 1])
+  direction?: 0 | 1;
+}
+
+/** Where one bus should be by the timetable. Not live: a late bus isn't shown late. */
+export class ScheduledVehicleDto {
+  /** Stays the same for one trip while it runs, to keep its marker. @example out 2026-12-10T06:00:00.000Z */
+  id: string;
+  /** Which way it goes: a direction's `id` from the line. */
+  direction: number;
+  /** @example 43.2051 */
+  lat: number;
+  /** @example 27.9112 */
+  lon: number;
+  /** Degrees clockwise from north, or null when it can't be told. @example 45 */
+  heading: number | null;
+  /** The next stop it reaches. */
+  next_stop: StopDto;
+  /** When it's due there. */
+  next_at: Date;
+}
+
+export class LineVehiclesDto {
+  /** The moment the positions are for. */
+  at: Date;
+  /** False when the timetable doesn't cover today: there are no buses to show. */
+  in_timetable: boolean;
+  vehicles: ScheduledVehicleDto[];
+}

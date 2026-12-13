@@ -5,6 +5,7 @@ import { type ClockFormat, clockFormat } from '@/core/preferences-store';
 export type LineSummary = components['schemas']['LineSummaryDto'];
 export type LineDetail = components['schemas']['LineDetailDto'];
 export type LineDirection = components['schemas']['LineDirectionDto'];
+export type ScheduledVehicle = components['schemas']['ScheduledVehicleDto'];
 export type StopDepartures = components['schemas']['StopDeparturesDto'];
 export type Departure = components['schemas']['DepartureDto'];
 

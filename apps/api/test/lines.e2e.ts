@@ -168,6 +168,37 @@ describeWithDatabase('lines and stop departures', () => {
     await get('/v1/stops/1:2/departures?direction=2').expect(400);
   });
 
+  it('puts the running buses where the timetable says they are now', async () => {
+    // 08:12: the 08:10 out is leaving the station, the 08:05 back is past the opera.
+    const back = t.clock.now().getTime() - t0('08:12').getTime();
+    t.clock.advance(-back);
+    const res = await get('/v1/lines/1:TASRUD_5/vehicles?locale=en').expect(200);
+    expect(res.body.in_timetable).toBe(true);
+    const byWay = Object.fromEntries(
+      res.body.vehicles.map((v: { direction: number }) => [v.direction, v]),
+    );
+    expect(res.body.vehicles).toHaveLength(2);
+    expect(byWay[0]).toMatchObject({
+      id: `out ${t0('08:10').toISOString()}`,
+      next_stop: { id: '1:2', name: 'Opera' },
+      next_at: t0('08:14').toISOString(),
+    });
+    // Halfway from the station to the opera.
+    expect(byWay[0].lat).toBeCloseTo((station.lat + opera.lat) / 2, 4);
+    expect(byWay[1]).toMatchObject({ next_stop: { id: '1:1' } });
+
+    const out = await get('/v1/lines/1:TASRUD_5/vehicles?direction=0').expect(200);
+    expect(out.body.vehicles.map((v: { direction: number }) => v.direction)).toEqual([0]);
+    t.clock.advance(back);
+  });
+
+  it('answers 404 for an unknown line’s buses and 400 for a bad direction', async () => {
+    expect((await get('/v1/lines/nope/vehicles').expect(404)).body.error.code).toBe(
+      'line_not_found',
+    );
+    await get('/v1/lines/1:TASRUD_5/vehicles?direction=3').expect(400);
+  });
+
   it('says when the timetable service is down', async () => {
     t.clock.advance(61 * 60_000);
     t.planner.error = new PlannerUnavailableError('down');

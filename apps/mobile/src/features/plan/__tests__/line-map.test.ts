@@ -1,4 +1,4 @@
-import { lineBounds, lineGeoJson, linePath } from '../line-map';
+import { lineBounds, lineGeoJson, linePath, vehiclesGeoJson } from '../line-map';
 
 const stops = [
   { id: 'a', name: 'Railway Station', lat: 43.2, lon: 27.91, minutes: 0 },
@@ -44,5 +44,18 @@ describe('lineBounds', () => {
 
   it('is undefined for a direction with nothing to show', () => {
     expect(lineBounds({ shape: null, stops: [] })).toBeUndefined();
+  });
+});
+
+describe('vehiclesGeoJson', () => {
+  it('has one point per bus, keyed by its trip, with -1 for an unknown heading', () => {
+    const data = vehiclesGeoJson([
+      { id: 'out 1', lat: 43.2, lon: 27.91, heading: 45 },
+      { id: 'out 2', lat: 43.21, lon: 27.92, heading: null },
+    ]);
+    expect(data.features.map((f) => [f.id, f.properties.heading, f.geometry.coordinates])).toEqual([
+      ['out 1', 45, [27.91, 43.2]],
+      ['out 2', -1, [27.92, 43.21]],
+    ]);
   });
 });

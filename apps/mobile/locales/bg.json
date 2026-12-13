@@ -393,7 +393,9 @@
     "stopCount_one": "{{count}} спирка",
     "stopCount_other": "{{count}} спирки",
     "loadingLine": "Линията се зарежда",
-    "lineMapError": "Линията не се зареди"
+    "lineMapError": "Линията не се зареди",
+    "running": "{{count}} в движение по разписание",
+    "noneRunning": "сега няма в движение"
   },
   "settings": {
     "account": "Профил",

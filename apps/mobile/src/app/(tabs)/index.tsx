@@ -10,7 +10,7 @@ import { asPlace } from '@/features/places/kinds';
 import { SavedPlaceChips } from '@/features/places/SavedPlaceChips';
 import { journeyBounds } from '@/features/plan/journeys';
 import { lineBounds } from '@/features/plan/line-map';
-import { LineMapCard, LineRoute } from '@/features/plan/LineOnMap';
+import { LineMapCard, LineRoute, LineVehicles } from '@/features/plan/LineOnMap';
 import { LocateButton, RiderDot } from '@/features/plan/MapButtons';
 import { initialView, STREET_ZOOM } from '@/features/plan/map-view';
 import { minimalMapStyle } from '@/features/plan/map-style';
@@ -26,7 +26,7 @@ import { BoardingCheck } from '@/features/trip/BoardingCheck';
 import { TripLines } from '@/features/plan/TripLines';
 import { legPaths } from '@/features/plan/trip-progress';
 import { useRiderLocation } from '@/features/plan/useRiderLocation';
-import { useLine } from '@/features/schedule/queries';
+import { useLine, useLineVehicles } from '@/features/schedule/queries';
 import { StopSheet } from '@/features/schedule/StopSheet';
 import { todayIn } from '@/features/schedule/timetable';
 import { RAIL_CLEAR, usePanes } from '@/features/shell/panes';
@@ -90,6 +90,9 @@ export default function PlanScreen() {
   const lineDirection =
     lineDetail?.directions.find((d) => d.id === showingLine?.direction) ??
     lineDetail?.directions[0];
+  const vehicles = useLineVehicles(lineDirection && showingLine?.id, lineDirection?.id);
+  // Kept from the other direction while the new one loads: show only this way's.
+  const running = vehicles.data?.filter((v) => v.direction === lineDirection?.id);
   // The route sheet and the stop's sheet take the bottom of the screen, so the ticket pill steps aside.
   useHidePill(planning || stop !== undefined);
   const pillShown = usePillShown();
@@ -271,7 +274,10 @@ export default function PlanScreen() {
           <RouteLines journeys={journeys} selected={selected} />
         ) : showingLine ? (
           lineDetail && lineDirection ? (
-            <LineRoute detail={lineDetail} direction={lineDirection} onStop={selectStop} />
+            <>
+              <LineRoute detail={lineDetail} direction={lineDirection} onStop={selectStop} />
+              <LineVehicles vehicles={running ?? []} />
+            </>
           ) : null
         ) : (
           <StopMarkers onPress={selectStop} />
@@ -328,6 +334,7 @@ export default function PlanScreen() {
           <LineMapCard
             detail={lineDetail}
             direction={lineDirection}
+            running={running?.length}
             loading={line.isPending}
             error={line.error}
             onRetry={() => void line.refetch()}

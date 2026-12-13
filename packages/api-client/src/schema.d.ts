@@ -321,6 +321,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lines/{id}/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where the line's buses should be right now, by the timetable (screen 14).
+         *     Not live positions: a late bus isn't shown late. No sign-in needed.
+         */
+        get: operations["getLineVehicles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/stops": {
         parameters: {
             query?: never;
@@ -980,6 +1000,38 @@ export interface components {
             lat: number;
             /** @example 27.85674 */
             lon: number;
+        };
+        ScheduledVehicleDto: {
+            /** @description Stays the same for one trip while it runs, to keep its marker. */
+            id: string;
+            /** @description Which way it goes: a direction's `id` from the line. */
+            direction: number;
+            /** @example 43.2051 */
+            lat: number;
+            /** @example 27.9112 */
+            lon: number;
+            /**
+             * @description Degrees clockwise from north, or null when it can't be told.
+             * @example 45
+             */
+            heading: number | null;
+            /** @description The next stop it reaches. */
+            next_stop: components["schemas"]["StopDto"];
+            /**
+             * Format: date-time
+             * @description When it's due there.
+             */
+            next_at: string;
+        };
+        LineVehiclesDto: {
+            /**
+             * Format: date-time
+             * @description The moment the positions are for.
+             */
+            at: string;
+            /** @description False when the timetable doesn't cover today: there are no buses to show. */
+            in_timetable: boolean;
+            vehicles: components["schemas"]["ScheduledVehicleDto"][];
         };
         StopsDto: {
             stops: components["schemas"]["StopDto"][];
@@ -2207,6 +2259,59 @@ export interface operations {
                 };
             };
             /** @description `invalid_request`: a bad `locale` or `date`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `line_not_found`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description `planner_unavailable`: the timetable service is down. Try again later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getLineVehicles: {
+        parameters: {
+            query?: {
+                /** @description The language for names. Defaults to `bg`. */
+                locale?: "en" | "bg";
+                /** @description Only the buses going this way (a direction's `id`). */
+                direction?: 0 | 1;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineVehiclesDto"];
+                };
+            };
+            /** @description `invalid_request`: a bad `locale` or `direction`. */
             400: {
                 headers: {
                     [name: string]: unknown;
