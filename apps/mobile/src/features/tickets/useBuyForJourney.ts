@@ -1,7 +1,8 @@
 import type { Journey, Product } from '@loopi/api-client';
+import { askToSignIn } from '@/features/auth/sign-in-prompt';
 import { router } from 'expo-router';
 
-import { session, useSession } from '@/core/api/api';
+import { useSession } from '@/core/api/api';
 import { useTrip } from '@/features/plan/trip-store';
 
 import { startsNow } from './tickets';
@@ -22,7 +23,7 @@ export function useBuyForJourney(): (
   const { status } = useSession();
   return (journey, toLabel, product, riders, now) => {
     if (status !== 'signedIn') {
-      session.showSignIn();
+      askToSignIn('buy');
       return;
     }
     setBuyingFor({ journey, toLabel });

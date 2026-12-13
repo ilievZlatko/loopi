@@ -1,4 +1,5 @@
 import type { Product } from '@loopi/api-client';
+import { askToSignIn } from '@/features/auth/sign-in-prompt';
 import { router, useLocalSearchParams } from 'expo-router';
 import { UserCircleIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +31,7 @@ export default function TicketsScreen() {
 
   const choose = (product: Product) => {
     if (status !== 'signedIn') {
-      session.showSignIn();
+      askToSignIn('buy');
       return;
     }
     router.push({ pathname: '/checkout', params: { product: product.code } });

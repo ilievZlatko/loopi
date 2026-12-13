@@ -59,7 +59,7 @@ export default function RootLayout() {
   });
   const [splashDone, setSplashDone] = useState(false);
   const { status } = useSession();
-  const { colors } = useTheme();
+  const { colors, sheet } = useTheme();
   // The modal sheets are see-through glass; their screens paint it.
   const { split } = usePanes();
   const sheetOptions = panelOptions(split, {
@@ -115,6 +115,16 @@ export default function RootLayout() {
                 <Stack.Screen name="claim/index" options={sheetOptions} />
                 <Stack.Screen name="claim/[code]" options={sheetOptions} />
                 <Stack.Screen name="active-ticket" options={{ presentation: 'fullScreenModal' }} />
+                <Stack.Screen
+                  name="sign-in-prompt"
+                  options={{
+                    presentation: 'formSheet',
+                    sheetAllowedDetents: 'fitToContents',
+                    sheetGrabberVisible: true,
+                    sheetCornerRadius: 32,
+                    contentStyle: { backgroundColor: sheet.fill },
+                  }}
+                />
               </Stack.Protected>
               <Stack.Protected guard={!signedIn}>
                 <Stack.Screen name="(auth)" />

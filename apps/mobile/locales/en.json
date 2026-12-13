@@ -697,5 +697,12 @@
     "dayTitle": "Your ticket ends tomorrow",
     "body": "{{name}} ends at {{time}}.",
     "companionBody": "Your companion’s {{name}} ends at {{time}}."
+  },
+  "signInPrompt": {
+    "buyTitle": "Sign in to buy tickets",
+    "buyBody": "Tickets are kept with your account, so they are safe if you lose or change your phone.",
+    "favouriteTitle": "Sign in to save favourites",
+    "favouriteBody": "Favourite lines and stops are kept with your account, on every phone you use.",
+    "notNow": "Not now"
   }
 }

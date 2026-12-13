@@ -697,5 +697,12 @@
     "dayTitle": "Dein Ticket läuft morgen ab",
     "body": "{{name}} läuft um {{time}} ab.",
     "companionBody": "{{name}} deiner Begleitung läuft um {{time}} ab."
+  },
+  "signInPrompt": {
+    "buyTitle": "Zum Ticketkauf anmelden",
+    "buyBody": "Tickets werden in deinem Konto gespeichert, so sind sie sicher, wenn du dein Handy verlierst oder wechselst.",
+    "favouriteTitle": "Zum Speichern von Favoriten anmelden",
+    "favouriteBody": "Lieblingslinien und -haltestellen werden in deinem Konto gespeichert, auf jedem Handy, das du nutzt.",
+    "notNow": "Nicht jetzt"
   }
 }

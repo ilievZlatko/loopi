@@ -79,7 +79,7 @@ Screens: #4, #5, #25, #26, #28
 - [x] "Forgot password?": a 6-digit code by email (Mailpit in development), then a new password
 - [x] Sign in and Create account as two separate screens on the green gradient, from the designs
 - [x] Guest mode: "Continue as guest" lasts one launch; with no session (first launch, sign-out, expired session) the app opens on sign-in
-- [ ] "Sign in when needed" prompts at checkout, claim and save (with those features)
+- [x] "Sign in when needed" prompts at checkout, claim and save (with those features): a short sheet with the reason, Sign in and Not now for buying (shop and route) and favourites; claim keeps its own card; saving places is only reachable when signed in
 - [x] Profile (name, sign out), settings, account deletion (`PATCH, DELETE /me`; orders stay as anonymous payment records)
 - [x] Saved places: Home, School, Gym and the rider's own, as chips on Plan and in place search (`/me/places`)
 - [x] Settings: time format (24-hour or 12-hour AM/PM), used by every time in the app; Ukrainian and German, with `locales/uk.json` and `de.json` kept in step by the locale test
