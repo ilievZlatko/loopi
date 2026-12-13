@@ -66,7 +66,7 @@ export function Receipt({ orderId }: { orderId: string }) {
     <View style={{ gap: 16 }}>
       <View className="rounded-card bg-surface p-5" style={shadow}>
         <View className="items-center" style={{ gap: 6 }}>
-          <View className="h-14 w-14 items-center justify-center rounded-[16px] bg-primary-soft">
+          <View className="h-14 w-14 items-center justify-center rounded-inner bg-primary-soft">
             <TicketIcon size={28} weight="duotone" color={colors.primaryText} />
           </View>
           <Text weight="light" className="mt-1 text-[40px]">
@@ -171,7 +171,7 @@ function LinkRow({
       }`}
       style={{ gap: 12 }}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-field">{icon}</View>
+      <View className="h-10 w-10 items-center justify-center rounded-tile bg-field">{icon}</View>
       <Text weight="semibold" className="flex-1 text-[15px]">
         {label}
       </Text>

@@ -6,6 +6,7 @@ import {
   GlobeIcon,
   MapPinIcon,
   MapTrifoldIcon,
+  PaletteIcon,
   MoonIcon,
   SparkleIcon,
   TimerIcon,
@@ -126,6 +127,18 @@ export default function SettingsScreen() {
             onPress={() => router.push('/data-sources')}
           />
         </RowGroup>
+
+        {__DEV__ ? (
+          // Development builds only; riders never see it, so it isn't translated.
+          <RowGroup title="Developer">
+            <LinkRow
+              first
+              icon={PaletteIcon}
+              label="Component gallery"
+              onPress={() => router.push('/gallery')}
+            />
+          </RowGroup>
+        ) : null}
 
         <Text className="text-center text-xs text-text-muted">
           {t('settings.version', { version: Constants.expoConfig?.version ?? '' })}

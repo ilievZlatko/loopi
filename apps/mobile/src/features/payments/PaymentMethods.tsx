@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 
 import { ApiException } from '@/core/api/errors';
-import { Button } from '@/design/components/Button';
+import { ErrorState } from '@/design/components/ErrorState';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { usePaymentMethods, useSetDefaultMethod } from '@/features/history/queries';
@@ -28,14 +28,12 @@ export function PaymentMethods() {
 
   if (methods.isPending) return <ActivityIndicator className="mt-6" color={colors.textMuted} />;
   if (methods.isError) {
-    const offline = methods.error instanceof ApiException && methods.error.code === 'offline';
     return (
-      <View className="items-center rounded-card bg-surface p-5" style={[shadow, { gap: 12 }]}>
-        <Text className="text-center text-[15px] text-text-muted">
-          {t(offline ? 'errors.offline' : 'payments.loadError')}
-        </Text>
-        <Button variant="quiet" label={t('common.retry')} onPress={() => methods.refetch()} />
-      </View>
+      <ErrorState
+        error={methods.error}
+        onRetry={() => void methods.refetch()}
+        title={t('payments.loadError')}
+      />
     );
   }
 
@@ -67,7 +65,7 @@ export function PaymentMethods() {
             }`}
             style={{ gap: 12 }}
           >
-            <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-field">
+            <View className="h-10 w-10 items-center justify-center rounded-tile bg-field">
               <CreditCardIcon size={22} color={colors.text} />
             </View>
             <View className="flex-1">

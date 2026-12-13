@@ -47,7 +47,7 @@ export default function SavedPlacesScreen() {
                 }`}
                 style={{ gap: 12 }}
               >
-                <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-field">
+                <View className="h-10 w-10 items-center justify-center rounded-tile bg-field">
                   <PlaceIcon kind={place.kind} color={colors.text} />
                 </View>
                 <View className="flex-1">

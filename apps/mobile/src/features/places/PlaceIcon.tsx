@@ -7,7 +7,13 @@ import {
   MapPinIcon,
 } from 'phosphor-react-native';
 
-const icons = { home: HouseIcon, school: GraduationCapIcon, gym: BarbellIcon, other: MapPinIcon };
+/** The Phosphor icon for each kind of saved place. */
+export const placeIcons = {
+  home: HouseIcon,
+  school: GraduationCapIcon,
+  gym: BarbellIcon,
+  other: MapPinIcon,
+};
 
 /** The icon for a kind of saved place. */
 export function PlaceIcon({
@@ -21,6 +27,6 @@ export function PlaceIcon({
   color: string;
   weight?: IconWeight;
 }) {
-  const Icon = icons[kind];
+  const Icon = placeIcons[kind];
   return <Icon size={size} color={color} weight={weight} />;
 }

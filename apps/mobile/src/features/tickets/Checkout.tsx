@@ -1,6 +1,5 @@
 import type { CreatedOrder, PaymentMethod, Product } from '@loopi/api-client';
 import { randomUUID } from 'expo-crypto';
-import * as Haptics from 'expo-haptics';
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -13,7 +12,7 @@ import {
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/core/preferences';
 import { IconButton } from '@/design/components/IconButton';
@@ -22,6 +21,8 @@ import { Button } from '@/design/components/Button';
 import { ErrorText } from '@/design/components/ErrorText';
 import { Segmented } from '@/design/components/Segmented';
 import { Text } from '@/design/components/Text';
+import { haptic } from '@/design/haptics';
+import { duration, easing } from '@/design/motion';
 import { useTheme } from '@/design/theme';
 
 import { formatClock } from '@/features/plan/journeys';
@@ -34,8 +35,6 @@ import { RidersStepper } from './RidersStepper';
 import { clampRiders, formatPrice } from './tickets';
 
 type Step = 'options' | 'pay' | 'done';
-
-const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 /** Test cards of the fake payment provider: one pays, one is declined. */
 const METHODS: { method: PaymentMethod; label: string }[] = [
@@ -101,7 +100,7 @@ export function Checkout({
       },
       {
         onSuccess: (created) => {
-          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          haptic.success();
           setOrder(created);
           setStep('done');
           onBought?.();
@@ -156,7 +155,9 @@ export function Checkout({
         </View>
         <Animated.View
           entering={
-            calm ? FadeIn.duration(200) : FadeInDown.delay(260).duration(320).easing(EASE_OUT)
+            calm
+              ? FadeIn.duration(duration.calm)
+              : FadeInDown.delay(260).duration(320).easing(easing.out)
           }
           className="mt-6 flex-row items-center rounded-card bg-surface p-4"
           style={{ gap: 12 }}

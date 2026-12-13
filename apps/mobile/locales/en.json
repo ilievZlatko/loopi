@@ -11,7 +11,10 @@
     "close": "Close",
     "back": "Back",
     "retry": "Try again",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "loading": "Loading",
+    "offlineTitle": "You're offline",
+    "offlineBody": "Check your connection and try again."
   },
   "auth": {
     "signIn": "Sign in",

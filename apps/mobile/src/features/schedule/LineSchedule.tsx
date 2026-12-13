@@ -278,7 +278,7 @@ function StopTimes({
   return (
     <View className="mb-2 mt-1 rounded-card bg-surface p-4" style={[shadow, { gap: 10 }]}>
       {departures.isPending ? (
-        <View className="h-24 rounded-[12px] bg-field opacity-60" />
+        <View className="h-24 rounded-tile bg-field opacity-60" />
       ) : departures.isError ? (
         <LoadError error={departures.error} onRetry={() => void departures.refetch()} />
       ) : list.length === 0 ? (

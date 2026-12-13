@@ -150,7 +150,7 @@ export function ChoiceRow<T extends string>({
         <Caret size={16} color={colors.textMuted} />
       </Pressable>
       {open ? (
-        <View className="mx-4 mb-3 overflow-hidden rounded-[16px] bg-field">
+        <View className="mx-4 mb-3 overflow-hidden rounded-inner bg-field">
           {options.map((option, i) => {
             const selected = option.value === value;
             return (

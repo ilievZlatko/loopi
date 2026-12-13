@@ -2,7 +2,6 @@ import { CheckIcon } from 'phosphor-react-native';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
-  Easing,
   type SharedValue,
   useAnimatedStyle,
   useSharedValue,
@@ -11,11 +10,11 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/core/preferences';
+import { duration, easing } from '@/design/motion';
 import { useTheme } from '@/design/theme';
 
 import { confettiDots } from './success-burst';
 
-const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const BADGE = 80;
 const DOTS = confettiDots(8, 64);
 
@@ -32,9 +31,14 @@ export function SuccessBurst() {
   const burst = useSharedValue(0);
 
   useEffect(() => {
-    badge.set(withTiming(1, { duration: calm ? 200 : 420, easing: EASE_OUT }));
+    badge.set(
+      withTiming(1, { duration: calm ? duration.calm : duration.emphasis, easing: easing.out }),
+    );
     burst.set(
-      withDelay(calm ? 0 : 140, withTiming(1, { duration: calm ? 200 : 620, easing: EASE_OUT })),
+      withDelay(
+        calm ? 0 : 140,
+        withTiming(1, { duration: calm ? duration.calm : 620, easing: easing.out }),
+      ),
     );
   }, [badge, burst, calm]);
 
