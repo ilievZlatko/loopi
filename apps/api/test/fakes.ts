@@ -11,6 +11,7 @@ import {
   TripPlanner,
 } from '../src/journeys/trip-planner';
 import type { Locale } from '../src/users/user.dto';
+import { type FetchedPhoto, ProfilePhotos } from '../src/auth/profile-photos';
 
 /** A trip planner that answers what the test sets, and remembers what it was asked. */
 export class FakeTripPlanner extends TripPlanner {
@@ -82,5 +83,17 @@ export class FakeGeocoder extends Geocoder {
     this.calls++;
     if (this.error) throw this.error;
     return this.places[0] ?? null;
+  }
+}
+
+/** Google's photos, in tests: answers a tiny JPEG for any address it was given. */
+export class FakeProfilePhotos extends ProfilePhotos {
+  readonly jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]);
+  readonly fetched: string[] = [];
+  photos = new Set<string>();
+
+  async fetch(url: string): Promise<FetchedPhoto | undefined> {
+    this.fetched.push(url);
+    return this.photos.has(url) ? { image: this.jpeg, contentType: 'image/jpeg' } : undefined;
   }
 }

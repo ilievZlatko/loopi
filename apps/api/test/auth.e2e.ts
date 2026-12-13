@@ -29,6 +29,18 @@ describeWithDatabase('auth', () => {
         g1: { email: 'Ana@Example.com', emailVerified: true, name: 'Ana from Google' },
         g2: { email: 'new@example.com', emailVerified: true, name: 'New Person' },
         g3: { email: 'unverified@example.com', emailVerified: false },
+        g4: {
+          email: 'photo@example.com',
+          emailVerified: true,
+          name: 'Pia Photo',
+          picture: 'https://lh3.googleusercontent.com/a/pia=s96-c',
+        },
+        g5: {
+          email: 'noname@example.com',
+          emailVerified: true,
+          name: 'Nora From Google',
+          picture: 'https://lh3.googleusercontent.com/a/nora=s96-c',
+        },
       }),
     });
   });
@@ -306,6 +318,31 @@ describeWithDatabase('auth', () => {
       });
       const unverified = await google('g3', { display_name: 'Typed Name' }).expect(200);
       expect(unverified.body.user).toMatchObject({ email: null, display_name: 'Typed Name' });
+    });
+
+    it("fills a new account's name and photo from Google", async () => {
+      t.photos.photos.add('https://lh3.googleusercontent.com/a/pia=s96-c');
+      const res = await google('g4').expect(200);
+      expect(res.body.user).toMatchObject({ display_name: 'Pia Photo' });
+      expect(res.body.user.photo_updated_at).not.toBeNull();
+      const photo = await http()
+        .get('/v1/me/photo')
+        .set('Authorization', `Bearer ${res.body.access_token}`)
+        .expect(200);
+      expect(photo.headers['content-type']).toBe('image/jpeg');
+    });
+
+    it('fills only what a joined account lacks, and skips a photo that fails', async () => {
+      // Signed up with email and no name; Google's photo can't be loaded.
+      await register('noname@example.com').expect(201);
+      const res = await google('g5').expect(200);
+      expect(res.body.user).toMatchObject({
+        display_name: 'Nora From Google',
+        photo_updated_at: null,
+      });
+      // Ana set her own name: Google's doesn't replace it.
+      const ana = await google('g1').expect(200);
+      expect(ana.body.user.display_name).not.toBe('Ana from Google');
     });
 
     it('refuses bad tokens and providers that are off', async () => {

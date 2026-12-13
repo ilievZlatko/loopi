@@ -33,6 +33,8 @@ Settings go in your local `.env`, for the server and (as `EXPO_PUBLIC_*` values)
 
 Apple shares the user's name only on the first sign-in, and may give a private relay email. The server keeps both.
 
+The first time a Google or Apple account signs in, Loopi fills in what the Loopi account lacks: the name, and Google's profile photo. It never replaces a name or photo the rider set. The server fetches the photo only from Google's photo host (`*.googleusercontent.com`, over https, at most 512 KB); if that fails, the account just shows initials.
+
 ## Checking it
 
 `GET http://127.0.0.1:8080/v1/auth/providers` shows which providers the server has on. A provider's button signs in only when the server has it on and the build was set up for it; otherwise a tap says it isn't available yet.

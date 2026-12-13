@@ -84,7 +84,7 @@ Screens: #4, #5, #25, #26, #28
 - [x] Saved places: Home, School, Gym and the rider's own, as chips on Plan and in place search (`/me/places`)
 - [x] Settings: time format (24-hour or 12-hour AM/PM), used by every time in the app; Ukrainian and German, with `locales/uk.json` and `de.json` kept in step by the locale test
 - [x] Profile photo: pick from camera or gallery, resize on the phone, `PUT /me/photo`; initials until there is one
-- [ ] Google and Apple fill in the new account's name and, from Google, the photo
+- [x] Google and Apple fill in the new account's name and, from Google, the photo: on the first sign-in with a provider, the account gets the name (Apple's comes from the app, only that once) and Google's photo when it has none; a name or photo the rider set is never replaced. The photo is fetched only from Google's photo host (`*.googleusercontent.com`, https, no redirects, at most 512 KB, JPEG or PNG), behind `ProfilePhotos`; one that fails is skipped
 - [ ] Seed command: test rider
 - [x] Google and Apple sign-in, off until configured ([setup](docs/sign-in-providers.md))
 

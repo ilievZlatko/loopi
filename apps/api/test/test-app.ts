@@ -6,6 +6,7 @@ import { Client } from 'pg';
 
 import { AppModule } from '../src/app.module';
 import { ID_TOKEN_VERIFIERS, type IdTokenVerifiers } from '../src/auth/id-token.verifier';
+import { ProfilePhotos } from '../src/auth/profile-photos';
 import { Clock, FakeClock } from '../src/common/clock';
 import { loadConfig } from '../src/common/config';
 import { setUpApp } from '../src/common/setup';
@@ -15,7 +16,7 @@ import { TripPlanner } from '../src/journeys/trip-planner';
 import { Mailer, MemoryMailer } from '../src/mail/mailer';
 import { Geocoder } from '../src/places/geocoder';
 import { FakePaymentProvider, PaymentProvider } from '../src/sales/payments';
-import { FakeGeocoder, FakeTripPlanner } from './fakes';
+import { FakeGeocoder, FakeProfilePhotos, FakeTripPlanner } from './fakes';
 
 /**
  * Database tests run against the Docker PostgreSQL from `pnpm services` (or the CI
@@ -32,6 +33,7 @@ export interface TestApp {
   planner: FakeTripPlanner;
   geocoder: FakeGeocoder;
   payments: FakePaymentProvider;
+  photos: FakeProfilePhotos;
   close(): Promise<void>;
 }
 
@@ -63,6 +65,7 @@ export async function createTestApp(
   const planner = new FakeTripPlanner();
   const geocoder = new FakeGeocoder();
   const payments = new FakePaymentProvider();
+  const photos = new FakeProfilePhotos();
   const config = loadConfig({
     LOOPI_DATABASE_URL: url.toString(),
     LOOPI_AUTH_SECRET: randomBytes(32).toString('hex'),
@@ -80,6 +83,8 @@ export async function createTestApp(
     .useValue(geocoder)
     .overrideProvider(PaymentProvider)
     .useValue(payments)
+    .overrideProvider(ProfilePhotos)
+    .useValue(photos)
     .compile();
   const app = moduleRef.createNestApplication({ logger: false });
   setUpApp(app);
@@ -93,6 +98,7 @@ export async function createTestApp(
     planner,
     geocoder,
     payments,
+    photos,
     async close() {
       await app.close();
       const cleanup = new Client({ connectionString: adminUrl.toString() });
