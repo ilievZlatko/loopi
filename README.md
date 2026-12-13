@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/hero.jpg" alt="Loopi: the app icon and the sign in, plan map, tickets and active ticket screens" width="100%">
+  <img src="docs/screenshots/hero.jpg" alt="Loopi: the app icon, the wordmark, the tagline Hop on. Loop in., and three screens: route options in light mode, a line on the map with its buses and the active ticket in dark mode" width="100%">
 </p>
 
 <h1 align="center">Loopi</h1>
@@ -17,169 +17,112 @@
   <img src="https://img.shields.io/badge/iOS%20%C2%B7%20Android-E0EF4B" alt="iOS and Android">
 </p>
 
-> Loopi is in development. Until launch, fares are placeholders, payments use test mode and tickets are not valid on vehicles. Loopi is not affiliated with any transport operator.
+> Loopi is in development. Fares are placeholders, payments run in test mode and tickets aren't valid on vehicles yet. Loopi is not affiliated with any transport operator.
 
-## What Loopi is for
+## What it does
 
-- **Plan a journey** on a map of Varna: from where you are to where you're going, by bus.
-- **Buy tickets** on your phone and show them on board, even offline.
-- **Check the schedule** for your stop and line.
-- **Your account** with email and password, Apple or Google, or carry on as a guest.
-- **English and Bulgarian**, light and dark, with support for screen readers and reduced motion.
-
-See [Status](#status) for what's built so far.
-
-## Screenshots
+- **Plan a trip** from where you are to where you're going, with the best route first and the ticket that covers it.
+- **Buy and show tickets**: a QR that works offline, shareable with friends, with a reminder before it runs out.
+- **Check the schedule** for any line or stop on any day, and see a line on the map with its buses where the timetable puts them.
+- **Ride along**: the next stop, a nudge when to get off, and the next bus or a new route if you miss yours.
+- **For everyone**: English, Bulgarian, German and Ukrainian, light and dark, screen readers, reduced motion, colour-blind safe.
 
 <p align="center">
-  <img src="docs/screenshots/app-iphone.jpg" width="100%" alt="Loopi on iPhone: the sign in screen, route options from your location with the best route, and the ticket shop">
-</p>
-
-### On the iPhone Duo
-
-Open, Loopi uses both halves: the list on the left, the map or details on the right, nothing on the fold, and the tabs in a rail under your right thumb.
-
-<p align="center">
-  <a href="docs/screenshots/app-duo-walkthrough.mp4"><img src="docs/screenshots/app-duo-walkthrough.jpg" width="100%" alt="Play the 39-second walkthrough: planning a trip to School, showing the active ticket across the fold, the schedule in two panes and the ticket shop"></a>
-  <br><sub>Watch it in 39 seconds: plan a trip, show your ticket, check a line, buy another ticket.</sub>
+  <img src="docs/screenshots/app-iphone.jpg" width="100%" alt="Loopi in light mode: route options with the best route, a line on the map with its buses, and the ticket shop">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/app-duo.jpg" width="100%" alt="Loopi on the open iPhone Duo: the map across both halves, and the schedule with every line on the left and a line's stops on the right">
+  <img src="docs/screenshots/app-iphone-dark.jpg" width="100%" alt="Loopi in dark mode: route options, a line on the night map with its chartreuse buses, and the active ticket with its QR code">
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/app-duo-ticket.jpg" width="100%" alt="Loopi on the open iPhone Duo: the active ticket across the fold, the QR code on the left and the time left on the right">
-</p>
+## How it works
 
-## Status
+```mermaid
+flowchart LR
+  app["Expo app<br>iOS · Android"] -->|REST, typed from OpenAPI| api["NestJS API"]
+  app -->|map tiles| tiles["OpenFreeMap"]
+  api --> db[("PostgreSQL<br>+ PostGIS")]
+  api -->|routes, timetables| otp["OpenTripPlanner<br>Varna GTFS + OSM"]
+  api -->|place search| photon["Photon"]
+  api -->|password codes| mail["SMTP<br>Mailpit locally"]
+```
 
-| Area | State |
-| --- | --- |
-| Accounts: sign in, create account, password reset by email code, guest mode | Done |
-| Plan map: your location, the map of Varna in light and dark | Done |
-| Journey search: place search, route options with the Best route, route details | Done |
-| Tickets: shop, checkout with test payments, My tickets, activation | Done |
-| Offline ticket QR that changes every 30 seconds, the active ticket pill | Done |
-| Sharing tickets with friends by code or link, and claiming them | Done |
-| Schedule: lines, a line's stops by day, a stop's timetable | Done |
-| Live trip: the trip bar, next stop, get-off alerts, background location | Done |
-| Settings, profile with a photo, saved places | Done |
-| iPhone Duo: two panes open, the tab rail open and closed | In progress |
-| Live Activities, Apple Watch | Planned |
+- **The app** talks only to the API and the map tile server. Its API types are generated from the API's OpenAPI document, so a changed endpoint breaks the build, not the rider.
+- **The API** is a modular monolith: accounts, tickets and sales, journeys and timetables, each owning its own tables. Interactive docs are at `/docs` while it runs.
+- **Journeys and schedules** come from OpenTripPlanner, built from Varna's GTFS timetable and OpenStreetMap. Bus positions on the line map are worked out from that timetable, not live GPS.
+- **Tickets** are signed by the API (Ed25519). The app shows a QR that changes every 30 seconds and can be checked without a connection.
+- **Payments** go through a fake provider until launch. Money is integer euro cents; times are stored in UTC and shown in Europe/Sofia.
 
-The full plan is in [implementation-plan.md](implementation-plan.md).
+More in [tech-stack.md](tech-stack.md).
 
-## Stack
+## Run it on your machine
 
-| Part | Built with |
-| --- | --- |
-| App | Expo (React Native), Expo Router, NativeWind, MapLibre with OpenFreeMap tiles, i18next |
-| API | NestJS modular monolith, Drizzle ORM, PostgreSQL, OpenAPI |
-| Journeys | OpenTripPlanner 2 with the Varna GTFS feed and OpenStreetMap |
-| Tooling | pnpm workspace, TypeScript 6, Jest, ESLint, Prettier, GitHub Actions |
+You need macOS (or Linux, for Android) with:
 
-The app gets its types from the API's OpenAPI document (`packages/api-client`), so the two stay in step. More in [tech-stack.md](tech-stack.md).
+- **Node 24.13** (see `.nvmrc`) and **pnpm 11**: `corepack enable`
+- **Docker Desktop**, for PostgreSQL and the mail catcher
+- **Xcode** for the iOS simulator, or **Android Studio** for the emulator
+- `brew install osmium-tool zstd`, to cut the map and timetable data to Varna
 
-While the API runs, its interactive docs are at <http://127.0.0.1:8080/docs> (Swagger UI; the document itself at `/docs/openapi.json`). To call signed-in routes, use `POST /v1/auth/login`, copy `access_token` from the answer and paste it under **Authorize**. `LOOPI_API_DOCS=off` turns the page off.
+Then three steps:
 
-## Getting started
-
-You need:
-
-- Node 24.13 (`.nvmrc`) and pnpm 11 (`corepack enable`)
-- Docker Desktop
-- Xcode for iOS; Android Studio and the Android SDK for Android
-- `brew install osmium-tool zstd`, for the routing and place search data
-
-Once, on a fresh checkout. It creates `.env`, installs dependencies, starts the services, fetches and builds the routing and place search data, and builds the iOS development app. It asks before each download and before the build, skips what's done already, and can be run again:
+```bash
+git clone https://github.com/ilievZlatko/loopi.git && cd loopi
+```
 
 ```bash
 pnpm bootstrap
 ```
 
-Then day to day, one command starts everything (PostgreSQL, Mailpit, OpenTripPlanner, Photon, the API and the Expo dev server) and opens the app on the iOS simulator:
-
 ```bash
 pnpm dev:ios
 ```
 
-`pnpm dev` does the same without opening a simulator (press `i` or `a` in it), and `pnpm dev:android` opens the Android emulator. It starts Docker Desktop if it isn't running. Ctrl-C stops the API and Expo; the containers keep running until `pnpm services:stop`.
+**`pnpm bootstrap`** runs once. It creates `.env`, installs dependencies, starts Docker, downloads Varna's timetable, the OpenStreetMap extract and Bulgaria's places, builds the routing graph and the search index, and builds the development app. It asks before each download and the build, skips what's done, and is safe to run again.
 
-After adding a package with native code, build the development app again with `pnpm ios` or `pnpm android`.
+**`pnpm dev:ios`** starts everything and opens the app on the iOS simulator. Use `pnpm dev:android` for the emulator, or `pnpm dev` and press `i` or `a`. Ctrl-C stops the API and Expo; `pnpm services:stop` stops the containers.
 
-The API answers at <http://127.0.0.1:8080/v1/health>. Mailpit catches email (password codes) at <http://127.0.0.1:8025>.
+Once it's running:
 
-### On your iPhone
+| What | Where |
+| --- | --- |
+| API health | <http://127.0.0.1:8080/v1/health> |
+| API docs (Swagger UI) | <http://127.0.0.1:8080/docs> |
+| Emails (password codes) | <http://127.0.0.1:8025> |
+| OpenTripPlanner | <http://127.0.0.1:8180> |
 
-The map uses native code, so the app runs as a development build rather than in Expo Go. Set `EXPO_PUBLIC_LOOPI_API_URL=lan` in `.env`: the scripts put in your Mac's current network address each time they start (it changes with the Wi-Fi) and make the API listen on the network. Connect the phone, then:
+Create an account in the app (or continue as a guest) and buy a ticket with the **test card**; there's also a card that's always declined. No real card data is ever asked for. To try signed-in routes in the API docs, call `POST /v1/auth/login`, copy `access_token` and paste it under **Authorize**.
+
+### On your own phone
+
+The map uses native code, so Loopi runs as a development build, not in Expo Go. Set `EXPO_PUBLIC_LOOPI_API_URL=lan` in `.env`, connect the phone, keep it on the same Wi-Fi as your computer, and run:
 
 ```bash
 pnpm ios --device
 ```
 
-Phone and Mac must be on the same Wi-Fi.
+### When the timetable runs out
+
+Varna's feed covers a few months at a time, and `pnpm dev` warns two weeks before it ends. `pnpm feed` looks for a newer one and rebuilds the routing graph.
 
 ### A hosted test server
 
-The API, its database and OpenTripPlanner can run on Railway, built from `apps/api/Dockerfile` and `deploy/otp/Dockerfile`, so the app reaches it from anywhere. Steps in [deploy/railway.md](deploy/railway.md).
-
-Release builds of the app then get app changes merged into `main` over the air, through EAS Update, without a reinstall: [deploy/eas-update.md](deploy/eas-update.md).
-
-### Journey search
-
-Journeys and schedules come from OpenTripPlanner running locally. `pnpm bootstrap` sets it up and `pnpm dev` starts it. To do it by hand: fetch Varna's timetable and streets (needs `brew install osmium-tool`), build the graph once, then run it:
-
-```bash
-pnpm data
-```
-
-```bash
-pnpm routing:build
-```
-
-```bash
-pnpm routing
-```
-
-Its GraphQL endpoint is at <http://127.0.0.1:8180/otp/gtfs/v1>. The data goes in `data/`, which is never committed.
-
-Varna's timetable feed covers a few months at a time. When it runs out, journey and schedule times are marked estimated, and `pnpm dev` warns from two weeks before. To pick up a newer feed, rebuild the graph and restart OpenTripPlanner:
-
-```bash
-pnpm feed
-```
-
-### Place search
-
-Place search goes through the API to our own [Photon](https://github.com/komoot/photon), with Bulgaria's places. `pnpm bootstrap` sets it up and `pnpm dev` starts it, and points the API at it unless `.env` sets `LOOPI_PHOTON_URL`. To do it by hand: fetch Photon and the data (about 150 MB, needs `brew install zstd`), build the index once (about a minute), then run it:
-
-```bash
-pnpm geocoder:data
-```
-
-```bash
-pnpm geocoder:build
-```
-
-```bash
-pnpm geocoder
-```
-
-It answers at <http://127.0.0.1:2322>. Run `pnpm geocoder:data` and `pnpm geocoder:build` again for fresher places (the dump is updated weekly). The public server, `https://photon.komoot.io`, also works, but it's fair use only and sometimes doesn't answer.
+The API, its database and OpenTripPlanner also run on Railway, and release builds get app changes from `main` over the air. See [deploy/railway.md](deploy/railway.md) and [deploy/eas-update.md](deploy/eas-update.md).
 
 ## Commands
 
 | Command | Does |
 | --- | --- |
-| `pnpm bootstrap` | One-time setup: `.env`, dependencies, services, routing and place search data, the iOS development app |
-| `pnpm dev:ios` | Everything (services, OpenTripPlanner, Photon, the API, Expo) and the app on the iOS simulator |
-| `pnpm dev` | The same without opening a simulator; `pnpm dev:android` for the emulator |
-| `pnpm test` | API and app tests |
+| `pnpm bootstrap` | One-time setup |
+| `pnpm dev:ios` · `pnpm dev:android` · `pnpm dev` | Everything, with the app on a simulator, an emulator, or neither |
+| `pnpm test` | API and app tests (database tests need Docker) |
 | `pnpm check` | ESLint, typecheck and Prettier |
 | `pnpm generate` | Rewrite `openapi.json` and the app's API types after changing a controller or DTO |
 | `pnpm migration --name …` | Write a migration after changing the database schema |
+| `pnpm feed` | Pick up a newer timetable |
 | `pnpm db:reset` | Start with an empty local database |
+
+The rest are in `package.json`.
 
 ## Layout
 
@@ -187,17 +130,23 @@ It answers at <http://127.0.0.1:2322>. Run `pnpm geocoder:data` and `pnpm geocod
 apps/mobile/          Expo app: routes in src/app/, features in src/features/
 apps/api/             NestJS API, Drizzle migrations, openapi.json
 packages/api-client/  The app's typed API client, generated from openapi.json
-deploy/               Docker Compose for development; railway.md and otp/ for a hosted test server, eas-update.md for app updates
+deploy/               Docker Compose for development; Railway, OpenTripPlanner and EAS Update guides
 docs/                 Guides and screenshots
 ```
 
+## On the iPhone Duo
+
+Open, Loopi uses both halves: lists on the left, the map or details on the right, nothing on the fold.
+
+<p align="center">
+  <a href="docs/screenshots/app-duo-walkthrough.mp4"><img src="docs/screenshots/app-duo-walkthrough.jpg" width="100%" alt="Play the 39-second walkthrough on the open iPhone Duo: planning a trip, the active ticket across the fold, the schedule in two panes and the ticket shop"></a>
+  <br><sub>Watch it in 39 seconds.</sub>
+</p>
+
 ## Documents
 
-- [Project scope](project-scope.md)
-- [Implementation plan](implementation-plan.md)
-- [Tech stack](tech-stack.md)
-- [Turning on Google and Apple sign-in](docs/sign-in-providers.md)
+[Project scope](project-scope.md) · [Implementation plan](implementation-plan.md) · [Tech stack](tech-stack.md) · [Google and Apple sign-in](docs/sign-in-providers.md) · [Offline ticket QR](docs/ticket-qr.md)
 
 ## Credits
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Fonts: [Inter](https://fonts.google.com/specimen/Inter) and, for the wordmark, [Nunito](https://fonts.google.com/specimen/Nunito). Icons: [Phosphor](https://phosphoricons.com).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Timetable: Varna's public GTFS feed. Fonts: [Inter](https://fonts.google.com/specimen/Inter), and [Nunito](https://fonts.google.com/specimen/Nunito) for the wordmark. Icons: [Phosphor](https://phosphoricons.com).
