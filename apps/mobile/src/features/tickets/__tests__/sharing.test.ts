@@ -1,4 +1,4 @@
-import { cleanCodeTyping, parseClaimInput, spacedCode } from '../sharing';
+import { cleanCodeTyping, parseClaimInput, scannedClaimCode, spacedCode } from '../sharing';
 
 jest.mock('@/core/api/api', () => ({ api: {}, useSession: () => ({ status: 'signedIn' }) }));
 
@@ -32,5 +32,20 @@ describe('cleanCodeTyping', () => {
 describe('spacedCode', () => {
   it('splits a code for reading out', () => {
     expect(spacedCode('K7M2QXR')).toBe('K7M 2QXR');
+  });
+});
+
+describe('scannedClaimCode', () => {
+  it('reads a Loopi claim link or a bare code', () => {
+    expect(scannedClaimCode('loopi://claim/K7M2QXR')).toBe('K7M2QXR');
+    expect(scannedClaimCode('https://loopi.app/claim/k7m2qxr?from=share')).toBe('K7M2QXR');
+    expect(scannedClaimCode(' K7M 2QXR ')).toBe('K7M2QXR');
+  });
+
+  it("doesn't pick a code out of some other QR", () => {
+    expect(scannedClaimCode('Wi-Fi: K7M2QXR')).toBeUndefined();
+    expect(scannedClaimCode('https://evil.example/pay?next=claim/K7M2QXR')).toBeUndefined();
+    expect(scannedClaimCode('https://example.com/menu')).toBeUndefined();
+    expect(scannedClaimCode('K7M2QX0')).toBeUndefined();
   });
 });

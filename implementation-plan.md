@@ -160,7 +160,7 @@ Screens: #10 (ticket card), #22, #23
 - [x] "You're covered" state and pass tip: "You're covered" on route cards and in route details (Start trip, Show ticket, or buy for someone else); the pass tip on the best ticket card
 - [x] Transfers: create, claim, revoke, expire (one code can carry several tickets of a group; codes last 24 hours)
 - [x] Group QR that shrinks correctly after tickets are sent
-- [ ] Claim by QR, short code and deep link. Done: short code and `loopi://claim/CODE` link; the claim QR is scanned with the phone camera. Left: an in-app scanner (needs expo-camera)
+- [x] Claim by QR, short code and deep link: short code, `loopi://claim/CODE` link, and an in-app scanner in the claim sheet (expo-camera, QR only, no microphone). A scan opens only a Loopi claim link or a bare code, never one picked out of other text; anything else says "That QR code isn't a Loopi ticket" and keeps scanning. Without camera access it asks once, then points to Settings; typing the code always works
 
 > Without a public domain, tappable links are unreliable in chat apps. The claim QR and short code are the main paths until a domain exists.
 

@@ -589,7 +589,6 @@
     "codeLabel": "Claim code",
     "codeHint": "7 letters and numbers. Works once.",
     "continue": "Continue",
-    "scanHint": "Got a claim QR? Scan it with your phone's camera.",
     "sharedBy_one": "{{name}} shared a ticket",
     "sharedBy_other": "{{name}} shared {{count}} tickets",
     "sharedByFriend_one": "A friend shared a ticket",
@@ -615,7 +614,17 @@
       "rate_limited": "Too many tries. Wait a minute and try again.",
       "offline": "You're offline. Claiming needs the internet.",
       "unknown": "Couldn't claim the ticket. Try again."
-    }
+    },
+    "scanQr": "Scan QR code",
+    "scannerLabel": "Camera, scanning for a ticket QR code",
+    "scanAim": "Point at the QR code on your friend's phone",
+    "notLoopiCode": "That QR code isn't a Loopi ticket",
+    "typeInstead": "Type the code instead",
+    "cameraTitle": "Scan with the camera",
+    "cameraBody": "Loopi needs the camera to read the QR code. It only looks for the code, nothing is saved.",
+    "cameraBlocked": "Camera access is off for Loopi. Turn it on in Settings, or type the code.",
+    "allowCamera": "Allow camera",
+    "openSettings": "Open Settings"
   },
   "places": {
     "title": "Saved places",

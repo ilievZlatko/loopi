@@ -1,4 +1,4 @@
-import { TicketIcon, WarningCircleIcon, XIcon } from 'phosphor-react-native';
+import { QrCodeIcon, TicketIcon, WarningCircleIcon, XIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, TextInput, View } from 'react-native';
@@ -11,6 +11,7 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { formatClock } from '@/features/plan/journeys';
 
+import { ClaimScanner } from './ClaimScanner';
 import { productTint, useProductText } from './ProductIcon';
 import {
   CODE_LENGTH,
@@ -74,7 +75,10 @@ function EnterCode({ initial, onCode }: { initial: string; onCode: (code: string
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [typed, setTyped] = useState(() => cleanCodeTyping(initial));
+  const [scanning, setScanning] = useState(false);
   const code = parseClaimInput(typed);
+
+  if (scanning) return <ClaimScanner onCode={onCode} onType={() => setScanning(false)} />;
 
   return (
     <View style={{ gap: 14 }}>
@@ -101,7 +105,12 @@ function EnterCode({ initial, onCode }: { initial: string; onCode: (code: string
       />
       <Text className="text-center text-[13px] text-text-muted">{t('claim.codeHint')}</Text>
       <Button label={t('claim.continue')} disabled={!code} onPress={() => code && onCode(code)} />
-      <Text className="text-center text-[13px] text-text-muted">{t('claim.scanHint')}</Text>
+      <Button
+        label={t('claim.scanQr')}
+        icon={QrCodeIcon}
+        variant="quiet"
+        onPress={() => setScanning(true)}
+      />
     </View>
   );
 }

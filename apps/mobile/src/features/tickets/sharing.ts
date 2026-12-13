@@ -20,6 +20,20 @@ export function parseClaimInput(input: string): string | undefined {
   return CODE_SYMBOLS.test(code) ? code : undefined;
 }
 
+/**
+ * The claim code in a scanned QR: only a Loopi claim link or a bare code,
+ * never a code picked out of some other text, so a stranger's QR can't
+ * pass for one.
+ */
+export function scannedClaimCode(data: string): string | undefined {
+  const text = data.trim();
+  const link = /^(?:loopi:\/\/|https:\/\/[^/\s]+\/)claim\/([A-Za-z0-9]{7})\/?(?:[?#].*)?$/.exec(
+    text,
+  );
+  const code = (link ? link[1]! : text).toUpperCase().replace(/[\s-]/g, '');
+  return CODE_SYMBOLS.test(code) ? code : undefined;
+}
+
 /** What a typed code looks like so far: upper case, only the allowed symbols, at most 7. */
 export function cleanCodeTyping(input: string): string {
   return input

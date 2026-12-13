@@ -58,6 +58,7 @@ Versions below were checked on **2026-12-07**, when the app moved from Flutter a
 | Sign-in | `expo-apple-authentication`, `@react-native-google-signin/google-signin` | | Off until configured |
 | Map | `@maplibre/maplibre-react-native` | 11 | Loopi's own minimal style (`features/plan/map-style.ts`) on OpenFreeMap tiles |
 | Location | `expo-location`, `expo-task-manager` | | Foreground first; background for the live trip |
+| Camera | `expo-camera` | 58 | Scanning a friend's claim QR; no microphone |
 | QR | `react-native-qrcode-svg`; `expo-camera` for the claim QR | | |
 | Signatures | `@noble/ed25519` | | Device signatures for the ticket QR frames |
 | Animation | `react-native-reanimated` | | Respects reduce motion |
