@@ -78,7 +78,7 @@ export function StopSheet({ stop, onClose }: { stop: Stop; onClose: () => void }
   return (
     <GlassSurface className="rounded-sheet p-4" style={{ gap: 14 }}>
       <View className="flex-row items-center" style={{ gap: 12 }}>
-        <View className="h-12 w-12 items-center justify-center rounded-[12px] bg-primary-soft">
+        <View className="h-12 w-12 items-center justify-center rounded-tile bg-primary-soft">
           <MapPinIcon size={24} weight="fill" color={colors.primaryText} />
         </View>
         <View className="flex-1">

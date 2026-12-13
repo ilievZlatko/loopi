@@ -252,7 +252,7 @@ function PassTipNote({ tip }: { tip: PassTip }) {
   const span = tip.days >= 28 ? 'month' : 'week';
   const price = (cents: number) => formatPrice(cents, i18n.language);
   return (
-    <View className="flex-row rounded-[16px] bg-field p-3" style={{ gap: 10 }}>
+    <View className="flex-row rounded-inner bg-field p-3" style={{ gap: 10 }}>
       <LightbulbIcon size={20} color={colors.textMuted} />
       <View className="flex-1" style={{ gap: 4 }}>
         <Text className="text-[13px] leading-[18px] text-text-muted">

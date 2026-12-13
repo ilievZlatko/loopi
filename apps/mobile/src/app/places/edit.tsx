@@ -8,12 +8,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
 import { ErrorText } from '@/design/components/ErrorText';
+import { Chip } from '@/design/components/Chip';
+import { placeIcons } from '@/features/places/PlaceIcon';
 import { Text } from '@/design/components/Text';
 import { TextField } from '@/design/components/TextField';
 import { useTheme } from '@/design/theme';
 import { usePlaceDraft } from '@/features/places/draft';
 import { freeKinds } from '@/features/places/kinds';
-import { PlaceIcon } from '@/features/places/PlaceIcon';
 import { useDeletePlace, useSavedPlaces, useSavePlace } from '@/features/places/queries';
 import { ScreenHeader } from '@/features/places/ScreenHeader';
 
@@ -98,34 +99,17 @@ export default function EditPlaceScreen() {
             {t('places.kind')}
           </Text>
           <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-            {kinds.map((kind) => {
-              const selected = draft.kind === kind;
-              return (
-                <Pressable
-                  key={kind}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  onPress={() => draft.set({ kind })}
-                  className={`h-11 flex-row items-center rounded-full px-4 active:opacity-70 ${
-                    selected ? 'bg-primary' : 'bg-surface'
-                  }`}
-                  style={[selected ? undefined : shadow, { gap: 8 }]}
-                >
-                  <PlaceIcon
-                    kind={kind}
-                    size={18}
-                    weight={selected ? 'fill' : 'regular'}
-                    color={selected ? colors.ink : colors.text}
-                  />
-                  <Text
-                    weight={selected ? 'bold' : 'regular'}
-                    className={`text-[15px] ${selected ? 'text-ink' : ''}`}
-                  >
-                    {t(`places.kinds.${kind}`)}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {kinds.map((kind) => (
+              <Chip
+                key={kind}
+                size="medium"
+                tone="surface"
+                icon={placeIcons[kind]}
+                label={t(`places.kinds.${kind}`)}
+                selected={draft.kind === kind}
+                onPress={() => draft.set({ kind })}
+              />
+            ))}
           </View>
         </View>
 

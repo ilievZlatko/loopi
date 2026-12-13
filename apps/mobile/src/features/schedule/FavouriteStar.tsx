@@ -1,8 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import { StarIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
 
+import { haptic } from '@/design/haptics';
 import { useTheme } from '@/design/theme';
 import { askToSignIn } from '@/features/auth/sign-in-prompt';
 
@@ -41,7 +41,7 @@ export function FavouriteStar({
           askToSignIn('favourite');
           return;
         }
-        void Haptics.selectionAsync();
+        haptic.selection();
         toggle.mutate({ kind, id, on: !on });
       }}
       className={`h-10 w-10 items-center justify-center rounded-full active:opacity-70 ${

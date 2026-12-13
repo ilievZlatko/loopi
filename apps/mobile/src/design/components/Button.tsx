@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import type { Icon } from 'phosphor-react-native';
 import {
   ActivityIndicator,
@@ -8,6 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { haptic } from '../haptics';
 import { useTheme } from '../theme';
 import { Text } from './Text';
 
@@ -65,7 +65,7 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={(event) => {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        haptic.light();
         onPress?.(event);
       }}
       className={`${box} flex-row items-center justify-center rounded-full active:scale-[0.98] ${fill} ${

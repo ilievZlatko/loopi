@@ -35,6 +35,8 @@ module.exports = {
         wordmark: ['Nunito_900Black'],
       },
       borderRadius: {
+        tile: '12px',
+        inner: '16px',
         field: '18px',
         control: '20px',
         card: '28px',

@@ -214,7 +214,13 @@ export const lineColors = {
   gray: { color: '#98989D', soft: '#E8E8E9' },
 } as const;
 
-export const radius = { field: 18, control: 20, card: 28, sheet: 32 } as const;
+export const radius = { tile: 12, inner: 16, field: 18, control: 20, card: 28, sheet: 32 } as const;
+
+/**
+ * Spacing on a 4-point grid. Classes use Tailwind's scale (`p-4` is 16);
+ * these are for styles where a class can't go, such as `gap` in a style.
+ */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 /** Hex to the "r g b" triple a CSS variable holds. */
 export function rgbTriple(hex: string): string {

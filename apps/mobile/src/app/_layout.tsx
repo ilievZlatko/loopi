@@ -102,6 +102,7 @@ export default function RootLayout() {
                 <Stack.Screen name="place-search" options={sheetOptions} />
                 <Stack.Screen name="pick-on-map" options={{ presentation: 'fullScreenModal' }} />
                 <Stack.Screen name="data-sources" options={pushOptions} />
+                <Stack.Screen name="gallery" options={pushOptions} />
                 <Stack.Screen name="checkout" options={sheetOptions} />
                 <Stack.Screen name="share" options={sheetOptions} />
                 <Stack.Screen name="profile-edit" options={sheetOptions} />

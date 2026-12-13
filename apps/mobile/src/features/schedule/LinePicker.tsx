@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Chip } from '@/design/components/Chip';
 import { fontFor, Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { LineNumberBadge } from '@/features/plan/LineBadge';
@@ -152,25 +153,15 @@ function ModeChips({ value, onChange }: { value: ModeFilter; onChange: (m: ModeF
   ];
   return (
     <View accessibilityRole="tablist" className="mt-3 flex-row" style={{ gap: 6 }}>
-      {modes.map((m) => {
-        const selected = m.key === value;
-        return (
-          <Pressable
-            key={m.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(m.key)}
-            className={`h-9 justify-center rounded-full px-4 ${selected ? 'bg-primary' : ''}`}
-          >
-            <Text
-              weight={selected ? 'extrabold' : 'semibold'}
-              className={`text-[14px] ${selected ? 'text-ink' : 'text-text-muted'}`}
-            >
-              {m.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {modes.map((m) => (
+        <Chip
+          key={m.key}
+          role="tab"
+          label={m.label}
+          selected={m.key === value}
+          onPress={() => onChange(m.key)}
+        />
+      ))}
     </View>
   );
 }
@@ -192,7 +183,7 @@ function StopList({ stops }: { stops: Stop[] }) {
           }`}
           style={{ gap: 12 }}
         >
-          <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-primary-soft">
+          <View className="h-10 w-10 items-center justify-center rounded-tile bg-primary-soft">
             <MapPinIcon size={20} weight="duotone" color={colors.primaryText} />
           </View>
           <View className="flex-1">
@@ -286,7 +277,7 @@ function FavouriteStopRow({ stop, first }: { stop: Stop; first: boolean }) {
       }`}
       style={{ gap: 12 }}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-primary-soft">
+      <View className="h-10 w-10 items-center justify-center rounded-tile bg-primary-soft">
         <MapPinIcon size={20} weight="duotone" color={colors.primaryText} />
       </View>
       <View className="flex-1">

@@ -4,8 +4,7 @@ import { CaretRightIcon, ReceiptIcon, TicketIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import { ApiException } from '@/core/api/errors';
-import { Button } from '@/design/components/Button';
+import { ErrorState } from '@/design/components/ErrorState';
 import { EmptyState } from '@/design/components/EmptyState';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -34,14 +33,12 @@ export function HistoryList() {
 
   if (orders.isPending) return <ActivityIndicator className="mt-6" color={colors.textMuted} />;
   if (orders.isError) {
-    const offline = orders.error instanceof ApiException && orders.error.code === 'offline';
     return (
-      <View className="items-center rounded-card bg-surface p-5" style={[shadow, { gap: 12 }]}>
-        <Text className="text-center text-[15px] text-text-muted">
-          {t(offline ? 'errors.offline' : 'history.loadError')}
-        </Text>
-        <Button variant="quiet" label={t('common.retry')} onPress={() => orders.refetch()} />
-      </View>
+      <ErrorState
+        error={orders.error}
+        onRetry={() => void orders.refetch()}
+        title={t('history.loadError')}
+      />
     );
   }
   const months = groupByMonth(orders.data, i18n.language);
@@ -87,7 +84,7 @@ export function HistoryList() {
                   }`}
                   style={{ gap: 12 }}
                 >
-                  <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-field">
+                  <View className="h-10 w-10 items-center justify-center rounded-tile bg-field">
                     <TicketIcon size={22} color={colors.text} />
                   </View>
                   <View className="flex-1">

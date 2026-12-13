@@ -1,5 +1,4 @@
 import { useReduceMotion } from '@/core/preferences';
-import * as Haptics from 'expo-haptics';
 import type { Tabs } from 'expo-router';
 import {
   CalendarBlankIcon,
@@ -21,6 +20,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FrostedBackdrop } from '@/design/components/Frosted';
+import { haptic } from '@/design/haptics';
 import { useTheme } from '@/design/theme';
 
 import { RAIL_BOTTOM, RAIL_EDGE, usePanes } from './panes';
@@ -179,7 +179,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: TabBarProps) {
                     canPreventDefault: true,
                   });
                   if (!selected && !event.defaultPrevented) {
-                    void Haptics.selectionAsync();
+                    haptic.selection();
                     navigateToTab(route.key);
                   }
                 }}
@@ -260,7 +260,7 @@ function TabRail({ state, emitter, navigateToTab }: TabBarProps) {
                     canPreventDefault: true,
                   });
                   if (!selected && !event.defaultPrevented) {
-                    void Haptics.selectionAsync();
+                    haptic.selection();
                     navigateToTab(route.key);
                   }
                 }}

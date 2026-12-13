@@ -56,16 +56,16 @@ Phase 5 can start before 3 and 4 if you want to work on tickets earlier.
 
 Screens: #1, #2, #3, #6 (layout only), tab shell
 
-- [ ] Colour, type, spacing, radius and motion tokens from the Figma variables (off-white and white cards, lavender, chartreuse, black calls to action; Inter; light and dark plus the brand screens' theme) as NativeWind theme tokens. Colours, radii, fonts and the brand background are in; spacing and motion are not
-- [ ] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states
+- [x] Colour, type, spacing, radius and motion tokens from the Figma variables (off-white and white cards, lavender, chartreuse, black calls to action; Inter; light and dark plus the brand screens' theme) as NativeWind theme tokens. Colours, radii, fonts, the brand background, spacing (`space`) and motion (`design/motion.ts`) are in
+- [x] Components: buttons, cards, chips, line badge, bottom sheet, skeleton, empty and error states (`src/design/components`; sheets are native route sheets, plus the route sheet on the map)
 - [x] Bus logo, splash with the brand gradient and street pattern, splash animation
 - [x] App icon: the black bus on chartreuse (iOS and Android adaptive, with a monochrome layer)
 - [x] Expo Router tab shell: **Plan · Tickets · Schedule · Settings** (scope, section 4)
 - [x] The map-first Plan home: the A and B card across the top (the account moved to a Profile tab on 8 Dec 2026), Locate me, and Varna without location permission. Saved place chips come with saved places (phase 2), place search with phase 4
 - [x] English and Bulgarian localisation wired in
-- [ ] Reduce motion support and haptics helper
+- [x] Reduce motion support and haptics helper (`useReduceMotion`, `design/haptics.ts`)
 - [x] Map on the Plan home with MapLibre React Native, OpenFreeMap tiles (Positron, Dark) and attribution; the rider's location only after they allow it (`expo-location`, asked when the map first opens)
-- [ ] Debug-only component gallery
+- [x] Debug-only component gallery (Settings → Developer, in development builds)
 
 **Done when:** you can click through onboarding to a themed map home in both languages and themes.
 

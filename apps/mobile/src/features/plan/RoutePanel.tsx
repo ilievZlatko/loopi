@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { ApiException } from '@/core/api/errors';
+import { Chip } from '@/design/components/Chip';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { useBuyForJourney } from '@/features/tickets/useBuyForJourney';
@@ -83,22 +84,13 @@ export function RouteOptionsHeader({ onTime }: { onTime: () => void }) {
         contentContainerStyle={{ gap: 8 }}
       >
         {journeySorts.map((s) => (
-          <Pressable
+          <Chip
             key={s}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: sort === s }}
+            tone="field"
+            label={t(`plan.sort.${s}`)}
+            selected={sort === s}
             onPress={() => setSort(s)}
-            className={`h-9 justify-center rounded-full px-3.5 ${
-              sort === s ? 'border-2 border-ink bg-primary' : 'border-2 border-transparent bg-field'
-            }`}
-          >
-            <Text
-              weight={sort === s ? 'extrabold' : 'semibold'}
-              className={`text-[14px] ${sort === s ? 'text-ink' : ''}`}
-            >
-              {t(`plan.sort.${s}`)}
-            </Text>
-          </Pressable>
+          />
         ))}
       </ScrollView>
     </View>

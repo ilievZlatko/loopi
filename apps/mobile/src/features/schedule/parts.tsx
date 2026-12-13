@@ -1,19 +1,12 @@
 import { router } from 'expo-router';
-import {
-  ArrowLeftIcon,
-  CalendarDotsIcon,
-  CalendarXIcon,
-  ClockIcon,
-  WarningCircleIcon,
-  WifiSlashIcon,
-} from 'phosphor-react-native';
+import { ArrowLeftIcon, CalendarDotsIcon, CalendarXIcon, ClockIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { IconButton } from '@/design/components/IconButton';
-import { ApiException } from '@/core/api/errors';
-import { Button } from '@/design/components/Button';
+import { ErrorState } from '@/design/components/ErrorState';
+import { Skeleton as SkeletonBlocks } from '@/design/components/Skeleton';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { formatClock } from '@/features/plan/journeys';
@@ -74,7 +67,7 @@ export function DayChips({
             accessibilityState={{ selected }}
             accessibilityLabel={i === 0 ? `${top}, ${weekday} ${number}` : `${weekday} ${number}`}
             onPress={() => onChange(day)}
-            className={`h-[64px] min-w-[54px] items-center justify-center rounded-[18px] px-2 active:opacity-80 ${
+            className={`h-[64px] min-w-[54px] items-center justify-center rounded-field px-2 active:opacity-80 ${
               selected ? 'bg-primary' : 'bg-surface'
             }`}
             style={paperShadow}
@@ -95,7 +88,7 @@ export function DayChips({
         accessibilityRole="button"
         accessibilityLabel={t('schedule.pickDate')}
         onPress={() => setCalendar(true)}
-        className="h-[64px] w-[54px] items-center justify-center rounded-[18px] bg-surface active:opacity-80"
+        className="h-[64px] w-[54px] items-center justify-center rounded-field bg-surface active:opacity-80"
         style={paperShadow}
       >
         <CalendarDotsIcon size={22} color={colors.text} />
@@ -160,7 +153,7 @@ export function HourTimes({ row, wide = false }: { row: HourRow; wide?: boolean 
             key={x.time}
             accessible
             accessibilityLabel={formatClock(x.time, i18n.language)}
-            className={`h-8 min-w-[42px] items-center justify-center rounded-[10px] px-2 ${
+            className={`h-8 min-w-[42px] items-center justify-center rounded-tile px-2 ${
               x.next ? 'border-2 border-ink bg-primary' : 'border-2 border-transparent bg-field'
             } ${x.past ? 'opacity-40' : ''}`}
           >
@@ -194,34 +187,22 @@ export function NoService({ outside }: { outside: boolean }) {
   );
 }
 
-/** A failed load: offline or the timetable down, with Try again. */
+/** A failed timetable load: offline or the timetable down, with Try again. */
 export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const offline = error instanceof ApiException && error.code === 'offline';
-  const Glyph = offline ? WifiSlashIcon : WarningCircleIcon;
   return (
-    <View className="items-center rounded-card bg-surface p-6">
-      <Glyph size={32} weight="duotone" color={colors.primaryText} />
-      <Text weight="extrabold" className="mt-3 text-center text-base">
-        {offline ? t('schedule.offlineTitle') : t('schedule.errorTitle')}
-      </Text>
-      <Text className="mb-4 mt-1 text-center text-[14px] text-text-muted">
-        {offline ? t('schedule.offlineBody') : t('schedule.errorBody')}
-      </Text>
-      <Button label={t('common.retry')} variant="quiet" onPress={onRetry} />
-    </View>
+    <ErrorState
+      error={error}
+      onRetry={onRetry}
+      title={t('schedule.errorTitle')}
+      body={t('schedule.errorBody')}
+      offlineBody={t('schedule.offlineBody')}
+    />
   );
 }
 
-/** Grey blocks where a list is loading. */
-export function Skeleton({ rows, height = 64 }: { rows: number; height?: number }) {
+/** The timetable loading. */
+export function Skeleton({ rows, height }: { rows: number; height?: number }) {
   const { t } = useTranslation();
-  return (
-    <View style={{ gap: 10 }} accessibilityLabel={t('schedule.loading')}>
-      {Array.from({ length: rows }, (_, i) => (
-        <View key={i} className="rounded-card bg-surface opacity-60" style={{ height }} />
-      ))}
-    </View>
-  );
+  return <SkeletonBlocks rows={rows} height={height} label={t('schedule.loading')} />;
 }

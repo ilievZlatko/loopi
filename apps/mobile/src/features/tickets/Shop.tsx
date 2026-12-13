@@ -1,10 +1,9 @@
 import type { Product } from '@loopi/api-client';
-import { UsersIcon, WarningCircleIcon, WifiSlashIcon } from 'phosphor-react-native';
+import { UsersIcon } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { ApiException } from '@/core/api/errors';
-import { Button } from '@/design/components/Button';
+import { ErrorState } from '@/design/components/ErrorState';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 
@@ -16,7 +15,6 @@ import { formatPrice, MAX_RIDERS } from './tickets';
 /** The ticket shop (screen 16): the six tickets in one column. */
 export function Shop({ onChoose }: { onChoose: (product: Product) => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const products = useProducts();
 
   if (products.isPending) {
@@ -30,19 +28,14 @@ export function Shop({ onChoose }: { onChoose: (product: Product) => void }) {
   }
 
   if (products.isError) {
-    const offline = products.error instanceof ApiException && products.error.code === 'offline';
-    const Glyph = offline ? WifiSlashIcon : WarningCircleIcon;
     return (
-      <View className="items-center rounded-card bg-surface p-6">
-        <Glyph size={32} weight="duotone" color={colors.primaryText} />
-        <Text weight="extrabold" className="mt-3 text-center text-base">
-          {offline ? t('tickets.offlineTitle') : t('tickets.loadErrorTitle')}
-        </Text>
-        <Text className="mb-4 mt-1 text-center text-[14px] text-text-muted">
-          {offline ? t('tickets.offlineBody') : t('tickets.loadErrorBody')}
-        </Text>
-        <Button label={t('common.retry')} variant="quiet" onPress={() => void products.refetch()} />
-      </View>
+      <ErrorState
+        error={products.error}
+        onRetry={() => void products.refetch()}
+        title={t('tickets.loadErrorTitle')}
+        body={t('tickets.loadErrorBody')}
+        offlineBody={t('tickets.offlineBody')}
+      />
     );
   }
 

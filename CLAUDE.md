@@ -75,6 +75,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Routes live in `src/app/` (Expo Router); nothing else goes there, tests included. Signed-out riders only see `(auth)`, guarded by `Stack.Protected` in the root layout.
 - Style with NativeWind classes and the theme tokens (`bg-surface`, `text-text-muted`, `bg-primary`, `rounded-card`). Raw values only where a class can't go (SVG, gradients, icon colours), through `useTheme()`. Colours are in `src/design/tokens.ts` and `global.css`; a test keeps them in step.
 - Text goes through the `Text` component, which picks the Inter file for the weight (`weight="semibold"`); only the "loopi" wordmark is Nunito Black.
+- Build screens from `src/design/components` (`Button`, `IconButton`, `Card`, `Chip`, `Segmented`, `TextField`, `Skeleton`, `EmptyState`, `ErrorState`, `GlassSurface`) before writing a one-off; the debug gallery (Settings → Developer) shows them all. Timings come from `src/design/motion.ts`, haptics from `src/design/haptics.ts`.
 - Strings live in `locales/en.json` and `locales/bg.json`; a test checks both have the same keys.
 - Call the API through `api` (signed-in, refreshes once on 401) or `publicApi` from `src/core/api/api.ts`, wrapped in `guardApi`, which throws `ApiException` with the API's error code (`offline` without a connection).
 - Build settings come from `EXPO_PUBLIC_*` variables in `.env`; see `src/core/config.ts`. Google and Apple sign-in are added to the native build only when set up (`app.config.ts`).

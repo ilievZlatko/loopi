@@ -9,8 +9,6 @@ import {
   ShareNetworkIcon,
   TicketIcon,
   UsersIcon,
-  WarningCircleIcon,
-  WifiSlashIcon,
 } from 'phosphor-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +17,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { ApiException } from '@/core/api/errors';
 import { Button } from '@/design/components/Button';
+import { ErrorState } from '@/design/components/ErrorState';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { lineColors } from '@/design/tokens';
@@ -76,19 +75,14 @@ export function MyTickets({ onBuy }: { onBuy: () => void }) {
   }
 
   if (tickets.isError) {
-    const offline = tickets.error instanceof ApiException && tickets.error.code === 'offline';
-    const Glyph = offline ? WifiSlashIcon : WarningCircleIcon;
     return (
-      <View className="items-center rounded-card bg-surface p-6">
-        <Glyph size={32} weight="duotone" color={colors.primaryText} />
-        <Text weight="extrabold" className="mt-3 text-center text-base">
-          {offline ? t('tickets.offlineTitle') : t('tickets.loadErrorTitle')}
-        </Text>
-        <Text className="mb-4 mt-1 text-center text-[14px] text-text-muted">
-          {offline ? t('tickets.offlineBody') : t('tickets.loadErrorBody')}
-        </Text>
-        <Button label={t('common.retry')} variant="quiet" onPress={() => void tickets.refetch()} />
-      </View>
+      <ErrorState
+        error={tickets.error}
+        onRetry={() => void tickets.refetch()}
+        title={t('tickets.loadErrorTitle')}
+        body={t('tickets.loadErrorBody')}
+        offlineBody={t('tickets.offlineBody')}
+      />
     );
   }
 
