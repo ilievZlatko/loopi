@@ -1,5 +1,11 @@
-import { Locale } from '../users/user.dto';
-import { dateCovered, lineEnds, localDate, splitDirections, usualGap } from './timetable';
+import {
+  dateCovered,
+  localDate,
+  namedEnds,
+  routeEnds,
+  splitDirections,
+  usualGap,
+} from './timetable';
 import type { PlannerPattern } from './trip-planner';
 
 const stop = (id: string, lat: number, lon: number) => ({ id, name: id, lat, lon });
@@ -42,27 +48,39 @@ describe('splitDirections', () => {
   });
 });
 
-describe('lineEnds', () => {
-  const fallback = { from: 'first', to: 'last' };
+describe('routeEnds', () => {
+  it('is the first and the last stop', () => {
+    expect(routeEnds([A, B, C])).toEqual({ from: A, to: C });
+  });
 
-  it('takes the ends from the long name in the rider’s language', () => {
-    const long = 'ЖП Гара - Елпром / Railway Station - Elprom';
-    expect(lineEnds(long, Locale.Bg, fallback)).toEqual({ from: 'ЖП Гара', to: 'Елпром' });
-    expect(lineEnds(long, Locale.En, fallback)).toEqual({ from: 'Railway Station', to: 'Elprom' });
+  it('is the start and the farthest stop of a loop, whose two ends can be two platforms', () => {
+    expect(routeEnds([A, B, D, C, A])).toEqual({ from: A, to: D });
+    const start = { ...A, name: 'МЕТРОСТАНЦИЯ БИЗНЕС ПАРК (4) (B)' };
+    const end = { ...B, name: 'МЕТРОСТАНЦИЯ БИЗНЕС ПАРК' };
+    expect(routeEnds([start, D, end])).toEqual({ from: start, to: D });
+  });
+});
+
+describe('namedEnds', () => {
+  it('takes the ends in each language', () => {
+    expect(namedEnds('ЖП Гара - Елпром / Railway Station - Elprom')).toEqual({
+      from: { name: 'ЖП Гара / Railway Station' },
+      to: { name: 'Елпром / Elprom' },
+    });
   });
 
   it('keeps dashes inside a name and uses the outer ends of a longer route', () => {
     expect(
-      lineEnds(
-        'ЖП Гара - кв. Виница - Аладжа м-р / Railway Station - Vinitsa - Aladzha',
-        Locale.Bg,
-        fallback,
-      ),
-    ).toEqual({ from: 'ЖП Гара', to: 'Аладжа м-р' });
+      namedEnds('ЖП Гара - кв. Виница - Аладжа м-р / Railway Station - Vinitsa - Aladzha'),
+    ).toEqual({
+      from: { name: 'ЖП Гара / Railway Station' },
+      to: { name: 'Аладжа м-р / Aladzha' },
+    });
   });
 
-  it('falls back to the stops when the name has no ends', () => {
-    expect(lineEnds('', Locale.Bg, fallback)).toEqual(fallback);
+  it('is undefined when the name has no ends', () => {
+    expect(namedEnds('')).toBeUndefined();
+    expect(namedEnds('409 шатъл')).toBeUndefined();
   });
 });
 

@@ -18,8 +18,8 @@ interface PhotonFeature {
 
 /**
  * Photon (https://photon.komoot.io by default). Bulgarian isn't one of the
- * public server's languages, so Bulgarian asks for the local names (`default`)
- * and English for `en`. No personal data is sent: only the search text and,
+ * public server's languages, so Bulgarian and Ukrainian ask for the local names
+ * (`default`), English and German for `en`. No personal data is sent: only the search text and,
  * to rank nearby places first, the point the rider searches from.
  */
 export class PhotonGeocoder extends Geocoder {
@@ -87,7 +87,9 @@ export function distinctPlaces(places: (GeoPlace | null)[]): GeoPlace[] {
   });
 }
 
-const language = (locale: Locale) => (locale === Locale.En ? 'en' : 'default');
+/** Ukrainian reads the Bulgarian names and German the Latin ones, as for stops. */
+const language = (locale: Locale) =>
+  locale === Locale.En || locale === Locale.De ? 'en' : 'default';
 
 export function toPlace(feature: PhotonFeature): GeoPlace | null {
   const p = feature.properties;

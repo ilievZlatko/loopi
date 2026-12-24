@@ -26,8 +26,8 @@ const kindTaken = () =>
     'That kind of place is already saved. Change the saved one instead.',
   );
 
-/** Home, school and gym first, then the rider's own places, oldest first. */
-const kindOrder = sql`case ${savedPlaces.kind} when 'home' then 0 when 'school' then 1 when 'gym' then 2 else 3 end`;
+/** Home, work, school and gym first, then the rider's own places, oldest first. */
+const kindOrder = sql`case ${savedPlaces.kind} when 'home' then 0 when 'work' then 1 when 'school' then 2 when 'gym' then 3 else 4 end`;
 
 /** Owns `saved_places`: the rider's shortcuts. */
 @Injectable()

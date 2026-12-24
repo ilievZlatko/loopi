@@ -65,8 +65,12 @@ export class PlanJourneysDto {
 
 export enum LegMode {
   Walk = 'walk',
-  Bus = 'bus',
+  Metro = 'metro',
+  Tram = 'tram',
   Trolleybus = 'trolleybus',
+  Bus = 'bus',
+  /** A ride of a kind Loopi doesn't know yet. */
+  Other = 'other',
 }
 
 export class LegPlaceDto {
@@ -93,9 +97,9 @@ export class LegDto {
   distance_meters: number;
   from: LegPlaceDto;
   to: LegPlaceDto;
-  /** The bus or trolleybus line. Only on rides. */
+  /** The line. Only on rides. */
   line?: LineDto;
-  /** Where the bus is going. Only on rides. @example ЖП Гара - Виница */
+  /** Where the trip ends. Only on rides. @example Виница */
   headsign?: string;
   /** The stops passed between `from` and `to`. Empty on walks. */
   stops: LegPlaceDto[];

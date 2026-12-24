@@ -12,25 +12,26 @@ import {
   type PlannerStop,
   type PlannerTrip,
   PlannerUnavailableError,
+  type RideMode,
   TripPlanner,
 } from './trip-planner';
 
 const PLAN = `
 query Plan($from: PlanLabeledLocationInput!, $to: PlanLabeledLocationInput!,
            $time: PlanDateTimeInput!, $after: String) {
-  planConnection(origin: $from, destination: $to, dateTime: $time, after: $after, first: 6,
-                 modes: { transit: { transit: [{ mode: BUS }, { mode: TROLLEYBUS }] } }) {
+  planConnection(origin: $from, destination: $to, dateTime: $time, after: $after, first: 6) {
     routingErrors { code }
     pageInfo { endCursor }
     edges { node {
       start end walkDistance numberOfTransfers
       legs {
-        mode distance headsign
+        mode transitLeg distance headsign
         start { scheduledTime } end { scheduledTime }
-        from { name lat lon stop { gtfsId } }
-        to { name lat lon stop { gtfsId } }
-        route { shortName color textColor }
-        intermediateStops { name lat lon }
+        from { lat lon stop { name english: name(language: "en") } }
+        to { lat lon stop { name english: name(language: "en") } }
+        route { shortName color }
+        trip { arrivalStoptime { stop { name english: name(language: "en") } } }
+        intermediateStops { name english: name(language: "en") lat lon }
         legGeometry { points }
       }
     } }
@@ -43,25 +44,34 @@ const SERVICES = `query Services($city: String!) { trips(feeds: [$city]) { gtfsI
 const activeDates = (tripIds: string[]) =>
   `{ ${tripIds.map((id, i) => `t${i}: trip(id: ${JSON.stringify(id)}) { activeDates }`).join(' ')} }`;
 
-const STOPS = `{ stops { gtfsId name lat lon } }`;
+const STOPS = `{ stops { gtfsId name english: name(language: "en") lat lon vehicleMode } }`;
 
 interface OtpPlace {
-  name: string;
   lat: number;
   lon: number;
-  stop: { gtfsId: string } | null;
+  /** Null for the rider's own start and end. */
+  stop: OtpName | null;
 }
 
-interface OtpLeg {
+interface OtpName {
+  name: string;
+  /** The same as `name` when the feed has no translation. */
+  english: string;
+}
+
+export interface OtpLeg {
   mode: string;
+  /** Whether it's a ride on a line. */
+  transitLeg: boolean;
   distance: number;
   headsign: string | null;
   start: { scheduledTime: string };
   end: { scheduledTime: string };
   from: OtpPlace;
   to: OtpPlace;
-  route: { shortName: string | null; color: string | null; textColor: string | null } | null;
-  intermediateStops: { name: string; lat: number; lon: number }[] | null;
+  route: { shortName: string | null; color: string | null } | null;
+  trip: { arrivalStoptime: { stop: OtpName | null } | null } | null;
+  intermediateStops: (OtpName & { lat: number; lon: number })[] | null;
   legGeometry: { points: string } | null;
 }
 
@@ -69,7 +79,7 @@ const LINES = `
 query Lines($city: String!) {
   routes(feeds: [$city]) {
     gtfsId shortName longName mode color
-    patterns { code stops { gtfsId name lat lon } trips { gtfsId } patternGeometry { points } }
+    patterns { code stops { gtfsId name english: name(language: "en") lat lon } trips { gtfsId } patternGeometry { points } }
   }
 }`;
 
@@ -93,9 +103,8 @@ query StopDepartures($id: String!, $date: String!) {
   }
 }`;
 
-interface OtpStop {
+interface OtpStop extends OtpName {
   gtfsId: string;
-  name: string;
   lat: number;
   lon: number;
 }
@@ -111,10 +120,24 @@ const at = (t: OtpStopTime) => new Date((t.serviceDay + t.scheduledDeparture) * 
 const otpDate = (date: string) => date.replaceAll('-', '');
 const toStop = (s: OtpStop): PlannerStop => ({
   id: s.gtfsId,
-  name: s.name,
+  ...toName(s),
   lat: s.lat,
   lon: s.lon,
 });
+
+const toName = (n: OtpName) => ({
+  name: n.name,
+  english: n.english === n.name ? undefined : n.english,
+});
+
+/** OpenTripPlanner's names for the kinds of ride the cities have. */
+const RIDES: Record<string, RideMode> = {
+  SUBWAY: 'metro',
+  TRAM: 'tram',
+  TROLLEYBUS: 'trolleybus',
+  BUS: 'bus',
+};
+const toRide = (mode: string): RideMode => RIDES[mode] ?? 'other';
 
 interface OtpPlan {
   planConnection: {
@@ -214,9 +237,12 @@ export class OtpTripPlanner extends TripPlanner {
 
   async stops(cityId: CityId): Promise<PlannerStop[]> {
     const data = await this.request<{
-      stops: { gtfsId: string; name: string; lat: number; lon: number }[] | null;
+      stops: (OtpStop & { vehicleMode: string | null })[] | null;
     }>(STOPS, {});
-    return (data.stops ?? []).filter((s) => s.gtfsId.startsWith(`${cityId}:`)).map(toStop);
+    // Sofia's and Plovdiv's feeds list hundreds of stops no line calls at; those have no mode.
+    return (data.stops ?? [])
+      .filter((s) => s.gtfsId.startsWith(`${cityId}:`) && s.vehicleMode !== null)
+      .map(toStop);
   }
 
   async lines(cityId: CityId): Promise<PlannerLine[]> {
@@ -235,21 +261,19 @@ export class OtpTripPlanner extends TripPlanner {
         }[];
       }[];
     }>(LINES, { city: cityId });
-    return data.routes
-      .filter((r) => r.mode === 'BUS' || r.mode === 'TROLLEYBUS')
-      .map((r) => ({
-        id: r.gtfsId,
-        name: r.shortName ?? '',
-        longName: r.longName ?? '',
-        mode: r.mode === 'TROLLEYBUS' ? 'trolleybus' : 'bus',
-        color: r.color ?? undefined,
-        patterns: r.patterns.map((p) => ({
-          code: p.code,
-          stops: p.stops.map(toStop),
-          trips: p.trips.length,
-          geometry: p.patternGeometry?.points || undefined,
-        })),
-      }));
+    return data.routes.map((r) => ({
+      id: r.gtfsId,
+      name: r.shortName ?? '',
+      longName: r.longName ?? '',
+      mode: toRide(r.mode),
+      color: r.color ?? undefined,
+      patterns: r.patterns.map((p) => ({
+        code: p.code,
+        stops: p.stops.map(toStop),
+        trips: p.trips.length,
+        geometry: p.patternGeometry?.points || undefined,
+      })),
+    }));
   }
 
   async lineTrips(lineId: string, date: string): Promise<PlannerTrip[] | undefined> {
@@ -308,30 +332,33 @@ export class OtpTripPlanner extends TripPlanner {
   }
 }
 
-function toLeg(leg: OtpLeg): PlannerLeg {
-  const mode = leg.mode === 'TROLLEYBUS' ? 'trolleybus' : leg.mode === 'BUS' ? 'bus' : 'walk';
+export function toLeg(leg: OtpLeg): PlannerLeg {
+  const lastStop = leg.trip?.arrivalStoptime?.stop;
   return {
-    mode,
+    mode: leg.transitLeg ? toRide(leg.mode) : 'walk',
     start: new Date(leg.start.scheduledTime),
     end: new Date(leg.end.scheduledTime),
     distance: leg.distance,
     from: toPlace(leg.from),
     to: toPlace(leg.to),
     line:
-      mode !== 'walk' && leg.route
-        ? {
-            name: leg.route.shortName ?? '',
-            color: leg.route.color ?? undefined,
-            textColor: leg.route.textColor ?? undefined,
-          }
+      leg.transitLeg && leg.route
+        ? { name: leg.route.shortName ?? '', color: leg.route.color ?? undefined }
         : undefined,
-    headsign: mode !== 'walk' ? (leg.headsign ?? undefined) : undefined,
-    stops: (leg.intermediateStops ?? []).map((s) => ({ name: s.name, lat: s.lat, lon: s.lon })),
+    // The last stop, as on a stop's departures. The feeds' own signs are uneven:
+    // Varna's have the whole route, Plovdiv's a short name such as "А13".
+    headsign: !leg.transitLeg
+      ? undefined
+      : lastStop
+        ? toName(lastStop)
+        : leg.headsign
+          ? { name: leg.headsign }
+          : undefined,
+    stops: (leg.intermediateStops ?? []).map((s) => ({ ...toName(s), lat: s.lat, lon: s.lon })),
     geometry: leg.legGeometry?.points ?? '',
   };
 }
 
-function toPlace(place: OtpPlace): PlannerPlace {
-  // OpenTripPlanner names the rider's own points "Origin" and "Destination".
-  return { name: place.stop ? place.name : null, lat: place.lat, lon: place.lon };
+function toPlace({ stop, lat, lon }: OtpPlace): PlannerPlace {
+  return stop ? { ...toName(stop), lat, lon } : { name: null, lat, lon };
 }

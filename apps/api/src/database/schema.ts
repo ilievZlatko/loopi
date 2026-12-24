@@ -40,7 +40,7 @@ export const users = pgTable(
   },
   (t) => [
     check('users_role_check', sql`${t.role} = 'rider'`),
-    check('users_locale_check', sql`${t.locale} in ('en', 'bg')`),
+    check('users_locale_check', sql`${t.locale} in ('en', 'bg', 'uk', 'de')`),
   ],
 );
 
@@ -48,7 +48,7 @@ export const users = pgTable(
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
 
 /**
- * The rider's saved places: Home, School and Gym at most once each, and
+ * The rider's saved places: Home, Work, School and Gym at most once each, and
  * their own. Shown as shortcuts; deleted with the account.
  */
 export const savedPlaces = pgTable(
@@ -58,9 +58,9 @@ export const savedPlaces = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    /** home, school, gym or other. */
+    /** home, work, school, gym or other. */
     kind: text('kind').notNull(),
-    /** The rider's label; for home, school and gym the app shows its own word. */
+    /** The rider's label; for all but `other` the app shows its own word. */
     name: text('name').notNull(),
     /** Street and area, as place search or the map pin gave it. */
     address: text('address').notNull().default(''),
@@ -70,7 +70,7 @@ export const savedPlaces = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    check('saved_places_kind_check', sql`${t.kind} in ('home', 'school', 'gym', 'other')`),
+    check('saved_places_kind_check', sql`${t.kind} in ('home', 'work', 'school', 'gym', 'other')`),
     index('saved_places_user_idx').on(t.userId),
     uniqueIndex('saved_places_one_of_each_idx')
       .on(t.userId, t.kind)

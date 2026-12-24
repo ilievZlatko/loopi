@@ -15,6 +15,7 @@ import {
   type PlanJourneysDto,
   TimeMode,
 } from './journeys.dto';
+import { lineColors } from './line-colors';
 import { planTime } from './service-dates';
 import {
   OutsideServiceAreaError,
@@ -118,32 +119,19 @@ function toJourney(j: PlannerJourney, offsetMs: number, locale: Locale, best: bo
 
 function toLeg(leg: PlannerLeg, offsetMs: number, locale: Locale): LegDto {
   const place = (p: PlannerPlace): LegPlaceDto => ({
-    name: p.name === null ? null : feedName(p.name, locale),
+    name: p.name === null ? null : feedName({ name: p.name, english: p.english }, locale),
     lat: p.lat,
     lon: p.lon,
   });
-  const mode =
-    leg.mode === 'bus'
-      ? LegMode.Bus
-      : leg.mode === 'trolleybus'
-        ? LegMode.Trolleybus
-        : LegMode.Walk;
-  const color = hexColor(leg.line?.color) ?? '#41701C';
   return {
-    mode,
+    mode: leg.mode as LegMode,
     departure_time: shift(leg.start, offsetMs),
     arrival_time: shift(leg.end, offsetMs),
     duration_seconds: seconds(leg.start, leg.end),
     distance_meters: Math.round(leg.distance),
     from: place(leg.from),
     to: place(leg.to),
-    line: leg.line
-      ? {
-          name: leg.line.name,
-          color,
-          text_color: hexColor(leg.line.textColor) ?? readableTextOn(color),
-        }
-      : undefined,
+    line: leg.line ? { name: leg.line.name, ...lineColors(leg.line.color) } : undefined,
     headsign: leg.headsign ? feedName(leg.headsign, locale) : undefined,
     stops: leg.stops.map(place),
     geometry: leg.geometry,
@@ -152,19 +140,3 @@ function toLeg(leg: PlannerLeg, offsetMs: number, locale: Locale): LegDto {
 
 const shift = (d: Date, offsetMs: number) => new Date(d.getTime() + offsetMs);
 const seconds = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 1000);
-
-/** GTFS colours come without the #. */
-export function hexColor(value: string | undefined): string | undefined {
-  return value && /^[0-9a-f]{6}$/i.test(value) ? `#${value.toUpperCase()}` : undefined;
-}
-
-/** Ink or white, whichever reads better on the colour. */
-export function readableTextOn(hex: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  // Contrast against white (1.05 / (L + 0.05)) and against ink (#1E211D, L ≈ 0.015).
-  return 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.065 ? '#FFFFFF' : '#1E211D';
-}

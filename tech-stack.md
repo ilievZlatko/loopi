@@ -203,7 +203,7 @@ Apple requires a support address with real contact details and a privacy policy 
 | Module | Owns | Status |
 |---|---|---|
 | `cities` | The list of cities: area, centre, time zone, timetable dates, data credit | Built. Live comes with the `live` module |
-| `journeys` | Plans, lines, stops, timetables | Built for buses and trolleybuses in four cities; needs metro, trams and names per city |
+| `journeys` | Plans, lines, stops, timetables | Metro, tram, trolleybus and bus in four cities, with each feed's names made readable in Bulgarian and Latin letters. By the timetable only |
 | `live` | Live feeds, positions, delays, alerts, feed age | New |
 | `places` | Address search, within one city | Built |
 | `trips` | Push tokens of running trips, updates to Apple | New |
