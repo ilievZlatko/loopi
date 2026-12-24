@@ -1,5 +1,11 @@
 {
   "enabledPlugins": {
-    "expo@claude-plugins-official": true
+    "expo@claude-plugins-official": false,
+    "mobile-taste-skill@mobile-taste-skill": false,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "android-skills@android-skills": true
+  },
+  "skillOverrides": {
+    "impeccable": "off"
   }
 }
