@@ -1,9 +1,10 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Loads only the icons used, not all of them. Next.js knows other icon sets by itself.
+  experimental: { optimizePackageImports: ['@phosphor-icons/react'] },
   turbopack: {
     rules: {
       '*.css': {

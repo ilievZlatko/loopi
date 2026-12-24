@@ -87,7 +87,9 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 - `apps/site` is for Apple's required support and privacy pages and the landing page, not a web version of the app. Designs: page "Website" in the Figma file.
 - Before writing Next.js code, read the guide for it in `apps/site/node_modules/next/dist/docs/`. `next dev` keeps the marked block in `apps/site/AGENTS.md` up to date: commit its changes, don't edit inside it.
-- Tailwind 4. Colours are CSS variables in `src/app/globals.css`, copied from `design/tokens.json`; components use only those.
+- Tailwind 4. Colours are CSS variables in `src/app/globals.css`, copied from `design/tokens.json` under shadcn/ui's names; components use only those (`bg-primary`, `text-muted-foreground`). Dark follows the system setting; there is no `.dark` class.
+- **shadcn/ui** on Base UI (the user's choice, 24 Dec 2026), settings in `components.json`. Add a component only when a page needs it: `pnpm exec shadcn add <name>` in `apps/site`, then give it Aura's shapes (pill buttons, at least 44 px high, a visible focus outline, no motion when reduced) and delete the parts nobody uses. `add` overwrites files we changed: look with `--view` first. Keep its default look, Geist and Lucide out.
+- Icons: `@phosphor-icons/react`, and `@phosphor-icons/react/ssr` in server components.
 - Fonts come through `next/font`, so a visitor's browser never calls Google.
 - Pages stay static. Search engines are kept out (`robots` in `src/app/layout.tsx`) until the real site goes live.
 - Show only what is true today: no invented riders, reviews or partners, and no city shown as live before it is.

@@ -1,9 +1,24 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
-/* The Aura colours the site uses, from design/tokens.json. Change them there first. */
+/*
+ * Aura's colours, from design/tokens.json: change them there first. The names are
+ * shadcn/ui's, so its components work here as they come. Dark follows the
+ * visitor's system setting; there is no `.dark` class. Aura has no error colour
+ * yet, so shadcn's `destructive` is left out.
+ */
 :root {
-  --ink: #1f1b33;
-  --sub: #4b4563;
+  --background: #f8f4fc; /* surface.base */
+  --foreground: #1f1b33; /* text.ink */
+  --muted-foreground: #4b4563; /* text.sub */
+  --card: #ffffff99; /* surface.card */
+  --popover: #ffffffe0; /* surface.sheet */
+  --primary: #1f1b33; /* action.go */
+  --primary-foreground: #ffffff; /* action.got */
+  --secondary: #ffffff99; /* surface.glass */
+  --edge: #fffffff2; /* surface.edge */
+  --line: #1f1b3324; /* surface.line */
   --background-top: #fbeff3;
   --background-bottom: #e8e9ff;
   --glow-1: #ffb199f2;
@@ -13,8 +28,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #ffffff;
-    --sub: #d3cceb;
+    --background: #100c22;
+    --foreground: #ffffff;
+    --muted-foreground: #d3cceb;
+    --card: #130d2b80;
+    --popover: #1c1638e6;
+    --primary: #ffffff;
+    --primary-foreground: #1f1b33;
+    --secondary: #ffffff24;
+    --edge: #ffffff42;
+    --line: #ffffff2e;
     --background-top: #0f0b1f;
     --background-bottom: #1a1338;
     --glow-1: #943829;
@@ -24,14 +47,42 @@
 }
 
 @theme inline {
-  --color-ink: var(--ink);
-  --color-sub: var(--sub);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--line);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--line);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--foreground);
+  --color-edge: var(--edge);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px; /* radius.line */
+  --radius-xl: 30px; /* radius.card */
+  --shadow-glass: 0 8px 24px #291c5424;
+
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-wordmark: var(--font-nunito), ui-rounded, sans-serif;
 }
 
-body {
-  background: var(--background-top);
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }
 
 /* Aura's soft coloured light. Only for areas without a map. */

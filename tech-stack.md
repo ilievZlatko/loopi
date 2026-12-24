@@ -168,6 +168,8 @@ Apple requires a support address with real contact details and a privacy policy 
 |---|---|---|
 | Framework | Next.js 16, App Router, React 19 | The user's choice, 24 Dec 2026. Every page is static |
 | Styles | Tailwind CSS 4 | Aura colours as CSS variables, copied from `design/tokens.json` |
+| Components | shadcn/ui on Base UI | The user's choice, 24 Dec 2026. Its code lives in `src/components/ui`, reshaped to Aura; only what the pages need (now: button, menu) |
+| Icons | Phosphor (`@phosphor-icons/react`) | The same set as the apps |
 | Fonts | Manrope and Nunito through `next/font` | Served by the site itself |
 | Hosting | Not chosen | Vercel fits Next.js best; check its price and terms for a paid app first |
 
