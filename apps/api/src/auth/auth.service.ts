@@ -162,7 +162,9 @@ export class AuthService {
       createdAt: now,
       expiresAt: new Date(now.getTime() + authRules.resetTtlMs),
     });
-    await this.mailer.send(resetEmail(email, user.locale, code, authRules.resetTtlMs / minute));
+    await this.mailer.send(
+      resetEmail(email, user.locale as Locale, code, authRules.resetTtlMs / minute),
+    );
   }
 
   /**

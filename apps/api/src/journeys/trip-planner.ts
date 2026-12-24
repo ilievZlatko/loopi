@@ -1,5 +1,12 @@
 import type { CityId } from '../cities/cities';
+import type { FeedName } from './feed-names';
 import type { ServiceRange } from './service-dates';
+
+/**
+ * What a ride is on. `other` is a kind Loopi doesn't know yet, such as a
+ * funicular: still a ride, never a walk.
+ */
+export type RideMode = 'metro' | 'tram' | 'trolleybus' | 'bus' | 'other';
 
 export interface PlannerPoint {
   lat: number;
@@ -18,19 +25,22 @@ export interface PlannerQuery {
 export interface PlannerPlace {
   /** Null for a point that isn't a stop. */
   name: string | null;
+  /** See `FeedName`. */
+  english?: string;
   lat: number;
   lon: number;
 }
 
 export interface PlannerLeg {
-  mode: 'walk' | 'bus' | 'trolleybus';
+  mode: 'walk' | RideMode;
   start: Date;
   end: Date;
   distance: number;
   from: PlannerPlace;
   to: PlannerPlace;
-  line?: { name: string; color?: string; textColor?: string };
-  headsign?: string;
+  line?: { name: string; color?: string };
+  /** Where the trip ends. */
+  headsign?: FeedName;
   stops: PlannerPlace[];
   geometry: string;
 }
@@ -49,11 +59,9 @@ export interface PlannerResult {
 }
 
 /** A stop in the timetable. */
-export interface PlannerStop {
+export interface PlannerStop extends FeedName {
   /** Starts with its city: `varna:1000`. */
   id: string;
-  /** As the feed has it: Bulgarian and Latin, see `feedName`. */
-  name: string;
   lat: number;
   lon: number;
 }
@@ -67,14 +75,14 @@ export interface PlannerPattern {
   geometry?: string;
 }
 
-/** A bus or trolleybus line with every way it runs. */
+/** A line with every way it runs. */
 export interface PlannerLine {
   id: string;
   /** The line number. */
   name: string;
-  /** As the feed has it, such as "From - To / From - To". */
+  /** As the feed has it, such as "From - To / From - To" in Varna. */
   longName: string;
-  mode: 'bus' | 'trolleybus';
+  mode: RideMode;
   color?: string;
   patterns: PlannerPattern[];
 }
@@ -98,9 +106,9 @@ export class PlannerUnavailableError extends Error {}
 /** Finds journeys and knows the timetable's stops, lines and times. OpenTripPlanner in development and production. */
 export abstract class TripPlanner {
   abstract plan(query: PlannerQuery): Promise<PlannerResult>;
-  /** Every stop in the city's timetable. */
+  /** Every stop in the city's timetable that a line calls at. */
   abstract stops(city: CityId): Promise<PlannerStop[]>;
-  /** The city's bus and trolleybus lines, with their patterns. */
+  /** The city's lines, with their patterns. */
   abstract lines(city: CityId): Promise<PlannerLine[]>;
   /** The line's trips on a service day (`YYYY-MM-DD`, local). Undefined for an unknown line. */
   abstract lineTrips(lineId: string, date: string): Promise<PlannerTrip[] | undefined>;

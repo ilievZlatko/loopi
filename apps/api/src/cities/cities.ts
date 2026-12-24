@@ -23,6 +23,11 @@ export interface City {
   center: { lat: number; lon: number };
   timeZone: string;
   /**
+   * Whether a line's long name in the feed tells its two ends ("ЖП Гара - Елпром / …").
+   * Sofia's look alike but often name other stops than the line runs between.
+   */
+  lineNameHasEnds: boolean;
+  /**
    * Who the timetable comes from, as the feed itself names its publisher.
    * Check the wording against each licence before release (project-scope.md, section 2).
    */
@@ -39,6 +44,7 @@ export const CITIES: readonly City[] = [
     area: { minLat: 42.45, minLon: 23.05, maxLat: 42.88, maxLon: 23.63 },
     center: { lat: 42.6977, lon: 23.3219 },
     timeZone,
+    lineNameHasEnds: false,
     credit: { name: 'Център за градска мобилност', url: 'https://www.sofiatraffic.bg/' },
   },
   {
@@ -47,6 +53,7 @@ export const CITIES: readonly City[] = [
     area: { minLat: 42.07, minLon: 24.65, maxLat: 42.22, maxLon: 24.83 },
     center: { lat: 42.1437, lon: 24.7495 },
     timeZone,
+    lineNameHasEnds: false,
     credit: { name: 'livetransport.eu', url: 'https://livetransport.eu' },
   },
   {
@@ -55,6 +62,7 @@ export const CITIES: readonly City[] = [
     area: { minLat: 43.1, minLon: 27.75, maxLat: 43.33, maxLon: 28.08 },
     center: { lat: 43.2049, lon: 27.9105 },
     timeZone,
+    lineNameHasEnds: true,
     credit: { name: 'livetransport.eu', url: 'https://livetransport.eu' },
   },
   {
@@ -63,6 +71,7 @@ export const CITIES: readonly City[] = [
     area: { minLat: 42.42, minLon: 27.34, maxLat: 42.65, maxLon: 27.56 },
     center: { lat: 42.4972, lon: 27.4703 },
     timeZone,
+    lineNameHasEnds: false,
     credit: { name: 'TransitData', url: 'https://transitdata.eu' },
   },
 ];

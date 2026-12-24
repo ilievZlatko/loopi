@@ -11,6 +11,7 @@ import {
 
 export enum SavedPlaceKind {
   Home = 'home',
+  Work = 'work',
   School = 'school',
   Gym = 'gym',
   Other = 'other',
@@ -22,7 +23,7 @@ export class SavedPlaceDto {
   /** @example 01938a5e-7c2b-7d1e-9f3a-2b4c6d8e0f12 */
   id: string;
   kind: SavedPlaceKind;
-  /** The rider's label. For home, school and gym the app shows its own word. */
+  /** The rider's label. For home, work, school and gym the app shows its own word. */
   name: string;
   /** Street and area. */
   address: string;
@@ -32,7 +33,7 @@ export class SavedPlaceDto {
   lon: number;
 }
 
-/** A new saved place. Home, school and gym can each be saved once. */
+/** A new saved place. Home, work, school and gym can each be saved once. */
 export class CreateSavedPlaceDto {
   @IsEnum(SavedPlaceKind)
   kind: SavedPlaceKind;

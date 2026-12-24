@@ -39,7 +39,7 @@ function journey(start: string, rideMin: number, transfers = 0, walk = 200): Pla
         from: { name: 'КОЗИРКАТА / KOZIRKATA', lat: 43.205, lon: 27.912 },
         to: { name: 'ПАМЕТНИКА / ЗА КК / PAMETNIKA', lat: 43.216, lon: 27.928 },
         line: { name: '31', color: '5C8B00' },
-        headsign: 'ЖП Гара - Виница / Railway Station - Vinitsa',
+        headsign: { name: 'ВИНИЦА / VINITSA' },
         stops: [{ name: 'МУЗЕЯ / ЗА ЦЕНТЪР / MUZEYA', lat: 43.21, lon: 27.92 }],
         geometry: '_p~iF~ps|U',
       },
@@ -102,7 +102,7 @@ describeWithDatabase('journeys', () => {
     expect(best.legs[1]).toMatchObject({
       mode: 'bus',
       line: { name: '31', color: '#5C8B00', text_color: '#FFFFFF' },
-      headsign: 'Railway Station - Vinitsa',
+      headsign: 'Vinitsa',
       stops: [{ name: 'Muzeya' }],
       to: { name: 'Pametnika' },
     });
@@ -120,7 +120,7 @@ describeWithDatabase('journeys', () => {
     }).expect(200);
     expect(t.planner.queries[0]).toMatchObject({ arriveBy: true, page: 'cursor-1' });
     expect(t.planner.queries[0]!.time.toISOString()).toBe('2026-12-08T07:00:00.000Z');
-    expect(res.body.journeys[0].legs[1].headsign).toBe('ЖП Гара - Виница');
+    expect(res.body.journeys[0].legs[1].headsign).toBe('Виница');
     // Later departures carry no Best.
     expect(res.body.journeys[0].best).toBe(false);
   });

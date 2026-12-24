@@ -12,6 +12,8 @@ import {
 export enum Locale {
   En = 'en',
   Bg = 'bg',
+  Uk = 'uk',
+  De = 'de',
 }
 
 export enum Role {
@@ -43,7 +45,10 @@ export class UpdateMeDto {
   @MaxLength(100)
   display_name?: string | null;
 
-  /** The language for emails and place names. */
+  /**
+   * The language for emails and names. Stops, streets and lines have two: Bulgarian
+   * letters for `bg` and `uk`, Latin ones for `en` and `de`.
+   */
   @IsOptional()
   @IsEnum(Locale)
   locale?: Locale;

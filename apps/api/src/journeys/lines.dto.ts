@@ -6,8 +6,12 @@ import { Locale } from '../users/user.dto';
 import { StopDto } from './stops.dto';
 
 export enum LineMode {
-  Bus = 'bus',
+  Metro = 'metro',
+  Tram = 'tram',
   Trolleybus = 'trolleybus',
+  Bus = 'bus',
+  /** A kind Loopi doesn't know yet. */
+  Other = 'other',
 }
 
 export class LocaleQueryDto {
@@ -50,16 +54,18 @@ export class LineSummaryDto {
   /** The line number. @example 9 */
   name: string;
   mode: LineMode;
-  /** The line's colour in the timetable. @example #326B00 */
+  /** The line's colour in the timetable, or a neutral one where it has none. @example #326B00 */
   color: string;
+  /** Readable on `color`. @example #FFFFFF */
+  text_color: string;
   /** Where the line starts. @example Railway Station */
   from: string;
-  /** Where the line ends. @example Republika */
+  /** Where the line ends. For a line that loops, the stop farthest from its start. @example Republika */
   to: string;
 }
 
 export class LinesDto {
-  /** In number order: 9 before 10, 31 before 31A. */
+  /** In number order: 9 before 10, 31 before 31A. A bus, a trolleybus and a tram can share a number. */
   lines: LineSummaryDto[];
 }
 
@@ -104,6 +110,8 @@ export class DepartureDto {
   mode: LineMode;
   /** @example #326B00 */
   color: string;
+  /** Readable on `color`. @example #FFFFFF */
+  text_color: string;
   /** The line direction's `id`. */
   direction: number;
   /** Where this trip ends. @example Republika */

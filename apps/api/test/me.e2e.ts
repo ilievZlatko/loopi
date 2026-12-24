@@ -30,6 +30,10 @@ describeWithDatabase('the rider’s account', () => {
 
     const again = await http().patch('/v1/me').set(auth(access_token)).send({}).expect(200);
     expect(again.body).toMatchObject({ display_name: 'Nina Ivanova', locale: 'bg' });
+    for (const locale of ['uk', 'de']) {
+      const res = await http().patch('/v1/me').set(auth(access_token)).send({ locale }).expect(200);
+      expect(res.body.locale).toBe(locale);
+    }
 
     await http().patch('/v1/me').set(auth(access_token)).send({ display_name: null }).expect(200);
     expect((await http().get('/v1/me').set(auth(access_token))).body.display_name).toBeNull();

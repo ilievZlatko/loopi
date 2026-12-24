@@ -25,18 +25,20 @@ describeWithDatabase('saved places and the profile photo', () => {
   });
   afterAll(() => t.close());
 
-  it('saves, lists, changes and deletes places, home first', async () => {
+  it('saves, lists, changes and deletes places, home and work first', async () => {
     const token = await register('places@example.com');
     await http()
       .post('/v1/me/places')
       .set(auth(token))
       .send({ kind: 'other', name: ' Grandma ', lat: 43.2, lon: 27.9 })
       .expect(201);
+    const work = { kind: 'work', name: 'Work', lat: 43.21, lon: 27.91 };
+    await http().post('/v1/me/places').set(auth(token)).send(work).expect(201);
     const saved = await http().post('/v1/me/places').set(auth(token)).send(home).expect(201);
 
     const list = await http().get('/v1/me/places').set(auth(token)).expect(200);
-    expect(list.body.map((p: { name: string }) => p.name)).toEqual(['Home', 'Grandma']);
-    expect(list.body[1].address).toBe('');
+    expect(list.body.map((p: { name: string }) => p.name)).toEqual(['Home', 'Work', 'Grandma']);
+    expect(list.body[2].address).toBe('');
 
     const changed = await http()
       .patch(`/v1/me/places/${saved.body.id}`)
@@ -47,10 +49,10 @@ describeWithDatabase('saved places and the profile photo', () => {
 
     await http().delete(`/v1/me/places/${saved.body.id}`).set(auth(token)).expect(204);
     await http().delete(`/v1/me/places/${saved.body.id}`).set(auth(token)).expect(404);
-    expect((await http().get('/v1/me/places').set(auth(token))).body).toHaveLength(1);
+    expect((await http().get('/v1/me/places').set(auth(token))).body).toHaveLength(2);
   });
 
-  it('keeps home, school and gym to one each, and places private', async () => {
+  it('keeps home, work, school and gym to one each, and places private', async () => {
     const token = await register('once@example.com');
     const other = await register('other@example.com');
     const saved = await http().post('/v1/me/places').set(auth(token)).send(home).expect(201);
@@ -70,7 +72,7 @@ describeWithDatabase('saved places and the profile photo', () => {
   it('refuses bad places', async () => {
     const token = await register('bad@example.com');
     for (const body of [
-      { ...home, kind: 'work' },
+      { ...home, kind: 'cinema' },
       { ...home, name: '  ' },
       { ...home, lat: 91 },
       { ...home, lon: 'east' },

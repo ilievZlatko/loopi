@@ -1,7 +1,7 @@
-import type { Locale } from '../users/user.dto';
-import { feedName } from './feed-names';
+import { Locale } from '../users/user.dto';
+import { type FeedName, feedName } from './feed-names';
 import type { ServiceRange } from './service-dates';
-import type { PlannerPattern } from './trip-planner';
+import type { PlannerPattern, PlannerStop } from './trip-planner';
 
 /** A line's patterns that run the same way, led by the one most trips use. */
 export interface Direction {
@@ -25,7 +25,7 @@ const busiest = (patterns: PlannerPattern[]): PlannerPattern | undefined =>
   [...patterns].sort((a, b) => b.trips - a.trips || b.stops.length - a.stops.length)[0];
 
 /**
- * Splits a line's patterns into its two directions. The Varna feed has no
+ * Splits a line's patterns into its two directions. The feeds have no
  * direction IDs and up to 16 variants a line (short turns, depot runs), so a
  * pattern goes the busiest pattern's way when it starts nearer that
  * pattern's start than its end. A line that only loops has one direction.
@@ -51,24 +51,34 @@ export function splitDirections(patterns: PlannerPattern[]): Direction[] {
   });
 }
 
+/** The first and last stop of a line's main route; for a loop, its start and the farthest stop. */
+export function routeEnds(stops: PlannerStop[]): { from: PlannerStop; to: PlannerStop } {
+  const from = stops[0]!;
+  const last = stops[stops.length - 1]!;
+  if (feedName(last, Locale.Bg) !== feedName(from, Locale.Bg)) return { from, to: last };
+  const farthest = stops.reduce((a, b) => (distance(from, b) > distance(from, a) ? b : a));
+  return { from, to: farthest };
+}
+
 /**
- * The line's two ends from its long name, "ЖП Гара - Елпром / Railway
- * Station - Elprom", in the rider's language. Falls back to the given stop
- * names when the long name doesn't split.
+ * The line's two ends from a long name such as "ЖП Гара - Елпром / Railway
+ * Station - Elprom". Undefined when it doesn't split.
  */
-export function lineEnds(
-  longName: string,
-  locale: Locale,
-  fallback: { from: string; to: string },
-): { from: string; to: string } {
-  const name = feedName(longName, locale);
-  // A dash with a space on at least one side; "Пив.завод" and "Х.Димитър" keep theirs.
-  const parts = name
-    .split(/\s+-\s*|\s*-\s+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  if (parts.length < 2) return fallback;
-  return { from: parts[0]!, to: parts[parts.length - 1]! };
+export function namedEnds(longName: string): { from: FeedName; to: FeedName } | undefined {
+  // Each language's parts, split at a dash with a space on at least one side:
+  // "Пив.завод" and "Х.Димитър" keep theirs.
+  const languages = longName.split('/').map((name) =>
+    name
+      .split(/\s+-\s*|\s*-\s+/)
+      .map((p) => p.trim())
+      .filter(Boolean),
+  );
+  if (languages[0]!.length < 2) return undefined;
+  const whole = languages.filter((parts) => parts.length >= 2);
+  return {
+    from: { name: whole.map((parts) => parts[0]).join(' / ') },
+    to: { name: whole.map((parts) => parts[parts.length - 1]).join(' / ') },
+  };
 }
 
 /** The local calendar date (`YYYY-MM-DD`) of an instant. */

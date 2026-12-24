@@ -27,7 +27,7 @@ export class StopsService {
     return {
       stops: stops.map((s) => ({
         id: s.id,
-        name: feedName(s.name, locale),
+        name: feedName(s, locale),
         lat: s.lat,
         lon: s.lon,
       })),

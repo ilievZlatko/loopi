@@ -22,7 +22,7 @@
 - **Ride along:** the next stop and when to get off, in the app, the Dynamic Island, on the Lock Screen and on the Apple Watch.
 - **For everyone:** Bulgarian, English, Ukrainian and German, light and dark, large text, screen readers, colour-blind safe.
 
-What works today is the API, in all four cities, by the timetable: routes, lines, stops, departures, place search and accounts. It covers buses and trolleybuses; Sofia's metro and trams come next. The website is a placeholder.
+What works today is the API, in all four cities, by the timetable: routes, lines, stops, departures, place search and accounts. It covers metro, trams, trolleybuses and buses. Live times come next. The website is a placeholder.
 
 ## How it works
 

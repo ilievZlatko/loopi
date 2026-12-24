@@ -101,9 +101,12 @@ Each step is one pull request, in this order:
 
 **3. Lines and names**
 
-- [ ] Metro and tram everywhere, and an unknown kind of ride never counts as a walk
-- [ ] Name rules for each city: line ends, capitals, English names, our own Latin spelling where a feed has none, a colour where it has none. Ukrainian gets the Bulgarian names, German the Latin ones
-- [ ] `uk` and `de` for accounts and the password email; "work" as a saved place
+- [x] Metro and tram everywhere. A kind of ride we don't know is `other`, never a walk
+- [x] Name rules for each city: line ends, capitals, English names, our own Latin spelling where a feed has none, a colour where it has none. Ukrainian gets the Bulgarian names, German the Latin ones. Checked on every name in the four feeds
+- [x] Line ends come from the stops, not the long name, except in Varna: Sofia's long names often tell other stops (M2 is "Бизнес парк - Витоша" there, and runs Витоша - Обеля)
+- [x] Stops that no line calls at are left out: 1,142 of Sofia's and 46 of Plovdiv's. They showed on the map and had no page
+- [x] `uk` and `de` for accounts and the password email; "work" as a saved place
+- [ ] A native speaker reads the Ukrainian and German email
 
 **4. What the screens need**
 
@@ -251,5 +254,5 @@ Cut in this order, first to drop first:
 ## 7. Next
 
 1. Send the data requests, Varna's first.
-2. Phase 1, step 3: lines and names. Steps 1 and 2 are done, except comparing two days of Sofia's trip ids.
+2. Phase 1, step 4: what the screens need. Steps 1 to 3 are done, except comparing two days of Sofia's trip ids and having the Ukrainian and German email read by native speakers.
 3. The Xcode project and the SwiftUI shell (phase 2).

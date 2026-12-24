@@ -6,7 +6,7 @@ import { createTestApp, describeWithDatabase, type TestApp } from './test-app';
 
 // Line 9 out to Republika and back, plus a short turn, and trolleybus 82.
 const station = { id: 'varna:1', name: 'ЖП ГАРА / RAILWAY STATION', lat: 43.198, lon: 27.91 };
-const opera = { id: 'varna:2', name: 'ОПЕРАТА / OPERA', lat: 43.205, lon: 27.92 };
+const opera = { id: 'varna:2', name: 'ОПЕРАТА / OPERATA', lat: 43.205, lon: 27.92 };
 const republika = { id: 'varna:3', name: 'РЕПУБЛИКА / REPUBLIKA', lat: 43.28, lon: 28.04 };
 const nine = {
   id: 'varna:TASRUD_5',
@@ -74,16 +74,18 @@ describeWithDatabase('lines and stop departures', () => {
         name: '9',
         mode: 'bus',
         color: '#326B00',
+        text_color: '#FFFFFF',
         from: 'Railway Station',
         to: 'Republika',
       },
-      // No long name: the ends come from the stops. No colour: grey.
+      // No long name: the ends come from the stops. No colour: the neutral one.
       {
         id: 'varna:TASRUD_24',
         name: '82',
         mode: 'trolleybus',
-        color: '#8E8E93',
-        from: 'Opera',
+        color: '#6B6485',
+        text_color: '#FFFFFF',
+        from: 'Operata',
         to: 'Railway Station',
       },
     ]);
@@ -104,7 +106,7 @@ describeWithDatabase('lines and stop departures', () => {
     });
     expect(out.stops.map((s: { name: string; minutes: number }) => [s.name, s.minutes])).toEqual([
       ['Railway Station', 0],
-      ['Opera', 4],
+      ['Operata', 4],
       ['Republika', 8],
     ]);
     expect(back).toMatchObject({
@@ -154,7 +156,7 @@ describeWithDatabase('lines and stop departures', () => {
 
   it('lists a stop’s departures in time order with the lines that call there', async () => {
     const res = await get(`/v1/stops/varna:2/departures?date=${day}&locale=en`).expect(200);
-    expect(res.body.stop).toMatchObject({ id: 'varna:2', name: 'Opera' });
+    expect(res.body.stop).toMatchObject({ id: 'varna:2', name: 'Operata' });
     expect(res.body.lines.map((l: { name: string }) => l.name)).toEqual(['9', '82']);
     expect(
       res.body.departures.map((d: { line: string; direction: number; to: string }) => [
@@ -201,7 +203,7 @@ describeWithDatabase('lines and stop departures', () => {
     expect(res.body.vehicles).toHaveLength(2);
     expect(byWay[0]).toMatchObject({
       id: `out ${t0('08:10').toISOString()}`,
-      next_stop: { id: 'varna:2', name: 'Opera' },
+      next_stop: { id: 'varna:2', name: 'Operata' },
       next_at: t0('08:14').toISOString(),
     });
     // Halfway from the station to the opera.
@@ -226,5 +228,39 @@ describeWithDatabase('lines and stop departures', () => {
     const res = await get('/v1/lines?city=varna').expect(503);
     expect(res.body.error.code).toBe('planner_unavailable');
     t.planner.error = undefined;
+  });
+
+  it('has Sofia’s metro and trams, with the ends the line really runs between', async () => {
+    const vitosha = { id: 'sofia:M1', name: 'ВИТОША', english: 'Vitosha', lat: 42.68, lon: 23.31 };
+    const obelya = { id: 'sofia:M2', name: 'ОБЕЛЯ', english: 'Obelya', lat: 42.74, lon: 23.27 };
+    const line = (id: string, name: string, mode: 'metro' | 'tram' | 'bus' | 'other') => ({
+      id: `sofia:${id}`,
+      name,
+      longName: 'Бизнес парк - Витоша - Бизнес парк',
+      mode,
+      color: 'F7941D',
+      patterns: [{ code: `${id}-out`, stops: [vitosha, obelya], trips: 9 }],
+    });
+    t.planner.lineList = [
+      line('B4', '4', 'bus'),
+      line('F1', '4', 'other'),
+      line('T4', '4', 'tram'),
+      line('M2', 'M2', 'metro'),
+    ];
+    t.clock.advance(61 * 60_000);
+    const res = await get('/v1/lines?city=sofia&locale=de').expect(200);
+    expect(res.body.lines.map((l: { name: string; mode: string }) => [l.name, l.mode])).toEqual([
+      ['4', 'tram'],
+      ['4', 'bus'],
+      ['4', 'other'],
+      ['M2', 'metro'],
+    ]);
+    expect(res.body.lines[0]).toMatchObject({
+      from: 'Vitosha',
+      to: 'Obelya',
+      text_color: '#1F1B33',
+    });
+    const uk = await get('/v1/lines?city=sofia&locale=uk').expect(200);
+    expect(uk.body.lines[0]).toMatchObject({ from: 'Витоша', to: 'Обеля' });
   });
 });

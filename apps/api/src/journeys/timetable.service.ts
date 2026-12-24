@@ -5,7 +5,7 @@ import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { Locale } from '../users/user.dto';
 import { feedName } from './feed-names';
-import { hexColor } from './journeys.service';
+import { lineColors } from './line-colors';
 import {
   type DepartureDto,
   type LineDetailDto,
@@ -21,8 +21,9 @@ import type { ServiceRange } from './service-dates';
 import {
   type Direction,
   dateCovered,
-  lineEnds,
   localDate,
+  namedEnds,
+  routeEnds,
   splitDirections,
   usualGap,
 } from './timetable';
@@ -37,7 +38,6 @@ import { type PlacedPath, placeStops, vehicleAt } from './vehicles';
 
 /** Lines change only with a new timetable, so they're kept for an hour. */
 const TTL_MS = 60 * 60_000;
-const GREY = '#8E8E93';
 /** A day's trips are asked for again after this long, for scheduled bus positions. */
 const TRIPS_TTL_MS = 10 * 60_000;
 
@@ -53,9 +53,13 @@ interface Catalogue {
   paths: Map<string, PlacedPath>;
 }
 
-/** "9" before "10", "31" before "31A", "209" before "209 Б". */
+/** In Sofia a metro line, a tram, a trolleybus and a bus can share a number. */
+const MODES = Object.values(LineMode) as string[];
+
+/** "9" before "10", "31" before "31A", "209" before "209 Б"; tram 4 before bus 4. */
 const byNumber = (a: PlannerLine, b: PlannerLine) =>
-  a.name.localeCompare(b.name, 'bg', { numeric: true });
+  a.name.localeCompare(b.name, 'bg', { numeric: true }) ||
+  MODES.indexOf(a.mode) - MODES.indexOf(b.mode);
 
 /** The cities' lines, their stops and times. */
 @Injectable()
@@ -104,7 +108,7 @@ export class TimetableService {
       const begin = sample?.calls[0]?.at.getTime();
       return {
         id: direction.id,
-        to: feedName(direction.main.stops[direction.main.stops.length - 1]!.name, locale),
+        to: feedName(direction.main.stops[direction.main.stops.length - 1]!, locale),
         stops: direction.main.stops.map((s, i) => {
           const call = sample?.calls[i];
           return {
@@ -130,7 +134,7 @@ export class TimetableService {
   }
 
   /**
-   * Where the line's buses should be now by the timetable: one
+   * Where the line's vehicles should be now by the timetable: one
    * per trip that has left its first stop and not yet reached its last.
    */
   async vehicles(
@@ -199,10 +203,10 @@ export class TimetableService {
           {
             line_id: pattern.line.id,
             line: pattern.line.name,
-            mode: mode(pattern.line),
-            color: color(pattern.line),
+            mode: pattern.line.mode as LineMode,
+            ...lineColors(pattern.line.color),
             direction: pattern.direction,
-            to: feedName(pattern.last.name, locale),
+            to: feedName(pattern.last, locale),
             time: d.at,
           },
         ];
@@ -305,30 +309,20 @@ export class TimetableService {
   }
 }
 
-function mode(line: PlannerLine): LineMode {
-  return line.mode === 'trolleybus' ? LineMode.Trolleybus : LineMode.Bus;
-}
-
-function color(line: PlannerLine): string {
-  return hexColor(line.color) ?? GREY;
-}
-
 function stop(s: PlannerStop, locale: Locale): StopDto {
-  return { id: s.id, name: feedName(s.name, locale), lat: s.lat, lon: s.lon };
+  return { id: s.id, name: feedName(s, locale), lat: s.lat, lon: s.lon };
 }
 
 function summary(line: PlannerLine, directions: Direction[], locale: Locale): LineSummaryDto {
-  const main = directions[0]!.main;
-  const fallback = {
-    from: feedName(main.stops[0]!.name, locale),
-    to: feedName(main.stops[main.stops.length - 1]!.name, locale),
-  };
+  const named = cityOfId(line.id)?.lineNameHasEnds ? namedEnds(line.longName) : undefined;
+  const { from, to } = named ?? routeEnds(directions[0]!.main.stops);
   return {
     id: line.id,
     name: line.name,
-    mode: mode(line),
-    color: color(line),
-    ...lineEnds(line.longName, locale, fallback),
+    mode: line.mode as LineMode,
+    ...lineColors(line.color),
+    from: feedName(from, locale),
+    to: feedName(to, locale),
   };
 }
 

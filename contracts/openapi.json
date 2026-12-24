@@ -1395,7 +1395,9 @@
               "type": "string",
               "enum": [
                 "en",
-                "bg"
+                "bg",
+                "uk",
+                "de"
               ]
             }
           }
@@ -1470,7 +1472,9 @@
               "type": "string",
               "enum": [
                 "en",
-                "bg"
+                "bg",
+                "uk",
+                "de"
               ]
             }
           }
@@ -1557,7 +1561,9 @@
               "type": "string",
               "enum": [
                 "en",
-                "bg"
+                "bg",
+                "uk",
+                "de"
               ]
             }
           }
@@ -1638,7 +1644,9 @@
               "type": "string",
               "enum": [
                 "en",
-                "bg"
+                "bg",
+                "uk",
+                "de"
               ]
             }
           }
@@ -1713,7 +1721,9 @@
               "type": "string",
               "enum": [
                 "en",
-                "bg"
+                "bg",
+                "uk",
+                "de"
               ]
             }
           },
@@ -1845,7 +1855,9 @@
               "type": "string",
               "enum": [
                 "en",
-                "bg"
+                "bg",
+                "uk",
+                "de"
               ]
             }
           }
@@ -1927,7 +1939,9 @@
               "type": "string",
               "enum": [
                 "en",
-                "bg"
+                "bg",
+                "uk",
+                "de"
               ]
             }
           }
@@ -2087,7 +2101,9 @@
           "locale": {
             "enum": [
               "en",
-              "bg"
+              "bg",
+              "uk",
+              "de"
             ],
             "type": "string"
           },
@@ -2124,10 +2140,12 @@
           },
           "locale": {
             "type": "string",
-            "description": "The language for emails and place names.",
+            "description": "The language for emails and names. Stops, streets and lines have two: Bulgarian\nletters for `bg` and `uk`, Latin ones for `en` and `de`.",
             "enum": [
               "en",
-              "bg"
+              "bg",
+              "uk",
+              "de"
             ]
           }
         }
@@ -2164,6 +2182,7 @@
           "kind": {
             "enum": [
               "home",
+              "work",
               "school",
               "gym",
               "other"
@@ -2172,7 +2191,7 @@
           },
           "name": {
             "type": "string",
-            "description": "The rider's label. For home, school and gym the app shows its own word."
+            "description": "The rider's label. For home, work, school and gym the app shows its own word."
           },
           "address": {
             "type": "string",
@@ -2203,6 +2222,7 @@
             "type": "string",
             "enum": [
               "home",
+              "work",
               "school",
               "gym",
               "other"
@@ -2239,6 +2259,7 @@
             "type": "string",
             "enum": [
               "home",
+              "work",
               "school",
               "gym",
               "other"
@@ -2330,7 +2351,9 @@
             "type": "string",
             "enum": [
               "en",
-              "bg"
+              "bg",
+              "uk",
+              "de"
             ]
           }
         },
@@ -2459,7 +2482,9 @@
             "type": "string",
             "enum": [
               "en",
-              "bg"
+              "bg",
+              "uk",
+              "de"
             ]
           }
         },
@@ -2709,7 +2734,9 @@
             "description": "The language for stop names and headsigns. Defaults to `bg`.",
             "enum": [
               "en",
-              "bg"
+              "bg",
+              "uk",
+              "de"
             ]
           },
           "page": {
@@ -2776,8 +2803,11 @@
             "type": "string",
             "enum": [
               "walk",
+              "metro",
+              "tram",
+              "trolleybus",
               "bus",
-              "trolleybus"
+              "other"
             ]
           },
           "departure_time": {
@@ -2801,7 +2831,7 @@
             "$ref": "#/components/schemas/LegPlaceDto"
           },
           "line": {
-            "description": "The bus or trolleybus line. Only on rides.",
+            "description": "The line. Only on rides.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/LineDto"
@@ -2810,7 +2840,8 @@
           },
           "headsign": {
             "type": "string",
-            "description": "Where the bus is going. Only on rides."
+            "description": "Where the trip ends. Only on rides.",
+            "example": "Виница"
           },
           "stops": {
             "description": "The stops passed between `from` and `to`. Empty on walks.",
@@ -2922,14 +2953,22 @@
           "mode": {
             "type": "string",
             "enum": [
+              "metro",
+              "tram",
+              "trolleybus",
               "bus",
-              "trolleybus"
+              "other"
             ]
           },
           "color": {
             "type": "string",
-            "description": "The line's colour in the timetable.",
+            "description": "The line's colour in the timetable, or a neutral one where it has none.",
             "example": "#326B00"
+          },
+          "text_color": {
+            "type": "string",
+            "description": "Readable on `color`.",
+            "example": "#FFFFFF"
           },
           "from": {
             "type": "string",
@@ -2937,7 +2976,7 @@
           },
           "to": {
             "type": "string",
-            "description": "Where the line ends.",
+            "description": "Where the line ends. For a line that loops, the stop farthest from its start.",
             "example": "Republika"
           }
         },
@@ -2946,6 +2985,7 @@
           "name",
           "mode",
           "color",
+          "text_color",
           "from",
           "to"
         ]
@@ -2954,7 +2994,7 @@
         "type": "object",
         "properties": {
           "lines": {
-            "description": "In number order: 9 before 10, 31 before 31A.",
+            "description": "In number order: 9 before 10, 31 before 31A. A bus, a trolleybus and a tram can share a number.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LineSummaryDto"
@@ -3216,13 +3256,21 @@
           "mode": {
             "type": "string",
             "enum": [
+              "metro",
+              "tram",
+              "trolleybus",
               "bus",
-              "trolleybus"
+              "other"
             ]
           },
           "color": {
             "type": "string",
             "example": "#326B00"
+          },
+          "text_color": {
+            "type": "string",
+            "description": "Readable on `color`.",
+            "example": "#FFFFFF"
           },
           "direction": {
             "type": "number",
@@ -3243,6 +3291,7 @@
           "line",
           "mode",
           "color",
+          "text_color",
           "direction",
           "to",
           "time"
