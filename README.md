@@ -22,7 +22,7 @@
 - **Ride along:** the next stop and when to get off, in the app, the Dynamic Island, on the Lock Screen and on the Apple Watch.
 - **For everyone:** Bulgarian, English, Ukrainian and German, light and dark, large text, screen readers, colour-blind safe.
 
-What works today is the API, in all four cities, by the timetable: routes, lines, stops, departures, place search and accounts. It covers buses and trolleybuses; Sofia's metro and trams come next.
+What works today is the API, in all four cities, by the timetable: routes, lines, stops, departures, place search and accounts. It covers buses and trolleybuses; Sofia's metro and trams come next. The website is a placeholder.
 
 ## How it works
 
@@ -78,6 +78,7 @@ Each city's timetable ends on its own day, and `make dev` warns two weeks before
 | Command | Does |
 | --- | --- |
 | `make` | List every command |
+| `make site` | Only the website, at <http://localhost:3000> |
 | `make test` | Tests (the database ones need `make services`) |
 | `make check` | Linters, types, formatting, and that generated files are up to date |
 | `make generate` | Rewrite `contracts/openapi.json` after changing the API |
@@ -90,6 +91,7 @@ Tests and checks run through [moon](https://moonrepo.dev), which skips what hasn
 
 ```
 apps/api/     NestJS API and its Drizzle migrations
+apps/site/    Next.js website: landing, support and privacy pages
 contracts/    openapi.json and test cases shared by every platform
 design/       Design tokens and the app icon
 deploy/       Docker Compose, the OpenTripPlanner image, hosting

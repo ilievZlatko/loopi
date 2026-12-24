@@ -4,7 +4,7 @@
 
 **The concept changed on 24 Dec 2026** (`project-scope.md`). Loopi has no tickets, payments or QR codes. The apps are native: Swift for iPhone and Apple Watch first, then Kotlin for Android and Wear OS. The NestJS API stays.
 
-**Today the repository holds the API only.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`. The Xcode project arrives in phase 2 of `implementation-plan.md`.
+**Today the repository holds the API and the start of the website.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`. The Xcode project arrives in phase 2 of `implementation-plan.md`.
 
 **Loopi is meant to become a real app.** Don't use a transport operator's name, logo or branding without its written permission, except as the data credit a licence asks for.
 
@@ -20,10 +20,11 @@ If a decision changes, update the affected documents in the same change.
 
 ## Layout
 
-One repository for every language: pnpm is only for the API, Xcode and later Gradle projects sit beside it, and moon runs their tasks (`tech-stack.md`, section 2).
+One repository for every language: pnpm is only for the API and the website, Xcode and later Gradle projects sit beside it, and moon runs their tasks (`tech-stack.md`, section 2).
 
 ```
 apps/api/        NestJS API: src/<module>/, drizzle/ (migrations)
+apps/site/       Next.js website: landing, support and privacy pages (a placeholder so far)
 apps/ios/        phase 2: Xcode project: iPhone app, widgets, Watch app, Packages/LoopiKit (shared Swift)
 apps/android/    phase 8: Gradle project
 contracts/       openapi.json (generated) and fixtures shared by every platform
@@ -42,6 +43,7 @@ data/            timetable and street data (git-ignored)
 |---|---|
 | `make bootstrap` | One-time setup on a fresh checkout (`.env`, install, services, routing and place search data); asks before downloads, skips what's done |
 | `make dev` | Everything: PostgreSQL, Mailpit (inbox at http://127.0.0.1:8025), OpenTripPlanner and Photon (when their data is built) and the API, which restarts on change. Starts Docker Desktop if needed |
+| `make site` | Only the website, at http://localhost:3000 |
 | `make services` / `make stop` | Only PostgreSQL and Mailpit / stop every container |
 | `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json`. CI fails if it drifts |
 | `make migration name=…` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
@@ -63,6 +65,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - `.claude/skills/swiftui-pro`: for writing and reviewing SwiftUI.
 - `.claude/skills/ui-ux-pro-max`: the only design skill for this project (the user's choice, 24 Dec 2026; the Aura designs were made with it). Loopi's own design rules win. `.claude/settings.json` switches `impeccable`, `mobile-taste-skill` and the plugin copy of ui-ux-pro-max off here. Don't use other design skills. Figma's own skills are tools for building in Figma and stay.
 - `.claude/skills/nestjs-best-practices`: Kadajett's NestJS rules (MIT, per its `SKILL.md`, from `Kadajett/agent-nestjs-skills`), for writing and reviewing API code. Its TypeORM, microservice and queue rules don't apply; the API notes below win where they differ (Drizzle, `ApiError`, one module per table set).
+- `.claude/skills/vercel-react-best-practices`, `next-performance` and `next-bundle-optimizer`: Vercel's own (versions in `skills-lock.json`), only for `apps/site`. Vercel has no separate Next.js best-practices skill any more: that knowledge ships inside Next.js, and `apps/site/AGENTS.md` points to it.
 - `.claude/settings.json` turns on Google's official Android plugin (`android-skills@android-skills`, from `android/skills`), for the Android and Wear OS apps in phases 8 and 9.
 - The React Native and Expo skills were removed on 24 Dec 2026, and `.claude/settings.json` switches their plugins off for this project. Don't bring them back.
 
@@ -79,6 +82,17 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Injected classes must be value imports (not `import type`): Nest reads them at runtime.
 - Time comes from the injected `Clock`; tests use `FakeClock`. Mail goes through `Mailer`; tests use `MemoryMailer`.
 - Tests: `*.spec.ts` beside the code; HTTP and database tests in `test/*.e2e.ts` with `createTestApp()`, which migrates a throwaway database.
+
+## Website notes
+
+- `apps/site` is for Apple's required support and privacy pages and the landing page, not a web version of the app. Designs: page "Website" in the Figma file.
+- Before writing Next.js code, read the guide for it in `apps/site/node_modules/next/dist/docs/`. `next dev` keeps the marked block in `apps/site/AGENTS.md` up to date: commit its changes, don't edit inside it.
+- Tailwind 4. Colours are CSS variables in `src/app/globals.css`, copied from `design/tokens.json` under shadcn/ui's names; components use only those (`bg-primary`, `text-muted-foreground`). Dark follows the system setting; there is no `.dark` class.
+- **shadcn/ui** on Base UI (the user's choice, 24 Dec 2026), settings in `components.json`. Add a component only when a page needs it: `pnpm exec shadcn add <name>` in `apps/site`, then give it Aura's shapes (pill buttons, at least 44 px high, a visible focus outline, no motion when reduced) and delete the parts nobody uses. `add` overwrites files we changed: look with `--view` first. Keep its default look, Geist and Lucide out.
+- Icons: `@phosphor-icons/react`, and `@phosphor-icons/react/ssr` in server components.
+- Fonts come through `next/font`, so a visitor's browser never calls Google.
+- Pages stay static. Search engines are kept out (`robots` in `src/app/layout.tsx`) until the real site goes live.
+- Show only what is true today: no invented riders, reviews or partners, and no city shown as live before it is.
 
 ## Apple app notes
 

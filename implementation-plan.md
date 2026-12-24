@@ -195,6 +195,13 @@ Screens W1–W6; scope, section 5.3
 - [ ] VoiceOver, large text, reduce motion, iPhone Duo layouts
 - [ ] Hosting for four cities, monitoring, load test, a mail service for password codes
 - [ ] Privacy policy, terms, data credits; App Store listing
+- [ ] Website (`apps/site`): Apple requires the support and privacy pages, so they must be live before the first review
+  - [x] Designs in Figma, page "Website" (24 Dec 2026)
+  - [x] Next.js project with a placeholder page, checks and CI
+  - [ ] Landing, support and privacy pages from the designs, one address per language
+  - [ ] Terms of use page, needed for the Loopi Plus subscription; not designed yet
+  - [ ] Domain, support email, who is responsible for Loopi, a lawyer's check of the privacy text
+  - [ ] Hosting, then let search engines in
 - [ ] TestFlight with riders in all four cities
 - [ ] Everything in scope, section 10
 

@@ -1,0 +1,51 @@
+# The website. A change to the shared files (lockfile, moon, Prettier) runs the
+# API workflow, which checks every project, so they aren't listed here.
+name: Site
+
+on:
+  pull_request:
+    paths: &paths
+      - 'apps/site/**'
+      - '.github/workflows/site.yml'
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run in progress.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # moon compares with the base branch, so it needs the history.
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Checks and build
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            pnpm exec moon ci site:build root:lint root:format
+          else
+            pnpm exec moon run site:build root:lint root:format
+          fi

@@ -14,7 +14,7 @@ tasks:
     command: 'pnpm exec eslint .'
     toolchain: 'system'
     inputs:
-      - '**/*.{ts,js,mjs}'
+      - '**/*.{ts,tsx,js,mjs}'
       - '**/tsconfig*.json'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -24,6 +24,6 @@ tasks:
     command: 'pnpm exec prettier --check .'
     toolchain: 'system'
     inputs:
-      - '**/*.{ts,js,mjs,json,yml,yaml}'
+      - '**/*.{ts,tsx,js,mjs,css,json,yml,yaml}'
       - '.prettierrc.json'
       - '.prettierignore'

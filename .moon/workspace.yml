@@ -9,6 +9,7 @@ versionConstraint: '>=2.6.0'
 projects:
   root: '.'
   api: 'apps/api'
+  site: 'apps/site'
 
 vcs:
   client: 'git'
