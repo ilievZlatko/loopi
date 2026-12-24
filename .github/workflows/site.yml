@@ -27,6 +27,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # moon compares with the base branch, so it needs the history.
+          fetch-depth: 0
+          filter: blob:none
 
       - uses: pnpm/action-setup@v6
 
@@ -39,4 +43,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Checks and build
-        run: pnpm exec moon run site:check root:check
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            pnpm exec moon ci site:build root:lint root:format
+          else
+            pnpm exec moon run site:build root:lint root:format
+          fi
