@@ -109,6 +109,13 @@ export interface PlannerDeparture {
   at: Date;
 }
 
+/**
+ * How long the lines, stops and trips asked from the planner are kept. They change
+ * only with a new timetable, but that can come any night, and may be put in use
+ * a few minutes before the first bus.
+ */
+export const TIMETABLE_TTL_MS = 10 * 60_000;
+
 /** Why a plan has no answer, beyond simply finding no route. */
 export class OutsideServiceAreaError extends Error {}
 export class PlannerUnavailableError extends Error {}
@@ -139,4 +146,6 @@ export abstract class TripPlanner {
   ): Promise<Map<string, PlannerDeparture[]>>;
   /** The dates the city's timetable covers. Each city's ends on its own day. */
   abstract serviceRange(city: CityId): Promise<ServiceRange>;
+  /** The day the planner took in the timetables it has (`YYYY-MM-DD`, local). */
+  abstract renewedOn(): Promise<string>;
 }

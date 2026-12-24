@@ -1,5 +1,4 @@
 import {
-  feedNotice,
   localDate,
   planDay,
   planParts,
@@ -7,6 +6,7 @@ import {
   serviceDayOf,
   serviceDayStart,
   startOfDay,
+  timetableNotice,
   utcOffsetMs,
 } from './service-dates';
 
@@ -177,21 +177,25 @@ describe('serviceDayOf', () => {
   });
 });
 
-describe('feedNotice', () => {
-  it('says nothing while the feed has more than two weeks left', () => {
-    expect(feedNotice('Varna', range, new Date('2026-12-16T12:00:00+02:00'))).toBeNull();
+describe('timetableNotice', () => {
+  const notice = (iso: string) => timetableNotice('Varna', range, new Date(iso), 'Europe/Sofia');
+
+  it('says nothing while the timetable has more than two weeks left', () => {
+    expect(notice('2026-12-16T12:00:00+02:00')).toBeNull();
   });
 
   it('warns in the last two weeks, with the last day and the days left', () => {
-    expect(feedNotice('Varna', range, new Date('2026-12-18T12:00:00+02:00'))).toBe(
-      "Varna's timetable ends on 31 Dec 2026, in 14 days. Run `make feed` to look for a newer one.",
-    );
-    expect(feedNotice('Varna', range, new Date('2026-12-31T12:00:00+02:00'))).toMatch(/in 1 day\./);
+    expect(notice('2026-12-18T12:00:00+02:00')).toEqual({
+      stage: 'ends',
+      text: "Varna's timetable ends on 31 Dec 2026, in 14 days. Without a newer one its times will be estimated.",
+    });
+    expect(notice('2026-12-31T12:00:00+02:00')?.text).toMatch(/in 1 day\./);
   });
 
-  it('says the times are estimated once the feed has ended', () => {
-    expect(feedNotice('Varna', range, new Date('2027-01-01T00:00:00+02:00'))).toBe(
-      "Varna's timetable ended on 31 Dec 2026: its times are estimated. Run `make feed` to look for a newer one.",
-    );
+  it('says the times are estimated once it has ended', () => {
+    expect(notice('2027-01-01T00:00:00+02:00')).toEqual({
+      stage: 'ended',
+      text: "Varna's timetable ended on 31 Dec 2026. Its times are estimated until there is a newer one.",
+    });
   });
 });

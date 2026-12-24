@@ -1,4 +1,5 @@
-import { type OtpLeg, toLeg } from './otp-planner';
+import { FakeClock } from '../common/clock';
+import { type OtpLeg, OtpTripPlanner, toLeg } from './otp-planner';
 
 const ride = (mode: string, more: Partial<OtpLeg> = {}): OtpLeg => ({
   mode,
@@ -76,5 +77,23 @@ describe('toLeg', () => {
 
   it('falls back to the sign when the last stop is not known', () => {
     expect(toLeg(ride('BUS', { trip: null })).headsign).toEqual({ name: 'ОБЕЛЯ' });
+  });
+});
+
+describe('OtpTripPlanner', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    // As OpenTripPlanner answered for a graph built on 24 Dec 2026.
+    [1766527200, '2026-12-24'],
+    // Built in summer, from midnight in summer time; and just after the clocks changed.
+    [Date.parse('2025-07-01T00:00:00+03:00') / 1000, '2026-07-01'],
+    [Date.parse('2025-10-26T00:00:00+03:00') / 1000, '2026-10-26'],
+  ])('knows the day the graph was built from its first day (%s)', async (start, day) => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(Response.json({ data: { serviceTimeRange: { start } } }));
+    const planner = new OtpTripPlanner('http://planner', new FakeClock());
+    await expect(planner.renewedOn()).resolves.toBe(day);
   });
 });

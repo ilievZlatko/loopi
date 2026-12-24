@@ -1,0 +1,40 @@
+# Every night, builds the hosted OpenTripPlanner again with that day's timetables.
+# Sofia publishes a new one at about 03:35. When this fails, the old version
+# stays in use and GitHub emails whoever last changed the schedule below.
+#
+# It does nothing until the secret RAILWAY_TOKEN is set (deploy/railway.md, step 3).
+# GitHub turns schedules off in a public repository after 60 days without a
+# commit; the API then raises an alarm about old timetables.
+name: Timetables
+
+on:
+  schedule:
+    # 03:50 in Bulgaria in winter, 04:50 in summer: after Sofia's new timetable
+    # and before the first buses.
+    - cron: '50 1 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: timetables
+
+permissions:
+  contents: read
+
+jobs:
+  renew:
+    name: Renew
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build OpenTripPlanner with today's timetables
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "::notice::RAILWAY_TOKEN isn't set, so nothing was renewed. See deploy/railway.md, step 3."
+            exit 0
+          fi
+          scripts/renew-hosted.sh

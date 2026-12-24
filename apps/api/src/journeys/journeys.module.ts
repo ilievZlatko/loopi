@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AlarmsModule } from '../alarms/alarms.module';
 import { Clock } from '../common/clock';
 import { CONFIG, type Config } from '../common/config';
 import { LiveModule } from '../live/live.module';
@@ -8,7 +9,7 @@ import { AlertsService } from './alerts.service';
 import { CatalogueService } from './catalogue.service';
 import { DeparturesController } from './departures.controller';
 import { DeparturesService } from './departures.service';
-import { FeedWatch } from './feed-watch';
+import { DataWatch } from './data-watch';
 import { JourneysController } from './journeys.controller';
 import { JourneysService } from './journeys.service';
 import { LinesController } from './lines.controller';
@@ -28,7 +29,7 @@ import { VehiclesService } from './vehicles.service';
  * tables: they come from the trip planner, with the `live` module's news put beside them.
  */
 @Module({
-  imports: [LiveModule],
+  imports: [AlarmsModule, LiveModule],
   controllers: [
     AlertsController,
     DeparturesController,
@@ -42,7 +43,7 @@ import { VehiclesService } from './vehicles.service';
     AlertsService,
     CatalogueService,
     DeparturesService,
-    FeedWatch,
+    DataWatch,
     JourneysService,
     PlannerFeedService,
     StopsService,

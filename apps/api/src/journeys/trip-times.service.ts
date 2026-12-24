@@ -5,10 +5,7 @@ import { Clock } from '../common/clock';
 import type { LiveTrip } from '../live/live-feed';
 import { CatalogueService } from './catalogue.service';
 import { serviceDayOf } from './service-dates';
-import type { TripTimes } from './trip-planner';
-
-/** A trip's timetable changes only with a new feed, which is a new graph. */
-const TTL_MS = 60 * 60_000;
+import { TIMETABLE_TTL_MS, type TripTimes } from './trip-planner';
 
 /** A live trip with its timetable. */
 export interface Run {
@@ -66,7 +63,7 @@ export class TripTimesService {
   private async times(city: CityId, ids: string[]): Promise<Map<string, TripTimes | null>> {
     const now = this.clock.now().getTime();
     let kept = this.cache.get(city);
-    if (!kept || now - kept.startedAt > TTL_MS) {
+    if (!kept || now - kept.startedAt > TIMETABLE_TTL_MS) {
       kept = { trips: new Map(), startedAt: now };
       this.cache.set(city, kept);
     }
