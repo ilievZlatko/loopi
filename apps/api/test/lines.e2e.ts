@@ -31,6 +31,7 @@ const eightyTwo = {
 const day = '2026-12-07';
 const t0 = (hm: string) => new Date(`${day}T${hm}:00+02:00`);
 const trip = (pattern: string, start: string, stops: string[], gap = 4) => ({
+  id: `varna:${pattern}-${start}`,
   pattern,
   calls: stops.map((stopId, i) => ({
     stopId,
@@ -80,6 +81,7 @@ describeWithDatabase('lines and stop departures', () => {
         text_color: '#FFFFFF',
         from: 'Railway Station',
         to: 'Republika',
+        live: 'none',
       },
       // No long name: the ends come from the stops. No colour: the neutral one.
       {
@@ -90,6 +92,7 @@ describeWithDatabase('lines and stop departures', () => {
         text_color: '#FFFFFF',
         from: 'Operata',
         to: 'Railway Station',
+        live: 'none',
       },
     ]);
   });
@@ -135,6 +138,7 @@ describeWithDatabase('lines and stop departures', () => {
     // The fake feed ends on Thursday 31 December; 1 February is a Monday, like 28 December.
     t.planner.trips.set(`${nine.id} 2026-12-28`, [
       {
+        id: 'varna:old',
         pattern: 'out',
         calls: ['varna:1', 'varna:2', 'varna:3'].map((stopId, i) => ({
           stopId,
@@ -152,7 +156,9 @@ describeWithDatabase('lines and stop departures', () => {
     t.planner.departures.set('varna:2 2026-12-28', [leaves('out', '08:04', '2026-12-28')]);
     const stop = await get('/v1/stops/varna:2/departures?date=2027-02-01').expect(200);
     expect(stop.body).toMatchObject({ date: '2027-02-01', timetable_estimated: true });
-    expect(stop.body.departures).toMatchObject([{ line: '9', time: '2027-02-01T06:04:00.000Z' }]);
+    expect(stop.body.departures).toMatchObject([
+      { line: '9', time: '2027-02-01T06:04:00.000Z', status: 'estimated', vehicle_id: null },
+    ]);
     t.planner.departures.delete('varna:2 2026-12-28');
   });
 
@@ -225,15 +231,20 @@ describeWithDatabase('lines and stop departures', () => {
     const back = t.clock.now().getTime() - t0('08:12').getTime();
     t.clock.advance(-back);
     const res = await get('/v1/lines/varna:TASRUD_5/vehicles?locale=en').expect(200);
-    expect(res.body.timetable_estimated).toBe(false);
+    expect(res.body).toMatchObject({ live: 'none', timetable_estimated: false });
     const byWay = Object.fromEntries(
       res.body.vehicles.map((v: { direction: number }) => [v.direction, v]),
     );
     expect(res.body.vehicles).toHaveLength(2);
     expect(byWay[0]).toMatchObject({
-      id: `out ${t0('08:10').toISOString()}`,
+      id: 'varna:out-08:10',
+      status: 'scheduled',
+      seen_at: null,
+      line: '9',
+      to: 'Republika',
       next_stop: { id: 'varna:2', name: 'Operata' },
       next_at: t0('08:14').toISOString(),
+      next_scheduled_at: t0('08:14').toISOString(),
     });
     // Halfway from the station to the opera.
     expect(byWay[0].lat).toBeCloseTo((station.lat + opera.lat) / 2, 4);

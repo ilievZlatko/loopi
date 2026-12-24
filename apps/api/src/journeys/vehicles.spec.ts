@@ -1,4 +1,4 @@
-import { decodePolyline, placeStops, vehicleAt } from './vehicles';
+import { decodePolyline, headingAt, placeStops, vehicleAt } from './vehicles';
 
 const stop = (id: string, lat: number, lon: number) => ({ id, name: id, lat, lon });
 // Three stops due north of each other, about 1.1 km apart.
@@ -7,7 +7,11 @@ const b = stop('b', 43.21, 27.9);
 const c = stop('c', 43.22, 27.9);
 const pattern = { stops: [a, b, c] };
 const at = (minute: number) => new Date(`2026-12-07T10:${String(minute).padStart(2, '0')}:00Z`);
-const trip = { pattern: 'p', calls: [a, b, c].map((s, i) => ({ stopId: s.id, at: at(i * 4) })) };
+const trip = {
+  id: 't',
+  pattern: 'p',
+  calls: [a, b, c].map((s, i) => ({ stopId: s.id, at: at(i * 4) })),
+};
 
 describe('decodePolyline', () => {
   it('reads Google’s example', () => {
@@ -16,6 +20,25 @@ describe('decodePolyline', () => {
       [-120.95, 40.7],
       [-126.453, 43.252],
     ]);
+  });
+});
+
+describe('headingAt', () => {
+  // North to b, then back down the same street to c.
+  const back = stop('c', 43.2, 27.9001);
+  const path = placeStops([a, b, back]);
+
+  it('is the way the street runs between the stops around the vehicle', () => {
+    expect(headingAt(path, { lat: 43.205, lon: 27.9 }, 1)).toBe(0);
+    expect(headingAt(path, { lat: 43.205, lon: 27.9 }, 2)).toBe(180);
+  });
+
+  it('can be told before the first stop', () => {
+    expect(headingAt(path, { lat: 43.2, lon: 27.9 }, 0)).toBe(0);
+  });
+
+  it('can’t be told on another street', () => {
+    expect(headingAt(path, { lat: 43.205, lon: 27.91 }, 1)).toBeNull();
   });
 });
 
@@ -76,7 +99,7 @@ describe('vehicleAt', () => {
     const shape = encode([[a.lon, a.lat], corner, [27.91, 43.21], [b.lon, b.lat]]);
     const twoStops = { stops: [a, b] };
     const v = vehicleAt(
-      { pattern: 'p', calls: [a, b].map((s, i) => ({ stopId: s.id, at: at(i * 10) })) },
+      { id: 't', pattern: 'p', calls: [a, b].map((s, i) => ({ stopId: s.id, at: at(i * 10) })) },
       twoStops,
       placeStops(twoStops.stops, shape),
       at(1),

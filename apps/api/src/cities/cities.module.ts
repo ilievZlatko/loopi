@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { JourneysModule } from '../journeys/journeys.module';
+import { LiveModule } from '../live/live.module';
 import { CitiesController } from './cities.controller';
 import { CitiesService } from './cities.service';
 
@@ -9,7 +10,7 @@ import { CitiesService } from './cities.service';
  * other modules read directly for a point's or an id's city.
  */
 @Module({
-  imports: [JourneysModule],
+  imports: [JourneysModule, LiveModule],
   controllers: [CitiesController],
   providers: [CitiesService],
 })

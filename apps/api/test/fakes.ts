@@ -1,4 +1,11 @@
-import type { Area, CityId } from '../src/cities/cities';
+import { type Area, CityId } from '../src/cities/cities';
+import {
+  type LiveAlert,
+  LiveFeed,
+  type LiveTrip,
+  type LiveVehicle,
+  type Published,
+} from '../src/live/live-feed';
 import type { GeoPlace, GeoPoint } from '../src/places/geocoder';
 import { Geocoder } from '../src/places/geocoder';
 import type { ServiceRange } from '../src/journeys/service-dates';
@@ -10,6 +17,7 @@ import {
   type PlannerStop,
   type PlannerTrip,
   TripPlanner,
+  type TripTimes,
 } from '../src/journeys/trip-planner';
 import type { Locale } from '../src/users/user.dto';
 import { type FetchedPhoto, ProfilePhotos } from '../src/auth/profile-photos';
@@ -33,6 +41,10 @@ export class FakeTripPlanner extends TripPlanner {
   trips = new Map<string, PlannerTrip[]>();
   /** Departures by stop ID and date. */
   departures = new Map<string, PlannerDeparture[]>();
+
+  /** Timetables by trip ID. */
+  times = new Map<string, TripTimes>();
+  timesCalls: string[][] = [];
 
   readonly nextCalls: { stopIds: string[]; from: Date; to: Date; perPattern: number }[] = [];
 
@@ -85,9 +97,42 @@ export class FakeTripPlanner extends TripPlanner {
     );
   }
 
+  async tripTimes(tripIds: string[]): Promise<Map<string, TripTimes>> {
+    if (this.error) throw this.error;
+    this.timesCalls.push(tripIds);
+    return new Map([...this.times].filter(([id]) => tripIds.includes(id)));
+  }
+
   async stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined> {
     if (this.error) throw this.error;
     return this.departures.get(`${stopId} ${date}`) ?? [];
+  }
+}
+
+/** Sofia's live feed, saying what the test sets. The test calls `refresh()` on `LiveService`. */
+export class FakeLiveFeed extends LiveFeed {
+  readonly city = CityId.Sofia;
+  at = new Date(0);
+  tripList: LiveTrip[] = [];
+  vehicleList: LiveVehicle[] = [];
+  alertList: LiveAlert[] = [];
+  error?: Error;
+
+  trips(): Promise<Published<LiveTrip>> {
+    return this.publish(this.tripList);
+  }
+
+  vehicles(): Promise<Published<LiveVehicle>> {
+    return this.publish(this.vehicleList);
+  }
+
+  alerts(): Promise<Published<LiveAlert>> {
+    return this.publish(this.alertList);
+  }
+
+  private async publish<T>(items: T[]): Promise<Published<T>> {
+    if (this.error) throw this.error;
+    return { at: this.at, items };
   }
 }
 

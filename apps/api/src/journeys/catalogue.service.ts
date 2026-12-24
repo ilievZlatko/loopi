@@ -8,11 +8,12 @@ import type { ServiceRange } from './service-dates';
 import { type Direction, splitDirections } from './timetable';
 import {
   type PlannerLine,
+  type PlannerPattern,
   type PlannerStop,
   PlannerUnavailableError,
   TripPlanner,
 } from './trip-planner';
-import type { PlacedPath } from './vehicles';
+import { type PlacedPath, placeStops } from './vehicles';
 
 /** Lines change only with a new timetable, so they're kept for an hour. */
 const TTL_MS = 60 * 60_000;
@@ -22,13 +23,20 @@ export interface CatalogueLine {
   directions: Direction[];
 }
 
+export interface CataloguePattern {
+  line: PlannerLine;
+  pattern: PlannerPattern;
+  direction: 0 | 1;
+  last: PlannerStop;
+}
+
 /** A city's lines and stops, and how they belong together. */
 export interface Catalogue {
   /** In number order. */
   lines: CatalogueLine[];
   byId: Map<string, CatalogueLine>;
   /** What each pattern is: its line, which way it goes and where it ends. */
-  patterns: Map<string, { line: PlannerLine; direction: 0 | 1; last: PlannerStop }>;
+  patterns: Map<string, CataloguePattern>;
   stops: Map<string, PlannerStop>;
   /** The stops a rider can leave from: not the ones where every trip ends. */
   boardable: PlannerStop[];
@@ -109,6 +117,16 @@ export class CatalogueService {
   }
 }
 
+/** A pattern's stops placed along its path, worked out once. */
+export function pathOf(catalogue: Catalogue, pattern: PlannerPattern): PlacedPath {
+  let path = catalogue.paths.get(pattern.code);
+  if (!path) {
+    path = placeStops(pattern.stops, pattern.geometry);
+    catalogue.paths.set(pattern.code, path);
+  }
+  return path;
+}
+
 function build(lines: PlannerLine[]): Catalogue {
   const value: Catalogue = {
     lines: [],
@@ -130,7 +148,7 @@ function build(lines: PlannerLine[]): Catalogue {
       for (const code of direction.codes) {
         const pattern = line.patterns.find((p) => p.code === code)!;
         const last = pattern.stops[pattern.stops.length - 1]!;
-        value.patterns.set(code, { line, direction: direction.id, last });
+        value.patterns.set(code, { line, pattern, direction: direction.id, last });
         for (const s of pattern.stops) {
           value.stops.set(s.id, s);
           if (s.id !== last.id) boardable.add(s.id);

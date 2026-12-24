@@ -3,6 +3,8 @@ import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { cityAt } from '../cities/cities';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
+import { TimeStatus } from '../live/live.dto';
+import { LiveService, type StopTime } from '../live/live.service';
 import { Locale } from '../users/user.dto';
 import { inBestOrder } from './best-journey';
 import { feedName } from './feed-names';
@@ -33,6 +35,7 @@ export class JourneysService {
 
   constructor(
     private readonly planner: TripPlanner,
+    private readonly live: LiveService,
     private readonly clock: Clock,
   ) {}
 
@@ -61,7 +64,11 @@ export class JourneysService {
         page: input.page,
       });
 
-      const journeys = result.journeys.map((j) => ({
+      const estimated = offsetMs !== 0;
+      const timed = result.journeys
+        .map((j) => this.withLiveTimes(j, estimated))
+        .filter((j) => j !== undefined);
+      const journeys = timed.map((j) => ({
         journey: j,
         arrival: j.end.getTime(),
         transfers: j.transfers,
@@ -77,7 +84,7 @@ export class JourneysService {
           toJourney(j.journey, offsetMs, locale, !input.page && i === 0),
         ),
         next_page: result.nextPage,
-        timetable_estimated: offsetMs !== 0,
+        timetable_estimated: estimated,
       };
     } catch (error) {
       if (error instanceof OutsideServiceAreaError) throw outsideServiceArea();
@@ -93,6 +100,56 @@ export class JourneysService {
       throw error;
     }
   }
+
+  /**
+   * The journey with how we know each ride's times. The planner has the same
+   * delays, up to 15 seconds older. Undefined when a ride can't be caught any
+   * more: it has just passed or is cancelled.
+   */
+  private withLiveTimes(j: PlannerJourney, estimated: boolean): TimedJourney | undefined {
+    const legs: TimedLeg[] = [];
+    for (const leg of j.legs) {
+      if (!leg.scheduled || !leg.tripId || !leg.from.stopId) {
+        legs.push(leg);
+        continue;
+      }
+      if (estimated) {
+        legs.push({
+          ...leg,
+          ...leg.scheduled,
+          real: { at: leg.start, status: TimeStatus.Estimated },
+        });
+        continue;
+      }
+      const real = this.live.stopTime(leg.tripId, leg.from.stopId, leg.scheduled.start);
+      if (!real) return undefined;
+      if (real.status !== TimeStatus.Scheduled) {
+        legs.push({ ...leg, real });
+      } else if (this.live.trip(leg.tripId) && isDelayed(leg, leg.scheduled)) {
+        // The planner heard of a delay a few seconds before or after us. The other
+        // legs are planned with it, so it stays.
+        legs.push({ ...leg, real: { at: leg.start, status: TimeStatus.Estimated } });
+      } else {
+        // Without fresh news, a delay is one the planner hasn't forgotten yet.
+        legs.push({ ...leg, ...leg.scheduled, real });
+      }
+    }
+    return {
+      ...j,
+      start: legs[0]?.start ?? j.start,
+      end: legs[legs.length - 1]?.end ?? j.end,
+      legs,
+    };
+  }
+}
+
+interface TimedLeg extends PlannerLeg {
+  /** Only on rides. */
+  real?: StopTime;
+}
+
+interface TimedJourney extends PlannerJourney {
+  legs: TimedLeg[];
 }
 
 const outsideServiceArea = () =>
@@ -102,7 +159,7 @@ const outsideServiceArea = () =>
     'The start or the end is outside the cities Loopi serves.',
   );
 
-function toJourney(j: PlannerJourney, offsetMs: number, locale: Locale, best: boolean): JourneyDto {
+function toJourney(j: TimedJourney, offsetMs: number, locale: Locale, best: boolean): JourneyDto {
   const legs = j.legs.map((leg) => toLeg(leg, offsetMs, locale));
   const walks = legs.filter((leg) => leg.mode === LegMode.Walk);
   return {
@@ -117,7 +174,7 @@ function toJourney(j: PlannerJourney, offsetMs: number, locale: Locale, best: bo
   };
 }
 
-function toLeg(leg: PlannerLeg, offsetMs: number, locale: Locale): LegDto {
+function toLeg(leg: TimedLeg, offsetMs: number, locale: Locale): LegDto {
   const place = (p: PlannerPlace): LegPlaceDto => ({
     stop_id: p.stopId ?? null,
     name: p.name === null ? null : feedName({ name: p.name, english: p.english }, locale),
@@ -128,6 +185,15 @@ function toLeg(leg: PlannerLeg, offsetMs: number, locale: Locale): LegDto {
     mode: leg.mode as LegMode,
     departure_time: shift(leg.start, offsetMs),
     arrival_time: shift(leg.end, offsetMs),
+    ...(leg.real && leg.scheduled
+      ? {
+          status: leg.real.status,
+          scheduled_departure_time: shift(leg.scheduled.start, offsetMs),
+          scheduled_arrival_time: shift(leg.scheduled.end, offsetMs),
+          vehicle_id: leg.real.vehicle?.id,
+          seen_at: leg.real.vehicle?.seenAt,
+        }
+      : {}),
     duration_seconds: seconds(leg.start, leg.end),
     distance_meters: Math.round(leg.distance),
     from: place(leg.from),
@@ -142,5 +208,8 @@ function toLeg(leg: PlannerLeg, offsetMs: number, locale: Locale): LegDto {
   };
 }
 
+const isDelayed = (leg: PlannerLeg, scheduled: { start: Date; end: Date }) =>
+  leg.start.getTime() !== scheduled.start.getTime() ||
+  leg.end.getTime() !== scheduled.end.getTime();
 const shift = (d: Date, offsetMs: number) => new Date(d.getTime() + offsetMs);
 const seconds = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 1000);

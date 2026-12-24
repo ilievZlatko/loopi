@@ -41,6 +41,12 @@ RUN JAVA_OPTS=-Xmx2G /docker-entrypoint.sh --build --save \
 # 3. Serve it. The graph only loads in the same OpenTripPlanner version.
 FROM ${OTP_IMAGE}
 COPY --from=graph /var/opentripplanner/ /var/opentripplanner/
+COPY deploy/otp/router-config.json /var/opentripplanner/
 ENV JAVA_OPTS=-Xmx1G
+# Where it reads the live delays: the API, over the private network, with the
+# API's own LOOPI_FEED_TOKEN. OpenTripPlanner doesn't start when a variable in
+# router-config.json is missing. With these it plans by the timetable.
+ENV LOOPI_API_URL=http://127.0.0.1:9
+ENV LOOPI_FEED_TOKEN=
 EXPOSE 8080
 CMD ["--load", "--serve"]

@@ -95,6 +95,46 @@ function pointAt(path: PlacedPath, distance: number): { at: LngLat; heading: num
   };
 }
 
+/** Further from its route than this, a vehicle is on another street. */
+const OFF_ROUTE_M = 150;
+
+/**
+ * Which way the path runs where a vehicle is, for feeds that don't say. Looks
+ * only between the stops around it, because a route can pass the same street
+ * both ways. Null when it's off its route.
+ */
+export function headingAt(
+  path: PlacedPath,
+  at: { lat: number; lon: number },
+  nextStop: number,
+): number | null {
+  const { points, along, stops } = path;
+  const from = stops[Math.max(0, nextStop - 1)] ?? 0;
+  const to = stops[Math.max(1, nextStop)] ?? Infinity;
+  let best = OFF_ROUTE_M;
+  let found: number | null = null;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!;
+    const b = points[i]!;
+    if (along[i]! <= from || along[i - 1]! >= to || along[i] === along[i - 1]) continue;
+    const d = metresToSegment([at.lon, at.lat], a, b);
+    if (d < best) {
+      best = d;
+      found = heading(a, b);
+    }
+  }
+  return found;
+}
+
+function metresToSegment(p: LngLat, a: LngLat, b: LngLat): number {
+  const k = Math.cos((a[1] * Math.PI) / 180);
+  const [px, py] = [(p[0] - a[0]) * k, p[1] - a[1]];
+  const [bx, by] = [(b[0] - a[0]) * k, b[1] - a[1]];
+  const length = bx * bx + by * by;
+  const t = length > 0 ? Math.min(1, Math.max(0, (px * bx + py * by) / length)) : 0;
+  return Math.hypot(px - bx * t, py - by * t) * 111_320;
+}
+
 export interface VehiclePosition {
   lon: number;
   lat: number;

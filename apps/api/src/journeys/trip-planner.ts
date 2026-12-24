@@ -38,6 +38,8 @@ export interface PlannerLeg {
   to: PlannerPlace;
   line?: { id: string; name: string; color?: string };
   tripId?: string;
+  /** A ride's times by the timetable. `start` and `end` have the delays the planner knows of. */
+  scheduled?: { start: Date; end: Date };
   /** Where the trip ends. */
   headsign?: FeedName;
   stops: PlannerPlace[];
@@ -88,11 +90,19 @@ export interface PlannerLine {
 
 /** A trip that runs on the day asked for, with its times at each stop. */
 export interface PlannerTrip {
+  id: string;
   pattern: string;
   calls: { stopId: string; at: Date }[];
 }
 
-/** A departure from a stop. */
+/** A trip's timetable on any day it runs. */
+export interface TripTimes {
+  pattern: string;
+  /** Seconds since the service day began: over 24 hours for a stop after midnight. */
+  calls: { stopId: string; seconds: number }[];
+}
+
+/** A departure from a stop, by the timetable. */
 export interface PlannerDeparture {
   tripId: string;
   pattern: string;
@@ -112,11 +122,14 @@ export abstract class TripPlanner {
   abstract lines(city: CityId): Promise<PlannerLine[]>;
   /** The line's trips on a service day (`YYYY-MM-DD`, local). Undefined for an unknown line. */
   abstract lineTrips(lineId: string, date: string): Promise<PlannerTrip[] | undefined>;
+  /** The timetables of these trips. One it doesn't know is left out. */
+  abstract tripTimes(tripIds: string[]): Promise<Map<string, TripTimes>>;
   /** Departures from a stop on a service day (`YYYY-MM-DD`, local). Undefined for an unknown stop. */
   abstract stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined>;
   /**
    * What leaves each stop from `from` up to `to`, at most `perPattern` for every
-   * way a line runs there. In no order; a stop it doesn't know is left out.
+   * way a line runs there. A late trip counts by when it is expected, but `at` is
+   * its timetable time. In no order; a stop it doesn't know is left out.
    */
   abstract nextDepartures(
     stopIds: string[],

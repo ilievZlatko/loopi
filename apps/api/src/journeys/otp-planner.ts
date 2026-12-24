@@ -14,6 +14,7 @@ import {
   PlannerUnavailableError,
   type RideMode,
   TripPlanner,
+  type TripTimes,
 } from './trip-planner';
 
 const PLAN = `
@@ -26,7 +27,7 @@ query Plan($from: PlanLabeledLocationInput!, $to: PlanLabeledLocationInput!,
       start end walkDistance numberOfTransfers
       legs {
         mode transitLeg distance headsign
-        start { scheduledTime } end { scheduledTime }
+        start { scheduledTime estimated { time } } end { scheduledTime estimated { time } }
         from { lat lon stop { gtfsId name english: name(language: "en") } }
         to { lat lon stop { gtfsId name english: name(language: "en") } }
         route { gtfsId shortName color }
@@ -59,14 +60,20 @@ interface OtpName {
   english: string;
 }
 
+interface OtpLegTime {
+  scheduledTime: string;
+  /** Null without live data. */
+  estimated: { time: string } | null;
+}
+
 export interface OtpLeg {
   mode: string;
   /** Whether it's a ride on a line. */
   transitLeg: boolean;
   distance: number;
   headsign: string | null;
-  start: { scheduledTime: string };
-  end: { scheduledTime: string };
+  start: OtpLegTime;
+  end: OtpLegTime;
   from: OtpPlace;
   to: OtpPlace;
   route: { gtfsId: string; shortName: string | null; color: string | null } | null;
@@ -88,7 +95,7 @@ query LineTrips($id: String!, $date: String!) {
   route(id: $id) {
     patterns {
       code
-      trips { stoptimesForDate(serviceDate: $date) { scheduledDeparture serviceDay stop { gtfsId } } }
+      trips { gtfsId stoptimesForDate(serviceDate: $date) { scheduledDeparture serviceDay stop { gtfsId } } }
     }
   }
 }`;
@@ -115,6 +122,14 @@ query NextDepartures($ids: [String]!, $start: Long!, $seconds: Int!, $count: Int
     }
   }
 }`;
+
+const tripTimes = (tripIds: string[]) =>
+  `{ ${tripIds
+    .map(
+      (id, i) =>
+        `t${i}: trip(id: ${JSON.stringify(id)}) { pattern { code } stoptimes { scheduledDeparture stop { gtfsId } } }`,
+    )
+    .join(' ')} }`;
 
 interface OtpStop extends OtpName {
   gtfsId: string;
@@ -184,6 +199,8 @@ const OUTSIDE = new Set(['OUTSIDE_BOUNDS', 'LOCATION_NOT_FOUND']);
 const RANGE_TTL_MS = 60 * 60_000;
 /** Services asked about in one request. */
 const SERVICES_AT_ONCE = 200;
+/** Trips asked about in one request: OpenTripPlanner refuses very long questions. */
+const TRIPS_AT_ONCE = 200;
 
 /** OpenTripPlanner's GTFS GraphQL API (`pnpm routing`). */
 export class OtpTripPlanner extends TripPlanner {
@@ -305,7 +322,10 @@ export class OtpTripPlanner extends TripPlanner {
       route: {
         patterns: {
           code: string;
-          trips: { stoptimesForDate: (OtpStopTime & { stop: { gtfsId: string } })[] }[];
+          trips: {
+            gtfsId: string;
+            stoptimesForDate: (OtpStopTime & { stop: { gtfsId: string } })[];
+          }[];
         }[];
       } | null;
     }>(LINE_TRIPS, { id: lineId, date: otpDate(date) });
@@ -314,10 +334,39 @@ export class OtpTripPlanner extends TripPlanner {
       p.trips
         .filter((t) => t.stoptimesForDate.length > 0)
         .map((t) => ({
+          id: t.gtfsId,
           pattern: p.code,
           calls: t.stoptimesForDate.map((st) => ({ stopId: st.stop.gtfsId, at: at(st) })),
         })),
     );
+  }
+
+  async tripTimes(tripIds: string[]): Promise<Map<string, TripTimes>> {
+    const found = new Map<string, TripTimes>();
+    for (let i = 0; i < tripIds.length; i += TRIPS_AT_ONCE) {
+      const ids = tripIds.slice(i, i + TRIPS_AT_ONCE);
+      const answer = await this.request<
+        Record<
+          string,
+          {
+            pattern: { code: string } | null;
+            stoptimes: { scheduledDeparture: number; stop: { gtfsId: string } }[] | null;
+          } | null
+        >
+      >(tripTimes(ids), {});
+      ids.forEach((id, n) => {
+        const trip = answer[`t${n}`];
+        if (!trip?.pattern || !trip.stoptimes?.length) return;
+        found.set(id, {
+          pattern: trip.pattern.code,
+          calls: trip.stoptimes.map((s) => ({
+            stopId: s.stop.gtfsId,
+            seconds: s.scheduledDeparture,
+          })),
+        });
+      });
+    }
+    return found;
   }
 
   async stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined> {
@@ -377,10 +426,15 @@ export class OtpTripPlanner extends TripPlanner {
 
 export function toLeg(leg: OtpLeg): PlannerLeg {
   const lastStop = leg.trip?.arrivalStoptime?.stop;
-  return {
-    mode: leg.transitLeg ? toRide(leg.mode) : 'walk',
+  const scheduled = {
     start: new Date(leg.start.scheduledTime),
     end: new Date(leg.end.scheduledTime),
+  };
+  return {
+    mode: leg.transitLeg ? toRide(leg.mode) : 'walk',
+    start: leg.start.estimated ? new Date(leg.start.estimated.time) : scheduled.start,
+    end: leg.end.estimated ? new Date(leg.end.estimated.time) : scheduled.end,
+    scheduled: leg.transitLeg ? scheduled : undefined,
     distance: leg.distance,
     from: toPlace(leg.from),
     to: toPlace(leg.to),

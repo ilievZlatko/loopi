@@ -57,7 +57,7 @@ export class CityDto {
   time_zone: string;
   /** Null when the timetable service can't be reached right now. */
   timetable: CityTimetableDto | null;
-  /** Whether any of its lines has live times or positions. */
+  /** Whether any of its lines has live times or positions right now. */
   live: boolean;
   credit: CityCreditDto;
 }

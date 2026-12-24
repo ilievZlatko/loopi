@@ -13,9 +13,10 @@ import { setUpApp } from '../src/common/setup';
 import { createPool, runMigrations } from '../src/database/database';
 import { serveApiDocs } from '../src/openapi-document';
 import { TripPlanner } from '../src/journeys/trip-planner';
+import { LIVE_FEEDS } from '../src/live/live-feed';
 import { Mailer, MemoryMailer } from '../src/mail/mailer';
 import { Geocoder } from '../src/places/geocoder';
-import { FakeGeocoder, FakeProfilePhotos, FakeTripPlanner } from './fakes';
+import { FakeGeocoder, FakeLiveFeed, FakeProfilePhotos, FakeTripPlanner } from './fakes';
 
 /**
  * Database tests run against the Docker PostgreSQL from `make services` (or the CI
@@ -31,6 +32,7 @@ export interface TestApp {
   mailer: MemoryMailer;
   planner: FakeTripPlanner;
   geocoder: FakeGeocoder;
+  live: FakeLiveFeed;
   photos: FakeProfilePhotos;
   close(): Promise<void>;
 }
@@ -38,6 +40,8 @@ export interface TestApp {
 export interface TestAppOptions {
   /** Serve Swagger UI at /docs, as `LOOPI_API_DOCS=on` does. */
   apiDocs?: boolean;
+  /** What OpenTripPlanner has to show for the delays. */
+  feedToken?: string;
 }
 
 export async function createTestApp(
@@ -59,13 +63,16 @@ export async function createTestApp(
 
   const clock = new FakeClock();
   const mailer = new MemoryMailer();
-  // Never the real OpenTripPlanner or Photon: tests set what these answer.
+  // Never the real OpenTripPlanner, Photon or city feed: tests set what these answer.
   const planner = new FakeTripPlanner();
   const geocoder = new FakeGeocoder();
+  const live = new FakeLiveFeed();
   const photos = new FakeProfilePhotos();
   const config = loadConfig({
     LOOPI_DATABASE_URL: url.toString(),
     LOOPI_AUTH_SECRET: randomBytes(32).toString('hex'),
+    LOOPI_LIVE: 'off',
+    LOOPI_FEED_TOKEN: options.feedToken,
   });
   const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(config)] })
     .overrideProvider(Clock)
@@ -78,6 +85,8 @@ export async function createTestApp(
     .useValue(planner)
     .overrideProvider(Geocoder)
     .useValue(geocoder)
+    .overrideProvider(LIVE_FEEDS)
+    .useValue([live])
     .overrideProvider(ProfilePhotos)
     .useValue(photos)
     .compile();
@@ -92,6 +101,7 @@ export async function createTestApp(
     mailer,
     planner,
     geocoder,
+    live,
     photos,
     async close() {
       await app.close();

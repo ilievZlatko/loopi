@@ -77,6 +77,9 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - The OpenAPI document comes from the controllers and DTOs through the `@nestjs/swagger` CLI plugin: DTOs live in `*.dto.ts` files, doc comments become descriptions, the method name is the `operationId`. Document error answers with `@Api…Response({ type: ErrorDto })`.
 - Cities are settings in `src/cities/cities.ts`, which any module may read. A line, stop or trip id starts with its city (`varna:1000`); never assume one city, one timetable period or one time zone. Adding a city also needs `scripts/feeds.sh`, `deploy/otp/build-config.json` and `deploy/otp/Dockerfile`.
 - A day or moment outside a city's timetable goes through `planDay`, `planParts` or `planTime` (`src/journeys/service-dates.ts`): they take the same weekday of the nearest week, and the answer says so in `timetable_estimated`. Read a city's lines and stops from `CatalogueService`.
+- Live data: `src/live` reads the cities' feeds and knows only ids; `src/journeys` adds names and timetable times. Ask `LiveService.stopTime(trip, stop, scheduled)` for a time and its status: `undefined` means passed or cancelled. Never work out a status anywhere else.
+- A new city's live source: an adapter that extends `LiveFeed`, provided in `live.module.ts`, tested with a recorded sample in `test/fixtures/live/`, and an updater in `deploy/otp/router-config.json`. That file reads environment variables, and OpenTripPlanner doesn't start when one is missing: give each a default in the Dockerfile and `docker-compose.yml`.
+- Tests never read a real feed: use `t.live` (`FakeLiveFeed`), then `LiveService.refresh()`.
 - A rider's position comes in a POST body (`PointDto`), never in the address.
 - Names from a feed always go through `feedName` (`src/journeys/feed-names.ts`) and colours through `lineColors`. When a feed writes something a new way, add the real name to `feed-names.spec.ts` first.
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
@@ -161,5 +164,6 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Use a city's data only with a licence or written permission that covers a paid app (`project-scope.md`, section 2). Never use a private endpoint taken from another app or website.
 - The rider's position is never stored on the server or put in an address.
 - An account is optional. Never lock a feature behind it.
-- The repository is private on GitHub's free plan, which doesn't enforce checks before a merge: make sure CI is green yourself.
+- The repository is public since 24 Dec 2026: anything pushed, in any branch, pull request or CI log, can be read and copied by anyone. Never put personal details, the hosted API's address or filled-in data request letters in it.
+- No branch rule enforces checks before a merge yet: make sure CI is green yourself.
 - Don't log tokens, passwords or locations.

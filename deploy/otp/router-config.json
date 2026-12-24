@@ -1,0 +1,11 @@
+{
+  "updaters": [
+    {
+      "type": "stop-time-updater",
+      "feedId": "sofia",
+      "frequency": "15s",
+      "url": "${LOOPI_API_URL}/v1/internal/sofia/trip-updates",
+      "headers": { "Authorization": "Bearer ${LOOPI_FEED_TOKEN}" }
+    }
+  ]
+}
