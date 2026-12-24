@@ -4,7 +4,7 @@
 
 **The concept changed on 24 Dec 2026** (`project-scope.md`). Loopi has no tickets, payments or QR codes. The apps are native: Swift for iPhone and Apple Watch first, then Kotlin for Android and Wear OS. The NestJS API stays.
 
-**Today the repository holds the API and the start of the website.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`. The Xcode project arrives in phase 2 of `implementation-plan.md`.
+**Today the repository holds the API and the website, which isn't online yet.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`. The Xcode project arrives in phase 2 of `implementation-plan.md`.
 
 **Loopi is meant to become a real app.** Don't use a transport operator's name, logo or branding without its written permission, except as the data credit a licence asks for.
 
@@ -24,7 +24,7 @@ One repository for every language: pnpm is only for the API and the website, Xco
 
 ```
 apps/api/        NestJS API: src/<module>/, drizzle/ (migrations)
-apps/site/       Next.js website: landing, support and privacy pages (a placeholder so far)
+apps/site/       Next.js website: landing, support and privacy pages in four languages
 apps/ios/        phase 2: Xcode project: iPhone app, widgets, Watch app, Packages/LoopiKit (shared Swift)
 apps/android/    phase 8: Gradle project
 contracts/       openapi.json (generated) and fixtures shared by every platform
@@ -88,11 +88,15 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 - `apps/site` is for Apple's required support and privacy pages and the landing page, not a web version of the app. Designs: page "Website" in the Figma file.
 - Before writing Next.js code, read the guide for it in `apps/site/node_modules/next/dist/docs/`. `next dev` keeps the marked block in `apps/site/AGENTS.md` up to date: commit its changes, don't edit inside it.
-- Tailwind 4. Colours are CSS variables in `src/app/globals.css`, copied from `design/tokens.json` under shadcn/ui's names; components use only those (`bg-primary`, `text-muted-foreground`). Dark follows the system setting; there is no `.dark` class.
+- Tailwind 4. Colours are CSS variables in `src/app/globals.css`, copied from `design/tokens.json` under shadcn/ui's names; components use only those (`bg-primary`, `text-muted-foreground`). Each has both values in `light-dark()`: dark follows the system setting, there is no `.dark` class, and `.night` is dark in both themes. Text sizes are there too (`text-title`, `text-lead`, `text-row`, `text-body`).
 - **shadcn/ui** on Base UI (the user's choice, 24 Dec 2026), settings in `components.json`. Add a component only when a page needs it: `pnpm exec shadcn add <name>` in `apps/site`, then give it Aura's shapes (pill buttons, at least 44 px high, a visible focus outline, no motion when reduced) and delete the parts nobody uses. `add` overwrites files we changed: look with `--view` first. Keep its default look, Geist and Lucide out.
 - Icons: `@phosphor-icons/react`, and `@phosphor-icons/react/ssr` in server components.
 - Fonts come through `next/font`, so a visitor's browser never calls Google.
-- Pages stay static. Search engines are kept out (`robots` in `src/app/layout.tsx`) until the real site goes live.
+- Every page lives under `src/app/[lang]/` (`/bg`, `/en`, `/uk`, `/de`); an address without a language redirects to the visitor's (`next.config.ts`). A new page needs its redirect there, too.
+- Texts are in `src/i18n/`, one file per language. `en.ts` sets the shape, so a missing translation fails the build. Get them with `getTexts()` in a Server Component; pass only what's needed to a client one.
+- Facts the owner still has to decide are `null` in `src/lib/site.ts` and show as a "To decide" note. Never invent them.
+- App pictures are in `src/pictures/`, exported from Figma with a transparent background.
+- Pages stay static (`ensureStatic` fails the build otherwise). Search engines are kept out (`robots` in `src/app/[lang]/layout.tsx`) until the site goes live.
 - Show only what is true today: no invented riders, reviews or partners, and no city shown as live before it is.
 
 ## Apple app notes
