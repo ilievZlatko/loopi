@@ -6,7 +6,7 @@ import { cn } from 'cn';
 
 /**
  * From shadcn/ui, in Aura's shapes, with only the parts the site needs. For the
- * rest (submenus, labels, checkboxes): `pnpm exec shadcn add dropdown-menu --view`.
+ * rest (actions, submenus, choices): `pnpm exec shadcn add dropdown-menu --view`.
  */
 function DropdownMenu(props: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
@@ -46,42 +46,25 @@ function DropdownMenuContent({
   );
 }
 
-const item =
-  "relative flex min-h-11 cursor-default items-center gap-2 rounded-lg px-3 py-1 text-[0.9375rem] font-semibold outline-none select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5";
-
-function DropdownMenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
+/** A link to another page. The current page has a tick, so it doesn't depend on colour. */
+function DropdownMenuLinkItem({ className, children, ...props }: MenuPrimitive.LinkItem.Props) {
   return (
-    <MenuPrimitive.Item data-slot="dropdown-menu-item" className={cn(item, className)} {...props} />
-  );
-}
-
-function DropdownMenuRadioGroup(props: MenuPrimitive.RadioGroup.Props) {
-  return <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
-}
-
-/** The chosen one has a tick, so it doesn't depend on colour. */
-function DropdownMenuRadioItem({ className, children, ...props }: MenuPrimitive.RadioItem.Props) {
-  return (
-    <MenuPrimitive.RadioItem
-      data-slot="dropdown-menu-radio-item"
-      className={cn(item, 'pr-10', className)}
+    <MenuPrimitive.LinkItem
+      data-slot="dropdown-menu-link-item"
+      className={cn(
+        "group relative flex min-h-11 items-center gap-2 rounded-lg py-1 pr-10 pl-3 text-small font-semibold outline-none select-none focus:bg-accent focus-visible:outline-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+        className,
+      )}
       {...props}
     >
       {children}
-      <span className="absolute right-3">
-        <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon weight="bold" />
-        </MenuPrimitive.RadioItemIndicator>
-      </span>
-    </MenuPrimitive.RadioItem>
+      <CheckIcon
+        weight="bold"
+        aria-hidden
+        className="absolute right-3 hidden group-aria-[current]:block"
+      />
+    </MenuPrimitive.LinkItem>
   );
 }
 
-export {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-};
+export { DropdownMenu, DropdownMenuContent, DropdownMenuLinkItem, DropdownMenuTrigger };

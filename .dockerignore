@@ -1,7 +1,8 @@
-# Only the API is built into an image; keep the build context small and free
-# of secrets and the git-ignored data.
+# Only the API, the website and OpenTripPlanner are built into images; keep the
+# build context small and free of secrets and the git-ignored data.
 **/node_modules
 **/dist
+**/.next
 .git
 .moon
 .env
@@ -9,7 +10,6 @@
 data
 apps/ios
 apps/android
-apps/site
 contracts
 design
 docs

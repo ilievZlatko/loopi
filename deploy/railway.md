@@ -1,6 +1,6 @@
-# Hosting the API on Railway
+# Hosting on Railway
 
-A private test server: the API and its database on [Railway](https://railway.com), in an EU region. The timetable feed's licence is still unconfirmed, so keep the address to yourself until the "Before launch" steps in `project-scope.md` §10 are done.
+A private test server for the API and its database, and the website, on [Railway](https://railway.com), in an EU region. The website runs on its own: to host only that, go straight to step 4. The timetable feed's licence is still unconfirmed, so keep the API's address to yourself until the "Before launch" steps in `project-scope.md` §10 are done.
 
 ## What runs where
 
@@ -10,6 +10,7 @@ A private test server: the API and its database on [Railway](https://railway.com
 | Database | PostgreSQL **18** with PostGIS: the `postgis/postgis:18-3.6` image | Railway's standard PostgreSQL has no PostGIS, and PostgreSQL 17 lacks `uuidv7()`, which the migrations use |
 | Place search | Not yet: the public Photon server | Fair use only; fine for testing |
 | Journey planning | OpenTripPlanner built from `deploy/otp/Dockerfile`, private (no public domain) | The build fetches the four cities' feeds and streets and builds the graph into the image |
+| Website | A service built from `apps/site/Dockerfile` | Needs no variables from the other services, and doesn't call the API |
 | Email | Not yet | Without `LOOPI_SMTP_ADDR` the API logs "Email not sent" instead (password reset codes) |
 
 ## Set it up
@@ -81,6 +82,23 @@ The build downloads the four cities' feeds (about 26 MB) and Bulgaria's streets 
 
 **A newer timetable:** the graph is built into the image, so a new feed needs a new build. Sofia's is new every day. Open the otp service's latest deployment → **⋮ → Redeploy**, which builds again and fetches the newest feeds. (Restart reuses the old image.)
 
+### 4. The website
+
+**+ Add → GitHub Repository → this repository** again, rename the new service **site**, then:
+
+| Where | Setting |
+|---|---|
+| Settings → Source | Branch `main`, root directory empty, **Wait for CI** on |
+| Settings → Config-as-code | Railway config file: `/apps/site/railway.json` |
+| Settings → Build | Watch paths: `/apps/site/**`, `/package.json`, `/pnpm-lock.yaml` |
+| Settings → Deploy | Healthcheck path: `/en` (`/` only redirects, and a health check needs a 200) |
+| Settings → Scale | EU West (Amsterdam), 1 replica. It used about 200 MB in a local test; a memory limit of 512 MB is enough |
+| Settings → Networking | Generate a domain once it's Online. The website listens on the `PORT` Railway gives it |
+
+**Variables:** only `RAILWAY_DOCKERFILE_PATH` = `apps/site/Dockerfile`.
+
+Anyone with the address can open it. It still shows "To decide" notes and a draft privacy text, and asks search engines to stay away (`robots` in `apps/site/src/app/[lang]/layout.tsx`). Before Apple gets the address, finish the open website tasks in `implementation-plan.md`, phase 7.
+
 ## Check it
 
 ```bash
@@ -89,17 +107,26 @@ curl https://<your-domain>/v1/health
 
 It answers `{"status":"ok"}` once the API reaches the database; the docs are at `https://<your-domain>/docs`. Once OpenTripPlanner runs, `GET /v1/lines?city=varna` lists Varna's lines, and `GET /v1/cities` shows each city's timetable days.
 
+The website: `https://<its-domain>/` opens in your browser's language, and `/en/support` and `/en/privacy` are the pages Apple asks for.
+
 "Deployment successful" only means the container started. If the address answers **502 "Application failed to respond"**, the API is crashing or restarting: open its **Deploy Logs**. The usual causes are the database (wrong version, not ready, a wrong `LOOPI_DATABASE_URL`) and a domain pointing at another port than the "API listening on" line shows. After fixing the database, **Redeploy** the API: Railway stops retrying a crashing service after a few attempts.
 
 ## How changes reach it
 
-Merging into `main` deploys by itself: GitHub Actions runs CI, Railway waits for it (Wait for CI), then builds, runs the migrations and switches over once `/v1/health` answers. A failed CI run or health check leaves the running version in place. No deploy job in GitHub Actions is needed.
+Merging into `main` deploys by itself: GitHub Actions runs CI, Railway waits for it (Wait for CI), then builds and switches over once the health check answers. The API runs its migrations as it starts. A failed CI run or health check leaves the running version in place. No deploy job in GitHub Actions is needed.
 
 ## Build the images yourself
 
 ```bash
 docker build -f apps/api/Dockerfile -t loopi-api .
 docker run --rm -p 8080:8080 -e LOOPI_DATABASE_URL=postgres://… loopi-api
+```
+
+The website, at http://localhost:8080:
+
+```bash
+docker build -f apps/site/Dockerfile -t loopi-site .
+docker run --rm -p 8080:8080 loopi-site
 ```
 
 OpenTripPlanner, from the files `make data` already put in `data/otp` (leave out `--build-context` to download them instead):
