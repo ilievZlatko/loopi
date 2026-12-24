@@ -21,22 +21,25 @@ export class StopsController {
   ) {}
 
   /**
-   * Every bus and trolleybus stop in the timetable, for the map. The list
+   * Every stop in a city's timetable, for the map. The list
    * changes only with a new timetable, so the app keeps it. No sign-in needed.
    */
   @Get()
-  @ApiBadRequestResponse({ type: ErrorDto, description: '`invalid_request`: a bad `locale`.' })
+  @ApiBadRequestResponse({
+    type: ErrorDto,
+    description: '`invalid_request`: no `city`, or a bad `city` or `locale`.',
+  })
   @ApiServiceUnavailableResponse({
     type: ErrorDto,
     description: '`planner_unavailable`: the timetable service is down. Try again later.',
   })
   listStops(@Query() query: ListStopsQueryDto): Promise<StopsDto> {
-    return this.stops.list(query.locale);
+    return this.stops.list(query.city, query.locale);
   }
 
   /**
-   * A stop's departures for a whole service day, past ones included
-   * (screens 14, 14b and 15), and the lines that call there. Narrow them to
+   * A stop's departures for a whole service day, past ones included,
+   * and the lines that call there. Narrow them to
    * one line and direction with `line` and `direction`. No sign-in needed.
    */
   @Get(':id/departures')

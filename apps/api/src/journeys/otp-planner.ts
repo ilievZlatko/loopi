@@ -1,5 +1,6 @@
+import { type CityId, city } from '../cities/cities';
 import type { Clock } from '../common/clock';
-import type { ServiceRange } from './service-dates';
+import { type ServiceRange, startOfDay } from './service-dates';
 import {
   OutsideServiceAreaError,
   type PlannerDeparture,
@@ -36,7 +37,11 @@ query Plan($from: PlanLabeledLocationInput!, $to: PlanLabeledLocationInput!,
   }
 }`;
 
-const SERVICE_RANGE = `{ serviceTimeRange { start end } }`;
+/** One trip of each service is enough to know the days the timetable covers. */
+const SERVICES = `query Services($city: String!) { trips(feeds: [$city]) { gtfsId serviceId } }`;
+
+const activeDates = (tripIds: string[]) =>
+  `{ ${tripIds.map((id, i) => `t${i}: trip(id: ${JSON.stringify(id)}) { activeDates }`).join(' ')} }`;
 
 const STOPS = `{ stops { gtfsId name lat lon } }`;
 
@@ -61,8 +66,8 @@ interface OtpLeg {
 }
 
 const LINES = `
-{
-  routes {
+query Lines($city: String!) {
+  routes(feeds: [$city]) {
     gtfsId shortName longName mode color
     patterns { code stops { gtfsId name lat lon } trips { gtfsId } patternGeometry { points } }
   }
@@ -130,10 +135,12 @@ interface OtpPlan {
 /** These mean A or B is somewhere the timetable and street map don't reach. */
 const OUTSIDE = new Set(['OUTSIDE_BOUNDS', 'LOCATION_NOT_FOUND']);
 const RANGE_TTL_MS = 60 * 60_000;
+/** Services asked about in one request. */
+const SERVICES_AT_ONCE = 200;
 
 /** OpenTripPlanner's GTFS GraphQL API (`pnpm routing`). */
 export class OtpTripPlanner extends TripPlanner {
-  private range?: { value: ServiceRange; fetchedAt: number };
+  private readonly ranges = new Map<CityId, { value: ServiceRange; fetchedAt: number }>();
 
   constructor(
     private readonly url: string,
@@ -169,29 +176,50 @@ export class OtpTripPlanner extends TripPlanner {
     };
   }
 
-  async serviceRange(): Promise<ServiceRange> {
+  /**
+   * OpenTripPlanner only tells the range of the whole graph, where one city's
+   * long timetable would hide that another's has ended. So this looks at the
+   * days each of the city's services runs.
+   */
+  async serviceRange(cityId: CityId): Promise<ServiceRange> {
     const now = this.clock.now().getTime();
-    if (this.range && now - this.range.fetchedAt < RANGE_TTL_MS) return this.range.value;
-    const data = await this.request<{ serviceTimeRange: { start: number; end: number } }>(
-      SERVICE_RANGE,
-      {},
+    const kept = this.ranges.get(cityId);
+    if (kept && now - kept.fetchedAt < RANGE_TTL_MS) return kept.value;
+
+    const { trips } = await this.request<{ trips: { gtfsId: string; serviceId: string }[] }>(
+      SERVICES,
+      { city: cityId },
     );
-    const value = {
-      start: new Date(data.serviceTimeRange.start * 1000),
-      end: new Date(data.serviceTimeRange.end * 1000),
-    };
-    this.range = { value, fetchedAt: now };
+    const sample = [...new Map(trips.map((t) => [t.serviceId, t.gtfsId])).values()];
+    let first: string | undefined;
+    let last: string | undefined;
+    for (let i = 0; i < sample.length; i += SERVICES_AT_ONCE) {
+      const answer = await this.request<Record<string, { activeDates: string[] } | null>>(
+        activeDates(sample.slice(i, i + SERVICES_AT_ONCE)),
+        {},
+      );
+      for (const date of Object.values(answer).flatMap((t) => t?.activeDates ?? [])) {
+        if (first === undefined || date < first) first = date;
+        if (last === undefined || date > last) last = date;
+      }
+    }
+    if (first === undefined || last === undefined)
+      throw new PlannerUnavailableError(`OpenTripPlanner has no timetable for ${cityId}`);
+
+    const { timeZone } = city(cityId);
+    const value = { start: startOfDay(first, timeZone), end: startOfDay(last, timeZone, 1) };
+    this.ranges.set(cityId, { value, fetchedAt: now });
     return value;
   }
 
-  async stops(): Promise<PlannerStop[]> {
+  async stops(cityId: CityId): Promise<PlannerStop[]> {
     const data = await this.request<{
       stops: { gtfsId: string; name: string; lat: number; lon: number }[] | null;
     }>(STOPS, {});
-    return (data.stops ?? []).map(toStop);
+    return (data.stops ?? []).filter((s) => s.gtfsId.startsWith(`${cityId}:`)).map(toStop);
   }
 
-  async lines(): Promise<PlannerLine[]> {
+  async lines(cityId: CityId): Promise<PlannerLine[]> {
     const data = await this.request<{
       routes: {
         gtfsId: string;
@@ -206,7 +234,7 @@ export class OtpTripPlanner extends TripPlanner {
           patternGeometry: { points: string } | null;
         }[];
       }[];
-    }>(LINES, {});
+    }>(LINES, { city: cityId });
     return data.routes
       .filter((r) => r.mode === 'BUS' || r.mode === 'TROLLEYBUS')
       .map((r) => ({

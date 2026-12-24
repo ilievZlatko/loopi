@@ -26,7 +26,7 @@ describeWithDatabase('favourites', () => {
 
   it('needs a rider', async () => {
     await http().get('/v1/me/favourites').expect(401);
-    await http().put(line('1:TASRUD_2')).expect(401);
+    await http().put(line('varna:TASRUD_2')).expect(401);
   });
 
   it('stars and unstars lines and stops, oldest first, and keeps them per rider', async () => {
@@ -38,20 +38,23 @@ describeWithDatabase('favourites', () => {
       stops: [],
     });
 
-    await http().put(line('1:TASRUD_60')).set(auth(token)).expect(200);
+    await http().put(line('varna:TASRUD_60')).set(auth(token)).expect(200);
     t.clock.advance(1_000);
-    await http().put(line('1:TASRUD_2')).set(auth(token)).expect(200);
+    await http().put(line('varna:TASRUD_2')).set(auth(token)).expect(200);
     t.clock.advance(1_000);
-    const res = await http().put(stop('1:1000')).set(auth(token)).expect(200);
-    expect(res.body).toEqual({ lines: ['1:TASRUD_60', '1:TASRUD_2'], stops: ['1:1000'] });
+    const res = await http().put(stop('varna:1000')).set(auth(token)).expect(200);
+    expect(res.body).toEqual({
+      lines: ['varna:TASRUD_60', 'varna:TASRUD_2'],
+      stops: ['varna:1000'],
+    });
 
     // Starring again changes nothing.
-    await http().put(line('1:TASRUD_2')).set(auth(token)).expect(200);
+    await http().put(line('varna:TASRUD_2')).set(auth(token)).expect(200);
 
-    const removed = await http().delete(line('1:TASRUD_60')).set(auth(token)).expect(200);
-    expect(removed.body).toEqual({ lines: ['1:TASRUD_2'], stops: ['1:1000'] });
+    const removed = await http().delete(line('varna:TASRUD_60')).set(auth(token)).expect(200);
+    expect(removed.body).toEqual({ lines: ['varna:TASRUD_2'], stops: ['varna:1000'] });
     // Removing one that isn't there changes nothing.
-    await http().delete(stop('1:9999')).set(auth(token)).expect(200);
+    await http().delete(stop('varna:9999')).set(auth(token)).expect(200);
 
     expect((await http().get('/v1/me/favourites').set(auth(other)).expect(200)).body).toEqual({
       lines: [],
@@ -62,26 +65,28 @@ describeWithDatabase('favourites', () => {
   it('rejects odd ids and too many favourites', async () => {
     const token = await register('fav-limit@example.com');
     await http().put(line('a b')).set(auth(token)).expect(400);
+    await http().put(line('varna:a b')).set(auth(token)).expect(400);
+    await http().put(line('ruse:1')).set(auth(token)).expect(400);
     await http()
-      .put(stop('x'.repeat(101)))
+      .put(stop(`varna:${'x'.repeat(100)}`))
       .set(auth(token))
       .expect(400);
 
     for (let i = 0; i < MAX_FAVOURITES; i++) {
       await http()
-        .put(stop(`1:${i}`))
+        .put(stop(`varna:${i}`))
         .set(auth(token))
         .expect(200);
     }
-    const res = await http().put(stop('1:extra')).set(auth(token)).expect(409);
+    const res = await http().put(stop('varna:extra')).set(auth(token)).expect(409);
     expect(res.body.error.code).toBe('too_many_favourites');
     // One already there is still fine.
-    await http().put(stop('1:0')).set(auth(token)).expect(200);
+    await http().put(stop('varna:0')).set(auth(token)).expect(200);
   });
 
   it('goes with the account', async () => {
     const token = await register('fav-gone@example.com');
-    await http().put(line('1:TASRUD_2')).set(auth(token)).expect(200);
+    await http().put(line('varna:TASRUD_2')).set(auth(token)).expect(200);
     await http().delete('/v1/me').set(auth(token)).expect(204);
   });
 });

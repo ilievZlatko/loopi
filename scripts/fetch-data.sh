@@ -1,49 +1,52 @@
 #!/usr/bin/env bash
-# Fetches the data OpenTripPlanner needs into data/otp/ (git-ignored), where
-# `pnpm routing:build` reads it:
-#   varna.gtfs.zip   Varna's timetable feed (Mobility Database mdb-3606)
-#   varna.osm.pbf    OpenStreetMap streets, cut to the area the feed's stops cover
+# Puts the data OpenTripPlanner needs into data/otp/ (git-ignored), where
+# `pnpm routing:build` reads it. For each city in scripts/feeds.sh:
+#   <city>.gtfs.zip   its timetable feed
+#   <city>.osm.pbf    OpenStreetMap streets, cut to the area the feed's stops cover
 #
-# The feed's license is not confirmed yet: fine for local development, but it
-# must be confirmed before release (project-scope.md, section 10).
+#   scripts/fetch-data.sh             download what's newer, then cut the streets
+#   scripts/fetch-data.sh --offline   only cut the streets, from files already here
+#
 # OpenStreetMap data is © OpenStreetMap contributors, ODbL.
-#
 # Needs curl, unzip, python3 and osmium (`brew install osmium-tool`).
-# Downloads again only when the source has a newer file.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DATA="$ROOT/data"
-GTFS_URL=https://files.mobilitydatabase.org/mdb-3606/latest.zip
+OSM="$DATA/download/bulgaria.osm.pbf"
 OSM_URL=https://download.geofabrik.de/europe/bulgaria-latest.osm.pbf
 # Streets kept around the outermost stops, in degrees (0.02 is about 2 km).
 MARGIN_DEG=0.02
+# shellcheck source=scripts/feeds.sh
+. "$ROOT/scripts/feeds.sh"
 
 mkdir -p "$DATA/otp" "$DATA/download"
 
-fetch() { # url file
-  echo "Fetching $1"
-  curl -fsSL --retry 3 --remote-time -z "$2" -o "$2" "$1"
-}
+if [ "${1:-}" != --offline ]; then
+  for city in "${CITIES[@]}"; do
+    echo "Fetching $city's timetable"
+    fetch_feed "$city" "$DATA/otp" >/dev/null
+  done
+  echo "Fetching $OSM_URL"
+  curl -fsSL --retry 3 --remote-time -z "$OSM" -o "$OSM" "$OSM_URL"
+fi
 
-fetch "$GTFS_URL" "$DATA/otp/varna.gtfs.zip"
-fetch "$OSM_URL" "$DATA/download/bulgaria.osm.pbf"
-
-# The box around every stop in the feed, plus a margin.
-BBOX=$(unzip -p "$DATA/otp/varna.gtfs.zip" stops.txt | python3 -c "
-import csv, sys
-rows = list(csv.DictReader(sys.stdin))
-lats = [float(r['stop_lat']) for r in rows]
-lons = [float(r['stop_lon']) for r in rows]
+for city in "${CITIES[@]}"; do
+  # The box around every stop in the feed, plus a margin.
+  bbox=$(unzip -p "$DATA/otp/$city.gtfs.zip" stops.txt | python3 -c "
+import csv, io, sys
+rows = list(csv.DictReader(io.TextIOWrapper(sys.stdin.buffer, 'utf-8-sig')))
+lats = [float(r['stop_lat']) for r in rows if r['stop_lat']]
+lons = [float(r['stop_lon']) for r in rows if r['stop_lon']]
 m = $MARGIN_DEG
 print(f'{min(lons)-m:.4f},{min(lats)-m:.4f},{max(lons)+m:.4f},{max(lats)+m:.4f}')
 ")
-echo "Cutting the map to $BBOX"
-osmium extract --overwrite --strategy complete_ways --bbox "$BBOX" \
-  -o "$DATA/otp/varna.osm.pbf" "$DATA/download/bulgaria.osm.pbf"
+  echo "Cutting $city's streets to $bbox"
+  osmium extract --no-progress --overwrite --strategy complete_ways --bbox "$bbox" \
+    -o "$DATA/otp/$city.osm.pbf" "$OSM"
+done
 
-# OpenTripPlanner's defaults are fine for now; it needs the file to exist.
-[ -f "$DATA/otp/build-config.json" ] || echo "{}" > "$DATA/otp/build-config.json"
+cp "$ROOT/deploy/otp/build-config.json" "$DATA/otp/build-config.json"
 
-ls -lh "$DATA/otp/varna.gtfs.zip" "$DATA/otp/varna.osm.pbf"
-"$ROOT/scripts/feed-info.sh" "$DATA/otp/varna.gtfs.zip"
+ls -lh "$DATA"/otp/*.gtfs.zip "$DATA"/otp/*.osm.pbf
+"$ROOT/scripts/feed-info.sh"

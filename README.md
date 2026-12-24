@@ -22,7 +22,7 @@
 - **Ride along:** the next stop and when to get off, in the app, the Dynamic Island, on the Lock Screen and on the Apple Watch.
 - **For everyone:** Bulgarian, English, Ukrainian and German, light and dark, large text, screen readers, colour-blind safe.
 
-What works today is the API, for Varna, by the timetable: routes, lines, stops, departures, place search and accounts.
+What works today is the API, in all four cities, by the timetable: routes, lines, stops, departures, place search and accounts. It covers buses and trolleybuses; Sofia's metro and trams come next.
 
 ## How it works
 
@@ -71,7 +71,7 @@ make dev
 
 To try signed-in routes in the API docs, call `POST /v1/auth/register`, copy `access_token` and paste it under **Authorize**.
 
-Varna's timetable covers a few months at a time, and `make dev` warns two weeks before it ends. `make feed` looks for a newer one.
+Each city's timetable ends on its own day, and `make dev` warns two weeks before. `make feed` looks for newer ones.
 
 ## Commands
 
@@ -104,4 +104,4 @@ The first version of Loopi, an Expo app that sold tickets, is kept as the git ta
 
 ## Credits
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Timetable: Varna's public GTFS feed. Fonts: [Manrope](https://fonts.google.com/specimen/Manrope), and [Nunito](https://fonts.google.com/specimen/Nunito) for the wordmark. Icons: [Phosphor](https://phosphoricons.com).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles by [OpenFreeMap](https://openfreemap.org). Timetables: the public GTFS feeds of Sofia, Plovdiv, Varna and Burgas. Fonts: [Manrope](https://fonts.google.com/specimen/Manrope), and [Nunito](https://fonts.google.com/specimen/Nunito) for the wordmark. Icons: [Phosphor](https://phosphoricons.com).

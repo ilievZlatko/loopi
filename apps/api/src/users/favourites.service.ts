@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, eq } from 'drizzle-orm';
 
+import { cityOfId } from '../cities/cities';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { DATABASE, type Database } from '../database/database';
@@ -10,7 +11,7 @@ import type { FavouritesDto } from './favourites.dto';
 /** How many lines, and how many stops, a rider can keep as favourites. */
 export const MAX_FAVOURITES = 30;
 
-/** A timetable id: `1:TASRUD_2`, `1:1000`. */
+/** A timetable id: `varna:TASRUD_2`, `varna:1000`. */
 const ID = /^[\w.:-]{1,100}$/;
 
 export type FavouriteKind = 'lines' | 'stops';
@@ -106,5 +107,5 @@ export class FavouritesService {
 }
 
 function check(id: string): void {
-  if (!ID.test(id)) throw ApiError.invalidRequest();
+  if (!ID.test(id) || !cityOfId(id)) throw ApiError.invalidRequest();
 }

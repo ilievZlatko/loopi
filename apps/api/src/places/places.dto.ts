@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsLatitude, IsLongitude, IsOptional, IsString, Length } from 'class-validator';
 
+import { CityId } from '../cities/cities';
 import { Locale } from '../users/user.dto';
 
 export class SearchPlacesQueryDto {
@@ -9,6 +10,10 @@ export class SearchPlacesQueryDto {
   @IsString()
   @Length(2, 100)
   q: string;
+
+  /** Only places in this city, from `GET /cities`. */
+  @IsEnum(CityId)
+  city: CityId;
 
   /** Rank places near this point first. Give with `lon`. */
   @IsOptional()

@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import { cityAt } from '../cities/cities';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { Locale } from '../users/user.dto';
@@ -37,9 +38,20 @@ export class JourneysService {
   async plan(input: PlanJourneysDto): Promise<JourneysDto> {
     const locale = input.locale ?? Locale.Bg;
     const requested = input.time ? new Date(input.time) : this.clock.now();
+    const city = cityAt(input.from);
+    const destination = cityAt(input.to);
+    if (!city || !destination) throw outsideServiceArea();
+    if (city !== destination) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'different_cities',
+        'The start and the end are in different cities. Loopi plans within one city.',
+      );
+    }
 
     try {
-      const { planAt, offsetMs } = planTime(requested, await this.planner.serviceRange());
+      const range = await this.planner.serviceRange(city.id);
+      const { planAt, offsetMs } = planTime(requested, range, city.timeZone);
       const result = await this.planner.plan({
         from: input.from,
         to: input.to,
@@ -67,13 +79,7 @@ export class JourneysService {
         timetable_estimated: offsetMs !== 0,
       };
     } catch (error) {
-      if (error instanceof OutsideServiceAreaError) {
-        throw new ApiError(
-          HttpStatus.UNPROCESSABLE_ENTITY,
-          'outside_service_area',
-          'The start or the end is outside the area the timetable covers.',
-        );
-      }
+      if (error instanceof OutsideServiceAreaError) throw outsideServiceArea();
       if (error instanceof PlannerUnavailableError) {
         // The message names no places: locations are never logged.
         this.logger.warn(error.message);
@@ -87,6 +93,13 @@ export class JourneysService {
     }
   }
 }
+
+const outsideServiceArea = () =>
+  new ApiError(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+    'outside_service_area',
+    'The start or the end is outside the cities Loopi serves.',
+  );
 
 function toJourney(j: PlannerJourney, offsetMs: number, locale: Locale, best: boolean): JourneyDto {
   const legs = j.legs.map((leg) => toLeg(leg, offsetMs, locale));

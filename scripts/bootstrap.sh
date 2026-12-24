@@ -67,22 +67,23 @@ docker info >/dev/null 2>&1 || { note "Docker isn't running. Start Docker Deskto
 pnpm services
 
 step "Journeys and schedules (OpenTripPlanner)"
-if [ -f data/otp/graph.obj ]; then
+if [ -f data/otp/graph.obj ] && [ -f data/otp/burgas.osm.pbf ]; then
   echo "The routing graph is built."
 elif ! have osmium; then
   note "Skipped: needs osmium (brew install osmium-tool)."
   SKIPPED+=("routing")
 else
   fetched=
-  if [ -f data/otp/varna.gtfs.zip ] && [ -f data/otp/varna.osm.pbf ]; then
+  if [ -f data/otp/burgas.osm.pbf ]; then
+    # The last file the script writes: everything is there.
     fetched=1
-  elif ask "Download Varna's timetable (about 2 MB, files.mobilitydatabase.org) and Bulgaria's OpenStreetMap streets (about 170 MB, download.geofabrik.de)?"; then
+  elif ask "Download the four cities' timetables (about 26 MB, gtfs.sofiatraffic.bg and files.mobilitydatabase.org) and Bulgaria's OpenStreetMap streets (about 170 MB, download.geofabrik.de)?"; then
     scripts/fetch-data.sh && fetched=1
   else
     fetched=
   fi
   if [ -n "$fetched" ]; then
-    echo "Building the routing graph (a few seconds)…"
+    echo "Building the routing graph (about a minute)…"
     pnpm routing:build
   else
     SKIPPED+=("routing")

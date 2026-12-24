@@ -1,3 +1,4 @@
+import type { Area, CityId } from '../src/cities/cities';
 import type { GeoPlace, GeoPoint } from '../src/places/geocoder';
 import { Geocoder } from '../src/places/geocoder';
 import type { ServiceRange } from '../src/journeys/service-dates';
@@ -21,6 +22,8 @@ export class FakeTripPlanner extends TripPlanner {
     start: new Date('2026-08-13T00:00:00+03:00'),
     end: new Date('2027-01-01T00:00:00+02:00'),
   };
+  /** Cities whose timetable covers other days. */
+  readonly ranges = new Map<CityId, ServiceRange>();
   readonly queries: PlannerQuery[] = [];
   stopList: PlannerStop[] = [];
   stopCalls = 0;
@@ -37,20 +40,21 @@ export class FakeTripPlanner extends TripPlanner {
     return this.result;
   }
 
-  async serviceRange(): Promise<ServiceRange> {
-    return this.range;
+  async serviceRange(city: CityId): Promise<ServiceRange> {
+    if (this.error) throw this.error;
+    return this.ranges.get(city) ?? this.range;
   }
 
-  async stops(): Promise<PlannerStop[]> {
+  async stops(city: CityId): Promise<PlannerStop[]> {
     this.stopCalls++;
     if (this.error) throw this.error;
-    return this.stopList;
+    return this.stopList.filter((s) => s.id.startsWith(`${city}:`));
   }
 
-  async lines(): Promise<PlannerLine[]> {
+  async lines(city: CityId): Promise<PlannerLine[]> {
     this.lineCalls++;
     if (this.error) throw this.error;
-    return this.lineList;
+    return this.lineList.filter((l) => l.id.startsWith(`${city}:`));
   }
 
   async lineTrips(lineId: string, date: string): Promise<PlannerTrip[] | undefined> {
@@ -71,8 +75,10 @@ export class FakeGeocoder extends Geocoder {
   error?: Error;
   calls = 0;
   lastNear?: GeoPoint;
+  lastArea?: Area;
 
-  async search(_text: string, _locale: Locale, near?: GeoPoint): Promise<GeoPlace[]> {
+  async search(_text: string, _locale: Locale, area: Area, near?: GeoPoint): Promise<GeoPlace[]> {
+    this.lastArea = area;
     this.calls++;
     this.lastNear = near;
     if (this.error) throw this.error;

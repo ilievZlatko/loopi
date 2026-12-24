@@ -1,5 +1,6 @@
 import request from 'supertest';
 
+import { CityId } from '../src/cities/cities';
 import {
   PlannerUnavailableError,
   OutsideServiceAreaError,
@@ -132,6 +133,29 @@ describeWithDatabase('journeys', () => {
     expect(res.body.timetable_estimated).toBe(true);
     // The fake answers for 7 December; moved forward by the same 7 days.
     expect(res.body.journeys[0].departure_time).toBe('2026-12-14T10:00:00.000Z');
+  });
+
+  it('uses the timetable of the city the rider is in', async () => {
+    t.planner.ranges.set(CityId.Sofia, {
+      start: new Date('2026-12-17T00:00:00+02:00'),
+      end: new Date('2027-06-25T00:00:00+03:00'),
+    });
+    const res = await plan({
+      from: { lat: 42.6853, lon: 23.319 },
+      to: { lat: 42.7, lon: 23.33 },
+      time: '2027-01-05T07:00:00Z',
+    }).expect(200);
+    expect(t.planner.queries[0]!.time.toISOString()).toBe('2027-01-05T07:00:00.000Z');
+    expect(res.body.timetable_estimated).toBe(false);
+  });
+
+  it('plans within one city', async () => {
+    const sofia = { lat: 42.6853, lon: 23.319 };
+    const two = await plan({ from: sofia, to }).expect(422);
+    expect(two.body.error.code).toBe('different_cities');
+    const nowhere = await plan({ from, to: { lat: 42.7, lon: 25.5 } }).expect(422);
+    expect(nowhere.body.error.code).toBe('outside_service_area');
+    expect(t.planner.queries).toHaveLength(0);
   });
 
   it('answers an empty list when there is no route', async () => {

@@ -89,7 +89,7 @@ export const userPhotos = pgTable('user_photos', {
 });
 
 /**
- * The rider's favourite lines, by the timetable's line id (`1:TASRUD_2`).
+ * The rider's favourite lines, by the timetable's line id (`varna:TASRUD_2`).
  * Deleted with the account.
  */
 export const favouriteLines = pgTable(
@@ -104,7 +104,7 @@ export const favouriteLines = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.lineId] })],
 );
 
-/** The rider's favourite stops, by the timetable's stop id (`1:1000`). */
+/** The rider's favourite stops, by the timetable's stop id (`varna:1000`). */
 export const favouriteStops = pgTable(
   'favourite_stops',
   {

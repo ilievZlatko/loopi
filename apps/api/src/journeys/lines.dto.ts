@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsEnum, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
+import { CityId } from '../cities/cities';
 import { Locale } from '../users/user.dto';
 import { StopDto } from './stops.dto';
 
@@ -9,15 +10,21 @@ export enum LineMode {
   Trolleybus = 'trolleybus',
 }
 
-export class ListLinesQueryDto {
+export class LocaleQueryDto {
   /** The language for names. Defaults to `bg`. */
   @IsOptional()
   @IsEnum(Locale)
   locale?: Locale;
 }
 
-export class TimetableQueryDto extends ListLinesQueryDto {
-  /** The service day, local to Varna. Defaults to today. @example 2026-12-10 */
+export class ListLinesQueryDto extends LocaleQueryDto {
+  /** The city, from `GET /cities`. */
+  @IsEnum(CityId)
+  city: CityId;
+}
+
+export class TimetableQueryDto extends LocaleQueryDto {
+  /** The service day, in the city's own time. Defaults to today. @example 2026-12-10 */
   @IsOptional()
   @Matches(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, { message: 'date must be YYYY-MM-DD' })
   date?: string;
@@ -38,7 +45,7 @@ export class StopDeparturesQueryDto extends TimetableQueryDto {
 }
 
 export class LineSummaryDto {
-  /** The timetable's line ID. @example 1:TASRUD_5 */
+  /** The line's ID, which starts with its city. @example varna:TASRUD_5 */
   id: string;
   /** The line number. @example 9 */
   name: string;
@@ -116,7 +123,7 @@ export class StopDeparturesDto {
   departures: DepartureDto[];
 }
 
-export class LineVehiclesQueryDto extends ListLinesQueryDto {
+export class LineVehiclesQueryDto extends LocaleQueryDto {
   /** Only the buses going this way (a direction's `id`). */
   @IsOptional()
   @Type(() => Number)

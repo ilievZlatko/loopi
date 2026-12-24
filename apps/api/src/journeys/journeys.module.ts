@@ -26,6 +26,6 @@ import { TripPlanner } from './trip-planner';
       useFactory: (c: Config, clock: Clock) => new OtpTripPlanner(c.LOOPI_OTP_URL, clock),
     },
   ],
-  exports: [JourneysService],
+  exports: [JourneysService, TimetableService],
 })
 export class JourneysModule {}

@@ -4,6 +4,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AuthModule } from './auth/auth.module';
 import { AuthnModule } from './authn/authn.module';
+import { CitiesModule } from './cities/cities.module';
 import { Clock, SystemClock } from './common/clock';
 import { CONFIG, type Config } from './common/config';
 import { DatabaseModule } from './database/database.module';
@@ -43,6 +44,7 @@ export class AppModule {
         AuthnModule,
         UsersModule,
         AuthModule,
+        CitiesModule,
         JourneysModule,
         PlacesModule,
       ],

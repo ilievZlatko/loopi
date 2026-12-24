@@ -1,11 +1,6 @@
+import type { Area } from '../cities/cities';
 import { Locale } from '../users/user.dto';
-import {
-  type GeoPlace,
-  type GeoPoint,
-  Geocoder,
-  GeocoderUnavailableError,
-  SERVICE_AREA,
-} from './geocoder';
+import { type GeoPlace, type GeoPoint, Geocoder, GeocoderUnavailableError } from './geocoder';
 
 interface PhotonFeature {
   geometry: { coordinates: [number, number] };
@@ -35,13 +30,12 @@ export class PhotonGeocoder extends Geocoder {
     super();
   }
 
-  async search(text: string, locale: Locale, near?: GeoPoint): Promise<GeoPlace[]> {
-    const a = SERVICE_AREA;
+  async search(text: string, locale: Locale, area: Area, near?: GeoPoint): Promise<GeoPlace[]> {
     const params = new URLSearchParams({
       q: text,
       limit: '8',
       lang: language(locale),
-      bbox: [a.minLon, a.minLat, a.maxLon, a.maxLat].join(','),
+      bbox: [area.minLon, area.minLat, area.maxLon, area.maxLat].join(','),
     });
     if (near) {
       params.set('lat', near.lat.toFixed(4));

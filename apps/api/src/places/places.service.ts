@@ -1,15 +1,10 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import { city, cityAt, type CityId } from '../cities/cities';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { Locale } from '../users/user.dto';
-import {
-  type GeoPlace,
-  type GeoPoint,
-  Geocoder,
-  GeocoderUnavailableError,
-  inServiceArea,
-} from './geocoder';
+import { type GeoPlace, type GeoPoint, Geocoder, GeocoderUnavailableError } from './geocoder';
 
 const CACHE_TTL_MS = 24 * 60 * 60_000;
 const CACHE_MAX = 2_000;
@@ -32,18 +27,24 @@ export class PlacesService {
     private readonly clock: Clock,
   ) {}
 
-  search(text: string, locale: Locale = Locale.Bg, near?: GeoPoint): Promise<GeoPlace[]> {
-    const bias = near && inServiceArea(near) ? round(near, 2) : undefined;
-    const key = `s|${locale}|${text.toLocaleLowerCase('bg')}|${bias ? `${bias.lat},${bias.lon}` : ''}`;
-    return this.cached(key, () => this.geocoder.search(text, locale, bias));
+  /** Places in one city. A point outside it, such as a rider planning ahead, doesn't rank them. */
+  search(
+    text: string,
+    cityId: CityId,
+    locale: Locale = Locale.Bg,
+    near?: GeoPoint,
+  ): Promise<GeoPlace[]> {
+    const bias = near && cityAt(near)?.id === cityId ? round(near, 2) : undefined;
+    const key = `s|${cityId}|${locale}|${text.toLocaleLowerCase('bg')}|${bias ? `${bias.lat},${bias.lon}` : ''}`;
+    return this.cached(key, () => this.geocoder.search(text, locale, city(cityId).area, bias));
   }
 
   async reverse(point: GeoPoint, locale: Locale = Locale.Bg): Promise<GeoPlace> {
-    if (!inServiceArea(point)) {
+    if (!cityAt(point)) {
       throw new ApiError(
         HttpStatus.UNPROCESSABLE_ENTITY,
         'outside_service_area',
-        'The point is outside the area Loopi serves.',
+        'The point is outside the cities Loopi serves.',
       );
     }
     const p = round(point, 4);

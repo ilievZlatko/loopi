@@ -46,6 +46,8 @@ tasks:
       - 'drizzle/**/*'
       - 'jest.config.js'
       - '/deploy/docker-compose.yml'
+      - '/deploy/otp/build-config.json'
+      - '/scripts/feeds.sh'
       - '$LOOPI_TEST_DATABASE_URL'
 
   generate:
