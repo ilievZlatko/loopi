@@ -27,8 +27,8 @@ services:
       - "127.0.0.1:1025:1025" # SMTP
       - "127.0.0.1:8025:8025" # web inbox
 
-  # Journey planning. Not started by `pnpm services`: fetch the data with
-  # `pnpm data`, build the graph with `pnpm routing:build`, then run it with
+  # Journey planning. Not started by `make services`: fetch the data with
+  # `make data`, build the graph with `pnpm routing:build`, then run it with
   # `pnpm routing`. GraphQL at http://127.0.0.1:8180/otp/gtfs/v1
   otp:
     image: opentripplanner/opentripplanner:2.10.0
@@ -42,8 +42,8 @@ services:
     ports:
       - "127.0.0.1:${LOOPI_OTP_PORT:-8180}:8080"
 
-  # Place search. Not started by `pnpm services`: fetch Photon and Bulgaria's
-  # places with `pnpm geocoder:data`, build the index with
+  # Place search. Not started by `make services`: fetch Photon and Bulgaria's
+  # places with `scripts/fetch-geocoder.sh`, build the index with
   # `pnpm geocoder:build`, then run it with `pnpm geocoder`. The API uses it
   # when LOOPI_PHOTON_URL=http://127.0.0.1:2322 is set in .env.
   photon:

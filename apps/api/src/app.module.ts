@@ -11,9 +11,6 @@ import { HealthController } from './health/health.controller';
 import { JourneysModule } from './journeys/journeys.module';
 import { MailModule } from './mail/mail.module';
 import { PlacesModule } from './places/places.module';
-import { SalesModule } from './sales/sales.module';
-import { SigningModule } from './signing/signing.module';
-import { TicketsModule } from './tickets/tickets.module';
 import { UsersModule } from './users/users.module';
 
 @Global()
@@ -48,9 +45,6 @@ export class AppModule {
         AuthModule,
         JourneysModule,
         PlacesModule,
-        SigningModule,
-        TicketsModule,
-        SalesModule,
       ],
       controllers: [HealthController],
       providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

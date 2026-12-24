@@ -22,7 +22,7 @@ import { TimetableService } from './timetable.service';
 export class LinesController {
   constructor(private readonly timetable: TimetableService) {}
 
-  /** Every bus and trolleybus line, in number order (screen 13). No sign-in needed. */
+  /** Every bus and trolleybus line, in number order. No sign-in needed. */
   @Get()
   @ApiBadRequestResponse({ type: ErrorDto, description: '`invalid_request`: a bad `locale`.' })
   @ApiServiceUnavailableResponse({
@@ -34,8 +34,8 @@ export class LinesController {
   }
 
   /**
-   * A line's directions and stops, with how often it runs on a day
-   * (screen 14). No sign-in needed.
+   * A line's directions and stops, with how often it runs on a day.
+   * No sign-in needed.
    */
   @Get(':id')
   @ApiBadRequestResponse({
@@ -52,7 +52,7 @@ export class LinesController {
   }
 
   /**
-   * Where the line's buses should be right now, by the timetable (screen 14).
+   * Where the line's buses should be right now, by the timetable.
    * Not live positions: a late bus isn't shown late. No sign-in needed.
    */
   @Get(':id/vehicles')

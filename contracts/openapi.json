@@ -1,0 +1,3082 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`unavailable`: the database can’t be reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check that the API is running and can reach its database.",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The signed-in user.",
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a name too long or empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Changes the rider's name or language.",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteMe",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Deleted. The tokens no longer work."
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deletes the account for good: sign-in methods, sessions, saved places, favourites and photo.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/photo": {
+      "get": {
+        "operationId": "getPhoto",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`photo_not_found`: no photo yet.",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rider's photo. Only its owner can read it.",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "putPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: not base64, too big, or not a JPEG or PNG.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sets the rider's photo, resized on the phone.",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "deletePhoto",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Removes the rider's photo; the avatar shows initials again.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/places": {
+      "get": {
+        "operationId": "listSavedPlaces",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedPlaceDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rider's saved places: home, school and gym first, then their own.",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "createSavedPlace",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSavedPlaceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPlaceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`place_kind_taken`: home, school or gym is already saved. `too_many_places`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Saves a place.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/places/{id}": {
+      "patch": {
+        "operationId": "updateSavedPlace",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSavedPlaceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPlaceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`place_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`place_kind_taken`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Changes a saved place.",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteSavedPlace",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`place_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deletes a saved place.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/favourites": {
+      "get": {
+        "operationId": "listFavourites",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouritesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rider's favourite lines and stops.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/favourites/lines/{id}": {
+      "put": {
+        "operationId": "addFavouriteLine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouritesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`too_many_favourites`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stars a line. Starring it again changes nothing. Answers with all favourites.",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "removeFavouriteLine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouritesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unstars a line. Answers with all favourites.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/favourites/stops/{id}": {
+      "put": {
+        "operationId": "addFavouriteStop",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouritesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`too_many_favourites`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stars a stop. Starring it again changes nothing. Answers with all favourites.",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "removeFavouriteStop",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouritesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unstars a stop. Answers with all favourites.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/auth/providers": {
+      "get": {
+        "operationId": "getAuthProviders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProvidersDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the sign-in methods this server has turned on.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "operationId": "register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request` (bad email or body) or `weak_password` (not 8 to 128 characters).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`email_taken`: this email already has an account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again after `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an account with an email and a password.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a field is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`invalid_credentials`: the email or password is wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again after `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with an email and a password. A wrong password and an unknown\nemail get the same answer. After 10 wrong passwords in a row the account\nis locked for 15 minutes (`rate_limited`).",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/password/forgot": {
+      "post": {
+        "operationId": "forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          },
+          "400": {
+            "description": "`invalid_request`: a field is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again after `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email a 6-digit code for a new password. Unknown emails get the same\nanswer; at most one email a minute per account.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/password/reset": {
+      "post": {
+        "operationId": "resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`, `weak_password`, or `code_invalid` (wrong, expired or used up).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again after `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a new password with the emailed code. Signs the user in and ends their other sessions.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/oauth/{provider}": {
+      "post": {
+        "operationId": "signInWithProvider",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProvider"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderSignInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a field is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`token_invalid`: the ID token failed verification.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`provider_disabled`: this provider is not set up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again after `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with a Google or Apple ID token.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshSession",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a field is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`token_invalid`: sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Swap a refresh token for a new session. Each token works once;\npresenting a used one ends every session from the same sign-in.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "`invalid_request`: a field is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "End the session the refresh token belongs to. Unknown tokens also get 204.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/journeys/plan": {
+      "post": {
+        "operationId": "planJourneys",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanJourneysDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JourneysDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a field is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`outside_service_area`: A or B is outside the area the timetable covers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the trip planner is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Find journeys from A to B by bus, trolleybus and on foot. Guests can plan\ntoo, so no sign-in is needed.",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
+    "/v1/lines": {
+      "get": {
+        "operationId": "listLines",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every bus and trolleybus line, in number order. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/lines/{id}": {
+      "get": {
+        "operationId": "getLine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "The service day, local to Varna. Defaults to today.",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "example": "2026-12-10",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale` or `date`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`line_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A line's directions and stops, with how often it runs on a day.\nNo sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/lines/{id}/vehicles": {
+      "get": {
+        "operationId": "getLineVehicles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "description": "Only the buses going this way (a direction's `id`).",
+            "schema": {
+              "type": "number",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineVehiclesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale` or `direction`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`line_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where the line's buses should be right now, by the timetable.\nNot live positions: a late bus isn't shown late. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/stops": {
+      "get": {
+        "operationId": "listStops",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for stop names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every bus and trolleybus stop in the timetable, for the map. The list\nchanges only with a new timetable, so the app keeps it. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/stops/{id}/departures": {
+      "get": {
+        "operationId": "listStopDepartures",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "The service day, local to Varna. Defaults to today.",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "example": "2026-12-10",
+              "type": "string"
+            }
+          },
+          {
+            "name": "line",
+            "required": false,
+            "in": "query",
+            "description": "Only this line's departures.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "description": "With `line`: only the departures going this way (a direction's `id`).",
+            "schema": {
+              "type": "number",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopDeparturesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale`, `date` or `direction`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`stop_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A stop's departures for a whole service day, past ones included\n(screens 14, 14b and 15), and the lines that call there. Narrow them to\none line and direction with `line` and `direction`. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/places/search": {
+      "get": {
+        "operationId": "searchPlaces",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "What the rider typed: 2 to 100 characters.",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "lat",
+            "required": false,
+            "in": "query",
+            "description": "Rank places near this point first. Give with `lon`.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "lon",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: `q` is not 2 to 100 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`geocoder_unavailable`: place search is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Find addresses and places in Varna as the rider types.",
+        "tags": [
+          "places"
+        ]
+      }
+    },
+    "/v1/places/reverse": {
+      "get": {
+        "operationId": "reversePlace",
+        "parameters": [
+          {
+            "name": "lat",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "lon",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad point.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`place_not_found`: nothing named close by.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`outside_service_area`: the point is outside the area Loopi serves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`geocoder_unavailable`: place search is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Name the place at a point, such as the pin in \"Choose on map\".",
+        "tags": [
+          "places"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Loopi API",
+    "description": "Errors have the shape `{ \"error\": { \"code\", \"message\" } }`; clients act on the code.",
+    "version": "0.4.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "HealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable, such as `invalid_request` or `email_taken`."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short English explanation for developers. Apps show their own text."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "ErrorDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBodyDto"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "01938a5e-7c2b-7d1e-9f3a-2b4c6d8e0f12"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when a provider did not share a verified email."
+          },
+          "display_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "rider"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "bg"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "photo_updated_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the photo last changed; null without one. Read it from `GET /me/photo`."
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "locale",
+          "created_at",
+          "photo_updated_at"
+        ]
+      },
+      "UpdateMeDto": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "1 to 100 characters; null clears the name.",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "locale": {
+            "type": "string",
+            "description": "The language for emails and place names.",
+            "enum": [
+              "en",
+              "bg"
+            ]
+          }
+        }
+      },
+      "PhotoDto": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "description": "The image bytes in base64, at most 512 KB of image.",
+            "maxLength": 700000,
+            "format": "base64"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ]
+          }
+        },
+        "required": [
+          "image",
+          "content_type"
+        ]
+      },
+      "SavedPlaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "01938a5e-7c2b-7d1e-9f3a-2b4c6d8e0f12"
+          },
+          "kind": {
+            "enum": [
+              "home",
+              "school",
+              "gym",
+              "other"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The rider's label. For home, school and gym the app shows its own word."
+          },
+          "address": {
+            "type": "string",
+            "description": "Street and area."
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.2047
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.9105
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "address",
+          "lat",
+          "lon"
+        ]
+      },
+      "CreateSavedPlaceDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "school",
+              "gym",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "1 to 60 characters.",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "lat",
+          "lon"
+        ]
+      },
+      "UpdateSavedPlaceDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "school",
+              "gym",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        }
+      },
+      "FavouritesDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "description": "Line ids, as `GET /lines` gives them.",
+            "example": [
+              "1:TASRUD_2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stops": {
+            "description": "Stop ids, as `GET /stops` gives them.",
+            "example": [
+              "1:1000"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "lines",
+          "stops"
+        ]
+      },
+      "AuthProvidersDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "google": {
+            "type": "boolean"
+          },
+          "apple": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "google",
+          "apple"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "rider@example.com",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "description": "8 to 128 characters.",
+            "maxLength": 128
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "bg"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "SessionDto": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "access_token_expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "refresh_token_expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserDto"
+          },
+          "is_new_user": {
+            "type": "boolean",
+            "description": "True when this sign-in created the account."
+          }
+        },
+        "required": [
+          "access_token",
+          "access_token_expires_at",
+          "refresh_token",
+          "refresh_token_expires_at",
+          "user",
+          "is_new_user"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "rider@example.com",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "rider@example.com",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "rider@example.com",
+            "maxLength": 254
+          },
+          "code": {
+            "type": "string",
+            "description": "The 6 digits from the email.",
+            "example": "042917",
+            "pattern": "^[0-9]{6}$"
+          },
+          "password": {
+            "type": "string",
+            "description": "The new password: 8 to 128 characters.",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "code",
+          "password"
+        ]
+      },
+      "OAuthProvider": {
+        "type": "string",
+        "enum": [
+          "google",
+          "apple"
+        ]
+      },
+      "ProviderSignInDto": {
+        "type": "object",
+        "properties": {
+          "id_token": {
+            "type": "string",
+            "description": "The ID token (JWT) the provider's SDK returned.",
+            "maxLength": 8192
+          },
+          "nonce": {
+            "type": "string",
+            "description": "The raw nonce the app made for this sign-in. Required for Apple, whose token carries its SHA-256 hash.",
+            "maxLength": 256
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Apple sends the name to the app only on the first sign-in.",
+            "maxLength": 100
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "bg"
+            ]
+          }
+        },
+        "required": [
+          "id_token"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "refresh_token"
+        ]
+      },
+      "PointDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "example": 43.2045
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.91
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      },
+      "PlanJourneysDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/PointDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/PointDto"
+          },
+          "time": {
+            "type": "string",
+            "description": "When to leave, or to arrive by. Now when left out.",
+            "example": "2026-12-08T07:00:00Z"
+          },
+          "time_mode": {
+            "type": "string",
+            "description": "Whether `time` is when to leave or when to arrive by. Defaults to `depart`.",
+            "enum": [
+              "depart",
+              "arrive"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "description": "The language for stop names and headsigns. Defaults to `bg`.",
+            "enum": [
+              "en",
+              "bg"
+            ]
+          },
+          "page": {
+            "type": "string",
+            "description": "`next_page` from an earlier answer, for later departures.",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "LegPlaceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The stop's name. Null for the rider's own start and end points."
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "lat",
+          "lon"
+        ]
+      },
+      "LineDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The line number.",
+            "example": "31"
+          },
+          "color": {
+            "type": "string",
+            "description": "The line's colour.",
+            "example": "#5C8B00"
+          },
+          "text_color": {
+            "type": "string",
+            "description": "A text colour that reads on `color`.",
+            "example": "#FFFFFF"
+          }
+        },
+        "required": [
+          "name",
+          "color",
+          "text_color"
+        ]
+      },
+      "LegDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "walk",
+              "bus",
+              "trolleybus"
+            ]
+          },
+          "departure_time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "arrival_time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_seconds": {
+            "type": "number"
+          },
+          "distance_meters": {
+            "type": "number"
+          },
+          "from": {
+            "$ref": "#/components/schemas/LegPlaceDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/LegPlaceDto"
+          },
+          "line": {
+            "description": "The bus or trolleybus line. Only on rides.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LineDto"
+              }
+            ]
+          },
+          "headsign": {
+            "type": "string",
+            "description": "Where the bus is going. Only on rides."
+          },
+          "stops": {
+            "description": "The stops passed between `from` and `to`. Empty on walks.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegPlaceDto"
+            }
+          },
+          "geometry": {
+            "type": "string",
+            "description": "The leg's path as an encoded polyline (precision 5)."
+          }
+        },
+        "required": [
+          "mode",
+          "departure_time",
+          "arrival_time",
+          "duration_seconds",
+          "distance_meters",
+          "from",
+          "to",
+          "stops",
+          "geometry"
+        ]
+      },
+      "JourneyDto": {
+        "type": "object",
+        "properties": {
+          "departure_time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "arrival_time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_seconds": {
+            "type": "number"
+          },
+          "transfers": {
+            "type": "number",
+            "description": "Changes between rides."
+          },
+          "walk_distance_meters": {
+            "type": "number"
+          },
+          "walk_seconds": {
+            "type": "number"
+          },
+          "best": {
+            "type": "boolean",
+            "description": "The most convenient journey: the first in the list."
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegDto"
+            }
+          }
+        },
+        "required": [
+          "departure_time",
+          "arrival_time",
+          "duration_seconds",
+          "transfers",
+          "walk_distance_meters",
+          "walk_seconds",
+          "best",
+          "legs"
+        ]
+      },
+      "JourneysDto": {
+        "type": "object",
+        "properties": {
+          "journeys": {
+            "description": "The best first, then by arrival. Empty when there's no way to get there.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JourneyDto"
+            }
+          },
+          "next_page": {
+            "type": "string",
+            "description": "Pass as `page` for later departures."
+          },
+          "timetable_estimated": {
+            "type": "boolean",
+            "description": "True when the timetable doesn't cover the day asked for and the times\ncome from the same weekday in the timetable's nearest week."
+          }
+        },
+        "required": [
+          "journeys",
+          "timetable_estimated"
+        ]
+      },
+      "LineSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The timetable's line ID.",
+            "example": "1:TASRUD_5"
+          },
+          "name": {
+            "type": "string",
+            "description": "The line number.",
+            "example": "9"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bus",
+              "trolleybus"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "description": "The line's colour in the timetable.",
+            "example": "#326B00"
+          },
+          "from": {
+            "type": "string",
+            "description": "Where the line starts."
+          },
+          "to": {
+            "type": "string",
+            "description": "Where the line ends.",
+            "example": "Republika"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mode",
+          "color",
+          "from",
+          "to"
+        ]
+      },
+      "LinesDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "description": "In number order: 9 before 10, 31 before 31A.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      },
+      "LineStopDto": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Minutes from the first stop on the day's first trip. Null when nothing runs that day."
+          },
+          "id": {
+            "type": "string",
+            "description": "The timetable's stop ID.",
+            "example": "1:1000"
+          },
+          "name": {
+            "type": "string",
+            "example": "Devnya"
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.24562
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.85674
+          }
+        },
+        "required": [
+          "minutes",
+          "id",
+          "name",
+          "lat",
+          "lon"
+        ]
+      },
+      "LineDirectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Pass as `direction` for a stop's departures."
+          },
+          "to": {
+            "type": "string",
+            "description": "The last stop.",
+            "example": "Republika"
+          },
+          "stops": {
+            "description": "The main route's stops in order. Short turns use some of them.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineStopDto"
+            }
+          },
+          "shape": {
+            "type": "string",
+            "nullable": true,
+            "description": "The main route's path as an encoded polyline (precision 5), for drawing it on a map. Null when the timetable has none."
+          },
+          "trips": {
+            "type": "number",
+            "description": "Trips that day."
+          },
+          "every_minutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "The usual minutes between departures from the first stop that day. Null for fewer than two."
+          },
+          "first_departure": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "The day's first departure from the first stop. Null when nothing runs."
+          },
+          "last_departure": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "The day's last departure from the first stop."
+          }
+        },
+        "required": [
+          "id",
+          "to",
+          "stops",
+          "shape",
+          "trips",
+          "every_minutes",
+          "first_departure",
+          "last_departure"
+        ]
+      },
+      "LineDetailDto": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "$ref": "#/components/schemas/LineSummaryDto"
+          },
+          "date": {
+            "type": "string",
+            "description": "The service day shown.",
+            "example": "2026-12-10"
+          },
+          "in_timetable": {
+            "type": "boolean",
+            "description": "False when the timetable doesn't cover the day: there are no times to show."
+          },
+          "directions": {
+            "description": "One or two: a line that loops has one.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineDirectionDto"
+            }
+          }
+        },
+        "required": [
+          "line",
+          "date",
+          "in_timetable",
+          "directions"
+        ]
+      },
+      "StopDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The timetable's stop ID.",
+            "example": "1:1000"
+          },
+          "name": {
+            "type": "string",
+            "example": "Devnya"
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.24562
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.85674
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon"
+        ]
+      },
+      "ScheduledVehicleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stays the same for one trip while it runs, to keep its marker."
+          },
+          "direction": {
+            "type": "number",
+            "description": "Which way it goes: a direction's `id` from the line."
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.2051
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.9112
+          },
+          "heading": {
+            "type": "number",
+            "nullable": true,
+            "description": "Degrees clockwise from north, or null when it can't be told.",
+            "example": 45
+          },
+          "next_stop": {
+            "description": "The next stop it reaches.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StopDto"
+              }
+            ]
+          },
+          "next_at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When it's due there."
+          }
+        },
+        "required": [
+          "id",
+          "direction",
+          "lat",
+          "lon",
+          "heading",
+          "next_stop",
+          "next_at"
+        ]
+      },
+      "LineVehiclesDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The moment the positions are for."
+          },
+          "in_timetable": {
+            "type": "boolean",
+            "description": "False when the timetable doesn't cover today: there are no buses to show."
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledVehicleDto"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "in_timetable",
+          "vehicles"
+        ]
+      },
+      "StopsDto": {
+        "type": "object",
+        "properties": {
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StopDto"
+            }
+          }
+        },
+        "required": [
+          "stops"
+        ]
+      },
+      "DepartureDto": {
+        "type": "object",
+        "properties": {
+          "line_id": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string",
+            "description": "The line number.",
+            "example": "9"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bus",
+              "trolleybus"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "example": "#326B00"
+          },
+          "direction": {
+            "type": "number",
+            "description": "The line direction's `id`."
+          },
+          "to": {
+            "type": "string",
+            "description": "Where this trip ends.",
+            "example": "Republika"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "mode",
+          "color",
+          "direction",
+          "to",
+          "time"
+        ]
+      },
+      "StopDeparturesDto": {
+        "type": "object",
+        "properties": {
+          "stop": {
+            "$ref": "#/components/schemas/StopDto"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-10"
+          },
+          "in_timetable": {
+            "type": "boolean",
+            "description": "False when the timetable doesn't cover the day."
+          },
+          "lines": {
+            "description": "Every line that calls here on any day, in number order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineSummaryDto"
+            }
+          },
+          "departures": {
+            "description": "The whole service day in time order, past ones included. A trip's last stop isn't a departure.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepartureDto"
+            }
+          }
+        },
+        "required": [
+          "stop",
+          "date",
+          "in_timetable",
+          "lines",
+          "departures"
+        ]
+      },
+      "PlaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable for the same place.",
+            "example": "W:38862723"
+          },
+          "name": {
+            "type": "string",
+            "description": "The place's name, or its street and number."
+          },
+          "address": {
+            "type": "string",
+            "description": "The rest of the address. Empty when there's nothing to add."
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "lat",
+          "lon"
+        ]
+      },
+      "PlacesDto": {
+        "type": "object",
+        "properties": {
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaceDto"
+            }
+          }
+        },
+        "required": [
+          "places"
+        ]
+      }
+    }
+  }
+}

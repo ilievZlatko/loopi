@@ -63,14 +63,14 @@ describe('feedNotice', () => {
 
   it('warns in the last two weeks, with the last day and the days left', () => {
     expect(feedNotice(range, new Date('2026-12-18T12:00:00+02:00'))).toBe(
-      'The timetable ends on 31 Dec 2026, in 14 days. Run `pnpm feed` to look for a newer one.',
+      'The timetable ends on 31 Dec 2026, in 14 days. Run `make feed` to look for a newer one.',
     );
     expect(feedNotice(range, new Date('2026-12-31T12:00:00+02:00'))).toMatch(/in 1 day\./);
   });
 
   it('says the times are estimated once the feed has ended', () => {
     expect(feedNotice(range, new Date('2027-01-01T00:00:00+02:00'))).toBe(
-      'The timetable ended on 31 Dec 2026: journey and schedule times are estimated. Run `pnpm feed` to look for a newer one.',
+      'The timetable ended on 31 Dec 2026: journey and schedule times are estimated. Run `make feed` to look for a newer one.',
     );
   });
 });

@@ -1,0 +1,110 @@
+{
+  "departure_time": "2026-12-08T07:00:00.000Z",
+  "arrival_time": "2026-12-08T07:32:00.000Z",
+  "duration_seconds": 1920,
+  "transfers": 1,
+  "walk_distance_meters": 1200,
+  "walk_seconds": 420,
+  "best": true,
+  "legs": [
+    {
+      "mode": "walk",
+      "departure_time": "2026-12-08T07:00:00.000Z",
+      "arrival_time": "2026-12-08T07:05:00.000Z",
+      "duration_seconds": 300,
+      "distance_meters": 800,
+      "from": {
+        "name": null,
+        "lat": 43.2,
+        "lon": 27.9
+      },
+      "to": {
+        "name": "Kozirkata",
+        "lat": 43.2,
+        "lon": 27.91
+      },
+      "stops": [],
+      "geometry": "_otfG_fhiD?o}@"
+    },
+    {
+      "mode": "bus",
+      "departure_time": "2026-12-08T07:08:00.000Z",
+      "arrival_time": "2026-12-08T07:18:00.000Z",
+      "duration_seconds": 600,
+      "distance_meters": 2400,
+      "from": {
+        "name": "Kozirkata",
+        "lat": 43.2,
+        "lon": 27.91
+      },
+      "to": {
+        "name": "Pametnika",
+        "lat": 43.2,
+        "lon": 27.94
+      },
+      "line": {
+        "name": "31",
+        "color": "#5C8B00",
+        "text_color": "#FFFFFF"
+      },
+      "headsign": "Vinitsa",
+      "stops": [
+        {
+          "name": "Stop 1",
+          "lat": 43.2,
+          "lon": 27.92
+        },
+        {
+          "name": "Stop 2",
+          "lat": 43.2,
+          "lon": 27.93
+        }
+      ],
+      "geometry": "_otfGodjiD?ozD"
+    },
+    {
+      "mode": "bus",
+      "departure_time": "2026-12-08T07:20:00.000Z",
+      "arrival_time": "2026-12-08T07:30:00.000Z",
+      "duration_seconds": 600,
+      "distance_meters": 1600,
+      "from": {
+        "name": "Pametnika",
+        "lat": 43.2,
+        "lon": 27.94
+      },
+      "to": {
+        "name": "Opera",
+        "lat": 43.2,
+        "lon": 27.96
+      },
+      "line": {
+        "name": "31",
+        "color": "#5C8B00",
+        "text_color": "#FFFFFF"
+      },
+      "headsign": "Vinitsa",
+      "stops": [],
+      "geometry": "_otfG_`piD?_|B"
+    },
+    {
+      "mode": "walk",
+      "departure_time": "2026-12-08T07:30:00.000Z",
+      "arrival_time": "2026-12-08T07:32:00.000Z",
+      "duration_seconds": 120,
+      "distance_meters": 400,
+      "from": {
+        "name": "Opera",
+        "lat": 43.2,
+        "lon": 27.96
+      },
+      "to": {
+        "name": null,
+        "lat": 43.2,
+        "lon": 27.965
+      },
+      "stops": [],
+      "geometry": "_otfG_}siD?g^"
+    }
+  ]
+}

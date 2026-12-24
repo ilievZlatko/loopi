@@ -3,10 +3,16 @@
 **/node_modules
 **/dist
 .git
+.moon
 .env
 .env.*
 data
-apps/mobile
+apps/ios
+apps/android
+contracts
+design
 docs
 .vscode
 .claude
+.agents
+.impeccable

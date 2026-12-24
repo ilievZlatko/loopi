@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints the dates a GTFS feed covers, and a warning when it ends within two
-# weeks or has ended. Used by `pnpm feed`, `pnpm data` and `pnpm dev`.
+# weeks or has ended. Used by `make feed`, `make data` and `make dev`.
 #   scripts/feed-info.sh [feed.zip]       (default data/otp/varna.gtfs.zip)
 #   --quiet  print only the warning, if there is one
 set -euo pipefail
@@ -43,7 +43,7 @@ if os.environ['QUIET'] != '1':
     version = info[0].get('feed_version', '') if info else ''
     print(f"Timetable: {fmt(first)} to {fmt(last)}" + (f" (version {version})" if version else ''))
 if left <= 0:
-    print(f"The timetable ended on {fmt(last)}: times are estimated. Run `pnpm feed` to look for a newer one.")
+    print(f"The timetable ended on {fmt(last)}: times are estimated. Run `make feed` to look for a newer one.")
 elif left <= 14:
-    print(f"The timetable ends on {fmt(last)}, in {left} {'day' if left == 1 else 'days'}. Run `pnpm feed` to look for a newer one.")
+    print(f"The timetable ends on {fmt(last)}, in {left} {'day' if left == 1 else 'days'}. Run `make feed` to look for a newer one.")
 PY

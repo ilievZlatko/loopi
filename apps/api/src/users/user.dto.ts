@@ -5,7 +5,6 @@ import {
   IsIn,
   IsOptional,
   IsString,
-  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -30,16 +29,6 @@ export class UserDto {
   created_at: Date;
   /** When the photo last changed; null without one. Read it from `GET /me/photo`. */
   photo_updated_at: Date | null;
-}
-
-export class DeviceDto {
-  /**
-   * The phone's Ed25519 public key, 32 bytes in base64url. It signs the
-   * ticket QR frames; the secret key never leaves the phone.
-   * @example 1JbjxP5Vf0XkxH4mAVTh6Yzp0Ii2E5lVpaSbzAN2ue8
-   */
-  @Matches(/^[A-Za-z0-9_-]{43}$/, { message: 'public_key must be 32 bytes in base64url' })
-  public_key: string;
 }
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);

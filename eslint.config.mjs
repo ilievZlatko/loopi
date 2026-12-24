@@ -1,6 +1,5 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
-import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -10,14 +9,10 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/coverage/**',
-      '**/.expo/**',
-      'apps/mobile/ios/**',
-      'apps/mobile/android/**',
+      '.claude/**',
+      '.agents/**',
       'apps/api/drizzle/**',
-      'packages/api-client/src/schema.d.ts',
       '**/*.config.js',
-      '**/jest.setup*.js',
-      'apps/mobile/expo-env.d.ts',
     ],
   },
   js.configs.recommended,
@@ -39,12 +34,7 @@ export default tseslint.config(
     rules: { '@typescript-eslint/consistent-type-imports': 'off' },
   },
   {
-    files: ['apps/mobile/**/*.{ts,tsx}'],
-    plugins: { 'react-hooks': reactHooks },
-    rules: reactHooks.configs.recommended.rules,
-  },
-  {
-    files: ['**/*.{spec,test,e2e}.{ts,tsx}', '**/__tests__/**'],
+    files: ['**/*.{spec,e2e}.ts'],
     languageOptions: { globals: { ...globals.jest } },
   },
   prettier,

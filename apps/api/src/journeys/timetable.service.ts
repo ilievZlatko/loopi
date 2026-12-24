@@ -126,7 +126,7 @@ export class TimetableService {
   }
 
   /**
-   * Where the line's buses should be now by the timetable (screen 14): one
+   * Where the line's buses should be now by the timetable: one
    * per trip that has left its first stop and not yet reached its last.
    */
   async vehicles(

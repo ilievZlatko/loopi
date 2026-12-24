@@ -11,8 +11,7 @@ const graceMs = 5 * 60_000;
 const walkSavingM = 300;
 
 /**
- * The most convenient journey (project-scope.md, section 6.3): the earliest
- * arrival, unless one arriving up to 5 minutes later has fewer changes or at
+ * The most convenient journey: the earliest arrival, unless one arriving up to 5 minutes later has fewer changes or at
  * least 300 m less walking. Of those, the earliest to arrive wins.
  * Returns the index of the best journey, or -1 for none.
  */

@@ -15,11 +15,10 @@ import { serveApiDocs } from '../src/openapi-document';
 import { TripPlanner } from '../src/journeys/trip-planner';
 import { Mailer, MemoryMailer } from '../src/mail/mailer';
 import { Geocoder } from '../src/places/geocoder';
-import { FakePaymentProvider, PaymentProvider } from '../src/sales/payments';
 import { FakeGeocoder, FakeProfilePhotos, FakeTripPlanner } from './fakes';
 
 /**
- * Database tests run against the Docker PostgreSQL from `pnpm services` (or the CI
+ * Database tests run against the Docker PostgreSQL from `make services` (or the CI
  * service). Each test file gets its own throwaway database. Without
  * LOOPI_TEST_DATABASE_URL they are skipped.
  */
@@ -32,7 +31,6 @@ export interface TestApp {
   mailer: MemoryMailer;
   planner: FakeTripPlanner;
   geocoder: FakeGeocoder;
-  payments: FakePaymentProvider;
   photos: FakeProfilePhotos;
   close(): Promise<void>;
 }
@@ -64,7 +62,6 @@ export async function createTestApp(
   // Never the real OpenTripPlanner or Photon: tests set what these answer.
   const planner = new FakeTripPlanner();
   const geocoder = new FakeGeocoder();
-  const payments = new FakePaymentProvider();
   const photos = new FakeProfilePhotos();
   const config = loadConfig({
     LOOPI_DATABASE_URL: url.toString(),
@@ -81,8 +78,6 @@ export async function createTestApp(
     .useValue(planner)
     .overrideProvider(Geocoder)
     .useValue(geocoder)
-    .overrideProvider(PaymentProvider)
-    .useValue(payments)
     .overrideProvider(ProfilePhotos)
     .useValue(photos)
     .compile();
@@ -97,7 +92,6 @@ export async function createTestApp(
     mailer,
     planner,
     geocoder,
-    payments,
     photos,
     async close() {
       await app.close();
