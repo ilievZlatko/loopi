@@ -1,65 +1,74 @@
 # Loopi
 
-*Hop on. Loop in.* A public transport tickets and journey app for young people in Varna, Bulgaria. Expo (React Native) app, NestJS API, all TypeScript in one pnpm workspace.
+*Hop on. Loop in.* Live public transport for Bulgarian cities: what leaves nearby, how to get there, and a live trip in the Dynamic Island, on the Lock Screen and on the Apple Watch. Sofia, Plovdiv, Varna and Burgas at launch.
 
-**Loopi is meant to become a real app.** For now it runs locally with placeholder fares and test payments, and its tickets aren't valid on vehicles until there is an agreement with the operator (`project-scope.md` §10, "Before launch"). Don't use a transport operator's name, logo or branding without its written permission.
+**The concept changed on 24 Dec 2026** (`project-scope.md`). Loopi has no tickets, payments or QR codes. The apps are native: Swift for iPhone and Apple Watch first, then Kotlin for Android and Wear OS. The NestJS API stays.
+
+**Today the repository holds the API only.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`. The Xcode project arrives in phase 2 of `implementation-plan.md`.
+
+**Loopi is meant to become a real app.** Don't use a transport operator's name, logo or branding without its written permission, except as the data credit a licence asks for.
 
 ## Planning documents
 
 Read the relevant one before starting a feature:
 
-- `project-scope.md`: screens (numbered), ticket rules, design direction, quality targets
+- `project-scope.md`: cities and their data, screens (numbered), rules, design direction, quality targets
 - `implementation-plan.md`: phases, tasks, definition of done
-- `tech-stack.md`: architecture, packages, data model, API outline, offline QR design
+- `tech-stack.md`: architecture, repository layout, Swift packages, live data, data model, API outline
 
 If a decision changes, update the affected documents in the same change.
 
 ## Layout
 
+One repository for every language: pnpm is only for the API, Xcode and later Gradle projects sit beside it, and moon runs their tasks (`tech-stack.md`, section 2).
+
 ```
-apps/mobile/          Expo app: src/app/ (routes), src/core/, src/design/, src/features/<name>/, locales/
-apps/api/             NestJS API: src/<module>/, drizzle/ (migrations), openapi.json (generated)
-packages/api-client/  The app's typed API client, generated from openapi.json
-deploy/               docker-compose.yml
-data/                 timetable and street data (git-ignored)
+apps/api/        NestJS API: src/<module>/, drizzle/ (migrations)
+apps/ios/        phase 2: Xcode project: iPhone app, widgets, Watch app, Packages/LoopiKit (shared Swift)
+apps/android/    phase 8: Gradle project
+contracts/       openapi.json (generated) and fixtures shared by every platform
+design/          tokens.json (from Figma), logo/, later map styles
+deploy/          docker-compose.yml, OpenTripPlanner image, hosting guide
+docs/            guides, data request letters
+scripts/         shell scripts behind the Makefile
+data/            timetable and street data (git-ignored)
 ```
 
 ## Commands
 
+`make` lists them. The Makefile is the front door. Tests, checks and generated files run through **moon** (the user's choice, 24 Dec 2026; settings in `.moon/`, tasks in `moon.yml` and `apps/api/moon.yml`), which skips a task when none of its listed inputs changed. When a task starts to use a new file, add it to that task's `inputs`, or moon will reuse an old result. Force a run with `pnpm moon run api:test --force`. Services and other scripts are called directly.
+
 | Command | Does |
 |---|---|
-| `pnpm install` | Install dependencies |
-| `pnpm services` / `pnpm services:stop` | PostgreSQL and Mailpit (inbox at http://127.0.0.1:8025) |
-| `pnpm bootstrap` | One-time setup on a fresh checkout (`.env`, install, services, routing and place search data, iOS build); asks before downloads and the build, skips what's done |
-| `pnpm dev` | Everything: services, OpenTripPlanner and Photon (when their data is built), the API (restarts on change) and the Expo dev server; in it `i` opens iOS, `a` Android, `r` reloads. `pnpm dev:ios` / `pnpm dev:android` also open the app. Starts Docker Desktop if needed |
-| `pnpm ios` / `pnpm android` | Build the development app and open it on the simulator or emulator (`pnpm ios --device` for a connected iPhone). Needed once, and after adding a native package |
-| `pnpm api` / `pnpm app` | Just the API (needs `pnpm services`), or just the Expo dev server. These and `pnpm dev` read `.env` through `scripts/with-env.sh` |
-| `pnpm generate` | After changing a controller or DTO: rewrite `apps/api/openapi.json` and the app's types. CI fails if they drift |
-| `pnpm migration --name …` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
-| `pnpm test` | API and app tests (`pnpm test:api`, `pnpm test:app`). Database tests use the Docker PostgreSQL and are skipped when it isn't running |
-| `pnpm check` | ESLint, typecheck for every package, Prettier check (`pnpm lint` is the first two) |
-| `pnpm fmt` | Prettier |
-| `pnpm db:reset` | Delete the local database and start empty (asks first) |
-| `pnpm data` | Fetch the Varna GTFS feed and the OpenStreetMap extract into `data/otp/`, cut to Varna (needs `brew install osmium-tool`) |
-| `pnpm feed` | Look for a newer timetable feed; when there is one, rebuild the routing graph and restart OpenTripPlanner. `pnpm dev` and the API warn two weeks before the feed ends |
-| `pnpm routing:build` / `pnpm routing` | Build the OpenTripPlanner graph, then run OpenTripPlanner (GraphQL at http://127.0.0.1:8180/otp/gtfs/v1). `pnpm routing:stop` stops it |
+| `make bootstrap` | One-time setup on a fresh checkout (`.env`, install, services, routing and place search data); asks before downloads, skips what's done |
+| `make dev` | Everything: PostgreSQL, Mailpit (inbox at http://127.0.0.1:8025), OpenTripPlanner and Photon (when their data is built) and the API, which restarts on change. Starts Docker Desktop if needed |
+| `make services` / `make stop` | Only PostgreSQL and Mailpit / stop every container |
+| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json`. CI fails if it drifts |
+| `make migration name=…` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
+| `make test` / `make test-api` | Tests. Database tests use the Docker PostgreSQL (`make services`) |
+| `make check` / `make fmt` | ESLint, types, Prettier check, the contract and migrations in step / Prettier |
+| `make db-reset` | Delete the local database and start empty (asks first) |
+| `make data` | Fetch the Varna GTFS feed and the OpenStreetMap extract into `data/otp/`, cut to Varna (needs `brew install osmium-tool`) |
+| `make feed` | Look for a newer timetable feed; when there is one, rebuild the routing graph and restart OpenTripPlanner. `make dev` and the API warn two weeks before the feed ends |
+| `pnpm routing:build` / `pnpm routing` | Build the OpenTripPlanner graph, then run OpenTripPlanner (GraphQL at http://127.0.0.1:8180/otp/gtfs/v1). `pnpm routing:stop` stops it. `pnpm geocoder…` does the same for Photon |
 
 Node is pinned by `.nvmrc`, pnpm by `packageManager` in `package.json`. TypeScript is 6.0 (the Nest CLI and its Swagger plugin need it).
 
 ## Library docs
 
-Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages and tools (Expo, Expo Router, NativeWind, NestJS, Drizzle, OpenTripPlanner) instead of relying on memory. For Expo, also read the versioned docs for the SDK in `apps/mobile/package.json` (see `apps/mobile/AGENTS.md`).
+Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages and tools (NestJS, Drizzle, OpenTripPlanner, MapLibre, Swift OpenAPI Generator) instead of relying on memory. For Apple frameworks, read Apple's own documentation.
 
 ## Agent skills
 
-- `.claude/skills/`: Draftbit's mobile-taste suite (MIT, `MOBILE-TASTE-LICENSE`): `mobile-taste` for building screens, `mobile-design-review` for audits, `mobile-design-system`, `mobile-nav-plan` and the redesign skills. Loopi's own design rules below win where they differ.
-- `.claude/skills/`: Emil Kowalski's animation skills (MIT, `EMIL-SKILLS-LICENSE`, from `emilkowalski/skills`): `animate-expo` for building motion with Reanimated and Gesture Handler, `gestures`, `choreograph`, `interrupt-ui`, `emil-design-eng`, and for audits `review-animations` (run by name), `improve-animations`, `find-animation-opportunities` and `remove-animations`. Their web examples don't apply. Loopi's own rules win: the floating pill tab bar stays (not `NativeTabs`), and every animation respects reduce motion.
+- `.claude/skills/swiftui-pro`: for writing and reviewing SwiftUI.
+- `.claude/skills/ui-ux-pro-max`: the only design skill for this project (the user's choice, 24 Dec 2026; the Aura designs were made with it). Loopi's own design rules win. `.claude/settings.json` switches `impeccable`, `mobile-taste-skill` and the plugin copy of ui-ux-pro-max off here. Don't use other design skills. Figma's own skills are tools for building in Figma and stay.
 - `.claude/skills/nestjs-best-practices`: Kadajett's NestJS rules (MIT, per its `SKILL.md`, from `Kadajett/agent-nestjs-skills`), for writing and reviewing API code. Its TypeORM, microservice and queue rules don't apply; the API notes below win where they differ (Drizzle, `ApiError`, one module per table set).
-- `.claude/settings.json` turns on Expo's official plugin (`expo@claude-plugins-official`): Expo skills and the Expo MCP server. Run `/mcp` once to sign in to Expo.
+- `.claude/settings.json` turns on Google's official Android plugin (`android-skills@android-skills`, from `android/skills`), for the Android and Wear OS apps in phases 8 and 9.
+- The React Native and Expo skills were removed on 24 Dec 2026, and `.claude/settings.json` switches their plugins off for this project. Don't bring them back.
 
 ## API notes
 
-- Never edit generated files: `apps/api/openapi.json`, `packages/api-client/src/schema.d.ts`, `apps/api/drizzle/`. Change the code or the schema and run `pnpm generate` or `pnpm migration`.
+- Never edit generated files: `contracts/openapi.json`, `apps/api/drizzle/`. Change the code or the schema and run `make generate` or `make migration name=…`.
 - Swagger UI for trying the API is at `/docs` while it runs (`LOOPI_API_DOCS=off` turns it off).
 - The OpenAPI document comes from the controllers and DTOs through the `@nestjs/swagger` CLI plugin: DTOs live in `*.dto.ts` files, doc comments become descriptions, the method name is the `operationId`. Document error answers with `@Api…Response({ type: ErrorDto })`.
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
@@ -70,50 +79,61 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Time comes from the injected `Clock`; tests use `FakeClock`. Mail goes through `Mailer`; tests use `MemoryMailer`.
 - Tests: `*.spec.ts` beside the code; HTTP and database tests in `test/*.e2e.ts` with `createTestApp()`, which migrates a throwaway database.
 
-## App notes
+## Apple app notes
 
-- Routes live in `src/app/` (Expo Router); nothing else goes there, tests included. Signed-out riders only see `(auth)`, guarded by `Stack.Protected` in the root layout.
-- Style with NativeWind classes and the theme tokens (`bg-surface`, `text-text-muted`, `bg-primary`, `rounded-card`). Raw values only where a class can't go (SVG, gradients, icon colours), through `useTheme()`. Colours are in `src/design/tokens.ts` and `global.css`; a test keeps them in step.
-- Text goes through the `Text` component, which picks the Inter file for the weight (`weight="semibold"`); only the "loopi" wordmark is Nunito Black.
-- Build screens from `src/design/components` (`Button`, `IconButton`, `Card`, `Chip`, `Segmented`, `TextField`, `Skeleton`, `EmptyState`, `ErrorState`, `GlassSurface`) before writing a one-off; the debug gallery (Settings → Developer) shows them all. Timings come from `src/design/motion.ts`, haptics from `src/design/haptics.ts`.
-- Strings live in `locales/en.json` and `locales/bg.json`; a test checks both have the same keys.
-- Call the API through `api` (signed-in, refreshes once on 401) or `publicApi` from `src/core/api/api.ts`, wrapped in `guardApi`, which throws `ApiException` with the API's error code (`offline` without a connection).
-- Build settings come from `EXPO_PUBLIC_*` variables in `.env`; see `src/core/config.ts`. Google and Apple sign-in are added to the native build only when set up (`app.config.ts`).
-- Add packages with `npx expo install` (in `apps/mobile`) so versions match the SDK. A package with native code needs `pnpm ios` / `pnpm android` again.
+- Swift 6 with strict concurrency, SwiftUI, `@Observable`. Lowest versions: iOS 18, watchOS 11.
+- Code used by more than one target goes in `LoopiKit`. `LoopiCore` has no UI and no Apple-only frameworks, so its tests are fast.
+- The API client is generated from the OpenAPI document and committed. Never edit it by hand.
+- The Live Activity can't use the network or location: the app or the server updates it. Keep its data under 4 KB, and always set when it becomes stale.
+- The map sits behind our own `TransitMap` view (MapLibre on iPhone, MapKit on the Watch).
+- Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German.
 
 ## Architecture rules
 
 - The backend is a **modular monolith**, not microservices. Keep it that way unless asked.
 - Modules call each other only through interfaces and never query each other's tables.
 - HTTP handlers stay thin; logic lives in the module.
-- External services (OpenTripPlanner, Photon, payments, mail) sit behind interfaces.
-- Time comes from an injectable clock so ticket expiry is testable.
-- Write the DTOs and the controller signature first; `pnpm generate` then gives the app its types.
-- The app talks only to our API, plus the map tile server.
-- Money is integer euro cents. Times are stored in UTC and shown in `Europe/Sofia`.
-- The app is feature-first: `src/features/<name>/` holds its components, hooks and plain logic; screens stay thin.
+- External services (OpenTripPlanner, Photon, live feeds, push, mail) sit behind interfaces.
+- Every city's live source has its own adapter behind `LiveFeed`. Apps never call a city's servers.
+- Every time in an answer says whether it is `live`, `estimated` or `scheduled`. Never present a scheduled time as live.
+- `/v1` stays compatible with released apps: add fields, don't rename or remove them.
+- Time comes from an injectable clock so time-based rules are testable.
+- Write the DTOs and the controller signature first; the generated contract then gives every app its types.
+- The apps talk only to our API, plus the map tile server.
+- Times are stored in UTC and shown in the city's time zone.
+- Apps are feature-first; screens stay thin and logic lives in plain, tested code.
 
 ## Design rules
 
-- Font: **Inter** (Light for big titles and numbers); the "loopi" wordmark alone is **Nunito Black**. Icons: **Phosphor** (Regular; Fill for selected; Duotone for ticket cards, onboarding, empty states). Apple and Google buttons use their own logos.
-- Brand colour is soft lavender `#B4ABF0` with ink `#111111` text on it; accent text and icons use `primaryText` (`#5A4EC2`, `#CFC8FA` on dark). Chartreuse `#E0EF4B` is for stop pins, bus markers on the line map and positive actions. Backgrounds `#E9E9E4` and `#0E0E10`, cards white and `#1A1A1D`. Full token table in `project-scope.md` §7.2.
-- Style: soft and rounded, modern. Frosted-glass cards and menus over the map, a floating pill tab bar, radii 16–32.
-- Use colour sparingly inside the app: neutral screens, white or glass cards. Buttons: main actions are black (`cta`, white in dark); actions that commit something good (Buy, Pay, Activate, Start trip) are chartreuse (`accent`, the `positive` variant); lavender (`primary`) is for selections, never a main button. Only the brand screens (splash, sign in, create account) use the misty gradient background.
-- Designs live in the Figma file "Loopi mobile app" (core screens, variables, components).
-- Use theme tokens, not hard-coded colours in components.
+- The design is **Aura** (the user's choice, 24 Dec 2026): soft coloured light, glass, big thin numbers. Every value is in `design/tokens.json`, the rules in `project-scope.md` §8. Older looks (Sofia Sans, lavender, "Friendly signage") are gone; don't bring them back.
+- Designs live in the Figma file "Loopi mobile app": pages for iPhone, iPhone Duo, Apple Watch, Android and the design system. Compare every new screen with them.
+- Font: **Manrope**, Light for big numbers. The "loopi" wordmark alone is **Nunito Black**. Icons: **Phosphor** (Bold for actions, Fill for meaning) and our own bus stop icon. Apple and Google buttons use their own logos and colours.
+- Colours have one job each: coral is the rider's own ride (progress bar, route, position), lime `#E0EF4B` is only a live bus on the map, dark ink (white at night) is the main button, the selected tab and bus stops. Text on coral or lime is always dark, in dark mode too.
+- Minutes are a big plain number, never inside a ring.
+- One progress bar everywhere, the ride bar: a soft tube, coral fill, the bus inside, plain dots for stops. Solid is live, a dashed outline is timetable.
+- One main button per screen. Lime and coral are never buttons; no lime or green screen backgrounds.
+- Glows only on screens without a map. Maps are plain, and the coral route has a dark outline in the light theme.
+- A bus stop is a dark rounded square with a person under a shelter, never a bus.
+- Status is always an icon and a word: Live, late, Estimated, Timetable, No live data.
+- iPhone Duo: keep the top right corner free; the menu stands under the camera. Use the standard SwiftUI tab bar and toolbar, which do this.
+- Use the tokens, not hard-coded colours in components.
 - Motion explains change. Respect reduce motion.
-- Accessible: text pairs keep 4.5:1 contrast in both themes (a test checks the tokens); every control has a role and a name; text grows with the phone's text size up to 2×, so controls take minimum heights, not fixed ones; tap targets are at least 44 points (`hitSlop` when the visual is smaller).
-- Readable without colour: some riders are colour-blind. Colour is never the only signal; pair it with a word, icon, shape or a clear difference in lightness (selected day tiles and filter chips: lavender fill plus bolder ink text, no ring). Check new screens in greyscale.
+- Accessible: text pairs keep 4.5:1 contrast in both themes (add a test for the tokens with the design package); every control has a role and a name; text grows with the phone's text size up to 2×, so controls take minimum heights, not fixed ones; tap targets are at least 44 points (a larger hit area when the visual is smaller).
+- Readable without colour: some riders are colour-blind. Colour is never the only signal; pair it with a word, icon, shape or a clear difference in lightness (selected tabs, days and filters are filled dark with light text, no ring). Check new screens in greyscale.
 
 ## Every feature
 
-- English and Bulgarian strings (`locales/*.json`), light and dark themes.
-- Loading, empty, error and offline states.
-- Tests for the logic. Run `pnpm test` and `pnpm check` before calling it done.
-- Keep `README.md` true, but don't touch it on every PR. Update it in the same change only when the change makes it wrong or incomplete: above all, how to run Loopi on your own machine (prerequisites, setup and dev commands, env variables, local addresses, test payments), and also its feature list or "How it works" when something big changes. Keep it compact.
+- Works in all four cities, with and without live data.
+- Bulgarian, English, Ukrainian and German strings, light and dark themes.
+- Loading, empty, error, offline and stale states.
+- Tests for the logic. Run `make test` and `make check` before calling it done.
+- Keep `README.md` true, but don't touch it on every PR. Update it in the same change only when the change makes it wrong or incomplete: above all, how to run Loopi on your own machine (prerequisites, setup and dev commands, env variables, local addresses), and also its feature list or "How it works" when something big changes. Keep it compact.
 
 ## Safety
 
-- Never commit `.env`, keys, or anything in `data/`. The timetable feed's license is unconfirmed; it must be confirmed before release.
-- Until launch, payments use the fake provider or Stripe **test** keys only. Live keys never go in the repository or a development setup.
+- Never commit `.env`, keys, or anything in `data/`.
+- Use a city's data only with a licence or written permission that covers a paid app (`project-scope.md`, section 2). Never use a private endpoint taken from another app or website.
+- The rider's position is never stored on the server or put in an address.
+- An account is optional. Never lock a feature behind it.
+- The repository is private on GitHub's free plan, which doesn't enforce checks before a merge: make sure CI is green yourself.
 - Don't log tokens, passwords or locations.

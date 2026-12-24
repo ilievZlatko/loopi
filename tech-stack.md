@@ -2,104 +2,170 @@
 
 Related documents: [project-scope.md](project-scope.md) · [implementation-plan.md](implementation-plan.md)
 
-Versions below were checked on **2026-12-07**, when the app moved from Flutter and Go to Expo and NestJS. Exact versions are pinned in each `package.json` and `pnpm-lock.yaml`.
+**Changed on 24 Dec 2026:** the apps are native, Swift for iPhone and Apple Watch and later Kotlin for Android and Wear OS. The NestJS API stays. The Expo app and everything about tickets and payments were removed the same day; the last version is the git tag `expo-app-final`.
 
 ---
 
 ## 1. Architecture
 
 ```
-┌──────────────────────────────┐
-│   Expo app (React Native)    │
-│   iOS + Android              │──── map tiles ────▶ OpenFreeMap
-│   secure store + device keys │
-└──────────────┬───────────────┘
-               │ HTTPS / JSON, typed client from openapi.json
-┌──────────────▼───────────────┐
-│   NestJS API (one service)   │──── place search ─▶ Photon
-│   auth · transit · fares     │
-│   orders · tickets           │──── GraphQL ──────▶ OpenTripPlanner
-└────┬───────────────┬─────────┘                         ▲
-     │               │                                   │
- PostgreSQL        Mailpit                      GTFS feed + OSM extract
- + PostGIS       (dev email)
+ iPhone app ── Live Activity, widgets          Android app (later)
+     │  └───── Apple Watch app                     └── Wear OS app
+     │                                             │
+     └───────────── HTTPS / JSON ──────────────────┘
+        clients generated from contracts/openapi.json
+                          │
+              ┌───────────▼────────────┐
+              │ NestJS API             │── places ────────▶ Photon
+              │ cities · journeys ·    │── plans, times ──▶ OpenTripPlanner
+              │ live · places · trips  │── trip updates ──▶ APNs (later FCM)
+              └───────────┬────────────┘                         ▲
+                          │                 GTFS feeds + OpenStreetMap
+              PostgreSQL + PostGIS          Live feeds, one adapter per source
 ```
-
-**Key choices**
 
 | Decision | Choice | Why |
 |---|---|---|
-| Language | TypeScript on both sides | One language for the app, the API and the shared client |
-| Backend shape | One modular NestJS service (a modular monolith) | Simple to run and review; modules can be split later |
-| Routing | OpenTripPlanner, behind our API | Mature transit routing; writing a good router is a project of its own |
-| App talks to | Only our API (plus map tiles) | Providers can be swapped without an app change |
-| API style | REST; the OpenAPI document is generated from the NestJS controllers and DTOs | The code is the contract; the app's typed client is generated from it, and CI fails if it drifts |
-| Repository | pnpm workspace | `apps/mobile`, `apps/api`, `packages/api-client` |
-| Cache or queue | None in v1 | Not needed at this size |
+| Apple apps | Swift, SwiftUI | The Watch app has to be Swift, and it is a must-have. This way the iPhone app, the Live Activity, widgets and the Watch share one language and one package |
+| Android apps | Kotlin, Jetpack Compose | The same reasoning for Wear OS and Android's Live Updates |
+| Shared code between iOS and Android | None. Shared contract, design tokens and test cases | Two platforms, one person: a cross-platform core would be a third thing to maintain |
+| Backend | Keep the NestJS modular monolith | Journeys, timetables and places are built and tested |
+| Routing | OpenTripPlanner, one graph with every city's feed | It plans with live delays when given GTFS-Realtime |
+| Apps talk to | Only our API, plus map tiles | A city's source can change with no app update |
+| Repository | One repo, each platform with its own native tools | Section 2 |
 
 ---
 
-## 2. Mobile (Expo)
+## 2. One repository, three languages
 
-| Area | Package | Version | Note |
-|---|---|---|---|
-| Framework | `expo`, `react-native`, `react` | SDK 58 (RN 0.88, React 19.3) | Development builds (`expo-dev-client`), not Expo Go: the app has native modules and Apple targets |
-| Navigation | `expo-router` | 58 | File-based routes; tabs Plan · Tickets · Schedule · Settings |
-| Styling | `nativewind` + `tailwindcss` 3 | 4.2 | Tokens in `tailwind.config.js` as CSS variables in `global.css`, light at the root and dark under `prefers-color-scheme`; the brand screens override them with `vars()` |
-| Server state | `@tanstack/react-query` | 5 | Caching, retries, offline-friendly |
-| Offline timetable | `@tanstack/react-query-persist-client`, `@tanstack/query-async-storage-persister`, `@react-native-async-storage/async-storage` | 5, 5, 2 | Stops, lines and timetables kept on the phone for a week; public data only |
-| Local state | `zustand` | 5 | Session and small app state |
-| API client | `openapi-fetch` + generated types | 0.17 | From `packages/api-client` |
-| Localisation | `i18next`, `react-i18next`, `expo-localization` | | English and Bulgarian JSON files |
-| Icons | `phosphor-react-native` | 3 | Regular; Fill for active states; Duotone for ticket cards, onboarding, empty states |
-| Fonts | `@expo-google-fonts/inter`, `@expo-google-fonts/nunito` | 0.4 | Loaded at start with `expo-font`. Inter for all text; Nunito Black only for the wordmark |
-| Glass | `expo-glass-effect` | 58 | Liquid Glass for the search card and the tab bar's selection pill on iOS 26; elsewhere the frosted `glass` token |
-| Secure storage | `expo-secure-store` | | Refresh token and device keys |
-| Sign-in | `expo-apple-authentication`, `@react-native-google-signin/google-signin` | | Off until configured |
-| Map | `@maplibre/maplibre-react-native` | 11 | Loopi's own minimal style (`features/plan/map-style.ts`) on OpenFreeMap tiles |
-| Location | `expo-location`, `expo-task-manager` | | Foreground first; background for the live trip |
-| Camera | `expo-camera` | 58 | Scanning a friend's claim QR; no microphone |
-| QR | `react-native-qrcode-svg`; `expo-camera` for the claim QR | | |
-| Signatures | `@noble/ed25519` | | Device signatures for the ticket QR frames |
-| Animation | `react-native-reanimated` | | Respects reduce motion |
-| Notifications | `expo-notifications` | | Local notifications only: trip alerts are scheduled by the timetable at trip start and shown sooner by the background location task; ticket expiry warnings are scheduled for each active ticket and kept in step with the ticket list. Remote push is off (`enableRemoteNotifications: false`), so a free Apple ID can sign the iOS build |
-| Apple targets | `@bacons/apple-targets`, `expo-live-activity` | | Watch app, widgets, Live Activities (Phase 8b) |
-| Tests | `jest-expo`, `@testing-library/react-native` | | |
-
-### 2.1 App structure
+Git doesn't care about languages. Only the pnpm workspace is for JavaScript, so it shrinks to the API, and the Xcode and Gradle projects sit beside it. Each platform keeps the tools its own developers expect.
 
 ```
-apps/mobile/
-  app/                    # Expo Router routes
-    _layout.tsx           # fonts, theme, providers, auth gate
-    (auth)/               # splash, sign-in, create-account, forgot-password
-    (tabs)/               # plan, tickets, schedule, settings
-  src/
-    core/                 # api client, config, session, i18n, theme
-    design/               # components: buttons, cards, brand background, logo
-    features/<name>/      # feature code: api, hooks, components
-  locales/                # en.json, bg.json, uk.json, de.json
-  global.css  tailwind.config.js
+loopi/
+  apps/
+    api/                     # NestJS, pnpm
+    ios/                     # Xcode project
+      Loopi/                 # iPhone app
+      LoopiWidgets/          # widgets and the Live Activity
+      LoopiWatch/            # Watch app
+      LoopiWatchWidgets/     # complications, Smart Stack
+      Packages/LoopiKit/     # shared Swift package (section 3.1)
+    android/                 # Gradle project, from phase 8: app, wear, core
+  contracts/
+    openapi.json             # generated from the API; every client is generated from it
+    fixtures/                # sample answers and recorded trips, tested on every platform
+  design/
+    tokens.json              # colours, radii, spacing, for Swift and Kotlin
+    map/                     # map styles, light and dark; pins and markers (phase 2)
+    logo/                    # the app icon
+  deploy/                    # Docker Compose, hosting notes, OpenTripPlanner image
+  scripts/                   # shell scripts that work for every platform
+  data/                      # feeds and streets, git-ignored
+  docs/
+  .moon/                     # moon's settings: the projects
+  moon.yml                   # checks of the whole repository; each app has its own moon.yml
+  Makefile                   # one front door
+  package.json  pnpm-workspace.yaml   # the API's workspace only
 ```
 
-The app is feature-first. Screens stay thin; logic lives in hooks and plain functions that are tested without rendering.
+**Task runner:** [moon](https://moonrepo.dev) (chosen on 24 Dec 2026). It knows which files each task uses and skips the task when none of them changed, on your Mac and in CI. It runs any command, so Xcode and Gradle keep building their own apps. moon installs no languages here: every task uses the tools already on the machine. Its version is pinned in `package.json`, so it comes with `pnpm install`.
 
-### 2.2 Performance practices
+**Front door:** `make` is already on every Mac and Linux machine. Tests, checks and generated files go through moon; the rest calls scripts.
 
-- Lists use `FlatList` (or FlashList where long) with stable keys.
-- Map annotations are batched in one source, not one view per stop.
-- Animations run on the UI thread with Reanimated.
-- Images and fonts are bundled; nothing blocks the first frame except the font load.
+| Command | Calls |
+|---|---|
+| `make bootstrap` | One-time setup |
+| `make dev` | Services and the API |
+| `make ios` | Opens the Xcode project (phase 2) |
+| `make generate` | API → OpenAPI document. From phase 2 also OpenAPI document → Swift client and tokens → Swift (later Kotlin) |
+| `make test`, `make test-api`, `make test-ios` | `moon run :test`, `api:test`, `ios:test` (phase 2: `xcodebuild test`) |
+| `make check` | `moon run :check`: linters, types, formatting, the contract and migrations |
+
+**Rules**
+
+- Generated files are committed, and CI fails if they drift. So Xcode builds with no Node on the machine.
+- A change to the API and the apps that use it can go in one pull request.
+- The API stays compatible with released apps, because riders update late. Add fields; don't rename or remove them inside `/v1`.
+- Each platform has its own version and release tag: `ios/1.0.0`, `api/…`, `android/…`.
+- A task lists every file it depends on in its `moon.yml`. A file that isn't listed isn't noticed, and an old result would pass. The iOS and Android tasks list `/contracts/**` and `/design/tokens.json` too.
+- Tasks that need a Mac set `options.os: 'macos'`, so the Linux job skips them.
+- To run a task anyway: `pnpm moon run api:test --force`.
+
+**CI**
+
+| Job | Runs when these change | Machine |
+|---|---|---|
+| API, with the contract in step (`api.yml`) | `apps/api`, `contracts`, `design`, `deploy`, `scripts`, moon's settings | Linux |
+| iOS and Watch, with the Swift client and tokens in step (phase 2) | `apps/ios`, `contracts`, `design` | macOS |
+| Android (phase 8) | `apps/android`, `contracts`, `design` | Linux |
+
+The paths decide whether a job starts. Inside a pull request's job, `moon ci` runs only the tasks the change affects; on `main` everything runs.
+
+The repository is private since 24 Dec 2026, so Actions minutes are limited and macOS ones cost the most. The macOS job runs only on its own paths. On GitHub's free plan a private repository can't require checks before a merge, so checking that CI is green is up to us.
 
 ---
 
-## 3. Backend (NestJS)
+## 3. iPhone and Apple Watch
+
+| Area | Choice | Note |
+|---|---|---|
+| Lowest versions | **iOS 18, watchOS 11** | From these, an iPhone's Live Activity also shows in the Watch's Smart Stack |
+| Language | Swift 6, strict concurrency | async/await |
+| UI | SwiftUI, `@Observable` models | UIKit only where SwiftUI can't |
+| API client | [Swift OpenAPI Generator](https://github.com/apple/swift-openapi-generator) with its URLSession transport | Generated code runs on iOS 13+ and watchOS 6+. Generated by command and committed, not by the Xcode plugin. First check: that it accepts our OpenAPI 3.0 document |
+| Map, iPhone | [MapLibre Native](https://github.com/maplibre/maplibre-native) 7 with its [SwiftUI package](https://github.com/maplibre/swiftui-dsl), on OpenFreeMap tiles | Keeps Loopi's own style, which Android can share. The SwiftUI package is before 1.0, so it stays behind our own `TransitMap` view |
+| Map, Watch | Apple MapKit | MapLibre's package doesn't cover watchOS |
+| Live trip outside the app | ActivityKit and WidgetKit | Compact, minimal, expanded, Lock Screen and a small layout for the Watch |
+| Widgets, complications | WidgetKit with App Intents | |
+| Location | Core Location | "While using" plus a running trip; "always" only if the test ride shows it's needed |
+| Phone and Watch | WatchConnectivity | The trip and saved items. The Watch can also call the API itself |
+| On-device data | Codable files in an App Group | Read by the app, widgets and the Live Activity. Public timetable data and saved items |
+| Subscription | StoreKit 2 | |
+| Strings | String Catalogs | Bulgarian, English, Ukrainian, German |
+| Tests | Swift Testing; XCUITest for the main flow | |
+
+No third-party package beyond the OpenAPI runtime, MapLibre and Phosphor icons without a reason written here.
+
+### 3.1 LoopiKit
+
+One local Swift package, so the app, widgets and Watch share code instead of copying it.
+
+| Module | Holds | Knows about |
+|---|---|---|
+| `LoopiAPI` | Generated client, errors, retries | |
+| `LoopiCore` | Models, the trip engine, best route, live or scheduled, clock | Nothing Apple-specific, no UI: plain, fast tests |
+| `LoopiStore` | Saved items, offline copies | `LoopiCore` |
+| `LoopiDesign` | Tokens, type, icons, line badge, departure row, trip progress | `LoopiCore` |
+
+The **trip engine** is a port of the tested logic in the Expo app (`apps/mobile/src/features/trip/` in the tag `expo-app-final`): steps, off route, weak GPS, missed ride. Its test cases are in `contracts/fixtures/trip/`, so Android can pass the same ones.
+
+### 3.2 How the live trip stays up to date
+
+1. **Start trip** starts the Live Activity while the app is open, as iOS requires.
+2. The app keeps getting the rider's location in the background, moves the trip engine on and updates the activity. The activity itself can't use the network or location.
+3. The app reads live vehicle data from our API every 15 seconds while the trip runs.
+4. If iOS stops the app, or the rider doesn't share location, the server sends updates through Apple's push service, using the activity's push token. Pushes have an hourly budget, so only real changes are sent: a new delay, the next step, get off.
+5. Every update has a time after which it counts as stale. The activity then says so.
+
+Limits to design for: 4 KB of data in an activity, about 160 points of height on the Lock Screen, 8 hours running.
+
+---
+
+## 4. Android and Wear OS (phase 8)
+
+Kotlin, Jetpack Compose, Compose for Wear OS, MapLibre Native, a client generated from the same contract, and the trip as an Android Live Update notification. Versions are chosen when the phase starts.
+
+---
+
+## 5. Backend
+
+### 5.1 Packages and rules
 
 | Area | Package | Version | Note |
 |---|---|---|---|
 | Framework | `@nestjs/core` on Express | 12 | |
 | Database | `drizzle-orm` + `pg` | 0.45 | Schema in TypeScript; SQL migrations from `drizzle-kit`, run at start-up |
-| OpenAPI | `@nestjs/swagger` | 12 | Writes `apps/api/openapi.json`; `openapi-typescript` turns it into the app's types |
+| OpenAPI | `@nestjs/swagger` | 12 | Writes the OpenAPI document that every client is generated from |
 | Validation | `class-validator`, `class-transformer` | | Global `ValidationPipe`; bad input is `invalid_request` |
 | Config | `@nestjs/config` + `zod` | | Environment checked at start-up |
 | Rate limits | `@nestjs/throttler` | | Per IP |
@@ -108,129 +174,88 @@ The app is feature-first. Screens stay thin; logic lives in hooks and plain func
 | Email | `nodemailer` | | Mailpit in development |
 | Tests | `jest`, `supertest` | | Database tests use the Docker PostgreSQL. NestJS 12 ships ES modules, so Jest runs with `--experimental-vm-modules` |
 
-### 3.1 Service structure
-
-```
-apps/api/
-  src/
-    main.ts  app.module.ts
-    common/               # error filter, clock, config, guards
-    database/             # Drizzle client, schema, migrator
-    health/
-    users/                # users table, profile
-    auth/                 # passwords, sessions, resets, providers
-    mail/                 # Mailer interface; SMTP and in-memory versions
-  drizzle/                # generated SQL migrations
-  openapi.json            # generated, committed
-  test/                   # e2e tests
-```
-
 - Modules call each other only through exported services and never query each other's tables.
 - Controllers stay thin; logic lives in services.
-- External services (OpenTripPlanner, Photon, payments, mail) sit behind interfaces, provided by Nest's dependency injection.
-- Time comes from an injectable `Clock`, so expiry is testable.
+- External services (OpenTripPlanner, Photon, live feeds, push, mail) sit behind interfaces, provided by Nest's dependency injection.
+- Time comes from an injectable `Clock`, so time-based rules are testable.
 - Errors always have the shape `{ "error": { "code", "message" } }`.
+
+### 5.2 Modules
+
+| Module | Owns | Status |
+|---|---|---|
+| `cities` | The list of cities: area, centre, feeds, live level, data credit | New |
+| `journeys` | Plans, lines, stops, timetables | Built for Varna; needs a city everywhere |
+| `live` | Live feeds, positions, delays, alerts, feed age | New |
+| `places` | Address search | Built for Varna; needs each city's area |
+| `trips` | Push tokens of running trips, updates to Apple | New |
+| `auth`, `users` | Accounts, saved places, stops and lines | Built. Used when the rider signs in |
+
+### 5.3 Live data
+
+- Each source has an **adapter** behind one `LiveFeed` interface. GTFS-Realtime is the first; a city with another format gets its own adapter.
+- The API reads a feed once for everyone and keeps the latest state in memory. Phones never call a city's servers.
+- Each answer says where its times come from: `live`, `estimated` or `scheduled`, and when the position was seen.
+- A city's `live_level` (`full`, `positions`, `none`) is worked out from how fresh its feed is, so a dead feed turns itself off.
+- OpenTripPlanner reads the same live delays, so plans take them into account.
+- An alarm goes off when a feed is over 5 minutes old in service hours, or a timetable ends within 14 days.
+
+**Sofia:** `https://gtfs.sofiatraffic.bg/api/v1/` with `static`, `trip-updates`, `vehicle-positions` and `alerts`. The three live ones answered on 24 Dec 2026.
+
+**Varna, Burgas, Plovdiv:** no address we are allowed to use yet (scope, section 2). The timetables come through the national access point, `sipbg.gov.bg/bgnap`, where each upload gets a new address, so we follow them through the Mobility Database.
 
 ---
 
-## 4. Data and infrastructure
+## 6. Data and infrastructure
 
 | Component | Choice | Note |
 |---|---|---|
-| Database | **PostgreSQL 18** + PostGIS, image `imresamu/postgis:18-3.6` | Community build with arm64 support; the official `postgis/postgis` image is amd64 only. PostgreSQL 19 was released on 2026-11-19; stay on 18 until tools have settled |
-| Routing | **OpenTripPlanner 2.10.0**, official container, GTFS GraphQL API | [Releases](https://github.com/opentripplanner/OpenTripPlanner/releases) |
-| Street data | OpenStreetMap Bulgaria extract, cut to the Varna area | |
-| Map tiles | [OpenFreeMap](https://openfreemap.org/) | Free, no key, attribution required |
-| Place search | Our own [Photon](https://github.com/komoot/photon) 1.3 through our backend, with Bulgaria's places from GraphHopper's weekly Photon dump, imported with Bulgarian and English names | Runs in Docker beside the other services (`pnpm geocoder:data`, `pnpm geocoder:build`, `pnpm geocoder`, port 2322). Chosen on 8 Dec 2026 after the public server stopped answering searches: it is fair use only with no uptime promise, and stays usable as a fallback through `LOOPI_PHOTON_URL`. Cache and rate limit. Stops are searched in our own database. OpenStreetMap data, ODbL. |
-| Email (dev) | Mailpit | Catches email locally: password reset codes now, receipts later |
-| Local run | Docker Compose | `postgres`, `mailpit`; `otp` in the `routing` profile, on port 8180 |
-| CI | GitHub Actions | Lint, typecheck, test, generated client check |
-
-### 4.1 Repository layout (monorepo)
-
-```
-loopi/
-  apps/mobile/          # Expo app
-  apps/api/             # NestJS API
-  packages/api-client/  # types generated from apps/api/openapi.json
-  deploy/               # docker-compose.yml (development), railway.md and otp/ (hosted test server), eas-update.md (app updates)
-  scripts/              # dev.sh, with-env.sh (loads .env), db-reset.sh, fetch-data.sh (GTFS and OSM)
-  data/                 # git-ignored
-  package.json  pnpm-workspace.yaml  tsconfig.base.json
-  project-scope.md  implementation-plan.md  tech-stack.md
-  CLAUDE.md  README.md
-```
+| Database | PostgreSQL 18 + PostGIS | As now |
+| Routing | OpenTripPlanner 2.10 | One graph; each feed has its city as id, so `varna:123` and `sofia:123` can't clash. **Measure memory with four cities before choosing hosting** |
+| Streets | OpenStreetMap Bulgaria, cut to the four cities' areas | Attribution |
+| Map tiles | OpenFreeMap | Free, no key, attribution. Check it can carry a public release, else host tiles ourselves |
+| Place search | Our own Photon | Already holds all of Bulgaria |
+| Email | Mailpit in development; a mail service still to choose for release | Password codes |
+| Hosting | Railway, stopped since 17 Dec 2026 to save costs | Started again for the first test riders |
 
 ---
 
-## 5. Data model
+## 7. Data model
 
-| Group | Tables | Main fields |
-|---|---|---|
-| Identity | `users`, `auth_identities`, `password_credentials`, `refresh_tokens`, `devices` | role, locale; password and token hashes; device public key |
-| Personal | `saved_places`, `favourite_stops`, `favourite_lines` | label, point |
-| Transit | `feed_versions`, `routes`, `trips`, `stops`, `stop_times`, `shapes`, `calendar`, `calendar_dates` | mirrors GTFS; geometry columns |
-| Sales | `ticket_products`, `orders`, `payment_preferences` | code, duration, price in cents, group or personal; riders, total, status (pending, paid, declined), idempotency key unique per rider, and the payment's provider, reference and label (no separate payments table: one order is paid once); the rider's default payment method (only the choice, cards stay with the provider) |
-| Tickets | `tickets` (built), `transfers` | owner, order (the group), duration, personal, for a companion, ready until, activated at, valid until; status is worked out from the times. Claim code hash and expiry for transfers |
-| Keys | `signing_keys` | key ID and public key |
+| Group | Tables |
+|---|---|
+| Kept | `users`, `auth_identities`, `password_credentials`, `refresh_tokens`, `password_resets`, `saved_places`, `user_photos`, `favourite_stops`, `favourite_lines` |
+| New | `trip_subscriptions`: push token, trip, vehicles, expiry. No rider position. Deleted when the trip ends |
+| Removed on 24 Dec 2026 | `ticket_products`, `orders`, `payment_preferences`, `tickets`, `transfers`, `signing_keys`, and `devices`, which held the keys for ticket QR codes |
 
-Money is stored as integer cents. Times are stored in UTC and shown in `Europe/Sofia`.
+Cities are settings in the code, not a table: adding one is a change that needs its feeds and tests anyway. Times are stored in UTC and shown in the city's time zone.
 
 ---
 
-## 6. API outline
+## 8. API outline
 
-Base path `/v1`.
+Base path `/v1`. Ids carry their city (`varna:…`).
 
 | Area | Endpoints |
 |---|---|
-| Auth | `GET /auth/providers` · `POST /auth/register` · `POST /auth/login` · `POST /auth/password/forgot` · `POST /auth/password/reset` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` |
-| Me | `GET, PATCH, DELETE /me` (PATCH sets the name and `locale`, `en` or `bg`: the app sends `bg` for Ukrainian and `en` for German, for the script of stop names and emails; DELETE removes the account and keeps its orders without the rider) · `GET, PUT, DELETE /me/photo` (a JPEG or PNG up to 512 KB, resized on the phone, kept in `user_photos` and readable only by its owner) · `GET, POST /me/places`, `PATCH, DELETE /me/places/{id}` (home, school and gym once each; up to 20) · `GET /me/favourites`, `PUT, DELETE /me/favourites/lines/{id}` and `/me/favourites/stops/{id}` (timetable ids; up to 30 of each; starring twice changes nothing) · `PUT /me/device` |
-| Transit | `GET /lines` · `GET /lines/{id}` (built: directions with their stops and the main route's shape as an encoded polyline) · `GET /lines/{id}/vehicles` (built: where each running trip should be now by the timetable, placed along the pattern's shape; not live) · `GET /stops` (built: every stop, from OpenTripPlanner, kept an hour; the map draws them from street zoom) · `GET /stops/{id}/departures` |
-| Places | `GET /places/search` · `GET /places/reverse` (built: Photon, `LOOPI_PHOTON_URL`) |
-| Planning | `POST /journeys/plan` (built: OpenTripPlanner, `LOOPI_OTP_URL`). The best ticket (scope 6.4) is worked out in the app from `GET /products` and the rider's tickets, so it needs no endpoint and works offline (`features/tickets/recommend.ts`) |
-| Sales | `GET /products` · `POST /orders` (pays at once) · `GET /orders` (each with an order number such as `LP-4F7K-2941`) · `POST /orders/{id}/receipt` (emails it) · `GET /payment-methods` · `PUT /payment-methods/default` (built) |
-| Tickets | `GET /tickets` · `POST /tickets/activate` · `GET /tickets/{id}/credential` (built) |
-| Sharing | `POST /transfers` · `GET /transfers` · `GET /transfers/{code}` · `POST /transfers/{code}/claim` · `DELETE /transfers/{id}` |
-| Keys | `GET /ticket-keys` (built): public signing keys for the operator's checking tools |
+| Cities | `GET /cities` |
+| Nearby | `POST /departures/nearby` (a POST so the position stays out of addresses and logs) |
+| Lines and stops | `GET /lines?city=` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?city=` · `GET /stops/{id}/departures` |
+| Vehicles | `GET /vehicles/{id}` |
+| Alerts | `GET /alerts?city=` |
+| Places | `GET /places/search` · `GET /places/reverse` |
+| Planning | `POST /journeys/plan` |
+| Trips | `POST /trips` · `PATCH /trips/{id}` (new push token) · `DELETE /trips/{id}` |
 
-`POST /orders` requires an `Idempotency-Key` header, so a retry never pays twice: the same key returns the same order (or the same refusal), and a key reused for a different order is refused. After a declined payment the app sends a new key. `POST /tickets/activate` is idempotent by state: activating an active ticket returns it unchanged, and it activates every ticket the rider still holds from the same order. While the rider's own ticket runs, activating another is refused with `ticket_already_active` unless `for_companion` is set (not for week or month passes: `personal_ticket`), and tickets bought with `activate_now` stay ready. Tickets started for a companion don't count as the rider's ride. The rider's tickets are locked for the check, so two requests at once can't both start one.
-
----
-
-## 7. Offline ticket QR
-
-1. The app creates an Ed25519 key pair once and registers the public key.
-2. On activation the server signs a **credential**: ticket IDs, type, rider count, valid from and until, device public key, signing key ID.
-3. Every 30 seconds the app builds a **frame**: the credential, the current time, and a device signature over both. The frame becomes the QR.
-4. A checker (the operator's tools; in development, our command-line verifier) checks, offline:
-   - the server signature, using the cached server public key,
-   - the device signature,
-   - the frame age (45 seconds at most),
-   - the validity period.
-
-**Apple Watch:** the watch has its own Ed25519 device key, registered through the phone. On activation the server signs a second credential for the watch key, so the watch can show the QR without the phone. Each credential is a device of the same ticket; using both at once shows up as two devices for one ticket.
-
-The byte layout, the signatures and the rejection reasons are in `docs/ticket-qr.md`; `docs/ticket-qr-vectors.json` holds test vectors that the API and the app both pass. Built: `PUT /me/device` keeps one key per rider (a new phone replaces it), `GET /tickets/{id}/credential` signs one credential for every ticket of a purchase activated together, and the app keeps credentials in secure storage so the ticket shows with no connection. The server signing key comes from `LOOPI_TICKET_SIGNING_KEY`; `signing_keys` keeps every public key ever used, so older credentials still check. `pnpm verify-ticket` is the development checker.
-
-**Known limits:** a copied QR works for up to 45 seconds; a wrong phone clock is corrected using the last known server time offset; moving a ticket to a new phone issues a new credential, which an offline checker can't compare with the old one, so moves are rate limited (not built yet: before launch).
+The app polls: every 15 seconds for what is on screen, nothing in the background except a running trip. Accounts keep their endpoints.
 
 ---
 
-## 8. Payments
+## 9. Accounts
 
-A `PaymentProvider` interface with two implementations:
+An account is **optional** (scope, section 6.5). Without one, saved items live on the device and in the rider's iCloud. With one, saved stops, lines and places also go to the API, so they follow the rider to every phone. Saved trips have no table in the API yet. Still to decide: how items already on a phone join an account at the first sign-in, and what stays on the phone after logging out.
 
-| Provider | Use |
-|---|---|
-| `fake` (default, built) | Always available; the `test_card` method pays and `test_card_declined` is declined |
-| `stripe` (optional) | Test mode keys only, from local environment variables |
-
-No card data touches our server. No live keys, ever.
-
----
-
-## 9. Sign-in providers
+The server side is built and works like this:
 
 Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
@@ -246,20 +271,17 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 **Sessions:** a 15-minute access token and a 30-day refresh token, stored as a SHA-256 hash. Each refresh replaces the token; presenting a used one revokes every token from that sign-in.
 
-**In the app:** with no session the app shows only the sign-in screens. That covers first launch, sign-out, and a refresh token the server rejects. Being offline keeps the session. "Continue as guest" opens the app for browsing until it is closed; it is not saved, so the next launch shows sign-in again.
-
 `LOOPI_AUTH_SECRET` (32+ bytes) signs access tokens. Without it the API makes a random one at start-up, so sessions end on restart.
 
 ---
 
 ## 10. Security checklist
 
-- Passwords: argon2id, 8+ characters, account locked for 15 minutes after 10 wrong tries.
-- Refresh tokens: hashed, rotated, revoked on reuse.
-- Claim codes: 7 symbols without look-alikes (no 0/O/1/I/L), stored only as a SHA-256 hash, single use, valid 24 hours, rate limited. One code can carry several tickets of a group order; they stay held for the friend (status `shared`) until claimed, revoked or expired.
-- Server signing key kept outside the repository.
-- Authorisation checked on every ticket by owner.
-- `.env`, keys, GTFS and map data are git-ignored.
+- No keys in the apps. The Apple push key lives only in the server's settings.
+- Rate limits on every route; tighter on search and planning.
+- Rider positions are never stored or logged, and never put in an address.
+- Data from city feeds is untrusted: checked and size-limited before use.
+- `.env`, keys, feeds and map data are git-ignored.
 
 ---
 
@@ -267,26 +289,15 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
 | Level | Tool | Focus |
 |---|---|---|
-| API unit | Jest | Ticket lifecycle, signatures, auth rules with a fake clock |
-| API integration | Jest + supertest against PostgreSQL from `pnpm services` (or a CI service); each test file migrates a throwaway database | HTTP flows through the real app; skipped when the database isn't running |
-| App unit | `jest-expo` | Session logic, API client refresh, trip state machine, QR frames, best ticket recommendation (a table test per scope example) |
-| App components | `@testing-library/react-native` | Screens in both themes and languages |
-| End to end | Maestro (later) | Plan → buy → activate → show QR |
-| Contract | `openapi.json` and the generated client are committed; CI regenerates and fails on a difference | App and server agree |
-
-The API and the app share test vectors for the QR format, so both sides are checked against the same bytes.
+| API | Jest, supertest against PostgreSQL | Cities, planning, live feeds from recorded samples, stale and broken feeds |
+| Swift logic | Swift Testing in LoopiKit | Trip engine, live or scheduled, best route |
+| Shared cases | `contracts/fixtures/` | The same recorded trips give the same steps on every platform |
+| Screens | SwiftUI previews and snapshots | Both themes, Bulgarian, large text, greyscale |
+| Main flow | XCUITest | Now → route → trip (simulated) → arrive |
+| Real life | A ride in each city | Locked phone, Dynamic Island, Watch, battery |
 
 ---
 
 ## 12. Development machine
 
-Checked on this Mac on 2026-12-07:
-
-| Tool | Found | Note |
-|---|---|---|
-| Node | 24.13.1 | Pinned by `.nvmrc` |
-| pnpm | 11.10.0 | Pinned by `packageManager` in `package.json` |
-| TypeScript | 6.0 | Not 7: the Nest CLI and its Swagger plugin need the 6.x compiler |
-| Docker | 29.10.1 | PostgreSQL and Mailpit |
-| Xcode | 27.2 | iOS development builds (`expo run:ios`) |
-| Android SDK | API 36, emulator `Loopi_Pixel` | Android Studio 2026.2.2 |
+Checked on 24 Dec 2026: Xcode 27.3 with the iOS and watchOS 27.3 SDKs, and watchOS simulators from 10.0 to 27.2. Node 24, pnpm 11 and Docker as before. Still needed: a paid Apple Developer account for push updates and the App Store, and an Apple Watch for real tests.
