@@ -1,10 +1,15 @@
-# JavaScript is only for the API. The Xcode and Gradle projects use their own tools.
+# JavaScript is only for the API and the website. The Xcode and Gradle projects
+# use their own tools.
 packages:
   - apps/api
+  - apps/site
 
 # Install scripts that may run. esbuild is used by drizzle-kit, the watcher
-# by Jest. @scarf/scarf only sends install analytics.
+# by Jest. @scarf/scarf only sends install analytics. The website works with the
+# ready-made builds of sharp and unrs-resolver.
 allowBuilds:
   '@parcel/watcher': true
   '@scarf/scarf': false
   esbuild: true
+  sharp: false
+  unrs-resolver: false

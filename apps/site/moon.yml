@@ -1,0 +1,28 @@
+# The website's tasks. An input that isn't listed isn't noticed: when a task
+# starts to use a new file outside these, add it here.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'typescript'
+layer: 'application'
+stack: 'frontend'
+
+tasks:
+  check:
+    description: 'Every check of the website'
+    deps: ['~:build']
+    toolchain: 'system'
+
+  build:
+    description: 'Production build, which also checks the types'
+    command: 'pnpm build'
+    toolchain: 'system'
+    inputs:
+      - 'src/**/*'
+      - 'public/**/*'
+      - 'package.json'
+      - 'next.config.ts'
+      - 'tsconfig.json'
+      - '/tsconfig.base.json'
+      - '/package.json'
+      - '/pnpm-lock.yaml'
+      - '/.nvmrc'

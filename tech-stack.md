@@ -38,12 +38,13 @@ Related documents: [project-scope.md](project-scope.md) · [implementation-plan.
 
 ## 2. One repository, three languages
 
-Git doesn't care about languages. Only the pnpm workspace is for JavaScript, so it shrinks to the API, and the Xcode and Gradle projects sit beside it. Each platform keeps the tools its own developers expect.
+Git doesn't care about languages. Only the pnpm workspace is for JavaScript, so it holds just the API and the website, and the Xcode and Gradle projects sit beside it. Each platform keeps the tools its own developers expect.
 
 ```
 loopi/
   apps/
     api/                     # NestJS, pnpm
+    site/                    # Next.js website, pnpm
     ios/                     # Xcode project
       Loopi/                 # iPhone app
       LoopiWidgets/          # widgets and the Live Activity
@@ -65,7 +66,7 @@ loopi/
   .moon/                     # moon's settings: the projects
   moon.yml                   # checks of the whole repository; each app has its own moon.yml
   Makefile                   # one front door
-  package.json  pnpm-workspace.yaml   # the API's workspace only
+  package.json  pnpm-workspace.yaml   # the API's and the website's workspace
 ```
 
 **Task runner:** [moon](https://moonrepo.dev) (chosen on 24 Dec 2026). It knows which files each task uses and skips the task when none of them changed, on your Mac and in CI. It runs any command, so Xcode and Gradle keep building their own apps. moon installs no languages here: every task uses the tools already on the machine. Its version is pinned in `package.json`, so it comes with `pnpm install`.
@@ -76,6 +77,7 @@ loopi/
 |---|---|
 | `make bootstrap` | One-time setup |
 | `make dev` | Services and the API |
+| `make site` | The website on its own |
 | `make ios` | Opens the Xcode project (phase 2) |
 | `make generate` | API → OpenAPI document. From phase 2 also OpenAPI document → Swift client and tokens → Swift (later Kotlin) |
 | `make test`, `make test-api`, `make test-ios` | `moon run :test`, `api:test`, `ios:test` (phase 2: `xcodebuild test`) |
@@ -96,6 +98,7 @@ loopi/
 | Job | Runs when these change | Machine |
 |---|---|---|
 | API, with the contract in step (`api.yml`) | `apps/api`, `contracts`, `design`, `deploy`, `scripts`, moon's settings | Linux |
+| Website (`site.yml`) | `apps/site` | Linux |
 | iOS and Watch, with the Swift client and tokens in step (phase 2) | `apps/ios`, `contracts`, `design` | macOS |
 | Android (phase 8) | `apps/android`, `contracts`, `design` | Linux |
 
@@ -154,6 +157,19 @@ Limits to design for: 4 KB of data in an activity, about 160 points of height on
 ## 4. Android and Wear OS (phase 8)
 
 Kotlin, Jetpack Compose, Compose for Wear OS, MapLibre Native, a client generated from the same contract, and the trip as an Android Live Update notification. Versions are chosen when the phase starts.
+
+---
+
+## Website
+
+Apple requires a support address with real contact details and a privacy policy for every app. `apps/site` holds those pages and the landing page. It isn't a web version of the app and doesn't call the API.
+
+| Area | Choice | Note |
+|---|---|---|
+| Framework | Next.js 16, App Router, React 19 | The user's choice, 24 Dec 2026. Every page is static |
+| Styles | Tailwind CSS 4 | Aura colours as CSS variables, copied from `design/tokens.json` |
+| Fonts | Manrope and Nunito through `next/font` | Served by the site itself |
+| Hosting | Not chosen | Vercel fits Next.js best; check its price and terms for a paid app first |
 
 ---
 

@@ -5,7 +5,7 @@
 MOON := pnpm exec moon
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap dev services stop test test-api check fmt generate migration data feed db-reset
+.PHONY: help bootstrap dev site services stop test test-api check fmt generate migration data feed db-reset
 
 help: ## List the commands
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-11s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -15,6 +15,9 @@ bootstrap: ## One-time setup; asks before downloads, skips what's done
 
 dev: ## Services and the API, which restarts on change
 	@scripts/dev.sh
+
+site: ## Only the website, at http://localhost:3000
+	@pnpm --filter @loopi/site dev
 
 services: ## Only the services: PostgreSQL and Mailpit
 	@pnpm services
