@@ -96,6 +96,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Texts are in `src/i18n/`, one file per language. `en.ts` sets the shape, so a missing translation fails the build. Get them with `getTexts()` in a Server Component; pass only what's needed to a client one.
 - Facts the owner still has to decide are `null` in `src/lib/site.ts` and show as a "To decide" note. Never invent them.
 - App pictures are in `src/pictures/`, exported from Figma with a transparent background.
+- Hosted on Railway from `apps/site/Dockerfile` (`deploy/railway.md`, step 4). It runs Next.js's `standalone` server, so there is no `next start`.
 - Pages stay static (`ensureStatic` fails the build otherwise). Search engines are kept out (`robots` in `src/app/[lang]/layout.tsx`) until the site goes live.
 - Show only what is true today: no invented riders, reviews or partners, and no city shown as live before it is.
 

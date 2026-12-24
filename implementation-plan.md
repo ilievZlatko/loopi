@@ -206,7 +206,8 @@ Screens W1–W6; scope, section 5.3
   - [ ] App pictures in Ukrainian and German; both show the English ones until then
   - [ ] Terms of use page, needed for the Loopi Plus subscription; not designed yet
   - [ ] Domain, support email, who is responsible for Loopi, a lawyer's check of the privacy text. Fill in `apps/site/src/lib/site.ts`: the pages show "To decide" until then
-  - [ ] Hosting, then let search engines in
+  - [x] Image and settings for Railway (`deploy/railway.md`, step 4)
+  - [ ] Create the Railway service; at launch, let search engines in
 - [ ] TestFlight with riders in all four cities
 - [ ] Everything in scope, section 10
 

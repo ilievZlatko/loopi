@@ -172,7 +172,7 @@ Apple requires a support address with real contact details and a privacy policy 
 | Icons | Phosphor (`@phosphor-icons/react`) | The same set as the apps |
 | Fonts | Manrope and Nunito through `next/font` | Served by the site itself |
 | Languages | `/bg`, `/en`, `/uk`, `/de`; texts in typed files in `src/i18n` | No translation library: the pages are static. An address without a language redirects to the visitor's |
-| Hosting | Not chosen | Vercel fits Next.js best; check its price and terms for a paid app first |
+| Hosting | Railway for now | The user's choice, 24 Dec 2026. `apps/site/Dockerfile`, set up as in `deploy/railway.md`, step 4 |
 
 ---
 

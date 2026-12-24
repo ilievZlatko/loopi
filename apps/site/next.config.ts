@@ -1,10 +1,12 @@
+import path from 'node:path';
+
 import type { NextConfig } from 'next';
 
 /** An address without a language goes to the visitor's first language, or to English. */
 const withoutLanguage = ['bg', 'uk', 'de', 'en'].flatMap((language) =>
-  ['', '/support', '/privacy'].map((path) => ({
-    source: path || '/',
-    destination: `/${language}${path}`,
+  ['', '/support', '/privacy'].map((page) => ({
+    source: page || '/',
+    destination: `/${language}${page}`,
     permanent: false,
     // Matches the start of "bg-BG,bg;q=0.9,en;q=0.8". English is last and takes everyone else.
     ...(language !== 'en' && {
@@ -14,6 +16,10 @@ const withoutLanguage = ['bg', 'uk', 'de', 'en'].flatMap((language) =>
 );
 
 const nextConfig: NextConfig = {
+  // A small server with only the packages it needs, for the image (Dockerfile). pnpm keeps
+  // those packages at the top of the repository.
+  output: 'standalone',
+  outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
   cacheComponents: true,
   partialPrefetching: true,
   images: { qualities: [85] },
