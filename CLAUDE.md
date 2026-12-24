@@ -48,8 +48,8 @@ data/            timetable and street data (git-ignored)
 | `make test` / `make test-api` | Tests. Database tests use the Docker PostgreSQL (`make services`) |
 | `make check` / `make fmt` | ESLint, types, Prettier check, the contract and migrations in step / Prettier |
 | `make db-reset` | Delete the local database and start empty (asks first) |
-| `make data` | Fetch the Varna GTFS feed and the OpenStreetMap extract into `data/otp/`, cut to Varna (needs `brew install osmium-tool`) |
-| `make feed` | Look for a newer timetable feed; when there is one, rebuild the routing graph and restart OpenTripPlanner. `make dev` and the API warn two weeks before the feed ends |
+| `make data` | Fetch the four cities' GTFS feeds and the OpenStreetMap extract into `data/otp/`, cut to the cities (needs `brew install osmium-tool`). `scripts/fetch-data.sh --offline` only cuts again, without downloads |
+| `make feed` | Look for newer timetable feeds; when there is one, rebuild the routing graph and restart OpenTripPlanner. Sofia's is new every day (22 MB). `make dev` and the API warn two weeks before a city's feed ends |
 | `pnpm routing:build` / `pnpm routing` | Build the OpenTripPlanner graph, then run OpenTripPlanner (GraphQL at http://127.0.0.1:8180/otp/gtfs/v1). `pnpm routing:stop` stops it. `pnpm geocoder…` does the same for Photon |
 
 Node is pinned by `.nvmrc`, pnpm by `packageManager` in `package.json`. TypeScript is 6.0 (the Nest CLI and its Swagger plugin need it).
@@ -71,6 +71,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Never edit generated files: `contracts/openapi.json`, `apps/api/drizzle/`. Change the code or the schema and run `make generate` or `make migration name=…`.
 - Swagger UI for trying the API is at `/docs` while it runs (`LOOPI_API_DOCS=off` turns it off).
 - The OpenAPI document comes from the controllers and DTOs through the `@nestjs/swagger` CLI plugin: DTOs live in `*.dto.ts` files, doc comments become descriptions, the method name is the `operationId`. Document error answers with `@Api…Response({ type: ErrorDto })`.
+- Cities are settings in `src/cities/cities.ts`, which any module may read. A line, stop or trip id starts with its city (`varna:1000`); never assume one city, one timetable period or one time zone. Adding a city also needs `scripts/feeds.sh`, `deploy/otp/build-config.json` and `deploy/otp/Dockerfile`.
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
 - Each module owns its tables (`src/database/schema.ts` marks which) and is the only one that queries them. Others use its exported service.
 - Endpoints that need a rider use `@UseGuards(AccessTokenGuard)` and `@CurrentUser()`; they answer 401 without one.
@@ -115,6 +116,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Glows only on screens without a map. Maps are plain, and the coral route has a dark outline in the light theme.
 - A bus stop is a dark rounded square with a person under a shelter, never a bus.
 - Status is always an icon and a word: Live, late, Estimated, Timetable, No live data.
+- The profile circle (`Aura/Profile circle`) is top right on Now, Map, Lines and Saved, and only there: photo, else first letter, else a person. It opens Settings.
 - iPhone Duo: keep the top right corner free; the menu stands under the camera. Use the standard SwiftUI tab bar and toolbar, which do this.
 - Use the tokens, not hard-coded colours in components.
 - Motion explains change. Respect reduce motion.

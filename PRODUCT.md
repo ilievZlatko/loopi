@@ -43,7 +43,7 @@ Loopi stays with the rider for the whole trip without the phone being unlocked, 
 
 ## Capabilities and Constraints
 
-- Four tabs: Now (home), Map, Lines, Saved. Search ("Where to?") is on Now and Map. A small trip card sits above the tabs while a trip runs.
+- Four tabs: Now (home), Map, Lines, Saved. Search ("Where to?") is on Now and Map. The profile circle, top right on all four, opens Settings with the account on top. A small trip card sits above the tabs while a trip runs.
 - Every time is **Live**, **Estimated** or from the **Timetable**, and says which. A live time that stops updating for 90 seconds falls back to the timetable and says so.
 - An account is optional: it keeps saved stops, lines and places the same on every phone. Nothing is locked behind it.
 - No ads, no advertising or tracking SDKs.
