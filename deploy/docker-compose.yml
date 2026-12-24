@@ -37,7 +37,7 @@ services:
       JAVA_OPTS: -Xmx2G
     command: ["--load", "--serve"]
     volumes:
-      # varna.gtfs.zip, varna.osm.pbf, build-config.json and the built graph.obj
+      # <city>.gtfs.zip, <city>.osm.pbf, build-config.json and the built graph.obj
       - ../data/otp:/var/opentripplanner
     ports:
       - "127.0.0.1:${LOOPI_OTP_PORT:-8180}:8080"

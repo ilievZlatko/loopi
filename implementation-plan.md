@@ -63,14 +63,72 @@ Phases 1 and 2 don't depend on each other.
 
 ### Phase 1: Four cities and live data in the API
 
-- [ ] **Spike:** one OpenTripPlanner graph with Sofia, Plovdiv, Varna and Burgas. Measure build time and memory, and try 5 known trips in each city
-- [ ] **Spike:** Sofia's live feeds in OpenTripPlanner: do trip ids match the timetable, and do delays change a plan?
-- [ ] `cities` module and `GET /cities`; the city in every line, stop and place
-- [ ] Names, directions and line types for each feed (Varna's clean-up rules don't fit the others; add metro and tram)
-- [ ] `live` module: `LiveFeed` interface, GTFS-Realtime adapter, positions, delays, alerts, `live`/`estimated`/`scheduled` on every time
-- [ ] `POST /departures/nearby`, `GET /vehicles/{id}`, `GET /alerts`
-- [ ] Feed renewal and the feed-age alarm for every city
-- [ ] An adapter for Varna, Burgas and Plovdiv as each permission arrives
+What exists works for Varna, by the timetable. Checked against the new concept, and against Sofia's real feeds, on 24 Dec 2026:
+
+| Today | Why it has to change |
+|---|---|
+| Only buses and trolleybuses are planned and listed. Any other ride counts as a walk | Sofia has 24 tram and 4 metro lines |
+| One timetable period for everything | Sofia's feed runs to Dec 2027. In one graph it hides that Varna's and Plovdiv's end on 31 Dec 2026: for 5 January both answer with a walk only |
+| Outside the timetable's dates, plans are estimated but stops and lines have no times | From 1 Jan 2027 "Now" would be empty in Varna and Plovdiv. No newer feed was out on 24 Dec |
+| Names, line ends and capitals follow Varna's feed | 205 of Sofia's 207 lines would read "from X to X". English names come in a separate table. "НА", "ЗА" and "ДОМ" stay in capitals. Plovdiv and Burgas name a line only "Линия 24", so its ends have to come from its trips. Plovdiv has no line colours or Latin names, and Burgas has Latin names for only some stops |
+| Place search covers Varna's area | Four cities |
+| Languages are `bg` and `en`, in the database too | Ukrainian and German |
+| Rides in a plan have no stop, line or trip ids | The live trip can't follow its bus or open a stop |
+| A stop's departures come only as a whole day | "Now", widgets and the Watch need the next few, near the rider |
+| Place search takes the rider's position in the address | Our own privacy rule forbids it |
+| 120 requests a minute per address | Riders on mobile data can share one address |
+| No live data | Sofia's feeds work: all 797 running trips and 364 vehicles matched that day's timetable. Metro isn't in them, so in Sofia it stays "Timetable". Vehicles come without a heading, delays as clock times, alerts as HTML |
+
+Accounts, saved places, photos and mail stay as they are, apart from the languages and the id change below.
+
+**No released app uses `/v1` now, so this phase may still change it.** After the first TestFlight build it only grows.
+
+Each step is one pull request, in this order:
+
+**1. Spike: four cities in one graph.** Measured on 24 Dec 2026 on a Mac, with OpenTripPlanner 2.10
+
+- [x] One graph with the four feeds works, with ids like `sofia:A55`. It builds in under a minute with a 4 GB heap and is 95 MB. Serving uses about 1.2 GB of memory, live data included, and starts in seconds. 5 trips in each city all found sensible rides, metro and tram too, typically in under 0.1 s (about 50 plans a second, 8 at once)
+- [x] Sofia's delays change plans: 97% of its bus, tram and trolleybus departures had live times, and 17 of 57 random trips arrived 2 minutes or more earlier or later than by the timetable
+- [x] **When the feed stops, OpenTripPlanner keeps the old delays and still calls them live.** An empty feed clears them. So it reads the delays from our API, which hands over an empty feed after 90 seconds without news
+- [ ] Do Sofia's trip ids change from one day to the next? The file is made again every night. Until a second day's file is compared, plan to rebuild the graph daily
+
+**2. Cities**
+
+- [x] `cities` module and `GET /cities`: names in four languages, area, centre, timetable dates, live or not, data credit
+- [x] Ids start with the city (`varna:…`); a migration renames saved lines and stops from `1:…`
+- [x] `city` for lines, stops and place search. A plan uses its city's own timetable dates, and says so when A and B are in different cities
+- [x] `make data` and `make feed` for four cities
+
+**3. Lines and names**
+
+- [ ] Metro and tram everywhere, and an unknown kind of ride never counts as a walk
+- [ ] Name rules for each city: line ends, capitals, English names, our own Latin spelling where a feed has none, a colour where it has none. Ukrainian gets the Bulgarian names, German the Latin ones
+- [ ] `uk` and `de` for accounts and the password email; "work" as a saved place
+
+**4. What the screens need**
+
+- [ ] `POST /departures/nearby`: the nearest stops with their next departures
+- [ ] The next departures of one stop, beside the whole day
+- [ ] Stop, line and trip ids on every ride in a plan
+- [ ] After a timetable ends: times from the same weekday, marked as old, for stops and lines too
+- [ ] Place search and naming a point become POST; rate limits that fit shared addresses
+
+**5. Live Sofia**
+
+- [ ] `live` module: the `LiveFeed` interface and a GTFS-Realtime adapter for positions, delays and alerts, tested with recorded samples
+- [ ] An internal address that gives OpenTripPlanner the delays, and an empty feed once they are over 90 seconds old
+- [ ] `live`, `estimated` or `scheduled` on every time, with the timetable's own time beside it, so the app can say "4 min late"
+- [ ] Real vehicles on a line and near a point, `GET /vehicles/{id}`, `GET /alerts` as plain text
+- [ ] Live is decided per line, not only per city; after 90 seconds without news a time is scheduled again
+
+**6. Keeping it running**
+
+- [ ] Timetables renew by themselves, with an alarm for an old timetable or a silent live feed
+- [ ] Hosting: 2 GB for OpenTripPlanner with a 1 GB heap, and the guide updated
+
+**When permission arrives:** an adapter each for Varna, Burgas and Plovdiv.
+
+**Later phases:** saved trips on an account (phase 3), trip subscriptions and pushes to Apple (phase 5).
 
 **Done when:** all four cities answer nearby departures and plans, Sofia's are live, and stopping a feed turns its times back to scheduled within 90 seconds.
 
@@ -80,7 +138,7 @@ Phases 1 and 2 don't depend on each other.
 - [x] The design system and `design/tokens.json`
 - [ ] Xcode project with the iPhone app and `LoopiKit`, as a moon project with its own CI job on macOS; Swift client generated from `openapi.json`
 - [ ] Tokens, Manrope, Phosphor and the basic components, checked in greyscale and at 200% text
-- [ ] The dock with its four tabs, settings, four languages, city choice
+- [ ] The dock with its four tabs, the profile circle, settings, four languages, city choice
 - [ ] `TransitMap` with Loopi's style, light and night
 
 **Done when:** the app runs on your iPhone with the four tabs and the map of each city.
@@ -186,5 +244,5 @@ Cut in this order, first to drop first:
 ## 7. Next
 
 1. Send the data requests, Varna's first.
-2. The two spikes in phase 1. They decide hosting costs and how live planning works.
+2. Phase 1, step 3: lines and names. Steps 1 and 2 are done, except comparing two days of Sofia's trip ids.
 3. The Xcode project and the SwiftUI shell (phase 2).

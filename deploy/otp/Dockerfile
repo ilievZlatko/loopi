@@ -1,38 +1,42 @@
-# OpenTripPlanner with Varna's routing graph built in, for Railway (or any
+# OpenTripPlanner with the four cities' routing graph built in, for Railway (or any
 # Docker host). Build from the repository root:
 #   docker build -f deploy/otp/Dockerfile -t loopi-otp .
-# The build fetches the timetable feed and the streets (scripts/fetch-data.sh)
-# and builds the graph, so a rebuild picks up a newer feed. To build from the
+# The build fetches the timetable feeds and the streets (scripts/fetch-data.sh)
+# and builds the graph, so a rebuild picks up newer feeds. To build from the
 # files already in data/otp instead of downloading them:
 #   docker build -f deploy/otp/Dockerfile --build-context otpdata=data/otp -t loopi-otp .
 #
-# The feed's licence is not confirmed yet (project-scope.md, section 10):
+# The feeds' licences are not confirmed yet (project-scope.md, section 2):
 # keep this service private. OpenStreetMap data is © OpenStreetMap
 # contributors, ODbL.
 ARG OTP_IMAGE=opentripplanner/opentripplanner:2.10.0
 
-# 1. Fetch Varna's feed and cut Bulgaria's streets to the area it covers.
+# 1. Fetch the feeds and cut Bulgaria's streets to the areas they cover.
 FROM debian:trixie-slim AS fetch
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl unzip python3 osmium-tool \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-COPY scripts/fetch-data.sh scripts/feed-info.sh scripts/
-# A newer feed changes this layer, so a rebuild fetches again instead of
-# reusing a cached graph; fetch-data.sh then keeps this copy (curl -z).
+COPY scripts/feeds.sh scripts/fetch-data.sh scripts/feed-info.sh scripts/
+COPY deploy/otp/build-config.json deploy/otp/
+# A newer feed changes one of these layers, so a rebuild fetches again instead
+# of reusing a cached graph. The addresses are those in scripts/feeds.sh.
+ADD https://gtfs.sofiatraffic.bg/api/v1/static data/otp/sofia.gtfs.zip
+ADD https://files.mobilitydatabase.org/mdb-3607/latest.zip data/otp/plovdiv.gtfs.zip
 ADD https://files.mobilitydatabase.org/mdb-3606/latest.zip data/otp/varna.gtfs.zip
+ADD https://files.mobilitydatabase.org/mdb-3613/latest.zip data/otp/burgas.gtfs.zip
 RUN scripts/fetch-data.sh
 
 # The inputs alone, so `--build-context otpdata=data/otp` can stand in for them.
 FROM scratch AS otpdata
-COPY --from=fetch /src/data/otp/varna.gtfs.zip /src/data/otp/varna.osm.pbf /
+COPY --from=fetch /src/data/otp/ /
 
 # 2. Build the graph.
 FROM ${OTP_IMAGE} AS graph
-COPY --from=otpdata /varna.gtfs.zip /varna.osm.pbf /var/opentripplanner/
-RUN echo '{}' > /var/opentripplanner/build-config.json \
-  && JAVA_OPTS=-Xmx2G /docker-entrypoint.sh --build --save \
-  && rm /var/opentripplanner/varna.osm.pbf
+COPY --from=otpdata /*.gtfs.zip /*.osm.pbf /var/opentripplanner/
+COPY deploy/otp/build-config.json /var/opentripplanner/
+RUN JAVA_OPTS=-Xmx2G /docker-entrypoint.sh --build --save \
+  && rm /var/opentripplanner/*.osm.pbf /var/opentripplanner/*.gtfs.zip
 
 # 3. Serve it. The graph only loads in the same OpenTripPlanner version.
 FROM ${OTP_IMAGE}

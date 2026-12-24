@@ -1,49 +1,49 @@
 #!/usr/bin/env bash
-# Looks for a newer Varna timetable feed and, when there is one, rebuilds the
-# OpenTripPlanner graph from it and restarts OpenTripPlanner if it's running.
-# Downloads only when the source has a newer file (about 2 MB).
+# Looks for newer timetable feeds (scripts/feeds.sh) and, when there is one,
+# rebuilds the OpenTripPlanner graph and restarts OpenTripPlanner if it's
+# running. Sofia's feed is new every day and downloads whole, about 22 MB.
+# A city whose feed can't be fetched keeps the one it has.
 #
-# Source: Mobility Database mdb-3606, a copy of the operator's official feed
-# on Bulgaria's national access point (sipbg.gov.bg). Its license is not
-# confirmed yet: fine for local development, but it must be confirmed
-# before release (project-scope.md, section 10).
+# The streets stay as they are: after a feed adds stops further out, run
+# `make data`.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-FEED="$ROOT/data/otp/varna.gtfs.zip"
-GTFS_URL=https://files.mobilitydatabase.org/mdb-3606/latest.zip
 COMPOSE=(docker compose -f "$ROOT/deploy/docker-compose.yml" --profile routing)
+# shellcheck source=scripts/feeds.sh
+. "$ROOT/scripts/feeds.sh"
 
-if [ ! -f "$ROOT/data/otp/varna.osm.pbf" ]; then
-  echo "No street map yet. Run \`make data\` (or \`make bootstrap\`) first."
-  exit 1
-fi
+for city in "${CITIES[@]}"; do
+  if [ ! -f "$ROOT/data/otp/$city.osm.pbf" ]; then
+    echo "No street map for $city yet. Run \`make data\` (or \`make bootstrap\`) first."
+    exit 1
+  fi
+done
 
-before=$(cksum <"$FEED" 2>/dev/null || true)
-echo "Looking for a newer timetable…"
-TMP="$FEED.download"
-trap 'rm -f "$TMP"' EXIT
-cp -p "$FEED" "$TMP" 2>/dev/null || true
-curl -fsSL --retry 3 --remote-time -z "$TMP" -o "$TMP" "$GTFS_URL"
+echo "Looking for newer timetables…"
+newer=() failed=()
+for city in "${CITIES[@]}"; do
+  if result=$(fetch_feed "$city" "$ROOT/data/otp"); then
+    [ "$result" = new ] && newer+=("$city")
+  else
+    failed+=("$city")
+  fi
+done
 
-# Only take a file that is a readable feed with stops and times in it.
-if ! unzip -l "$TMP" stops.txt stop_times.txt trips.txt routes.txt >/dev/null 2>&1; then
-  rm -f "$TMP"
-  echo "The downloaded file isn't a complete GTFS feed; keeping the current one."
-  exit 1
-fi
-mv "$TMP" "$FEED"
-
-"$ROOT/scripts/feed-info.sh" "$FEED"
-if [ "$(cksum <"$FEED")" = "$before" ]; then
+"$ROOT/scripts/feed-info.sh"
+if [ ${#newer[@]} -eq 0 ]; then
   echo "No newer timetable yet."
-  exit 0
+else
+  echo "New: ${newer[*]}. Rebuilding the routing graph (about a minute)…"
+  cp "$ROOT/deploy/otp/build-config.json" "$ROOT/data/otp/build-config.json"
+  "$ROOT/scripts/with-env.sh" "${COMPOSE[@]}" run --rm otp --build --save
+  if [ -n "$("$ROOT/scripts/with-env.sh" "${COMPOSE[@]}" ps -q otp 2>/dev/null)" ]; then
+    echo "Restarting OpenTripPlanner…"
+    "$ROOT/scripts/with-env.sh" "${COMPOSE[@]}" up -d --wait --force-recreate otp
+  fi
+  echo "Done. Restart \`make dev\` (or the API) so it reads the new dates."
 fi
-
-echo "New timetable. Rebuilding the routing graph (a few minutes)…"
-"$ROOT/scripts/with-env.sh" "${COMPOSE[@]}" run --rm otp --build --save
-if [ -n "$("$ROOT/scripts/with-env.sh" "${COMPOSE[@]}" ps -q otp 2>/dev/null)" ]; then
-  echo "Restarting OpenTripPlanner…"
-  "$ROOT/scripts/with-env.sh" "${COMPOSE[@]}" up -d --wait --force-recreate otp
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "Not checked: ${failed[*]}. Try again later."
+  exit 1
 fi
-echo "Done. Restart \`make dev\` (or the API) so it reads the new dates."

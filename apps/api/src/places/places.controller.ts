@@ -24,12 +24,12 @@ const rateLimited = { type: ErrorDto, description: '`rate_limited`: try again in
 export class PlacesController {
   constructor(private readonly places: PlacesService) {}
 
-  /** Find addresses and places in Varna as the rider types. */
+  /** Find addresses and places in a city as the rider types. */
   @Get('search')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiBadRequestResponse({
     type: ErrorDto,
-    description: '`invalid_request`: `q` is not 2 to 100 characters.',
+    description: '`invalid_request`: `q` is not 2 to 100 characters, or no `city`.',
   })
   @ApiServiceUnavailableResponse(unavailable)
   @ApiTooManyRequestsResponse(rateLimited)
@@ -38,7 +38,7 @@ export class PlacesController {
       query.lat !== undefined && query.lon !== undefined
         ? { lat: query.lat, lon: query.lon }
         : undefined;
-    return { places: await this.places.search(query.q, query.locale, near) };
+    return { places: await this.places.search(query.q, query.city, query.locale, near) };
   }
 
   /** Name the place at a point, such as the pin in "Choose on map". */
@@ -51,7 +51,7 @@ export class PlacesController {
   })
   @ApiUnprocessableEntityResponse({
     type: ErrorDto,
-    description: '`outside_service_area`: the point is outside the area Loopi serves.',
+    description: '`outside_service_area`: the point is outside the cities Loopi serves.',
   })
   @ApiServiceUnavailableResponse(unavailable)
   @ApiTooManyRequestsResponse(rateLimited)

@@ -1,4 +1,4 @@
-import { feedNotice, planTime, utcOffsetMs } from './service-dates';
+import { feedNotice, planTime, startOfDay, utcOffsetMs } from './service-dates';
 
 // The Varna feed checked on 2026-12-07: 13 August to 31 December 2026, Sofia time.
 const range = {
@@ -56,21 +56,33 @@ describe('utcOffsetMs', () => {
   });
 });
 
+describe('startOfDay', () => {
+  it('is local midnight, in winter, in summer and on the day the clocks change', () => {
+    const at = (date: string, plus?: number) =>
+      startOfDay(date, 'Europe/Sofia', plus).toISOString();
+    expect(at('20261231')).toBe('2026-12-30T22:00:00.000Z');
+    expect(at('20261231', 1)).toBe('2026-12-31T22:00:00.000Z');
+    expect(at('20270624')).toBe('2027-06-23T21:00:00.000Z');
+    expect(at('20270328')).toBe('2027-03-27T22:00:00.000Z');
+    expect(at('20270328', 1)).toBe('2027-03-28T21:00:00.000Z');
+  });
+});
+
 describe('feedNotice', () => {
   it('says nothing while the feed has more than two weeks left', () => {
-    expect(feedNotice(range, new Date('2026-12-16T12:00:00+02:00'))).toBeNull();
+    expect(feedNotice('Varna', range, new Date('2026-12-16T12:00:00+02:00'))).toBeNull();
   });
 
   it('warns in the last two weeks, with the last day and the days left', () => {
-    expect(feedNotice(range, new Date('2026-12-18T12:00:00+02:00'))).toBe(
-      'The timetable ends on 31 Dec 2026, in 14 days. Run `make feed` to look for a newer one.',
+    expect(feedNotice('Varna', range, new Date('2026-12-18T12:00:00+02:00'))).toBe(
+      "Varna's timetable ends on 31 Dec 2026, in 14 days. Run `make feed` to look for a newer one.",
     );
-    expect(feedNotice(range, new Date('2026-12-31T12:00:00+02:00'))).toMatch(/in 1 day\./);
+    expect(feedNotice('Varna', range, new Date('2026-12-31T12:00:00+02:00'))).toMatch(/in 1 day\./);
   });
 
   it('says the times are estimated once the feed has ended', () => {
-    expect(feedNotice(range, new Date('2027-01-01T00:00:00+02:00'))).toBe(
-      'The timetable ended on 31 Dec 2026: journey and schedule times are estimated. Run `make feed` to look for a newer one.',
+    expect(feedNotice('Varna', range, new Date('2027-01-01T00:00:00+02:00'))).toBe(
+      "Varna's timetable ended on 31 Dec 2026: its times are estimated. Run `make feed` to look for a newer one.",
     );
   });
 });

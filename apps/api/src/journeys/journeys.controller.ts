@@ -18,7 +18,7 @@ export class JourneysController {
   constructor(private readonly journeys: JourneysService) {}
 
   /**
-   * Find journeys from A to B by bus, trolleybus and on foot. Guests can plan
+   * Find journeys from A to B in one city, by bus, trolleybus and on foot. Guests can plan
    * too, so no sign-in is needed.
    */
   @Post('plan')
@@ -30,7 +30,8 @@ export class JourneysController {
   })
   @ApiUnprocessableEntityResponse({
     type: ErrorDto,
-    description: '`outside_service_area`: A or B is outside the area the timetable covers.',
+    description:
+      '`outside_service_area`: A or B is outside the cities Loopi serves. `different_cities`: A and B are in two cities.',
   })
   @ApiServiceUnavailableResponse({
     type: ErrorDto,

@@ -1,8 +1,13 @@
 import { IsEnum, IsOptional } from 'class-validator';
 
+import { CityId } from '../cities/cities';
 import { Locale } from '../users/user.dto';
 
 export class ListStopsQueryDto {
+  /** The city, from `GET /cities`. */
+  @IsEnum(CityId)
+  city: CityId;
+
   /** The language for stop names. Defaults to `bg`. */
   @IsOptional()
   @IsEnum(Locale)
@@ -10,7 +15,7 @@ export class ListStopsQueryDto {
 }
 
 export class StopDto {
-  /** The timetable's stop ID. @example 1:1000 */
+  /** The stop's ID, which starts with its city. @example varna:1000 */
   id: string;
   /** @example Devnya */
   name: string;

@@ -22,15 +22,18 @@ import { TimetableService } from './timetable.service';
 export class LinesController {
   constructor(private readonly timetable: TimetableService) {}
 
-  /** Every bus and trolleybus line, in number order. No sign-in needed. */
+  /** A city's bus and trolleybus lines, in number order. No sign-in needed. */
   @Get()
-  @ApiBadRequestResponse({ type: ErrorDto, description: '`invalid_request`: a bad `locale`.' })
+  @ApiBadRequestResponse({
+    type: ErrorDto,
+    description: '`invalid_request`: no `city`, or a bad `city` or `locale`.',
+  })
   @ApiServiceUnavailableResponse({
     type: ErrorDto,
     description: '`planner_unavailable`: the timetable service is down. Try again later.',
   })
   listLines(@Query() query: ListLinesQueryDto): Promise<LinesDto> {
-    return this.timetable.lines(query.locale);
+    return this.timetable.lines(query.city, query.locale);
   }
 
   /**

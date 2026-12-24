@@ -1,3 +1,4 @@
+import type { CityId } from '../cities/cities';
 import type { ServiceRange } from './service-dates';
 
 export interface PlannerPoint {
@@ -49,6 +50,7 @@ export interface PlannerResult {
 
 /** A stop in the timetable. */
 export interface PlannerStop {
+  /** Starts with its city: `varna:1000`. */
   id: string;
   /** As the feed has it: Bulgarian and Latin, see `feedName`. */
   name: string;
@@ -70,7 +72,7 @@ export interface PlannerLine {
   id: string;
   /** The line number. */
   name: string;
-  /** As the feed has it: "From - To / From - To". */
+  /** As the feed has it, such as "From - To / From - To". */
   longName: string;
   mode: 'bus' | 'trolleybus';
   color?: string;
@@ -96,14 +98,14 @@ export class PlannerUnavailableError extends Error {}
 /** Finds journeys and knows the timetable's stops, lines and times. OpenTripPlanner in development and production. */
 export abstract class TripPlanner {
   abstract plan(query: PlannerQuery): Promise<PlannerResult>;
-  /** Every bus and trolleybus stop. */
-  abstract stops(): Promise<PlannerStop[]>;
-  /** Every line, with its patterns. */
-  abstract lines(): Promise<PlannerLine[]>;
+  /** Every stop in the city's timetable. */
+  abstract stops(city: CityId): Promise<PlannerStop[]>;
+  /** The city's bus and trolleybus lines, with their patterns. */
+  abstract lines(city: CityId): Promise<PlannerLine[]>;
   /** The line's trips on a service day (`YYYY-MM-DD`, local). Undefined for an unknown line. */
   abstract lineTrips(lineId: string, date: string): Promise<PlannerTrip[] | undefined>;
   /** Departures from a stop on a service day (`YYYY-MM-DD`, local). Undefined for an unknown stop. */
   abstract stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined>;
-  /** The dates the timetable covers. */
-  abstract serviceRange(): Promise<ServiceRange>;
+  /** The dates the city's timetable covers. Each city's ends on its own day. */
+  abstract serviceRange(city: CityId): Promise<ServiceRange>;
 }

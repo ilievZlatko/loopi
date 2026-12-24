@@ -60,10 +60,10 @@ What we know on **24 Dec 2026**. "Live" means vehicle positions or real delays, 
 
 | City | Timetable | Live data | What we need |
 |---|---|---|---|
-| **Sofia** | Open feed from the Urban Mobility Centre | **Yes.** Public feeds for positions, delays and alerts, checked and answering | Written confirmation of the licence. A third-party project reads it as CC BY 4.0 for positions and CC BY-SA for the rest |
+| **Sofia** | Open feed from the Urban Mobility Centre | **Yes,** for buses, trams and trolleybuses. Public feeds for positions, delays and alerts, checked and answering. Metro isn't in them | Written confirmation of the licence. A third-party project reads it as CC BY 4.0 for positions and CC BY-SA for the rest |
 | **Varna** | On the national access point. **Ends 31 Dec 2026** | **Exists**, on the city's own traffic site and on transit.bg. No public feed found | Access and terms from the municipality, OP TASRUD and Gradski Transport |
 | **Burgas** | From Burgasbus. transit.bg credits it as CC BY 4.0 | **Exists** on transit.bg. An April 2026 article says it was cut off for a while | Access and terms from Burgasbus |
-| **Plovdiv** | On the national access point | **None published**, says transit.bg. A municipal app with live locations was reported in April 2026 | Ask the municipality's transport control unit to share its feed |
+| **Plovdiv** | On the national access point. **Ends 31 Dec 2026** | **None published**, says transit.bg. A municipal app with live locations was reported in April 2026 | Ask the municipality's transport control unit to share its feed |
 
 **Rules**
 
@@ -94,6 +94,7 @@ Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 - **Lines** has every line and stop with its timetable.
 - **Saved** holds places, stops and trips.
 - **Search is one tap away:** "Where to?" is at the top of Now and Map and opens the trip planner. **Home** beside it gives the best way home in one tap.
+- **The profile circle** is at the top right of all four tabs: the rider's photo, else the first letter of their name, else a person when signed out. It opens Settings, with the account on top. It isn't on trip, detail or sign-in screens. The bell for alerts stands to its left on Now and Lines.
 - While a trip runs, a small **trip card** sits above the dock on every tab.
 - The city is picked from the rider's location and can be changed in Settings. Without location, the app asks once.
 - **iPhone Duo:** the menu stands in the column under the camera, on the right, folded or open in landscape, where iOS puts it. **Android:** a docked bar with a label on every tab.
@@ -118,7 +119,7 @@ Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 | 12 | Line and timetable | The next buses at every stop, both directions, any day's timetable, "See it on the map" | No service that day |
 | 13 | Alerts | Changes on your lines first, then the city | None: every line runs as planned |
 | 14 | Saved | Home, work and other places with their travel time; stops with live departures; trips | Empty |
-| 15 | Settings | City, language, theme, time format, notifications, Loopi Plus, privacy, data sources, help; the account from the round button at the top right | |
+| 15 | Settings | Opens from the profile circle. The account on top, then Loopi Plus, city, language, theme, time format, notifications, privacy, data sources, help | Signed out: "Join or log in" on top |
 | 16 | Loopi Plus | What it adds, prices, restore | Store unavailable, already subscribed |
 | 17 | Map | Stops and live buses around you; the selected bus in a small card | No live buses, offline |
 | 18 | Join and log in | Apple, Google, or email and password; create an account, log in, forgotten password with an emailed code. "Not now" is always there | Email taken, wrong password, offline |
@@ -290,7 +291,7 @@ Measured on 24 Dec 2026: main and second text keep at least 4.5:1 on the backgro
 - **Sign-in:** the Apple and Google buttons keep their own logos and colours, as their rules ask, and all three buttons are the same size. A field's label always stays above it.
 - **Dynamic Island and Watch:** on black, with white numbers and the coral ride bar.
 - **App icon:** black bus on lime.
-- **iPhone Duo:** nothing of ours goes in the top right corner, where the camera, clock and battery are. On screens with the menu, content ends before its column; without the menu, the bottom card and buttons use the full width. Open, it has two panes, with nothing to tap on the fold. SwiftUI's standard tab bar and toolbar do this by themselves.
+- **iPhone Duo:** nothing of ours goes in the top right corner, where the camera, clock and battery are. The profile circle comes first in the column under them. On screens with the menu, content ends before its column; without the menu, the bottom card and buttons use the full width. Open, it has two panes, with nothing to tap on the fold. SwiftUI's standard tab bar and toolbar do this by themselves.
 
 ---
 
@@ -311,7 +312,7 @@ Measured on 24 Dec 2026: main and second text keep at least 4.5:1 on the backgro
 ## 10. Before launch
 
 - [ ] Licence or written permission for each city's timetable and live data, covering a paid app
-- [ ] New timetable feeds for 2027, Varna's first
+- [ ] New timetable feeds for 2027, Varna's and Plovdiv's first
 - [ ] Apple Developer Program membership
 - [ ] A business or tax setup that can receive App Store income (ask an accountant)
 - [ ] Hosting sized for four cities, with monitoring and a feed-age alarm
@@ -331,7 +332,7 @@ More Bulgarian cities · trains and trips between cities · one EU city with goo
 | Risk | Effect | Response |
 |---|---|---|
 | No permission for live data in Varna, Burgas or Plovdiv | Those cities launch with scheduled times | Ask now, in writing. The app is built so live data can be switched on per city |
-| Varna's timetable ends on 31 Dec 2026 | Times after that are estimates | Watch the national access point daily; keep the same-weekday fallback |
+| Varna's and Plovdiv's timetables end on 31 Dec 2026 | Times after that are estimates | Watch the national access point daily; keep the same-weekday fallback |
 | A feed stops without warning | Wrong or missing times | Alarm on feed age; fall back to scheduled and say so |
 | Moovit, Google Maps, Timey and transit.bg already serve these cities | Riders have no reason to switch | Win on the live trip, the Watch, honest times and design |
 | Bulgaria is a small market | Low income | Keep running costs low; prove the app here, then expand |

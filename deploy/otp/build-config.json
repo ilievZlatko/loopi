@@ -1,0 +1,17 @@
+{
+  "transitServiceStart": "-P7D",
+  "transitServiceEnd": "P6M",
+  "osmDefaults": { "timeZone": "Europe/Sofia" },
+  "osm": [
+    { "source": "sofia.osm.pbf" },
+    { "source": "plovdiv.osm.pbf" },
+    { "source": "varna.osm.pbf" },
+    { "source": "burgas.osm.pbf" }
+  ],
+  "transitFeeds": [
+    { "type": "gtfs", "feedId": "sofia", "source": "sofia.gtfs.zip" },
+    { "type": "gtfs", "feedId": "plovdiv", "source": "plovdiv.gtfs.zip" },
+    { "type": "gtfs", "feedId": "varna", "source": "varna.gtfs.zip" },
+    { "type": "gtfs", "feedId": "burgas", "source": "burgas.gtfs.zip" }
+  ]
+}

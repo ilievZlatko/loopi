@@ -9,7 +9,7 @@ A private test server: the API and its database on [Railway](https://railway.com
 | API | A service built from `apps/api/Dockerfile` | Migrations run when it starts |
 | Database | PostgreSQL **18** with PostGIS: the `postgis/postgis:18-3.6` image | Railway's standard PostgreSQL has no PostGIS, and PostgreSQL 17 lacks `uuidv7()`, which the migrations use |
 | Place search | Not yet: the public Photon server | Fair use only; fine for testing |
-| Journey planning | OpenTripPlanner built from `deploy/otp/Dockerfile`, private (no public domain) | The build fetches Varna's feed and streets and builds the graph into the image |
+| Journey planning | OpenTripPlanner built from `deploy/otp/Dockerfile`, private (no public domain) | The build fetches the four cities' feeds and streets and builds the graph into the image |
 | Email | Not yet | Without `LOOPI_SMTP_ADDR` the API logs "Email not sent" instead (password reset codes) |
 
 ## Set it up
@@ -65,9 +65,9 @@ Journeys, departures and line timetables come from OpenTripPlanner. Without it t
 |---|---|
 | Settings → Source | Branch `main`, root directory empty, **Wait for CI** on |
 | Settings → Config-as-code | Railway config file: `/deploy/otp/railway.json` |
-| Settings → Build | Watch paths: `/deploy/otp/**`, `/scripts/fetch-data.sh`, `/scripts/feed-info.sh` |
+| Settings → Build | Watch paths: `/deploy/otp/**`, `/scripts/feeds.sh`, `/scripts/fetch-data.sh`, `/scripts/feed-info.sh` |
 | Settings → Deploy | Healthcheck path: `/otp/`, timeout 300 seconds |
-| Settings → Scale | EU West (Amsterdam), 1 replica. It uses about 500 MB; a 2 GB memory limit leaves room |
+| Settings → Scale | EU West (Amsterdam), 1 replica. It uses about 1.2 GB; set the memory limit to 2 GB |
 | Settings → Networking | **No public domain**: only the API talks to it, over the private network |
 
 **Variables** on the otp service:
@@ -77,9 +77,9 @@ Journeys, departures and line timetables come from OpenTripPlanner. Without it t
 | `RAILWAY_DOCKERFILE_PATH` | `deploy/otp/Dockerfile` |
 | `PORT` | `8080`, the port OpenTripPlanner listens on, for the health check |
 
-The build downloads Varna's feed (about 2 MB) and Bulgaria's streets (about 180 MB), cuts the streets to Varna, and builds the graph: a few minutes. Once it's Online, set `LOOPI_OTP_URL` on the API (step 2's table) and deploy.
+The build downloads the four cities' feeds (about 26 MB) and Bulgaria's streets (about 180 MB), cuts the streets to the cities, and builds the graph: a few minutes. Once it's Online, set `LOOPI_OTP_URL` on the API (step 2's table) and deploy.
 
-**A newer timetable:** the graph is built into the image, so a new feed needs a new build. Open the otp service's latest deployment → **⋮ → Redeploy**, which builds again and fetches the newest feed. (Restart reuses the old image.)
+**A newer timetable:** the graph is built into the image, so a new feed needs a new build. Sofia's is new every day. Open the otp service's latest deployment → **⋮ → Redeploy**, which builds again and fetches the newest feeds. (Restart reuses the old image.)
 
 ## Check it
 
@@ -87,7 +87,7 @@ The build downloads Varna's feed (about 2 MB) and Bulgaria's streets (about 180 
 curl https://<your-domain>/v1/health
 ```
 
-It answers `{"status":"ok"}` once the API reaches the database; the docs are at `https://<your-domain>/docs`. Once OpenTripPlanner runs, `GET /v1/lines` lists Varna's lines.
+It answers `{"status":"ok"}` once the API reaches the database; the docs are at `https://<your-domain>/docs`. Once OpenTripPlanner runs, `GET /v1/lines?city=varna` lists Varna's lines, and `GET /v1/cities` shows each city's timetable days.
 
 "Deployment successful" only means the container started. If the address answers **502 "Application failed to respond"**, the API is crashing or restarting: open its **Deploy Logs**. The usual causes are the database (wrong version, not ready, a wrong `LOOPI_DATABASE_URL`) and a domain pointing at another port than the "API listening on" line shows. After fixing the database, **Redeploy** the API: Railway stops retrying a crashing service after a few attempts.
 

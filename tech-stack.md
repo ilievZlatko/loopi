@@ -184,10 +184,10 @@ Kotlin, Jetpack Compose, Compose for Wear OS, MapLibre Native, a client generate
 
 | Module | Owns | Status |
 |---|---|---|
-| `cities` | The list of cities: area, centre, feeds, live level, data credit | New |
-| `journeys` | Plans, lines, stops, timetables | Built for Varna; needs a city everywhere |
+| `cities` | The list of cities: area, centre, time zone, timetable dates, data credit | Built. Live comes with the `live` module |
+| `journeys` | Plans, lines, stops, timetables | Built for buses and trolleybuses in four cities; needs metro, trams and names per city |
 | `live` | Live feeds, positions, delays, alerts, feed age | New |
-| `places` | Address search | Built for Varna; needs each city's area |
+| `places` | Address search, within one city | Built |
 | `trips` | Push tokens of running trips, updates to Apple | New |
 | `auth`, `users` | Accounts, saved places, stops and lines | Built. Used when the rider signs in |
 
@@ -196,11 +196,11 @@ Kotlin, Jetpack Compose, Compose for Wear OS, MapLibre Native, a client generate
 - Each source has an **adapter** behind one `LiveFeed` interface. GTFS-Realtime is the first; a city with another format gets its own adapter.
 - The API reads a feed once for everyone and keeps the latest state in memory. Phones never call a city's servers.
 - Each answer says where its times come from: `live`, `estimated` or `scheduled`, and when the position was seen.
-- A city's `live_level` (`full`, `positions`, `none`) is worked out from how fresh its feed is, so a dead feed turns itself off.
-- OpenTripPlanner reads the same live delays, so plans take them into account.
+- How live a line is (`full`, `positions`, `none`) is worked out from how fresh its feed is, so a dead feed turns itself off. It is kept per line, because Sofia's metro has no live data while its buses do.
+- OpenTripPlanner reads the same delays **from our API, never from the city**, so plans take them into account. When a feed stops, OpenTripPlanner would keep the last delays and call them live, so after 90 seconds the API hands it an empty feed, which clears them (tested 24 Dec 2026).
 - An alarm goes off when a feed is over 5 minutes old in service hours, or a timetable ends within 14 days.
 
-**Sofia:** `https://gtfs.sofiatraffic.bg/api/v1/` with `static`, `trip-updates`, `vehicle-positions` and `alerts`. The three live ones answered on 24 Dec 2026.
+**Sofia:** `https://gtfs.sofiatraffic.bg/api/v1/` with `static`, `trip-updates`, `vehicle-positions` and `alerts`. Checked on 24 Dec 2026: every trip in the live ones was in that day's timetable. Delays come as clock times, positions without a heading (we take it from the line's path), alerts as HTML in Bulgarian and English. Metro is only in the timetable.
 
 **Varna, Burgas, Plovdiv:** no address we are allowed to use yet (scope, section 2). The timetables come through the national access point, `sipbg.gov.bg/bgnap`, where each upload gets a new address, so we follow them through the Mobility Database.
 
@@ -211,7 +211,7 @@ Kotlin, Jetpack Compose, Compose for Wear OS, MapLibre Native, a client generate
 | Component | Choice | Note |
 |---|---|---|
 | Database | PostgreSQL 18 + PostGIS | As now |
-| Routing | OpenTripPlanner 2.10 | One graph; each feed has its city as id, so `varna:123` and `sofia:123` can't clash. **Measure memory with four cities before choosing hosting** |
+| Routing | OpenTripPlanner 2.10 | One graph; each feed has its city as id, so `varna:123` and `sofia:123` can't clash. Measured with four cities and live data: about 1.2 GB when serving, so a 2 GB machine with a 1 GB heap |
 | Streets | OpenStreetMap Bulgaria, cut to the four cities' areas | Attribution |
 | Map tiles | OpenFreeMap | Free, no key, attribution. Check it can carry a public release, else host tiles ourselves |
 | Place search | Our own Photon | Already holds all of Bulgaria |
@@ -243,7 +243,7 @@ Base path `/v1`. Ids carry their city (`varna:…`).
 | Lines and stops | `GET /lines?city=` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?city=` · `GET /stops/{id}/departures` |
 | Vehicles | `GET /vehicles/{id}` |
 | Alerts | `GET /alerts?city=` |
-| Places | `GET /places/search` · `GET /places/reverse` |
+| Places | `POST /places/search` · `POST /places/reverse` (POST for the same reason; GET today) |
 | Planning | `POST /journeys/plan` |
 | Trips | `POST /trips` · `PATCH /trips/{id}` (new push token) · `DELETE /trips/{id}` |
 

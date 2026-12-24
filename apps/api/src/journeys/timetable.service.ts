@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import { type City, type CityId, cityOfId } from '../cities/cities';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { Locale } from '../users/user.dto';
@@ -16,6 +17,7 @@ import {
   type StopDeparturesDto,
 } from './lines.dto';
 import type { StopDto } from './stops.dto';
+import type { ServiceRange } from './service-dates';
 import {
   type Direction,
   dateCovered,
@@ -47,40 +49,42 @@ interface Catalogue {
   stops: Map<string, PlannerStop>;
   /** The lines that call at each stop. */
   linesAt: Map<string, Set<string>>;
+  /** Each pattern's stops placed along its path, filled as vehicles are asked for. */
+  paths: Map<string, PlacedPath>;
 }
 
 /** "9" before "10", "31" before "31A", "209" before "209 Б". */
 const byNumber = (a: PlannerLine, b: PlannerLine) =>
   a.name.localeCompare(b.name, 'bg', { numeric: true });
 
-/** The timetable's lines, their stops and times (screens 13, 14, 14b and 15). */
+/** The cities' lines, their stops and times. */
 @Injectable()
 export class TimetableService {
   private readonly logger = new Logger('Timetable');
-  private cache?: { value: Catalogue; fetchedAt: number };
+  private readonly cache = new Map<CityId, { value: Catalogue; fetchedAt: number }>();
   /** Each line's trips on a day, by `line date`, for the bus positions polled every few seconds. */
   private readonly tripsCache = new Map<string, { trips: PlannerTrip[]; fetchedAt: number }>();
-  /** Each pattern's stops placed along its path, built once per timetable. */
-  private readonly paths = new Map<string, PlacedPath>();
 
   constructor(
     private readonly planner: TripPlanner,
     private readonly clock: Clock,
   ) {}
 
-  async lines(locale: Locale = Locale.Bg): Promise<LinesDto> {
-    const { lines } = await this.catalogue();
+  /** The days a city's timetable covers. */
+  serviceRange(city: CityId): Promise<ServiceRange> {
+    return this.guard(() => this.planner.serviceRange(city));
+  }
+
+  async lines(city: CityId, locale: Locale = Locale.Bg): Promise<LinesDto> {
+    const { lines } = await this.catalogue(city);
     return { lines: lines.map(({ line, directions }) => summary(line, directions, locale)) };
   }
 
   async line(id: string, date?: string, locale: Locale = Locale.Bg): Promise<LineDetailDto> {
-    const { byId } = await this.catalogue();
-    const entry = byId.get(id);
-    if (!entry)
-      throw new ApiError(HttpStatus.NOT_FOUND, 'line_not_found', 'There is no such line.');
+    const { city, entry } = await this.findLine(id);
     const { line, directions } = entry;
-    const day = date ?? this.today();
-    const covered = dateCovered(day, await this.guard(() => this.planner.serviceRange()));
+    const day = date ?? this.today(city);
+    const covered = dateCovered(day, await this.serviceRange(city.id));
     const trips = covered ? ((await this.guard(() => this.planner.lineTrips(id, day))) ?? []) : [];
 
     const shown: LineDirectionDto[] = directions.map((direction) => {
@@ -134,13 +138,10 @@ export class TimetableService {
     direction?: 0 | 1,
     locale: Locale = Locale.Bg,
   ): Promise<LineVehiclesDto> {
-    const catalogue = await this.catalogue();
-    const entry = catalogue.byId.get(id);
-    if (!entry)
-      throw new ApiError(HttpStatus.NOT_FOUND, 'line_not_found', 'There is no such line.');
+    const { city, catalogue, entry } = await this.findLine(id);
     const now = this.clock.now();
-    const day = localDate(now);
-    const covered = dateCovered(day, await this.guard(() => this.planner.serviceRange()));
+    const day = localDate(now, city.timeZone);
+    const covered = dateCovered(day, await this.serviceRange(city.id));
     if (!covered) return { at: now, in_timetable: false, vehicles: [] };
 
     const trips = await this.tripsOn(id, day);
@@ -149,10 +150,10 @@ export class TimetableService {
       const pattern = entry.line.patterns.find((p) => p.code === trip.pattern);
       if (!known || !pattern) return [];
       if (direction !== undefined && known.direction !== direction) return [];
-      let path = this.paths.get(pattern.code);
+      let path = catalogue.paths.get(pattern.code);
       if (!path) {
         path = placeStops(pattern.stops, pattern.geometry);
-        this.paths.set(pattern.code, path);
+        catalogue.paths.set(pattern.code, path);
       }
       const at = vehicleAt(trip, pattern, path, now);
       if (!at) return [];
@@ -176,12 +177,13 @@ export class TimetableService {
     query: { date?: string; line?: string; direction?: 0 | 1 },
     locale: Locale = Locale.Bg,
   ): Promise<StopDeparturesDto> {
-    const catalogue = await this.catalogue();
-    const found = catalogue.stops.get(stopId);
-    if (!found)
+    const city = cityOfId(stopId);
+    const catalogue = city && (await this.catalogue(city.id));
+    const found = catalogue?.stops.get(stopId);
+    if (!city || !catalogue || !found)
       throw new ApiError(HttpStatus.NOT_FOUND, 'stop_not_found', 'There is no such stop.');
-    const day = query.date ?? this.today();
-    const covered = dateCovered(day, await this.guard(() => this.planner.serviceRange()));
+    const day = query.date ?? this.today(city);
+    const covered = dateCovered(day, await this.serviceRange(city.id));
     const raw = covered
       ? ((await this.guard(() => this.planner.stopDepartures(stopId, day))) ?? [])
       : [];
@@ -232,22 +234,32 @@ export class TimetableService {
     return trips;
   }
 
-  private today(): string {
-    return localDate(this.clock.now());
+  private today(city: City): string {
+    return localDate(this.clock.now(), city.timeZone);
   }
 
-  private async catalogue(): Promise<Catalogue> {
+  /** The line and its city's catalogue, or 404. */
+  private async findLine(id: string) {
+    const city = cityOfId(id);
+    const catalogue = city && (await this.catalogue(city.id));
+    const entry = catalogue?.byId.get(id);
+    if (!city || !catalogue || !entry)
+      throw new ApiError(HttpStatus.NOT_FOUND, 'line_not_found', 'There is no such line.');
+    return { city, catalogue, entry };
+  }
+
+  private async catalogue(city: CityId): Promise<Catalogue> {
     const now = this.clock.now().getTime();
-    if (this.cache && now - this.cache.fetchedAt < TTL_MS) return this.cache.value;
-    const lines = (await this.guard(() => this.planner.lines())).sort(byNumber);
-    // A new timetable can change the patterns' paths.
-    this.paths.clear();
+    const kept = this.cache.get(city);
+    if (kept && now - kept.fetchedAt < TTL_MS) return kept.value;
+    const lines = (await this.guard(() => this.planner.lines(city))).sort(byNumber);
     const value: Catalogue = {
       lines: [],
       byId: new Map(),
       patterns: new Map(),
       stops: new Map(),
       linesAt: new Map(),
+      paths: new Map(),
     };
     for (const line of lines) {
       const directions = splitDirections(line.patterns);
@@ -272,7 +284,7 @@ export class TimetableService {
         }
       }
     }
-    this.cache = { value, fetchedAt: now };
+    this.cache.set(city, { value, fetchedAt: now });
     return value;
   }
 

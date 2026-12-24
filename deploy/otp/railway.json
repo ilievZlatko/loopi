@@ -3,7 +3,7 @@
   "build": {
     "builder": "DOCKERFILE",
     "dockerfilePath": "deploy/otp/Dockerfile",
-    "watchPatterns": ["deploy/otp/**", "scripts/fetch-data.sh", "scripts/feed-info.sh"]
+    "watchPatterns": ["deploy/otp/**", "scripts/feeds.sh", "scripts/fetch-data.sh", "scripts/feed-info.sh"]
   },
   "deploy": {
     "healthcheckPath": "/otp/",

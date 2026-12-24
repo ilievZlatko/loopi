@@ -1273,6 +1273,28 @@
         ]
       }
     },
+    "/v1/cities": {
+      "get": {
+        "operationId": "listCities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitiesDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The cities Loopi serves, with where they are and the days their\ntimetables cover. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
     "/v1/journeys/plan": {
       "post": {
         "operationId": "planJourneys",
@@ -1309,7 +1331,7 @@
             }
           },
           "422": {
-            "description": "`outside_service_area`: A or B is outside the area the timetable covers.",
+            "description": "`outside_service_area`: A or B is outside the cities Loopi serves. `different_cities`: A and B are in two cities.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1339,7 +1361,7 @@
             }
           }
         },
-        "summary": "Find journeys from A to B by bus, trolleybus and on foot. Guests can plan\ntoo, so no sign-in is needed.",
+        "summary": "Find journeys from A to B in one city, by bus, trolleybus and on foot. Guests can plan\ntoo, so no sign-in is needed.",
         "tags": [
           "journeys"
         ]
@@ -1349,6 +1371,21 @@
       "get": {
         "operationId": "listLines",
         "parameters": [
+          {
+            "name": "city",
+            "required": true,
+            "in": "query",
+            "description": "The city, from `GET /cities`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sofia",
+                "plovdiv",
+                "varna",
+                "burgas"
+              ]
+            }
+          },
           {
             "name": "locale",
             "required": false,
@@ -1375,7 +1412,7 @@
             }
           },
           "400": {
-            "description": "`invalid_request`: a bad `locale`.",
+            "description": "`invalid_request`: no `city`, or a bad `city` or `locale`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1395,7 +1432,7 @@
             }
           }
         },
-        "summary": "Every bus and trolleybus line, in number order. No sign-in needed.",
+        "summary": "A city's bus and trolleybus lines, in number order. No sign-in needed.",
         "tags": [
           "transit"
         ]
@@ -1414,6 +1451,17 @@
             }
           },
           {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "The service day, in the city's own time. Defaults to today.",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "example": "2026-12-10",
+              "type": "string"
+            }
+          },
+          {
             "name": "locale",
             "required": false,
             "in": "query",
@@ -1424,17 +1472,6 @@
                 "en",
                 "bg"
               ]
-            }
-          },
-          {
-            "name": "date",
-            "required": false,
-            "in": "query",
-            "description": "The service day, local to Varna. Defaults to today.",
-            "schema": {
-              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
-              "example": "2026-12-10",
-              "type": "string"
             }
           }
         ],
@@ -1499,19 +1536,6 @@
             }
           },
           {
-            "name": "locale",
-            "required": false,
-            "in": "query",
-            "description": "The language for names. Defaults to `bg`.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "en",
-                "bg"
-              ]
-            }
-          },
-          {
             "name": "direction",
             "required": false,
             "in": "query",
@@ -1521,6 +1545,19 @@
               "enum": [
                 0,
                 1
+              ]
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg"
               ]
             }
           }
@@ -1578,6 +1615,21 @@
         "operationId": "listStops",
         "parameters": [
           {
+            "name": "city",
+            "required": true,
+            "in": "query",
+            "description": "The city, from `GET /cities`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sofia",
+                "plovdiv",
+                "varna",
+                "burgas"
+              ]
+            }
+          },
+          {
             "name": "locale",
             "required": false,
             "in": "query",
@@ -1603,7 +1655,7 @@
             }
           },
           "400": {
-            "description": "`invalid_request`: a bad `locale`.",
+            "description": "`invalid_request`: no `city`, or a bad `city` or `locale`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1623,7 +1675,7 @@
             }
           }
         },
-        "summary": "Every bus and trolleybus stop in the timetable, for the map. The list\nchanges only with a new timetable, so the app keeps it. No sign-in needed.",
+        "summary": "Every stop in a city's timetable, for the map. The list\nchanges only with a new timetable, so the app keeps it. No sign-in needed.",
         "tags": [
           "transit"
         ]
@@ -1642,6 +1694,17 @@
             }
           },
           {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "The service day, in the city's own time. Defaults to today.",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "example": "2026-12-10",
+              "type": "string"
+            }
+          },
+          {
             "name": "locale",
             "required": false,
             "in": "query",
@@ -1652,17 +1715,6 @@
                 "en",
                 "bg"
               ]
-            }
-          },
-          {
-            "name": "date",
-            "required": false,
-            "in": "query",
-            "description": "The service day, local to Varna. Defaults to today.",
-            "schema": {
-              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
-              "example": "2026-12-10",
-              "type": "string"
             }
           },
           {
@@ -1731,7 +1783,7 @@
             }
           }
         },
-        "summary": "A stop's departures for a whole service day, past ones included\n(screens 14, 14b and 15), and the lines that call there. Narrow them to\none line and direction with `line` and `direction`. No sign-in needed.",
+        "summary": "A stop's departures for a whole service day, past ones included,\nand the lines that call there. Narrow them to\none line and direction with `line` and `direction`. No sign-in needed.",
         "tags": [
           "transit"
         ]
@@ -1750,6 +1802,21 @@
               "minLength": 2,
               "maxLength": 100,
               "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": true,
+            "in": "query",
+            "description": "Only places in this city, from `GET /cities`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sofia",
+                "plovdiv",
+                "varna",
+                "burgas"
+              ]
             }
           },
           {
@@ -1795,7 +1862,7 @@
             }
           },
           "400": {
-            "description": "`invalid_request`: `q` is not 2 to 100 characters.",
+            "description": "`invalid_request`: `q` is not 2 to 100 characters, or no `city`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1825,7 +1892,7 @@
             }
           }
         },
-        "summary": "Find addresses and places in Varna as the rider types.",
+        "summary": "Find addresses and places in a city as the rider types.",
         "tags": [
           "places"
         ]
@@ -1897,7 +1964,7 @@
             }
           },
           "422": {
-            "description": "`outside_service_area`: the point is outside the area Loopi serves.",
+            "description": "`outside_service_area`: the point is outside the cities Loopi serves.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2200,7 +2267,7 @@
           "lines": {
             "description": "Line ids, as `GET /lines` gives them.",
             "example": [
-              "1:TASRUD_2"
+              "varna:TASRUD_2"
             ],
             "type": "array",
             "items": {
@@ -2210,7 +2277,7 @@
           "stops": {
             "description": "Stop ids, as `GET /stops` gives them.",
             "example": [
-              "1:1000"
+              "varna:1000"
             ],
             "type": "array",
             "items": {
@@ -2410,6 +2477,192 @@
         },
         "required": [
           "refresh_token"
+        ]
+      },
+      "CityNamesDto": {
+        "type": "object",
+        "properties": {
+          "bg": {
+            "type": "string",
+            "example": "Варна"
+          },
+          "en": {
+            "type": "string",
+            "example": "Varna"
+          },
+          "uk": {
+            "type": "string",
+            "example": "Варна"
+          },
+          "de": {
+            "type": "string",
+            "example": "Warna"
+          }
+        },
+        "required": [
+          "bg",
+          "en",
+          "uk",
+          "de"
+        ]
+      },
+      "CityAreaDto": {
+        "type": "object",
+        "properties": {
+          "min_lat": {
+            "type": "number",
+            "example": 43.1
+          },
+          "min_lon": {
+            "type": "number",
+            "example": 27.75
+          },
+          "max_lat": {
+            "type": "number",
+            "example": 43.33
+          },
+          "max_lon": {
+            "type": "number",
+            "example": 28.08
+          }
+        },
+        "required": [
+          "min_lat",
+          "min_lon",
+          "max_lat",
+          "max_lon"
+        ]
+      },
+      "CityCenterDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "example": 43.2049
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.9105
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      },
+      "CityTimetableDto": {
+        "type": "object",
+        "properties": {
+          "first_day": {
+            "type": "string",
+            "example": "2026-08-13"
+          },
+          "last_day": {
+            "type": "string",
+            "description": "After this day, times are estimated from the timetable's last week.",
+            "example": "2026-12-31"
+          }
+        },
+        "required": [
+          "first_day",
+          "last_day"
+        ]
+      },
+      "CityCreditDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Who the timetable comes from. Show it with the link in Settings."
+          },
+          "url": {
+            "type": "string",
+            "example": "https://transitdata.eu"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "CityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Every line and stop id in the city starts with it: `varna:1000`.",
+            "enum": [
+              "sofia",
+              "plovdiv",
+              "varna",
+              "burgas"
+            ]
+          },
+          "names": {
+            "$ref": "#/components/schemas/CityNamesDto"
+          },
+          "area": {
+            "description": "Where Loopi works in this city.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CityAreaDto"
+              }
+            ]
+          },
+          "center": {
+            "description": "Where the map opens without the rider's position.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CityCenterDto"
+              }
+            ]
+          },
+          "time_zone": {
+            "type": "string",
+            "example": "Europe/Sofia"
+          },
+          "timetable": {
+            "nullable": true,
+            "description": "Null when the timetable service can't be reached right now.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CityTimetableDto"
+              }
+            ]
+          },
+          "live": {
+            "type": "boolean",
+            "description": "Whether any of its lines has live times or positions."
+          },
+          "credit": {
+            "$ref": "#/components/schemas/CityCreditDto"
+          }
+        },
+        "required": [
+          "id",
+          "names",
+          "area",
+          "center",
+          "time_zone",
+          "timetable",
+          "live",
+          "credit"
+        ]
+      },
+      "CitiesDto": {
+        "type": "object",
+        "properties": {
+          "cities": {
+            "description": "The largest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CityDto"
+            }
+          }
+        },
+        "required": [
+          "cities"
         ]
       },
       "PointDto": {
@@ -2658,8 +2911,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "The timetable's line ID.",
-            "example": "1:TASRUD_5"
+            "description": "The line's ID, which starts with its city.",
+            "example": "varna:TASRUD_5"
           },
           "name": {
             "type": "string",
@@ -2722,8 +2975,8 @@
           },
           "id": {
             "type": "string",
-            "description": "The timetable's stop ID.",
-            "example": "1:1000"
+            "description": "The stop's ID, which starts with its city.",
+            "example": "varna:1000"
           },
           "name": {
             "type": "string",
@@ -2838,8 +3091,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "The timetable's stop ID.",
-            "example": "1:1000"
+            "description": "The stop's ID, which starts with its city.",
+            "example": "varna:1000"
           },
           "name": {
             "type": "string",
