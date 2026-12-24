@@ -22,7 +22,7 @@ import { TimetableService } from './timetable.service';
 export class LinesController {
   constructor(private readonly timetable: TimetableService) {}
 
-  /** A city's bus and trolleybus lines, in number order. No sign-in needed. */
+  /** A city's lines, in number order. No sign-in needed. */
   @Get()
   @ApiBadRequestResponse({
     type: ErrorDto,
@@ -55,8 +55,8 @@ export class LinesController {
   }
 
   /**
-   * Where the line's buses should be right now, by the timetable.
-   * Not live positions: a late bus isn't shown late. No sign-in needed.
+   * Where the line's vehicles should be right now, by the timetable.
+   * Not live positions: a late one isn't shown late. No sign-in needed.
    */
   @Get(':id/vehicles')
   @ApiBadRequestResponse({

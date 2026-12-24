@@ -1,7 +1,19 @@
+import { ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import {
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 import { CityId } from '../cities/cities';
+import { PointDto } from '../common/point.dto';
 import { Locale } from '../users/user.dto';
 import { StopDto } from './stops.dto';
 
@@ -46,6 +58,40 @@ export class StopDeparturesQueryDto extends TimetableQueryDto {
   @Type(() => Number)
   @IsIn([0, 1])
   direction?: 0 | 1;
+}
+
+export class NextDeparturesQueryDto extends OmitType(StopDeparturesQueryDto, ['date']) {
+  /** How many departures. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(30)
+  limit: number = 10;
+}
+
+export class NearbyDeparturesQueryDto extends PointDto {
+  /** How many stops, the nearest ones. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(10)
+  stops: number = 5;
+
+  /** How many departures from each stop. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(10)
+  limit: number = 5;
+
+  /** The language for names. Defaults to `bg`. */
+  @IsOptional()
+  @IsEnum(Locale)
+  locale?: Locale;
 }
 
 export class LineSummaryDto {
@@ -97,13 +143,18 @@ export class LineDetailDto {
   line: LineSummaryDto;
   /** The service day shown. @example 2026-12-10 */
   date: string;
-  /** False when the timetable doesn't cover the day: there are no times to show. */
-  in_timetable: boolean;
+  /**
+   * True when the timetable doesn't cover the day: the times come from the same
+   * weekday in its nearest week. Show them as old.
+   */
+  timetable_estimated: boolean;
   /** One or two: a line that loops has one. */
   directions: LineDirectionDto[];
 }
 
 export class DepartureDto {
+  /** The trip's ID. With `timetable_estimated` it can be a trip of an earlier week. @example varna:TASRUD_1_183518_1_1 */
+  trip_id: string;
   line_id: string;
   /** The line number. @example 9 */
   line: string;
@@ -123,12 +174,49 @@ export class StopDeparturesDto {
   stop: StopDto;
   /** @example 2026-12-10 */
   date: string;
-  /** False when the timetable doesn't cover the day. */
-  in_timetable: boolean;
+  /**
+   * True when the timetable doesn't cover the day: the times come from the same
+   * weekday in its nearest week. Show them as old.
+   */
+  timetable_estimated: boolean;
   /** Every line that calls here on any day, in number order. */
   lines: LineSummaryDto[];
   /** The whole service day in time order, past ones included. A trip's last stop isn't a departure. */
   departures: DepartureDto[];
+}
+
+export class NextDeparturesDto {
+  stop: StopDto;
+  /** The moment the list is for. */
+  at: Date;
+  /**
+   * True when any of these times comes from an earlier week, because the
+   * timetable has ended. Show them as old.
+   */
+  timetable_estimated: boolean;
+  /** The soonest first, within the next 24 hours. A trip's last stop isn't a departure. */
+  departures: DepartureDto[];
+}
+
+export class NearbyStopDto {
+  stop: StopDto;
+  /** From the point to the stop, in a straight line. @example 180 */
+  distance_meters: number;
+  /** The soonest first, within the next 24 hours. */
+  departures: DepartureDto[];
+}
+
+export class NearbyDeparturesDto {
+  city: CityId;
+  /** The moment the lists are for. */
+  at: Date;
+  /**
+   * True when any of these times comes from an earlier week, because the
+   * timetable has ended. Show them as old.
+   */
+  timetable_estimated: boolean;
+  /** The nearest first. Stops where every trip ends are left out. */
+  stops: NearbyStopDto[];
 }
 
 export class LineVehiclesQueryDto extends LocaleQueryDto {
@@ -160,7 +248,10 @@ export class ScheduledVehicleDto {
 export class LineVehiclesDto {
   /** The moment the positions are for. */
   at: Date;
-  /** False when the timetable doesn't cover today: there are no buses to show. */
-  in_timetable: boolean;
+  /**
+   * True when the timetable doesn't cover today: the times come from the same
+   * weekday in its nearest week. Show them as old.
+   */
+  timetable_estimated: boolean;
   vehicles: ScheduledVehicleDto[];
 }

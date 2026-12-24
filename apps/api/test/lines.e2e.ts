@@ -38,6 +38,12 @@ const trip = (pattern: string, start: string, stops: string[], gap = 4) => ({
   })),
 });
 
+const leaves = (pattern: string, hm: string, on = day) => ({
+  tripId: `varna:${pattern}-${hm}`,
+  pattern,
+  at: new Date(`${on}T${hm}:00+02:00`),
+});
+
 describeWithDatabase('lines and stop departures', () => {
   let t: TestApp;
   const get = (path: string) => request(t.app.getHttpServer()).get(path);
@@ -53,16 +59,13 @@ describeWithDatabase('lines and stop departures', () => {
       trip('back', '08:05', ['varna:3', 'varna:2', 'varna:1'], 5),
     ]);
     t.planner.departures.set(`varna:2 ${day}`, [
-      { pattern: 'out', at: t0('08:24') },
-      { pattern: 'back', at: t0('08:10') },
-      { pattern: 'tb', at: t0('08:12') },
-      { pattern: 'short', at: t0('08:15') },
+      leaves('out', '08:24'),
+      leaves('back', '08:10'),
+      leaves('tb', '08:12'),
+      leaves('short', '08:15'),
     ]);
     // The trolleybus ends at the station: nobody boards there.
-    t.planner.departures.set(`varna:1 ${day}`, [
-      { pattern: 'tb', at: t0('08:20') },
-      { pattern: 'out', at: t0('08:00') },
-    ]);
+    t.planner.departures.set(`varna:1 ${day}`, [leaves('tb', '08:20'), leaves('out', '08:00')]);
   });
   afterAll(() => t.close());
 
@@ -93,7 +96,7 @@ describeWithDatabase('lines and stop departures', () => {
 
   it('shows a line’s directions, stops and how often it runs that day', async () => {
     const res = await get(`/v1/lines/varna:TASRUD_5?date=${day}&locale=en`).expect(200);
-    expect(res.body.in_timetable).toBe(true);
+    expect(res.body.timetable_estimated).toBe(false);
     const [out, back] = res.body.directions;
     expect(out).toMatchObject({
       id: 0,
@@ -119,13 +122,38 @@ describeWithDatabase('lines and stop departures', () => {
     expect(back.stops[2].minutes).toBe(10);
   });
 
-  it('defaults to today and has no times outside the timetable', async () => {
+  it('defaults to today, with no times on a day nothing runs', async () => {
     const today = await get('/v1/lines/varna:TASRUD_5').expect(200);
     expect(today.body.date).toBe(day);
-    const later = await get('/v1/lines/varna:TASRUD_5?date=2027-02-01').expect(200);
-    expect(later.body.in_timetable).toBe(false);
-    expect(later.body.directions[0]).toMatchObject({ trips: 0, first_departure: null });
-    expect(later.body.directions[0].stops[0].minutes).toBeNull();
+    const quiet = await get('/v1/lines/varna:TASRUD_5?date=2026-12-08').expect(200);
+    expect(quiet.body.timetable_estimated).toBe(false);
+    expect(quiet.body.directions[0]).toMatchObject({ trips: 0, first_departure: null });
+    expect(quiet.body.directions[0].stops[0].minutes).toBeNull();
+  });
+
+  it('shows the same weekday’s times, marked, after the timetable ends', async () => {
+    // The fake feed ends on Thursday 31 December; 1 February is a Monday, like 28 December.
+    t.planner.trips.set(`${nine.id} 2026-12-28`, [
+      {
+        pattern: 'out',
+        calls: ['varna:1', 'varna:2', 'varna:3'].map((stopId, i) => ({
+          stopId,
+          at: new Date(`2026-12-28T08:0${i * 4}:00+02:00`),
+        })),
+      },
+    ]);
+    const line = await get('/v1/lines/varna:TASRUD_5?date=2027-02-01').expect(200);
+    expect(line.body).toMatchObject({ date: '2027-02-01', timetable_estimated: true });
+    expect(line.body.directions[0]).toMatchObject({
+      trips: 1,
+      first_departure: '2027-02-01T06:00:00.000Z',
+    });
+
+    t.planner.departures.set('varna:2 2026-12-28', [leaves('out', '08:04', '2026-12-28')]);
+    const stop = await get('/v1/stops/varna:2/departures?date=2027-02-01').expect(200);
+    expect(stop.body).toMatchObject({ date: '2027-02-01', timetable_estimated: true });
+    expect(stop.body.departures).toMatchObject([{ line: '9', time: '2027-02-01T06:04:00.000Z' }]);
+    t.planner.departures.delete('varna:2 2026-12-28');
   });
 
   it('uses the days of the line’s own city', async () => {
@@ -136,9 +164,9 @@ describeWithDatabase('lines and stop departures', () => {
     t.planner.ranges.set(CityId.Sofia, range);
     t.planner.lineList.push({ ...nine, id: 'sofia:A9' });
     const sofia = await get('/v1/lines/sofia:A9?date=2027-02-01').expect(200);
-    expect(sofia.body.in_timetable).toBe(true);
+    expect(sofia.body.timetable_estimated).toBe(false);
     const varna = await get('/v1/lines/varna:TASRUD_5?date=2027-02-01').expect(200);
-    expect(varna.body.in_timetable).toBe(false);
+    expect(varna.body.timetable_estimated).toBe(true);
 
     const listed = await get('/v1/lines?city=sofia').expect(200);
     expect(listed.body.lines.map((l: { id: string }) => l.id)).toEqual(['sofia:A9']);
@@ -158,6 +186,7 @@ describeWithDatabase('lines and stop departures', () => {
     const res = await get(`/v1/stops/varna:2/departures?date=${day}&locale=en`).expect(200);
     expect(res.body.stop).toMatchObject({ id: 'varna:2', name: 'Operata' });
     expect(res.body.lines.map((l: { name: string }) => l.name)).toEqual(['9', '82']);
+    expect(res.body.departures[0].trip_id).toBe('varna:back-08:10');
     expect(
       res.body.departures.map((d: { line: string; direction: number; to: string }) => [
         d.line,
@@ -196,7 +225,7 @@ describeWithDatabase('lines and stop departures', () => {
     const back = t.clock.now().getTime() - t0('08:12').getTime();
     t.clock.advance(-back);
     const res = await get('/v1/lines/varna:TASRUD_5/vehicles?locale=en').expect(200);
-    expect(res.body.in_timetable).toBe(true);
+    expect(res.body.timetable_estimated).toBe(false);
     const byWay = Object.fromEntries(
       res.body.vehicles.map((v: { direction: number }) => [v.direction, v]),
     );

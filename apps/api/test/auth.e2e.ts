@@ -3,6 +3,7 @@ import request from 'supertest';
 import type { IdTokenVerifier, ProviderIdentity } from '../src/auth/id-token.verifier';
 import { TokenInvalidError } from '../src/auth/id-token.verifier';
 import { DATABASE, type Database } from '../src/database/database';
+import { DEFAULT_LIMIT } from '../src/common/rate-limits';
 import { createTestApp, describeWithDatabase, type TestApp } from './test-app';
 
 const minute = 60_000;
@@ -386,7 +387,7 @@ describeWithDatabase('rate limits', () => {
     expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
   });
 
-  it('limits signed-in routes too: 120 requests a minute from one address', async () => {
+  it('limits signed-in routes too, loosely: many riders can share an address', async () => {
     const http = () => request(t.app.getHttpServer());
     const { access_token } = (
       await http()
@@ -395,7 +396,7 @@ describeWithDatabase('rate limits', () => {
         .expect(200)
     ).body as { access_token: string };
     const me = () => http().get('/v1/me').set('Authorization', `Bearer ${access_token}`);
-    for (let i = 0; i < 120; i++) await me().expect(200);
+    for (let i = 0; i < DEFAULT_LIMIT; i++) await me().expect(200);
     const limited = await me().expect(429);
     expect(limited.body.error.code).toBe('rate_limited');
   });

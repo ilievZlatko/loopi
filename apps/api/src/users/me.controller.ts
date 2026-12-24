@@ -20,11 +20,13 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 
 import { AccessTokenGuard, CurrentUser } from '../authn/access-token.guard';
 import type { Principal } from '../authn/tokens.service';
 import { ApiError } from '../common/api-error';
 import { ErrorDto } from '../common/error.dto';
+import { PHOTO_LIMIT } from '../common/rate-limits';
 import { PhotoDto, UpdateMeDto, UserDto } from './user.dto';
 import { UsersService } from './users.service';
 
@@ -89,6 +91,7 @@ export class MeController {
 
   /** Sets the rider's photo, resized on the phone. */
   @Put('photo')
+  @Throttle(PHOTO_LIMIT)
   @ApiOkResponse({ type: UserDto })
   @ApiBadRequestResponse({
     type: ErrorDto,

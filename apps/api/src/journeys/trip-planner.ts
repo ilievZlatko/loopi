@@ -1,4 +1,5 @@
 import type { CityId } from '../cities/cities';
+import type { Point } from '../common/geo';
 import type { FeedName } from './feed-names';
 import type { ServiceRange } from './service-dates';
 
@@ -8,14 +9,9 @@ import type { ServiceRange } from './service-dates';
  */
 export type RideMode = 'metro' | 'tram' | 'trolleybus' | 'bus' | 'other';
 
-export interface PlannerPoint {
-  lat: number;
-  lon: number;
-}
-
 export interface PlannerQuery {
-  from: PlannerPoint;
-  to: PlannerPoint;
+  from: Point;
+  to: Point;
   time: Date;
   arriveBy: boolean;
   /** The planner's own cursor, for the next page. */
@@ -23,6 +19,8 @@ export interface PlannerQuery {
 }
 
 export interface PlannerPlace {
+  /** The stop's id. Undefined for a point that isn't a stop. */
+  stopId?: string;
   /** Null for a point that isn't a stop. */
   name: string | null;
   /** See `FeedName`. */
@@ -38,7 +36,8 @@ export interface PlannerLeg {
   distance: number;
   from: PlannerPlace;
   to: PlannerPlace;
-  line?: { name: string; color?: string };
+  line?: { id: string; name: string; color?: string };
+  tripId?: string;
   /** Where the trip ends. */
   headsign?: FeedName;
   stops: PlannerPlace[];
@@ -93,8 +92,9 @@ export interface PlannerTrip {
   calls: { stopId: string; at: Date }[];
 }
 
-/** A departure from a stop on the day asked for. */
+/** A departure from a stop. */
 export interface PlannerDeparture {
+  tripId: string;
   pattern: string;
   at: Date;
 }
@@ -114,6 +114,16 @@ export abstract class TripPlanner {
   abstract lineTrips(lineId: string, date: string): Promise<PlannerTrip[] | undefined>;
   /** Departures from a stop on a service day (`YYYY-MM-DD`, local). Undefined for an unknown stop. */
   abstract stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined>;
+  /**
+   * What leaves each stop from `from` up to `to`, at most `perPattern` for every
+   * way a line runs there. In no order; a stop it doesn't know is left out.
+   */
+  abstract nextDepartures(
+    stopIds: string[],
+    from: Date,
+    to: Date,
+    perPattern: number,
+  ): Promise<Map<string, PlannerDeparture[]>>;
   /** The dates the city's timetable covers. Each city's ends on its own day. */
   abstract serviceRange(city: CityId): Promise<ServiceRange>;
 }

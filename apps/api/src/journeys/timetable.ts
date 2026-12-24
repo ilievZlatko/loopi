@@ -1,6 +1,6 @@
+import { distance } from '../common/geo';
 import { Locale } from '../users/user.dto';
 import { type FeedName, feedName } from './feed-names';
-import type { ServiceRange } from './service-dates';
 import type { PlannerPattern, PlannerStop } from './trip-planner';
 
 /** A line's patterns that run the same way, led by the one most trips use. */
@@ -11,14 +11,6 @@ export interface Direction {
   main: PlannerPattern;
   /** Every pattern code in this direction, `main` included. */
   codes: string[];
-}
-
-/** Metres between two points, near enough for a city. */
-function distance(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
-  const k = Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180));
-  const dLat = (a.lat - b.lat) * 111_320;
-  const dLon = (a.lon - b.lon) * 111_320 * k;
-  return Math.hypot(dLat, dLon);
 }
 
 const busiest = (patterns: PlannerPattern[]): PlannerPattern | undefined =>
@@ -79,23 +71,6 @@ export function namedEnds(longName: string): { from: FeedName; to: FeedName } | 
     from: { name: whole.map((parts) => parts[0]).join(' / ') },
     to: { name: whole.map((parts) => parts[parts.length - 1]).join(' / ') },
   };
-}
-
-/** The local calendar date (`YYYY-MM-DD`) of an instant. */
-export function localDate(instant: Date, timeZone = 'Europe/Sofia'): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(instant);
-}
-
-/** Whether the timetable covers a local date: its midday falls inside the range. */
-export function dateCovered(date: string, range: ServiceRange): boolean {
-  // Midday is 10:00 or 09:00 UTC in Sofia; either is well inside the day.
-  const midday = new Date(`${date}T10:00:00Z`).getTime();
-  return midday >= range.start.getTime() && midday < range.end.getTime();
 }
 
 /** The usual minutes between departures (the median gap), or null for fewer than two. */

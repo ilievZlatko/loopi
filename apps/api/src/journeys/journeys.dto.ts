@@ -3,25 +3,14 @@ import {
   IsDefined,
   IsEnum,
   IsISO8601,
-  IsLatitude,
-  IsLongitude,
   IsOptional,
   IsString,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
 
+import { PointDto } from '../common/point.dto';
 import { Locale } from '../users/user.dto';
-
-export class PointDto {
-  /** @example 43.2045 */
-  @IsLatitude()
-  lat: number;
-
-  /** @example 27.91 */
-  @IsLongitude()
-  lon: number;
-}
 
 export enum TimeMode {
   /** Leave at `time`. */
@@ -74,6 +63,8 @@ export enum LegMode {
 }
 
 export class LegPlaceDto {
+  /** The stop's ID. Null for the rider's own start and end points. @example varna:1000 */
+  stop_id: string | null;
   /** The stop's name. Null for the rider's own start and end points. */
   name: string | null;
   lat: number;
@@ -81,6 +72,8 @@ export class LegPlaceDto {
 }
 
 export class LineDto {
+  /** The line's ID, for `GET /lines/{id}`. @example varna:TASRUD_5 */
+  id: string;
   /** The line number. @example 31 */
   name: string;
   /** The line's colour. @example #5C8B00 */
@@ -99,6 +92,12 @@ export class LegDto {
   to: LegPlaceDto;
   /** The line. Only on rides. */
   line?: LineDto;
+  /**
+   * The trip's ID, the same as on a stop's departures. Only on rides. With
+   * `timetable_estimated` it's a trip of the timetable's nearest week.
+   * @example varna:TASRUD_1_183518_1_1
+   */
+  trip_id?: string;
   /** Where the trip ends. Only on rides. @example Виница */
   headsign?: string;
   /** The stops passed between `from` and `to`. Empty on walks. */

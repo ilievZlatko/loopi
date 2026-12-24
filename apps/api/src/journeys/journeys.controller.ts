@@ -9,6 +9,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 
 import { ErrorDto } from '../common/error.dto';
+import { PLANNING_LIMIT } from '../common/rate-limits';
 import { JourneysDto, PlanJourneysDto } from './journeys.dto';
 import { JourneysService } from './journeys.service';
 
@@ -18,12 +19,12 @@ export class JourneysController {
   constructor(private readonly journeys: JourneysService) {}
 
   /**
-   * Find journeys from A to B in one city, by bus, trolleybus and on foot. Guests can plan
-   * too, so no sign-in is needed.
+   * Find journeys from A to B in one city, by public transport and on foot.
+   * No sign-in needed.
    */
   @Post('plan')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Throttle(PLANNING_LIMIT)
   @ApiBadRequestResponse({
     type: ErrorDto,
     description: '`invalid_request`: a field is missing or malformed.',

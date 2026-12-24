@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -10,7 +10,8 @@ import {
 import { Throttle } from '@nestjs/throttler';
 
 import { ErrorDto } from '../common/error.dto';
-import { PlaceDto, PlacesDto, ReversePlaceQueryDto, SearchPlacesQueryDto } from './places.dto';
+import { PLACES_LIMIT } from '../common/rate-limits';
+import { PlaceDto, PlacesDto, ReversePlaceDto, SearchPlacesDto } from './places.dto';
 import { PlacesService } from './places.service';
 
 const unavailable = {
@@ -24,26 +25,27 @@ const rateLimited = { type: ErrorDto, description: '`rate_limited`: try again in
 export class PlacesController {
   constructor(private readonly places: PlacesService) {}
 
-  /** Find addresses and places in a city as the rider types. */
-  @Get('search')
-  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  /**
+   * Find addresses and places in a city as the rider types. A POST, so the
+   * rider's position stays out of addresses and logs.
+   */
+  @Post('search')
+  @HttpCode(HttpStatus.OK)
+  @Throttle(PLACES_LIMIT)
   @ApiBadRequestResponse({
     type: ErrorDto,
-    description: '`invalid_request`: `q` is not 2 to 100 characters, or no `city`.',
+    description: '`invalid_request`: `q` is not 2 to 100 characters, no `city`, or a bad point.',
   })
   @ApiServiceUnavailableResponse(unavailable)
   @ApiTooManyRequestsResponse(rateLimited)
-  async searchPlaces(@Query() query: SearchPlacesQueryDto): Promise<PlacesDto> {
-    const near =
-      query.lat !== undefined && query.lon !== undefined
-        ? { lat: query.lat, lon: query.lon }
-        : undefined;
-    return { places: await this.places.search(query.q, query.city, query.locale, near) };
+  async searchPlaces(@Body() body: SearchPlacesDto): Promise<PlacesDto> {
+    return { places: await this.places.search(body.q, body.city, body.locale, body.near) };
   }
 
   /** Name the place at a point, such as the pin in "Choose on map". */
-  @Get('reverse')
-  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @Post('reverse')
+  @HttpCode(HttpStatus.OK)
+  @Throttle(PLACES_LIMIT)
   @ApiBadRequestResponse({ type: ErrorDto, description: '`invalid_request`: a bad point.' })
   @ApiNotFoundResponse({
     type: ErrorDto,
@@ -55,7 +57,7 @@ export class PlacesController {
   })
   @ApiServiceUnavailableResponse(unavailable)
   @ApiTooManyRequestsResponse(rateLimited)
-  reversePlace(@Query() query: ReversePlaceQueryDto): Promise<PlaceDto> {
-    return this.places.reverse({ lat: query.lat, lon: query.lon }, query.locale);
+  reversePlace(@Body() body: ReversePlaceDto): Promise<PlaceDto> {
+    return this.places.reverse({ lat: body.lat, lon: body.lon }, body.locale);
   }
 }

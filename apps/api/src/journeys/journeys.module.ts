@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 
 import { Clock } from '../common/clock';
 import { CONFIG, type Config } from '../common/config';
+import { CatalogueService } from './catalogue.service';
+import { DeparturesController } from './departures.controller';
+import { DeparturesService } from './departures.service';
 import { FeedWatch } from './feed-watch';
 import { JourneysController } from './journeys.controller';
 import { JourneysService } from './journeys.service';
@@ -14,8 +17,10 @@ import { TripPlanner } from './trip-planner';
 
 /** Journey planning and the timetable's stops, lines and times. Owns no tables: all come from the trip planner. */
 @Module({
-  controllers: [JourneysController, LinesController, StopsController],
+  controllers: [DeparturesController, JourneysController, LinesController, StopsController],
   providers: [
+    CatalogueService,
+    DeparturesService,
     FeedWatch,
     JourneysService,
     StopsService,
@@ -26,6 +31,6 @@ import { TripPlanner } from './trip-planner';
       useFactory: (c: Config, clock: Clock) => new OtpTripPlanner(c.LOOPI_OTP_URL, clock),
     },
   ],
-  exports: [JourneysService, TimetableService],
+  exports: [CatalogueService],
 })
 export class JourneysModule {}

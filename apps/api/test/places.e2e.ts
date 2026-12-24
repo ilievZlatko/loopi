@@ -28,43 +28,52 @@ describeWithDatabase('places', () => {
 
   it('searches, with the point rounded, and caches the answer', async () => {
     const res = await http()
-      .get('/v1/places/search')
-      .query({ city: 'varna', q: ' Морска ', lat: 43.20451, lon: 27.91037 })
+      .post('/v1/places/search')
+      .send({ city: 'varna', q: ' Морска ', near: { lat: 43.20451, lon: 27.91037 } })
       .expect(200);
     expect(res.body).toEqual({ places: [seaGarden] });
     expect(t.geocoder.lastNear).toEqual({ lat: 43.2, lon: 27.91 });
 
     await http()
-      .get('/v1/places/search')
-      .query({ city: 'varna', q: 'морска', lat: 43.2049, lon: 27.9102 })
+      .post('/v1/places/search')
+      .send({ city: 'varna', q: 'морска', near: { lat: 43.2049, lon: 27.9102 } })
       .expect(200);
     expect(t.geocoder.calls).toBe(1);
   });
 
   it('ignores a search point outside the city', async () => {
-    const query = { q: 'Опера', lat: 42.69, lon: 23.32 };
+    const query = { q: 'Опера', near: { lat: 42.69, lon: 23.32 } };
     await http()
-      .get('/v1/places/search')
-      .query({ ...query, city: 'varna' })
+      .post('/v1/places/search')
+      .send({ ...query, city: 'varna' })
       .expect(200);
     expect(t.geocoder.lastNear).toBeUndefined();
     expect(t.geocoder.lastArea).toMatchObject({ minLat: 43.1 });
 
     // The same words in another city are another search.
     await http()
-      .get('/v1/places/search')
-      .query({ ...query, city: 'sofia' })
+      .post('/v1/places/search')
+      .send({ ...query, city: 'sofia' })
       .expect(200);
     expect(t.geocoder.lastNear).toEqual({ lat: 42.69, lon: 23.32 });
     expect(t.geocoder.lastArea).toMatchObject({ minLat: 42.45 });
   });
 
-  it('rejects a search that is too short, too long or without a city', async () => {
-    await http().get('/v1/places/search').query({ q: 'Опера' }).expect(400);
-    await http().get('/v1/places/search').query({ city: 'varna', q: 'a' }).expect(400);
+  it('takes the rider’s point only in the body, never in the address', async () => {
+    await http().get('/v1/places/search?city=varna&q=Опера&lat=43.2&lon=27.9').expect(404);
+    await http().get('/v1/places/reverse?lat=43.2&lon=27.9').expect(404);
+  });
+
+  it('rejects a search that is too short, too long, without a city or with a bad point', async () => {
     await http()
-      .get('/v1/places/search')
-      .query({ city: 'varna', q: 'x'.repeat(101) })
+      .post('/v1/places/search')
+      .send({ city: 'varna', q: 'Опера', near: { lat: 95, lon: 27.9 } })
+      .expect(400);
+    await http().post('/v1/places/search').send({ q: 'Опера' }).expect(400);
+    await http().post('/v1/places/search').send({ city: 'varna', q: 'a' }).expect(400);
+    await http()
+      .post('/v1/places/search')
+      .send({ city: 'varna', q: 'x'.repeat(101) })
       .expect(400);
   });
 
@@ -72,8 +81,8 @@ describeWithDatabase('places', () => {
     const codes: number[] = [];
     for (let i = 0; i < 6; i++) {
       const res = await http()
-        .get('/v1/places/search')
-        .query({ city: 'varna', q: `limit ${i}` });
+        .post('/v1/places/search')
+        .send({ city: 'varna', q: `limit ${i}` });
       codes.push(res.status);
     }
     expect(codes.filter((c) => c === 200)).toHaveLength(4);
@@ -82,25 +91,25 @@ describeWithDatabase('places', () => {
 
   it('names a point, and says when there is nothing or it is outside the area', async () => {
     const res = await http()
-      .get('/v1/places/reverse')
-      .query({ lat: 43.2081, lon: 27.9312 })
+      .post('/v1/places/reverse')
+      .send({ lat: 43.2081, lon: 27.9312 })
       .expect(200);
     expect(res.body).toEqual(seaGarden);
 
     t.geocoder.places = [];
     const none = await http()
-      .get('/v1/places/reverse')
-      .query({ lat: 43.21, lon: 27.92 })
+      .post('/v1/places/reverse')
+      .send({ lat: 43.21, lon: 27.92 })
       .expect(404);
     expect(none.body.error.code).toBe('place_not_found');
 
     // Every city has names, not only one.
     t.geocoder.places = [seaGarden];
-    await http().get('/v1/places/reverse').query({ lat: 42.69, lon: 23.32 }).expect(200);
+    await http().post('/v1/places/reverse').send({ lat: 42.69, lon: 23.32 }).expect(200);
 
     const outside = await http()
-      .get('/v1/places/reverse')
-      .query({ lat: 42.7, lon: 25.5 })
+      .post('/v1/places/reverse')
+      .send({ lat: 42.7, lon: 25.5 })
       .expect(422);
     expect(outside.body.error.code).toBe('outside_service_area');
   });
@@ -108,8 +117,8 @@ describeWithDatabase('places', () => {
   it('says when the geocoder is down', async () => {
     t.geocoder.error = new GeocoderUnavailableError('down');
     const res = await http()
-      .get('/v1/places/search')
-      .query({ city: 'varna', q: 'down' })
+      .post('/v1/places/search')
+      .send({ city: 'varna', q: 'down' })
       .expect(503);
     expect(res.body.error.code).toBe('geocoder_unavailable');
   });

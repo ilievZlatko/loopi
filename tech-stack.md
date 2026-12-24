@@ -188,7 +188,7 @@ Apple requires a support address with real contact details and a privacy policy 
 | OpenAPI | `@nestjs/swagger` | 12 | Writes the OpenAPI document that every client is generated from |
 | Validation | `class-validator`, `class-transformer` | | Global `ValidationPipe`; bad input is `invalid_request` |
 | Config | `@nestjs/config` + `zod` | | Environment checked at start-up |
-| Rate limits | `@nestjs/throttler` | | Per IP |
+| Rate limits | `@nestjs/throttler` | | Per IP and route. Loose, because riders on mobile data can share one address: 600 a minute, 300 for places, 120 for plans. Sign-in is much tighter |
 | Passwords | `@node-rs/argon2` | | argon2id |
 | Tokens and ID tokens | `jose` | | HS256 access tokens; Google and Apple JWKS checks |
 | Email | `nodemailer` | | Mailpit in development |
@@ -260,10 +260,10 @@ Base path `/v1`. Ids carry their city (`varna:…`).
 |---|---|
 | Cities | `GET /cities` |
 | Nearby | `POST /departures/nearby` (a POST so the position stays out of addresses and logs) |
-| Lines and stops | `GET /lines?city=` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?city=` · `GET /stops/{id}/departures` |
+| Lines and stops | `GET /lines?city=` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?city=` · `GET /stops/{id}/departures` (a whole day) · `GET /stops/{id}/departures/next` |
 | Vehicles | `GET /vehicles/{id}` |
 | Alerts | `GET /alerts?city=` |
-| Places | `POST /places/search` · `POST /places/reverse` (POST for the same reason; GET today) |
+| Places | `POST /places/search` · `POST /places/reverse` (POST for the same reason) |
 | Planning | `POST /journeys/plan` |
 | Trips | `POST /trips` · `PATCH /trips/{id}` (new push token) · `DELETE /trips/{id}` |
 
