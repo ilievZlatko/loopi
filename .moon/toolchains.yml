@@ -1,0 +1,4 @@
+# Left empty on purpose: moon doesn't install or manage any language. Node comes
+# from .nvmrc and pnpm, Swift from Xcode, Kotlin from Gradle. Every task sets
+# `toolchain: 'system'`, so it runs with the tools already on the machine.
+$schema: 'https://moonrepo.dev/schemas/toolchains.json'

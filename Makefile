@@ -1,0 +1,51 @@
+# The front door for every language in this repository. Tests, checks and
+# generated files run through moon (.moon/, moon.yml), which skips what hasn't
+# changed. To run a task anyway: pnpm moon run api:test --force
+
+MOON := pnpm exec moon
+
+.DEFAULT_GOAL := help
+.PHONY: help bootstrap dev services stop test test-api check fmt generate migration data feed db-reset
+
+help: ## List the commands
+	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-11s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+bootstrap: ## One-time setup; asks before downloads, skips what's done
+	@scripts/bootstrap.sh
+
+dev: ## Services and the API, which restarts on change
+	@scripts/dev.sh
+
+services: ## Only the services: PostgreSQL and Mailpit
+	@pnpm services
+
+stop: ## Stop the services
+	@pnpm services:stop
+
+test: ## Tests of every app; skips what hasn't changed
+	@$(MOON) run :test
+
+test-api: ## API tests; the database ones need `make services`
+	@$(MOON) run api:test
+
+check: ## Linters, types and formatting
+	@$(MOON) run :check
+
+fmt: ## Format everything
+	@pnpm fmt
+
+generate: ## Rewrite contracts/openapi.json from the API
+	@$(MOON) run :generate
+
+migration: ## Write a migration after a schema change: make migration name=add_x
+	@test -n "$(name)" || { echo "Give it a name: make migration name=add_x"; exit 2; }
+	@pnpm migration --name "$(name)"
+
+data: ## Fetch the timetable and the street map
+	@scripts/fetch-data.sh
+
+feed: ## Look for a newer timetable and rebuild the routing graph
+	@scripts/renew-feed.sh
+
+db-reset: ## Delete the local database and start empty; asks first
+	@scripts/db-reset.sh

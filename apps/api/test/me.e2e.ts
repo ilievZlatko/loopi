@@ -4,7 +4,6 @@ import { createTestApp, describeWithDatabase, type TestApp } from './test-app';
 
 describeWithDatabase('the rider’s account', () => {
   let t: TestApp;
-  let n = 0;
   const http = () => request(t.app.getHttpServer());
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
   const register = async (email: string, display_name?: string) =>
@@ -48,24 +47,9 @@ describeWithDatabase('the rider’s account', () => {
     }
   });
 
-  it('deletes the account, and tickets a friend claimed stay valid', async () => {
+  it('deletes the account and everything of the rider’s', async () => {
     const sender = await register('gone@example.com', 'Gone');
-    const friend = await register('stays@example.com', 'Stays');
-    const order = await http()
-      .post('/v1/orders')
-      .set(auth(sender.access_token))
-      .set('Idempotency-Key', `me-${++n}-abcdef`)
-      .send({ product_code: 'H1', riders: 2, activate_now: false, payment_method: 'test_card' })
-      .expect(201);
-    const shared = await http()
-      .post('/v1/transfers')
-      .set(auth(sender.access_token))
-      .send({ ticket_id: order.body.tickets[0].id, count: 1 })
-      .expect(201);
-    await http()
-      .post(`/v1/transfers/${shared.body.code}/claim`)
-      .set(auth(friend.access_token))
-      .expect(200);
+    await http().put('/v1/me/favourites/stops/1:1000').set(auth(sender.access_token)).expect(200);
 
     await http().delete('/v1/me').set(auth(sender.access_token)).expect(204);
 
@@ -75,8 +59,6 @@ describeWithDatabase('the rider’s account', () => {
       .post('/v1/auth/login')
       .send({ email: 'gone@example.com', password: 'correct horse' })
       .expect(401);
-    const kept = await http().get('/v1/tickets').set(auth(friend.access_token)).expect(200);
-    expect(kept.body.tickets).toHaveLength(1);
 
     // The email is free for a new account.
     await register('gone@example.com');

@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # One-time setup for a fresh checkout, safe to run again: it skips what's
-# done. Creates .env, installs dependencies, starts the services, fetches
-# and builds the routing and place search data, and builds the iOS
-# development app. Asks before each download and before the iOS build.
+# done. Creates .env, installs dependencies, starts the services, and fetches
+# and builds the routing and place search data. Asks before each download.
 #
-#   pnpm bootstrap          ask before downloading or building
-#   pnpm bootstrap --yes    don't ask
+#   make bootstrap                 ask before downloading
+#   scripts/bootstrap.sh --yes     don't ask
 #
-# Then day to day: `pnpm dev:ios` (or `pnpm dev`).
+# Then day to day: `make dev`.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -43,7 +42,6 @@ fi
 have docker || { note "Docker isn't installed: get Docker Desktop, then run this again."; exit 1; }
 have osmium || note "osmium is missing, needed to cut the map for routing: brew install osmium-tool"
 have zstd || note "zstd is missing, needed for the place search data: brew install zstd"
-have xcrun || note "Xcode isn't installed: needed for the iOS app."
 echo "Done."
 
 step ".env"
@@ -79,7 +77,7 @@ else
   if [ -f data/otp/varna.gtfs.zip ] && [ -f data/otp/varna.osm.pbf ]; then
     fetched=1
   elif ask "Download Varna's timetable (about 2 MB, files.mobilitydatabase.org) and Bulgaria's OpenStreetMap streets (about 170 MB, download.geofabrik.de)?"; then
-    pnpm data && fetched=1
+    scripts/fetch-data.sh && fetched=1
   else
     fetched=
   fi
@@ -102,7 +100,7 @@ else
   if [ -f data/photon/photon.jar ] && [ -f data/photon/bulgaria.jsonl ]; then
     fetched=1
   elif ask "Download Photon (about 100 MB, github.com/komoot/photon) and Bulgaria's places (about 50 MB, graphhopper.com)?"; then
-    pnpm geocoder:data && fetched=1
+    scripts/fetch-geocoder.sh && fetched=1
   else
     fetched=
   fi
@@ -114,19 +112,8 @@ else
   fi
 fi
 
-step "iOS development app"
-if ! have xcrun; then
-  note "Skipped: needs Xcode."
-  SKIPPED+=("iOS app")
-elif ask "Build the iOS development app and install it on the simulator now (a few minutes)?"; then
-  pnpm ios
-else
-  note "Skipped. Run \`pnpm ios\` once before \`pnpm dev:ios\`."
-  SKIPPED+=("iOS app")
-fi
-
 echo
 if [ ${#SKIPPED[@]} -gt 0 ]; then
-  note "Skipped: ${SKIPPED[*]}. Run \`pnpm bootstrap\` again to do them."
+  note "Skipped: ${SKIPPED[*]}. Run \`make bootstrap\` again to do them."
 fi
-echo "${C_STEP}Ready.${RESET} Day to day: pnpm dev:ios  (or pnpm dev, then press i)"
+echo "${C_STEP}Ready.${RESET} Day to day: make dev"

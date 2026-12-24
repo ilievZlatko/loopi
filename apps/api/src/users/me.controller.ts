@@ -25,7 +25,7 @@ import { AccessTokenGuard, CurrentUser } from '../authn/access-token.guard';
 import type { Principal } from '../authn/tokens.service';
 import { ApiError } from '../common/api-error';
 import { ErrorDto } from '../common/error.dto';
-import { DeviceDto, PhotoDto, UpdateMeDto, UserDto } from './user.dto';
+import { PhotoDto, UpdateMeDto, UserDto } from './user.dto';
 import { UsersService } from './users.service';
 
 @ApiTags('me')
@@ -61,10 +61,7 @@ export class MeController {
     return UsersService.toDto(user);
   }
 
-  /**
-   * Deletes the account for good: sign-in methods, sessions, tickets and
-   * shares not yet claimed. Payments stay as records without a name.
-   */
+  /** Deletes the account for good: sign-in methods, sessions, saved places, favourites and photo. */
   @Delete()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse({ description: 'Deleted. The tokens no longer work.' })
@@ -116,19 +113,6 @@ export class MeController {
     const user = await this.users.removePhoto(principal.userId);
     if (!user) throw ApiError.unauthorized();
     return UsersService.toDto(user);
-  }
-
-  /**
-   * Registers this phone's key for ticket QR codes. Tickets activated from
-   * now on are issued to it; an earlier phone's key is replaced.
-   */
-  @Put('device')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse({ description: 'Registered.' })
-  @ApiBadRequestResponse({ type: ErrorDto, description: '`invalid_request`: not a 32-byte key.' })
-  @ApiUnauthorizedResponse({ type: ErrorDto, description: '`unauthorized`: sign in again.' })
-  async putDevice(@CurrentUser() principal: Principal, @Body() body: DeviceDto): Promise<void> {
-    await this.users.setDevice(principal.userId, body.public_key);
   }
 }
 

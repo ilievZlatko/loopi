@@ -1,0 +1,18 @@
+# moon runs the tasks of every language in this repository. It skips a task
+# when none of its inputs changed. `make` is the front door; see tech-stack.md.
+$schema: 'https://moonrepo.dev/schemas/workspace.json'
+
+# The version is pinned in package.json. An older global moon stops here.
+versionConstraint: '>=2.6.0'
+
+# Later: ios: 'apps/ios' (phase 2) and android: 'apps/android' (phase 8).
+projects:
+  root: '.'
+  api: 'apps/api'
+
+vcs:
+  client: 'git'
+  defaultBranch: 'main'
+
+# No anonymous usage reports to moon's makers.
+telemetry: false

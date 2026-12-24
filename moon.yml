@@ -1,0 +1,29 @@
+# Checks that cover the whole repository.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'unknown'
+
+tasks:
+  check:
+    description: 'Every check of the whole repository'
+    deps: ['~:lint', '~:format']
+    toolchain: 'system'
+
+  lint:
+    description: 'ESLint'
+    command: 'pnpm exec eslint .'
+    toolchain: 'system'
+    inputs:
+      - '**/*.{ts,js,mjs}'
+      - '**/tsconfig*.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+
+  format:
+    description: 'Prettier, without changing files'
+    command: 'pnpm exec prettier --check .'
+    toolchain: 'system'
+    inputs:
+      - '**/*.{ts,js,mjs,json,yml,yaml}'
+      - '.prettierrc.json'
+      - '.prettierignore'

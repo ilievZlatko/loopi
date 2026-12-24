@@ -70,7 +70,7 @@ export function feedNotice(range: ServiceRange, now: Date): string | null {
     month: 'short',
     year: 'numeric',
   }).format(new Date(range.end.getTime() - 1));
-  const renew = 'Run `pnpm feed` to look for a newer one.';
+  const renew = 'Run `make feed` to look for a newer one.';
   return daysLeft <= 0
     ? `The timetable ended on ${last}: journey and schedule times are estimated. ${renew}`
     : `The timetable ends on ${last}, in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}. ${renew}`;

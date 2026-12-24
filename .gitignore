@@ -13,11 +13,16 @@
 *gtfs*.zip
 
 # Dependencies and build output
+.moon/cache/
+.moon/docker/
+.migrations-check.*/
 node_modules/
 dist/
 coverage/
-.expo/
 *.tsbuildinfo
+DerivedData/
+xcuserdata/
+.build/
 
 # OS and editors
 .DS_Store

@@ -1,0 +1,560 @@
+{
+  "about": "What the trip engine must answer for journey.json, on every platform. Distances are metres along the whole trip, rounded to 0.1: allow 1 m. Times are UTC: allow 1 second. Legs are indexes into journey.legs. Made by the Expo app's tested trip code (git tag expo-app-final).",
+  "rules": {
+    "snapMeters": 150,
+    "offRouteMeters": 150,
+    "offRouteSeconds": 60,
+    "weakFixMeters": 75,
+    "staleFixSeconds": 30,
+    "busDueSeconds": 120,
+    "askAboutBoardingSeconds": 60,
+    "arrivedMeters": 40,
+    "endsAfterArrivalSeconds": 60
+  },
+  "legs": [
+    {
+      "leg": 0,
+      "start": 0,
+      "length": 811.5
+    },
+    {
+      "leg": 1,
+      "start": 811.5,
+      "length": 2434.5
+    },
+    {
+      "leg": 2,
+      "start": 3246,
+      "length": 1623
+    },
+    {
+      "leg": 3,
+      "start": 4868.9,
+      "length": 405.7
+    }
+  ],
+  "scheduledDistance": [
+    {
+      "why": "before it starts",
+      "now": "2026-12-08T06:59:00.000Z",
+      "distance": 0
+    },
+    {
+      "why": "halfway through the walk",
+      "now": "2026-12-08T07:02:30.000Z",
+      "distance": 405.7
+    },
+    {
+      "why": "at the stop, the bus has not come",
+      "now": "2026-12-08T07:06:00.000Z",
+      "distance": 811.5
+    },
+    {
+      "why": "halfway through the first ride",
+      "now": "2026-12-08T07:13:00.000Z",
+      "distance": 2028.7
+    },
+    {
+      "why": "changing buses",
+      "now": "2026-12-08T07:19:00.000Z",
+      "distance": 3246
+    },
+    {
+      "why": "long after",
+      "now": "2026-12-08T07:50:00.000Z",
+      "distance": 5274.7
+    }
+  ],
+  "position": [
+    {
+      "why": "on the first ride, about 55 m north",
+      "lat": 43.2005,
+      "lon": 27.92,
+      "metersOff": 55.7,
+      "distance": 1623
+    },
+    {
+      "why": "at the start",
+      "lat": 43.2,
+      "lon": 27.9,
+      "metersOff": 0,
+      "distance": 0
+    },
+    {
+      "why": "about 1.1 km away",
+      "lat": 43.21,
+      "lon": 27.92,
+      "metersOff": 1113.2,
+      "distance": null
+    }
+  ],
+  "pointAt": [
+    {
+      "distance": 0,
+      "lat": 43.2,
+      "lon": 27.9
+    },
+    {
+      "distance": 2028.7,
+      "lat": 43.2,
+      "lon": 27.925
+    },
+    {
+      "distance": 5274.7,
+      "lat": 43.2,
+      "lon": 27.965
+    }
+  ],
+  "rideStops": [
+    {
+      "leg": 1,
+      "stops": [
+        {
+          "name": "Stop 1",
+          "distance": 1623
+        },
+        {
+          "name": "Stop 2",
+          "distance": 2434.5
+        },
+        {
+          "name": "Pametnika",
+          "distance": 3246
+        }
+      ]
+    },
+    {
+      "leg": 2,
+      "stops": [
+        {
+          "name": "Opera",
+          "distance": 4868.9
+        }
+      ]
+    }
+  ],
+  "nextStop": [
+    {
+      "distance": 100,
+      "next": null
+    },
+    {
+      "distance": 821.5,
+      "next": {
+        "leg": 1,
+        "name": "Stop 1",
+        "stopsLeft": 3
+      }
+    },
+    {
+      "distance": 2439.5,
+      "next": {
+        "leg": 1,
+        "name": "Pametnika",
+        "stopsLeft": 1
+      }
+    },
+    {
+      "distance": 3256,
+      "next": {
+        "leg": 2,
+        "name": "Opera",
+        "stopsLeft": 1
+      }
+    }
+  ],
+  "currentStep": [
+    {
+      "now": "2026-12-08T07:01:00.000Z",
+      "step": {
+        "kind": "walk",
+        "to": "Kozirkata",
+        "last": false,
+        "minutes": 4
+      }
+    },
+    {
+      "now": "2026-12-08T07:06:00.000Z",
+      "step": {
+        "kind": "board",
+        "stop": "Kozirkata",
+        "departs": "2026-12-08T07:08:00.000Z",
+        "minutes": 2,
+        "leg": 1
+      }
+    },
+    {
+      "now": "2026-12-08T07:10:00.000Z",
+      "step": {
+        "kind": "ride",
+        "stop": "Pametnika",
+        "minutes": 8,
+        "leg": 1
+      }
+    },
+    {
+      "now": "2026-12-08T07:19:00.000Z",
+      "step": {
+        "kind": "board",
+        "stop": "Pametnika",
+        "departs": "2026-12-08T07:20:00.000Z",
+        "minutes": 1,
+        "leg": 2
+      }
+    },
+    {
+      "now": "2026-12-08T07:31:00.000Z",
+      "step": {
+        "kind": "walk",
+        "to": null,
+        "last": true,
+        "minutes": 1
+      }
+    },
+    {
+      "now": "2026-12-08T07:33:00.000Z",
+      "step": {
+        "kind": "arrived"
+      }
+    }
+  ],
+  "tripOver": [
+    {
+      "now": "2026-12-08T07:32:30.000Z",
+      "over": false
+    },
+    {
+      "now": "2026-12-08T07:33:06.000Z",
+      "over": true
+    }
+  ],
+  "alerts": [
+    {
+      "key": "busDue-1",
+      "kind": "busDue",
+      "leg": 1,
+      "stop": "Kozirkata",
+      "due": "2026-12-08T07:06:00.000Z",
+      "until": "2026-12-08T07:08:00.000Z",
+      "fromDistance": null,
+      "pastDistance": null
+    },
+    {
+      "key": "getOff-1",
+      "kind": "getOffNext",
+      "leg": 1,
+      "stop": "Pametnika",
+      "due": "2026-12-08T07:14:40.000Z",
+      "until": null,
+      "fromDistance": 2434.5,
+      "pastDistance": 3246
+    },
+    {
+      "key": "busDue-2",
+      "kind": "busDue",
+      "leg": 2,
+      "stop": "Pametnika",
+      "due": "2026-12-08T07:18:00.000Z",
+      "until": "2026-12-08T07:20:00.000Z",
+      "fromDistance": null,
+      "pastDistance": null
+    },
+    {
+      "key": "getOff-2",
+      "kind": "getOffNext",
+      "leg": 2,
+      "stop": "Opera",
+      "due": "2026-12-08T07:29:00.000Z",
+      "until": null,
+      "fromDistance": null,
+      "pastDistance": 4868.9
+    },
+    {
+      "key": "arrived",
+      "kind": "arrived",
+      "leg": null,
+      "stop": null,
+      "due": "2026-12-08T07:32:00.000Z",
+      "until": null,
+      "fromDistance": 5234.7,
+      "pastDistance": null
+    }
+  ],
+  "dueAlerts": [
+    {
+      "why": "walking to the stop, well before the bus",
+      "now": "2026-12-08T07:01:00.000Z",
+      "distance": 100,
+      "shown": [],
+      "due": []
+    },
+    {
+      "why": "the bus is due",
+      "now": "2026-12-08T07:06:00.000Z",
+      "distance": 811.5,
+      "shown": [],
+      "due": ["busDue-1"]
+    },
+    {
+      "why": "already shown",
+      "now": "2026-12-08T07:07:00.000Z",
+      "distance": 811.5,
+      "shown": ["busDue-1"],
+      "due": []
+    },
+    {
+      "why": "the bus runs early: past the stop before the rider's",
+      "now": "2026-12-08T07:14:00.000Z",
+      "distance": 2439.5,
+      "shown": ["busDue-1"],
+      "due": ["getOff-1"]
+    },
+    {
+      "why": "no position: the clock decides",
+      "now": "2026-12-08T07:15:00.000Z",
+      "distance": null,
+      "shown": ["busDue-1"],
+      "due": ["getOff-1"]
+    },
+    {
+      "why": "at the end, by position",
+      "now": "2026-12-08T07:31:00.000Z",
+      "distance": 5264.7,
+      "shown": ["busDue-1", "getOff-1", "busDue-2", "getOff-2"],
+      "due": ["arrived"]
+    },
+    {
+      "why": "joined after the first bus left",
+      "now": "2026-12-08T07:09:00.000Z",
+      "distance": 861.5,
+      "shown": [],
+      "due": []
+    },
+    {
+      "why": "past the first ride: no late \"get off next\"",
+      "now": "2026-12-08T07:19:00.000Z",
+      "distance": 3247,
+      "shown": ["busDue-1"],
+      "due": ["busDue-2"]
+    }
+  ],
+  "upcomingAlerts": [
+    {
+      "now": "2026-12-08T07:19:00.000Z",
+      "keys": ["getOff-2", "arrived"]
+    }
+  ],
+  "boarding": [
+    {
+      "why": "two minutes before: too early",
+      "now": "2026-12-08T07:06:00.000Z",
+      "distance": null,
+      "boarded": [],
+      "askAboutLeg": null
+    },
+    {
+      "why": "a minute before it leaves",
+      "now": "2026-12-08T07:07:00.000Z",
+      "distance": null,
+      "boarded": [],
+      "askAboutLeg": 1
+    },
+    {
+      "why": "until it arrives",
+      "now": "2026-12-08T07:17:00.000Z",
+      "distance": null,
+      "boarded": [],
+      "askAboutLeg": 1
+    },
+    {
+      "why": "then the next ride",
+      "now": "2026-12-08T07:19:00.000Z",
+      "distance": null,
+      "boarded": [],
+      "askAboutLeg": 2
+    },
+    {
+      "why": "all rides over",
+      "now": "2026-12-08T07:30:00.000Z",
+      "distance": null,
+      "boarded": [],
+      "askAboutLeg": null
+    },
+    {
+      "why": "the rider answered",
+      "now": "2026-12-08T07:09:00.000Z",
+      "distance": null,
+      "boarded": [1],
+      "askAboutLeg": null
+    },
+    {
+      "why": "still at the stop",
+      "now": "2026-12-08T07:09:00.000Z",
+      "distance": 861.5,
+      "boarded": [],
+      "askAboutLeg": 1
+    },
+    {
+      "why": "moving along the ride",
+      "now": "2026-12-08T07:09:00.000Z",
+      "distance": 1311.5,
+      "boarded": [],
+      "askAboutLeg": null
+    }
+  ],
+  "fixes": [
+    {
+      "why": "recent and sure",
+      "accuracyMeters": 20,
+      "ageSeconds": 5,
+      "usable": true
+    },
+    {
+      "why": "the phone does not say how sure",
+      "accuracyMeters": null,
+      "ageSeconds": null,
+      "usable": true
+    },
+    {
+      "why": "weak",
+      "accuracyMeters": 120,
+      "ageSeconds": 0,
+      "usable": false
+    },
+    {
+      "why": "old",
+      "accuracyMeters": 10,
+      "ageSeconds": 45,
+      "usable": false
+    }
+  ],
+  "offRoute": [
+    {
+      "why": "a minute away offers a new route",
+      "steps": [
+        {
+          "second": 0,
+          "metersOff": 200,
+          "offerNewRoute": false
+        },
+        {
+          "second": 30,
+          "metersOff": 260,
+          "offerNewRoute": false
+        },
+        {
+          "second": 59,
+          "metersOff": 200,
+          "offerNewRoute": false
+        },
+        {
+          "second": 60,
+          "metersOff": 200,
+          "offerNewRoute": true
+        }
+      ]
+    },
+    {
+      "why": "back on the route starts over",
+      "steps": [
+        {
+          "second": 0,
+          "metersOff": 200,
+          "offerNewRoute": false
+        },
+        {
+          "second": 40,
+          "metersOff": 100,
+          "offerNewRoute": false
+        },
+        {
+          "second": 50,
+          "metersOff": 200,
+          "offerNewRoute": false
+        },
+        {
+          "second": 100,
+          "metersOff": 200,
+          "offerNewRoute": false
+        },
+        {
+          "second": 110,
+          "metersOff": 200,
+          "offerNewRoute": true
+        }
+      ]
+    },
+    {
+      "why": "weak GPS neither raises nor clears it",
+      "steps": [
+        {
+          "second": 0,
+          "metersOff": 200,
+          "offerNewRoute": false
+        },
+        {
+          "second": 30,
+          "metersOff": null,
+          "offerNewRoute": false
+        },
+        {
+          "second": 60,
+          "metersOff": null,
+          "offerNewRoute": true
+        }
+      ]
+    },
+    {
+      "why": "Keep going stops it until back on the route",
+      "steps": [
+        {
+          "second": 0,
+          "metersOff": 200,
+          "offerNewRoute": false
+        },
+        {
+          "second": 60,
+          "metersOff": 200,
+          "riderSays": "keepGoing",
+          "offerNewRoute": false
+        },
+        {
+          "second": 90,
+          "metersOff": 400,
+          "offerNewRoute": false
+        },
+        {
+          "second": 100,
+          "metersOff": 50,
+          "offerNewRoute": false
+        },
+        {
+          "second": 110,
+          "metersOff": 200,
+          "offerNewRoute": false
+        },
+        {
+          "second": 170,
+          "metersOff": 200,
+          "offerNewRoute": true
+        }
+      ]
+    }
+  ],
+  "arrival": [
+    {
+      "arrivedAt": "2026-12-08T07:29:00.000Z",
+      "tripSeconds": 1740,
+      "minutesEarly": 3,
+      "rideMeters": 4000,
+      "walkMeters": 1200
+    },
+    {
+      "arrivedAt": "2026-12-08T07:33:00.000Z",
+      "tripSeconds": 1980,
+      "minutesEarly": 0,
+      "rideMeters": 4000,
+      "walkMeters": 1200
+    }
+  ]
+}

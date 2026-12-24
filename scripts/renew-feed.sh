@@ -15,7 +15,7 @@ GTFS_URL=https://files.mobilitydatabase.org/mdb-3606/latest.zip
 COMPOSE=(docker compose -f "$ROOT/deploy/docker-compose.yml" --profile routing)
 
 if [ ! -f "$ROOT/data/otp/varna.osm.pbf" ]; then
-  echo "No street map yet. Run \`pnpm data\` (or \`pnpm bootstrap\`) first."
+  echo "No street map yet. Run \`make data\` (or \`make bootstrap\`) first."
   exit 1
 fi
 
@@ -46,4 +46,4 @@ if [ -n "$("$ROOT/scripts/with-env.sh" "${COMPOSE[@]}" ps -q otp 2>/dev/null)" ]
   echo "Restarting OpenTripPlanner…"
   "$ROOT/scripts/with-env.sh" "${COMPOSE[@]}" up -d --wait --force-recreate otp
 fi
-echo "Done. Restart \`pnpm dev\` (or the API) so it reads the new dates."
+echo "Done. Restart \`make dev\` (or the API) so it reads the new dates."

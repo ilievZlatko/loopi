@@ -1,0 +1,76 @@
+# The API's tasks. An input that isn't listed isn't noticed: when a task starts
+# to use a new file outside these, add it here.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'typescript'
+layer: 'application'
+stack: 'backend'
+
+fileGroups:
+  sources:
+    - 'src/**/*'
+  setup:
+    - 'package.json'
+    - 'nest-cli.json'
+    - 'tsconfig*.json'
+    - '/tsconfig.base.json'
+    - '/package.json'
+    - '/pnpm-lock.yaml'
+    - '/.nvmrc'
+
+tasks:
+  check:
+    description: 'Every check of the API'
+    deps: ['~:typecheck', '~:contract', '~:migrations']
+    toolchain: 'system'
+
+  build:
+    command: 'pnpm build'
+    toolchain: 'system'
+    inputs: ['@group(sources)', '@group(setup)']
+    outputs: ['dist']
+
+  typecheck:
+    command: 'pnpm typecheck'
+    toolchain: 'system'
+    inputs: ['@group(sources)', '@group(setup)', 'test/**/*', 'drizzle.config.ts']
+
+  test:
+    description: 'All API tests; the database ones need PostgreSQL'
+    command: 'pnpm test'
+    toolchain: 'system'
+    inputs:
+      - '@group(sources)'
+      - '@group(setup)'
+      - 'test/**/*'
+      - 'drizzle/**/*'
+      - 'jest.config.js'
+      - '/deploy/docker-compose.yml'
+      - '$LOOPI_TEST_DATABASE_URL'
+
+  generate:
+    description: 'Rewrite contracts/openapi.json'
+    command: 'node dist/openapi.js'
+    toolchain: 'system'
+    deps: ['~:build']
+    options:
+      cache: false
+      runInCI: false
+
+  contract:
+    description: 'Fail when contracts/openapi.json differs from the code'
+    command: 'node dist/openapi.js --check'
+    toolchain: 'system'
+    deps: ['~:build']
+    inputs: ['@group(sources)', '@group(setup)', '/contracts/openapi.json']
+
+  migrations:
+    description: 'Fail when the database schema has a change without a migration'
+    command: 'bash ../../scripts/check-migrations.sh'
+    toolchain: 'system'
+    inputs:
+      - 'src/database/schema.ts'
+      - 'drizzle/**/*'
+      - 'drizzle.config.ts'
+      - '/scripts/check-migrations.sh'
+      - '@group(setup)'

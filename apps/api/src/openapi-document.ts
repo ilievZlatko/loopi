@@ -8,7 +8,7 @@ export function createOpenApiDocument(app: INestApplication) {
     .setDescription(
       'Errors have the shape `{ "error": { "code", "message" } }`; clients act on the code.',
     )
-    .setVersion('0.3.0')
+    .setVersion('0.4.0')
     .addServer('http://localhost:8080')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' })
     .build();

@@ -19,7 +19,7 @@ export function createDatabase(pool: Pool): Database {
   return drizzle(pool, { schema });
 }
 
-/** The SQL migrations from `pnpm db:generate`, next to `src` and `dist`. */
+/** The SQL migrations from `make migration`, next to `src` and `dist`. */
 export const migrationsFolder = path.join(__dirname, '..', '..', 'drizzle');
 
 /** Applies the migrations that haven't run yet. Safe on every start. */
