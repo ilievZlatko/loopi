@@ -30,11 +30,13 @@ export async function Hero() {
           className="fit leading-[0.94] [--most:4.875rem] lg:contents lg:[--most:9.75rem] lg:[--room:(min(75rem,100vw_-_2.5rem)_-_27.25rem)_/_2]"
           style={letters(...hero.left, ...hero.right)}
         >
-          <TitleHalf words={hero.left} className="lg:col-start-1" />{' '}
-          <TitleHalf words={hero.right} className="lg:col-start-3" />
+          <TitleHalf words={hero.left} className="lg:col-start-1 lg:[--from:-4rem_0]" />{' '}
+          <TitleHalf words={hero.right} className="lg:col-start-3 lg:[--from:4rem_0]" />
         </h1>
-        <p className="text-lead max-w-120 lg:max-w-88 lg:col-start-1 lg:row-start-2">{hero.lead}</p>
-        <div className="flex flex-col gap-6 lg:col-start-3 lg:row-start-2 lg:items-start lg:gap-9">
+        <p className="arrive text-lead max-w-120 [--delay:120ms] lg:max-w-88 lg:col-start-1 lg:row-start-2">
+          {hero.lead}
+        </p>
+        <div className="arrive flex flex-col gap-6 [--delay:180ms] lg:col-start-3 lg:row-start-2 lg:items-start lg:gap-9">
           <p className="text-row flex gap-3 font-semibold">
             <ClockIcon weight="bold" aria-hidden className="mt-0.5 size-6 shrink-0" />
             <span>
@@ -52,7 +54,7 @@ export async function Hero() {
           picture={pictures[language].now}
           alt={hero.picture}
           width={373}
-          className="mx-auto w-88 max-w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-[23.3125rem] lg:max-w-none"
+          className="arrive mx-auto w-88 max-w-full [--arrive-opacity:1] [--from:0_3rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-[23.3125rem] lg:max-w-none"
         />
       </div>
     </section>
@@ -61,7 +63,7 @@ export async function Hero() {
 
 function TitleHalf({ words, className }: { words: string[]; className: string }) {
   return (
-    <span className={`block lg:fit lg:row-start-1 lg:pt-35 ${className}`}>
+    <span className={`arrive block lg:fit lg:row-start-1 lg:pt-35 ${className}`}>
       {words.map((word) => (
         <span key={word} className="lg:block">
           {word}{' '}

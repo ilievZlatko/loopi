@@ -25,11 +25,11 @@ export async function Ride() {
       />
       <div className={container}>
         <div className="grid grid-cols-1 items-center gap-11 lg:grid-cols-[1fr_auto]">
-          <div className="max-w-175">
+          <div className="reveal max-w-175 lg:[--from:-4rem_0]">
             <h2 className="text-title text-balance">{ride.title}</h2>
             <p className="text-lead text-muted-foreground mt-6">{ride.lead}</p>
           </div>
-          <figure className="mx-auto flex flex-col items-center gap-4">
+          <figure className="reveal mx-auto flex [--from-scale:0.85] [--from:0_0] flex-col items-center gap-4">
             <Image
               src={island}
               alt={ride.island.picture}
@@ -44,11 +44,32 @@ export async function Ride() {
         <RideBar />
         <ul className="mt-16 grid grid-cols-1 gap-16 lg:grid-cols-3 lg:gap-12">
           {[
-            { ...ride.lockScreen, image: lockScreen, width: 312, size: 'w-70.5 lg:w-78' },
-            { ...ride.watch, image: watch, width: 324, size: 'w-64.5 lg:w-81' },
-            { ...ride.getOff, image: getOff, width: 312, size: 'w-70.5 lg:w-78' },
-          ].map(({ title, text, picture, image, width, size }) => (
-            <li key={title} className="flex flex-col items-center text-center">
+            {
+              ...ride.lockScreen,
+              image: lockScreen,
+              width: 312,
+              size: 'w-70.5 lg:w-78',
+              delay: '',
+            },
+            {
+              ...ride.watch,
+              image: watch,
+              width: 324,
+              size: 'w-64.5 lg:w-81',
+              delay: 'lg:[--delay:120ms]',
+            },
+            {
+              ...ride.getOff,
+              image: getOff,
+              width: 312,
+              size: 'w-70.5 lg:w-78',
+              delay: 'lg:[--delay:220ms]',
+            },
+          ].map(({ title, text, picture, image, width, size, delay }) => (
+            <li
+              key={title}
+              className={`reveal flex flex-col items-center text-center [--from:0_4rem] ${delay}`}
+            >
               <div className="flex items-center lg:h-[40.75rem]">
                 <Image
                   src={image}
@@ -74,9 +95,9 @@ function RideBar() {
   return (
     <div
       aria-hidden
-      className="border-edge relative mt-15 h-15 overflow-hidden rounded-full border-[1.25px] bg-black/20 max-lg:hidden"
+      className="ride-bar reveal border-edge relative mt-15 h-15 overflow-hidden rounded-full border-[1.25px] bg-black/20 max-lg:hidden"
     >
-      <div className="bg-ride text-ink absolute inset-y-0 left-0 flex w-[55%] items-center justify-end rounded-full bg-linear-to-r from-white/50 to-transparent pr-9">
+      <div className="ride bg-ride text-ink absolute inset-y-0 left-0 flex w-[55%] items-center justify-end rounded-full bg-linear-to-r from-white/50 to-transparent pr-9">
         <span className="bg-ink absolute left-[26.6%] size-4 rounded-full" />
         <Bus mood="awake" className="w-11.5 [--face:var(--ride)]" />
       </div>

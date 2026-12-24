@@ -22,9 +22,9 @@ export async function ComingSoon() {
           <span className="bg-secondary absolute inset-0 rounded-full opacity-44" />
           <span className="bg-secondary absolute inset-[11%] rounded-full opacity-52" />
           <span className="border-edge bg-secondary shadow-glass absolute inset-[22%] rounded-full border-[1.5px]" />
-          <Bus mood="happy" className="relative w-24 lg:w-33" />
+          <Bus mood="happy" className="reveal relative w-24 [--from:-5rem_0] lg:w-33" />
         </div>
-        <div>
+        <div className="reveal">
           <h2
             className="fit leading-none text-balance [--most:4rem] lg:[--most:8rem]"
             style={letters(soon.title)}

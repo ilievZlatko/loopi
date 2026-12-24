@@ -17,7 +17,7 @@ export async function GoodToKnow() {
     <section
       className={`${container} grid grid-cols-1 gap-10 py-24 lg:grid-cols-[minmax(0,21.25rem)_1fr] lg:gap-15 lg:py-37.5`}
     >
-      <h2 className="text-title text-balance">{good.title}</h2>
+      <h2 className="reveal text-title text-balance">{good.title}</h2>
       <ul>
         {[
           { ...good.position, Icon: ShieldCheckIcon },
@@ -27,7 +27,7 @@ export async function GoodToKnow() {
           { ...good.tickets, Icon: InfoIcon },
           { ...good.reading, Icon: StarIcon },
         ].map(({ title, text, Icon }) => (
-          <li key={title} className="flex gap-5 border-t py-5.5">
+          <li key={title} className="reveal flex gap-5 border-t py-5.5 [--from:0_1.25rem]">
             <Icon
               weight={Icon === InfoIcon ? 'fill' : 'bold'}
               aria-hidden

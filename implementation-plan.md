@@ -207,7 +207,9 @@ Screens W1–W6; scope, section 5.3
   - [ ] Terms of use page, needed for the Loopi Plus subscription; not designed yet
   - [ ] Domain, support email, who is responsible for Loopi, a lawyer's check of the privacy text. Fill in `apps/site/src/lib/site.ts`: the pages show "To decide" until then
   - [x] Image and settings for Railway (`deploy/railway.md`, step 4)
-  - [ ] Create the Railway service; at launch, let search engines in
+  - [x] Online on Railway as a preview (24 Dec 2026)
+  - [x] Scroll animations on the landing page
+  - [ ] At launch, let search engines in
 - [ ] TestFlight with riders in all four cities
 - [ ] Everything in scope, section 10
 
