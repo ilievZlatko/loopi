@@ -110,11 +110,12 @@ Each step is one pull request, in this order:
 
 **4. What the screens need**
 
-- [ ] `POST /departures/nearby`: the nearest stops with their next departures
-- [ ] The next departures of one stop, beside the whole day
-- [ ] Stop, line and trip ids on every ride in a plan
-- [ ] After a timetable ends: times from the same weekday, marked as old, for stops and lines too
-- [ ] Place search and naming a point become POST; rate limits that fit shared addresses
+- [x] `POST /departures/nearby`: the nearest stops with their next departures. Stops where every trip ends are left out
+- [x] The next departures of one stop, beside the whole day: `GET /stops/{id}/departures/next`. It looks 24 hours ahead, so late in the evening it shows tomorrow's first. Compared with the whole day's list on real data in all four cities, on five dates up to April: the same
+- [x] Stop, line and trip ids on every ride in a plan, and trip ids on departures
+- [x] After a timetable ends: times from the same weekday, marked with `timetable_estimated`, for stops, lines and vehicles too. On the last evening, tonight's own times and tomorrow's from an earlier week. Varna's and Plovdiv's last week is an ordinary one in their feeds, without Christmas changes
+- [x] Place search and naming a point are POST; rate limits that fit shared addresses (600 a minute for each route, 300 for places, 120 for plans; sign-in stays tight)
+- [ ] Plovdiv's feed has no Saturday or Sunday trips at all, so on weekends Loopi shows nothing there. Ask for them with the data request, and say "No weekend timetable" in the app until then
 
 **5. Live Sofia**
 

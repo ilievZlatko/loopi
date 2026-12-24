@@ -1,11 +1,4 @@
-import {
-  dateCovered,
-  localDate,
-  namedEnds,
-  routeEnds,
-  splitDirections,
-  usualGap,
-} from './timetable';
+import { namedEnds, routeEnds, splitDirections, usualGap } from './timetable';
 import type { PlannerPattern } from './trip-planner';
 
 const stop = (id: string, lat: number, lon: number) => ({ id, name: id, lat, lon });
@@ -81,25 +74,6 @@ describe('namedEnds', () => {
   it('is undefined when the name has no ends', () => {
     expect(namedEnds('')).toBeUndefined();
     expect(namedEnds('409 шатъл')).toBeUndefined();
-  });
-});
-
-describe('dates', () => {
-  const range = {
-    start: new Date('2026-08-13T00:00:00+03:00'),
-    end: new Date('2027-01-01T00:00:00+02:00'),
-  };
-
-  it('gives the Varna date, which is a day ahead late in the UTC evening', () => {
-    expect(localDate(new Date('2026-12-10T21:30:00Z'))).toBe('2026-12-10');
-    expect(localDate(new Date('2026-12-10T22:30:00Z'))).toBe('2026-12-11');
-  });
-
-  it('knows which days the timetable covers', () => {
-    expect(dateCovered('2026-08-13', range)).toBe(true);
-    expect(dateCovered('2026-12-31', range)).toBe(true);
-    expect(dateCovered('2027-01-01', range)).toBe(false);
-    expect(dateCovered('2026-08-12', range)).toBe(false);
   });
 });
 

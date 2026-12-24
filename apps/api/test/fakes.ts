@@ -34,6 +34,8 @@ export class FakeTripPlanner extends TripPlanner {
   /** Departures by stop ID and date. */
   departures = new Map<string, PlannerDeparture[]>();
 
+  readonly nextCalls: { stopIds: string[]; from: Date; to: Date; perPattern: number }[] = [];
+
   async plan(query: PlannerQuery): Promise<PlannerResult> {
     this.queries.push(query);
     if (this.error) throw this.error;
@@ -61,6 +63,26 @@ export class FakeTripPlanner extends TripPlanner {
     if (this.error) throw this.error;
     if (!this.lineList.some((l) => l.id === lineId)) return undefined;
     return this.trips.get(`${lineId} ${date}`) ?? [];
+  }
+
+  async nextDepartures(
+    stopIds: string[],
+    from: Date,
+    to: Date,
+    perPattern: number,
+  ): Promise<Map<string, PlannerDeparture[]>> {
+    if (this.error) throw this.error;
+    this.nextCalls.push({ stopIds, from, to, perPattern });
+    const all = [...this.departures].map(([key, found]) => ({ stop: key.split(' ')[0]!, found }));
+    return new Map(
+      stopIds.map((id) => [
+        id,
+        all
+          .filter((d) => d.stop === id)
+          .flatMap((d) => d.found)
+          .filter((d) => d.at >= from && d.at < to),
+      ]),
+    );
   }
 
   async stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined> {

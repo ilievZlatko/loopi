@@ -76,11 +76,13 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Swagger UI for trying the API is at `/docs` while it runs (`LOOPI_API_DOCS=off` turns it off).
 - The OpenAPI document comes from the controllers and DTOs through the `@nestjs/swagger` CLI plugin: DTOs live in `*.dto.ts` files, doc comments become descriptions, the method name is the `operationId`. Document error answers with `@Api…Response({ type: ErrorDto })`.
 - Cities are settings in `src/cities/cities.ts`, which any module may read. A line, stop or trip id starts with its city (`varna:1000`); never assume one city, one timetable period or one time zone. Adding a city also needs `scripts/feeds.sh`, `deploy/otp/build-config.json` and `deploy/otp/Dockerfile`.
+- A day or moment outside a city's timetable goes through `planDay`, `planParts` or `planTime` (`src/journeys/service-dates.ts`): they take the same weekday of the nearest week, and the answer says so in `timetable_estimated`. Read a city's lines and stops from `CatalogueService`.
+- A rider's position comes in a POST body (`PointDto`), never in the address.
 - Names from a feed always go through `feedName` (`src/journeys/feed-names.ts`) and colours through `lineColors`. When a feed writes something a new way, add the real name to `feed-names.spec.ts` first.
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
 - Each module owns its tables (`src/database/schema.ts` marks which) and is the only one that queries them. Others use its exported service.
 - Endpoints that need a rider use `@UseGuards(AccessTokenGuard)` and `@CurrentUser()`; they answer 401 without one.
-- Every route is rate-limited by a global `ThrottlerGuard` (120 a minute per address); set tighter limits with `@Throttle`, and `@SkipThrottle` only for the health check.
+- Every route is rate-limited by a global `ThrottlerGuard` (600 a minute per address and route: on mobile data many riders share one address). Other limits are in `src/common/rate-limits.ts`, set with `@Throttle`; and `@SkipThrottle` only for the health check.
 - Injected classes must be value imports (not `import type`): Nest reads them at runtime.
 - Time comes from the injected `Clock`; tests use `FakeClock`. Mail goes through `Mailer`; tests use `MemoryMailer`.
 - Tests: `*.spec.ts` beside the code; HTTP and database tests in `test/*.e2e.ts` with `createTestApp()`, which migrates a throwaway database.

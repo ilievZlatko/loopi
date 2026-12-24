@@ -1,10 +1,11 @@
 import { Transform, Type } from 'class-transformer';
-import { IsEnum, IsLatitude, IsLongitude, IsOptional, IsString, Length } from 'class-validator';
+import { IsEnum, IsOptional, IsString, Length, ValidateNested } from 'class-validator';
 
 import { CityId } from '../cities/cities';
+import { PointDto } from '../common/point.dto';
 import { Locale } from '../users/user.dto';
 
-export class SearchPlacesQueryDto {
+export class SearchPlacesDto {
   /** What the rider typed: 2 to 100 characters. @example Морска градина */
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
@@ -15,16 +16,11 @@ export class SearchPlacesQueryDto {
   @IsEnum(CityId)
   city: CityId;
 
-  /** Rank places near this point first. Give with `lon`. */
+  /** Rank places near this point first. */
   @IsOptional()
-  @Type(() => Number)
-  @IsLatitude()
-  lat?: number;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsLongitude()
-  lon?: number;
+  @ValidateNested()
+  @Type(() => PointDto)
+  near?: PointDto;
 
   /** Defaults to `bg`. */
   @IsOptional()
@@ -32,15 +28,7 @@ export class SearchPlacesQueryDto {
   locale?: Locale;
 }
 
-export class ReversePlaceQueryDto {
-  @Type(() => Number)
-  @IsLatitude()
-  lat: number;
-
-  @Type(() => Number)
-  @IsLongitude()
-  lon: number;
-
+export class ReversePlaceDto extends PointDto {
   /** Defaults to `bg`. */
   @IsOptional()
   @IsEnum(Locale)

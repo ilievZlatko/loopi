@@ -1295,6 +1295,68 @@
         ]
       }
     },
+    "/v1/departures/nearby": {
+      "post": {
+        "operationId": "findNearbyDepartures",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NearbyDeparturesQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyDeparturesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad point, `stops`, `limit` or `locale`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`outside_service_area`: the point is outside the cities Loopi serves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The nearest stops with what leaves them next. A POST, so the rider's\nposition stays out of addresses and logs. It isn't stored. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
     "/v1/journeys/plan": {
       "post": {
         "operationId": "planJourneys",
@@ -1361,7 +1423,7 @@
             }
           }
         },
-        "summary": "Find journeys from A to B in one city, by bus, trolleybus and on foot. Guests can plan\ntoo, so no sign-in is needed.",
+        "summary": "Find journeys from A to B in one city, by public transport and on foot.\nNo sign-in needed.",
         "tags": [
           "journeys"
         ]
@@ -1434,7 +1496,7 @@
             }
           }
         },
-        "summary": "A city's bus and trolleybus lines, in number order. No sign-in needed.",
+        "summary": "A city's lines, in number order. No sign-in needed.",
         "tags": [
           "transit"
         ]
@@ -1610,7 +1672,7 @@
             }
           }
         },
-        "summary": "Where the line's buses should be right now, by the timetable.\nNot live positions: a late bus isn't shown late. No sign-in needed.",
+        "summary": "Where the line's vehicles should be right now, by the timetable.\nNot live positions: a late one isn't shown late. No sign-in needed.",
         "tags": [
           "transit"
         ]
@@ -1799,58 +1861,23 @@
         ]
       }
     },
-    "/v1/places/search": {
+    "/v1/stops/{id}/departures/next": {
       "get": {
-        "operationId": "searchPlaces",
+        "operationId": "listNextDepartures",
         "parameters": [
           {
-            "name": "q",
+            "name": "id",
             "required": true,
-            "in": "query",
-            "description": "What the rider typed: 2 to 100 characters.",
+            "in": "path",
             "schema": {
-              "minLength": 2,
-              "maxLength": 100,
               "type": "string"
-            }
-          },
-          {
-            "name": "city",
-            "required": true,
-            "in": "query",
-            "description": "Only places in this city, from `GET /cities`.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "sofia",
-                "plovdiv",
-                "varna",
-                "burgas"
-              ]
-            }
-          },
-          {
-            "name": "lat",
-            "required": false,
-            "in": "query",
-            "description": "Rank places near this point first. Give with `lon`.",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "lon",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
             }
           },
           {
             "name": "locale",
             "required": false,
             "in": "query",
-            "description": "Defaults to `bg`.",
+            "description": "The language for names. Defaults to `bg`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -1860,8 +1887,105 @@
                 "de"
               ]
             }
+          },
+          {
+            "name": "line",
+            "required": false,
+            "in": "query",
+            "description": "Only this line's departures.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "description": "With `line`: only the departures going this way (a direction's `id`).",
+            "schema": {
+              "type": "number",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many departures.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 30,
+              "default": 10,
+              "type": "number"
+            }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextDeparturesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale`, `limit` or `direction`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`stop_not_found`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What leaves a stop next, within 24 hours: late in the evening that includes\ntomorrow's first. Narrow it to one line and direction with `line` and\n`direction`. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/places/search": {
+      "post": {
+        "operationId": "searchPlaces",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchPlacesDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -1874,7 +1998,7 @@
             }
           },
           "400": {
-            "description": "`invalid_request`: `q` is not 2 to 100 characters, or no `city`.",
+            "description": "`invalid_request`: `q` is not 2 to 100 characters, no `city`, or a bad point.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1904,48 +2028,26 @@
             }
           }
         },
-        "summary": "Find addresses and places in a city as the rider types.",
+        "summary": "Find addresses and places in a city as the rider types. A POST, so the\nrider's position stays out of addresses and logs.",
         "tags": [
           "places"
         ]
       }
     },
     "/v1/places/reverse": {
-      "get": {
+      "post": {
         "operationId": "reversePlace",
-        "parameters": [
-          {
-            "name": "lat",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "lon",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "locale",
-            "required": false,
-            "in": "query",
-            "description": "Defaults to `bg`.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "en",
-                "bg",
-                "uk",
-                "de"
-              ]
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReversePlaceDto"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "",
@@ -2690,6 +2792,197 @@
           "cities"
         ]
       },
+      "NearbyDeparturesQueryDto": {
+        "type": "object",
+        "properties": {
+          "stops": {
+            "type": "number",
+            "description": "How many stops, the nearest ones.",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 10
+          },
+          "limit": {
+            "type": "number",
+            "description": "How many departures from each stop.",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 10
+          },
+          "locale": {
+            "type": "string",
+            "description": "The language for names. Defaults to `bg`.",
+            "enum": [
+              "en",
+              "bg",
+              "uk",
+              "de"
+            ]
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.2045
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.91
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      },
+      "StopDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The stop's ID, which starts with its city.",
+            "example": "varna:1000"
+          },
+          "name": {
+            "type": "string",
+            "example": "Devnya"
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.24562
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.85674
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon"
+        ]
+      },
+      "DepartureDto": {
+        "type": "object",
+        "properties": {
+          "trip_id": {
+            "type": "string",
+            "description": "The trip's ID. With `timetable_estimated` it can be a trip of an earlier week.",
+            "example": "varna:TASRUD_1_183518_1_1"
+          },
+          "line_id": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string",
+            "description": "The line number.",
+            "example": "9"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "metro",
+              "tram",
+              "trolleybus",
+              "bus",
+              "other"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "example": "#326B00"
+          },
+          "text_color": {
+            "type": "string",
+            "description": "Readable on `color`.",
+            "example": "#FFFFFF"
+          },
+          "direction": {
+            "type": "number",
+            "description": "The line direction's `id`."
+          },
+          "to": {
+            "type": "string",
+            "description": "Where this trip ends.",
+            "example": "Republika"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trip_id",
+          "line_id",
+          "line",
+          "mode",
+          "color",
+          "text_color",
+          "direction",
+          "to",
+          "time"
+        ]
+      },
+      "NearbyStopDto": {
+        "type": "object",
+        "properties": {
+          "stop": {
+            "$ref": "#/components/schemas/StopDto"
+          },
+          "distance_meters": {
+            "type": "number",
+            "description": "From the point to the stop, in a straight line.",
+            "example": 180
+          },
+          "departures": {
+            "description": "The soonest first, within the next 24 hours.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepartureDto"
+            }
+          }
+        },
+        "required": [
+          "stop",
+          "distance_meters",
+          "departures"
+        ]
+      },
+      "NearbyDeparturesDto": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "sofia",
+              "plovdiv",
+              "varna",
+              "burgas"
+            ]
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The moment the lists are for."
+          },
+          "timetable_estimated": {
+            "type": "boolean",
+            "description": "True when any of these times comes from an earlier week, because the\ntimetable has ended. Show them as old."
+          },
+          "stops": {
+            "description": "The nearest first. Stops where every trip ends are left out.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearbyStopDto"
+            }
+          }
+        },
+        "required": [
+          "city",
+          "at",
+          "timetable_estimated",
+          "stops"
+        ]
+      },
       "PointDto": {
         "type": "object",
         "properties": {
@@ -2753,6 +3046,12 @@
       "LegPlaceDto": {
         "type": "object",
         "properties": {
+          "stop_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The stop's ID. Null for the rider's own start and end points.",
+            "example": "varna:1000"
+          },
           "name": {
             "type": "string",
             "nullable": true,
@@ -2766,6 +3065,7 @@
           }
         },
         "required": [
+          "stop_id",
           "name",
           "lat",
           "lon"
@@ -2774,6 +3074,11 @@
       "LineDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The line's ID, for `GET /lines/{id}`.",
+            "example": "varna:TASRUD_5"
+          },
           "name": {
             "type": "string",
             "description": "The line number.",
@@ -2791,6 +3096,7 @@
           }
         },
         "required": [
+          "id",
           "name",
           "color",
           "text_color"
@@ -2837,6 +3143,11 @@
                 "$ref": "#/components/schemas/LineDto"
               }
             ]
+          },
+          "trip_id": {
+            "type": "string",
+            "description": "The trip's ID, the same as on a stop's departures. Only on rides. With\n`timetable_estimated` it's a trip of the timetable's nearest week.",
+            "example": "varna:TASRUD_1_183518_1_1"
           },
           "headsign": {
             "type": "string",
@@ -3008,11 +3319,6 @@
       "LineStopDto": {
         "type": "object",
         "properties": {
-          "minutes": {
-            "type": "number",
-            "nullable": true,
-            "description": "Minutes from the first stop on the day's first trip. Null when nothing runs that day."
-          },
           "id": {
             "type": "string",
             "description": "The stop's ID, which starts with its city.",
@@ -3029,14 +3335,19 @@
           "lon": {
             "type": "number",
             "example": 27.85674
+          },
+          "minutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Minutes from the first stop on the day's first trip. Null when nothing runs that day."
           }
         },
         "required": [
-          "minutes",
           "id",
           "name",
           "lat",
-          "lon"
+          "lon",
+          "minutes"
         ]
       },
       "LineDirectionDto": {
@@ -3107,9 +3418,9 @@
             "description": "The service day shown.",
             "example": "2026-12-10"
           },
-          "in_timetable": {
+          "timetable_estimated": {
             "type": "boolean",
-            "description": "False when the timetable doesn't cover the day: there are no times to show."
+            "description": "True when the timetable doesn't cover the day: the times come from the same\nweekday in its nearest week. Show them as old."
           },
           "directions": {
             "description": "One or two: a line that loops has one.",
@@ -3122,36 +3433,8 @@
         "required": [
           "line",
           "date",
-          "in_timetable",
+          "timetable_estimated",
           "directions"
-        ]
-      },
-      "StopDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The stop's ID, which starts with its city.",
-            "example": "varna:1000"
-          },
-          "name": {
-            "type": "string",
-            "example": "Devnya"
-          },
-          "lat": {
-            "type": "number",
-            "example": 43.24562
-          },
-          "lon": {
-            "type": "number",
-            "example": 27.85674
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "lat",
-          "lon"
         ]
       },
       "ScheduledVehicleDto": {
@@ -3211,9 +3494,9 @@
             "type": "string",
             "description": "The moment the positions are for."
           },
-          "in_timetable": {
+          "timetable_estimated": {
             "type": "boolean",
-            "description": "False when the timetable doesn't cover today: there are no buses to show."
+            "description": "True when the timetable doesn't cover today: the times come from the same\nweekday in its nearest week. Show them as old."
           },
           "vehicles": {
             "type": "array",
@@ -3224,7 +3507,7 @@
         },
         "required": [
           "at",
-          "in_timetable",
+          "timetable_estimated",
           "vehicles"
         ]
       },
@@ -3242,61 +3525,6 @@
           "stops"
         ]
       },
-      "DepartureDto": {
-        "type": "object",
-        "properties": {
-          "line_id": {
-            "type": "string"
-          },
-          "line": {
-            "type": "string",
-            "description": "The line number.",
-            "example": "9"
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "metro",
-              "tram",
-              "trolleybus",
-              "bus",
-              "other"
-            ]
-          },
-          "color": {
-            "type": "string",
-            "example": "#326B00"
-          },
-          "text_color": {
-            "type": "string",
-            "description": "Readable on `color`.",
-            "example": "#FFFFFF"
-          },
-          "direction": {
-            "type": "number",
-            "description": "The line direction's `id`."
-          },
-          "to": {
-            "type": "string",
-            "description": "Where this trip ends.",
-            "example": "Republika"
-          },
-          "time": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "line_id",
-          "line",
-          "mode",
-          "color",
-          "text_color",
-          "direction",
-          "to",
-          "time"
-        ]
-      },
       "StopDeparturesDto": {
         "type": "object",
         "properties": {
@@ -3307,9 +3535,9 @@
             "type": "string",
             "example": "2026-12-10"
           },
-          "in_timetable": {
+          "timetable_estimated": {
             "type": "boolean",
-            "description": "False when the timetable doesn't cover the day."
+            "description": "True when the timetable doesn't cover the day: the times come from the same\nweekday in its nearest week. Show them as old."
           },
           "lines": {
             "description": "Every line that calls here on any day, in number order.",
@@ -3329,9 +3557,82 @@
         "required": [
           "stop",
           "date",
-          "in_timetable",
+          "timetable_estimated",
           "lines",
           "departures"
+        ]
+      },
+      "NextDeparturesDto": {
+        "type": "object",
+        "properties": {
+          "stop": {
+            "$ref": "#/components/schemas/StopDto"
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The moment the list is for."
+          },
+          "timetable_estimated": {
+            "type": "boolean",
+            "description": "True when any of these times comes from an earlier week, because the\ntimetable has ended. Show them as old."
+          },
+          "departures": {
+            "description": "The soonest first, within the next 24 hours. A trip's last stop isn't a departure.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepartureDto"
+            }
+          }
+        },
+        "required": [
+          "stop",
+          "at",
+          "timetable_estimated",
+          "departures"
+        ]
+      },
+      "SearchPlacesDto": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "What the rider typed: 2 to 100 characters.",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "city": {
+            "type": "string",
+            "description": "Only places in this city, from `GET /cities`.",
+            "enum": [
+              "sofia",
+              "plovdiv",
+              "varna",
+              "burgas"
+            ]
+          },
+          "near": {
+            "description": "Rank places near this point first.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PointDto"
+              }
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "description": "Defaults to `bg`.",
+            "enum": [
+              "en",
+              "bg",
+              "uk",
+              "de"
+            ]
+          }
+        },
+        "required": [
+          "q",
+          "city"
         ]
       },
       "PlaceDto": {
@@ -3377,6 +3678,33 @@
         },
         "required": [
           "places"
+        ]
+      },
+      "ReversePlaceDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "example": 43.2045
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.91
+          },
+          "locale": {
+            "type": "string",
+            "description": "Defaults to `bg`.",
+            "enum": [
+              "en",
+              "bg",
+              "uk",
+              "de"
+            ]
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
         ]
       }
     }

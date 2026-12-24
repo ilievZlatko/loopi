@@ -7,7 +7,13 @@ import {
 } from '@nestjs/swagger';
 
 import { ErrorDto } from '../common/error.dto';
-import { StopDeparturesDto, StopDeparturesQueryDto } from './lines.dto';
+import { DeparturesService } from './departures.service';
+import {
+  NextDeparturesDto,
+  NextDeparturesQueryDto,
+  StopDeparturesDto,
+  StopDeparturesQueryDto,
+} from './lines.dto';
 import { ListStopsQueryDto, StopsDto } from './stops.dto';
 import { StopsService } from './stops.service';
 import { TimetableService } from './timetable.service';
@@ -18,6 +24,7 @@ export class StopsController {
   constructor(
     private readonly stops: StopsService,
     private readonly timetable: TimetableService,
+    private readonly departures: DeparturesService,
   ) {}
 
   /**
@@ -57,5 +64,27 @@ export class StopsController {
     @Query() query: StopDeparturesQueryDto,
   ): Promise<StopDeparturesDto> {
     return this.timetable.stopDepartures(id, query, query.locale);
+  }
+
+  /**
+   * What leaves a stop next, within 24 hours: late in the evening that includes
+   * tomorrow's first. Narrow it to one line and direction with `line` and
+   * `direction`. No sign-in needed.
+   */
+  @Get(':id/departures/next')
+  @ApiBadRequestResponse({
+    type: ErrorDto,
+    description: '`invalid_request`: a bad `locale`, `limit` or `direction`.',
+  })
+  @ApiNotFoundResponse({ type: ErrorDto, description: '`stop_not_found`.' })
+  @ApiServiceUnavailableResponse({
+    type: ErrorDto,
+    description: '`planner_unavailable`: the timetable service is down. Try again later.',
+  })
+  listNextDepartures(
+    @Param('id') id: string,
+    @Query() query: NextDeparturesQueryDto,
+  ): Promise<NextDeparturesDto> {
+    return this.departures.fromStop(id, query, query.locale);
   }
 }

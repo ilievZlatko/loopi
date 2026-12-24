@@ -27,11 +27,11 @@ query Plan($from: PlanLabeledLocationInput!, $to: PlanLabeledLocationInput!,
       legs {
         mode transitLeg distance headsign
         start { scheduledTime } end { scheduledTime }
-        from { lat lon stop { name english: name(language: "en") } }
-        to { lat lon stop { name english: name(language: "en") } }
-        route { shortName color }
-        trip { arrivalStoptime { stop { name english: name(language: "en") } } }
-        intermediateStops { name english: name(language: "en") lat lon }
+        from { lat lon stop { gtfsId name english: name(language: "en") } }
+        to { lat lon stop { gtfsId name english: name(language: "en") } }
+        route { gtfsId shortName color }
+        trip { gtfsId arrivalStoptime { stop { name english: name(language: "en") } } }
+        intermediateStops { gtfsId name english: name(language: "en") lat lon }
         legGeometry { points }
       }
     } }
@@ -50,7 +50,7 @@ interface OtpPlace {
   lat: number;
   lon: number;
   /** Null for the rider's own start and end. */
-  stop: OtpName | null;
+  stop: (OtpName & { gtfsId: string }) | null;
 }
 
 interface OtpName {
@@ -69,9 +69,9 @@ export interface OtpLeg {
   end: { scheduledTime: string };
   from: OtpPlace;
   to: OtpPlace;
-  route: { shortName: string | null; color: string | null } | null;
-  trip: { arrivalStoptime: { stop: OtpName | null } | null } | null;
-  intermediateStops: (OtpName & { lat: number; lon: number })[] | null;
+  route: { gtfsId: string; shortName: string | null; color: string | null } | null;
+  trip: { gtfsId: string; arrivalStoptime: { stop: OtpName | null } | null } | null;
+  intermediateStops: OtpStop[] | null;
   legGeometry: { points: string } | null;
 }
 
@@ -98,7 +98,20 @@ query StopDepartures($id: String!, $date: String!) {
   stop(id: $id) {
     stoptimesForServiceDate(date: $date, omitNonPickups: true) {
       pattern { code }
-      stoptimes { scheduledDeparture serviceDay }
+      stoptimes { scheduledDeparture serviceDay trip { gtfsId } }
+    }
+  }
+}`;
+
+const NEXT_DEPARTURES = `
+query NextDepartures($ids: [String]!, $start: Long!, $seconds: Int!, $count: Int!) {
+  stops(ids: $ids) {
+    gtfsId
+    stoptimesForPatterns(
+      startTime: $start, timeRange: $seconds, numberOfDepartures: $count, omitNonPickups: true
+    ) {
+      pattern { code }
+      stoptimes { scheduledDeparture serviceDay trip { gtfsId } }
     }
   }
 }`;
@@ -113,6 +126,17 @@ interface OtpStopTime {
   scheduledDeparture: number;
   serviceDay: number;
 }
+
+/** A stop's departures that run one pattern. */
+interface OtpPatternDepartures {
+  pattern: { code: string };
+  stoptimes: (OtpStopTime & { trip: { gtfsId: string } })[];
+}
+
+const toDepartures = (patterns: OtpPatternDepartures[]): PlannerDeparture[] =>
+  patterns.flatMap((p) =>
+    p.stoptimes.map((st) => ({ tripId: st.trip.gtfsId, pattern: p.pattern.code, at: at(st) })),
+  );
 
 /** A time in a service day: seconds since its local midnight, which can pass 24:00. */
 const at = (t: OtpStopTime) => new Date((t.serviceDay + t.scheduledDeparture) * 1000);
@@ -298,13 +322,32 @@ export class OtpTripPlanner extends TripPlanner {
 
   async stopDepartures(stopId: string, date: string): Promise<PlannerDeparture[] | undefined> {
     const data = await this.request<{
-      stop: {
-        stoptimesForServiceDate: { pattern: { code: string }; stoptimes: OtpStopTime[] }[];
-      } | null;
+      stop: { stoptimesForServiceDate: OtpPatternDepartures[] } | null;
     }>(STOP_DEPARTURES, { id: stopId, date: otpDate(date) });
     if (!data.stop) return undefined;
-    return data.stop.stoptimesForServiceDate.flatMap((p) =>
-      p.stoptimes.map((st) => ({ pattern: p.pattern.code, at: at(st) })),
+    return toDepartures(data.stop.stoptimesForServiceDate);
+  }
+
+  async nextDepartures(
+    stopIds: string[],
+    from: Date,
+    to: Date,
+    perPattern: number,
+  ): Promise<Map<string, PlannerDeparture[]>> {
+    const start = Math.floor(from.getTime() / 1000);
+    const { stops } = await this.request<{
+      stops: ({ gtfsId: string; stoptimesForPatterns: OtpPatternDepartures[] } | null)[];
+    }>(NEXT_DEPARTURES, {
+      ids: stopIds,
+      start,
+      seconds: Math.ceil(to.getTime() / 1000) - start,
+      count: perPattern,
+    });
+    return new Map(
+      stops
+        .filter((s) => s !== null)
+        // OpenTripPlanner counts the last second in, `to` is left out.
+        .map((s) => [s.gtfsId, toDepartures(s.stoptimesForPatterns).filter((d) => d.at < to)]),
     );
   }
 
@@ -343,8 +386,13 @@ export function toLeg(leg: OtpLeg): PlannerLeg {
     to: toPlace(leg.to),
     line:
       leg.transitLeg && leg.route
-        ? { name: leg.route.shortName ?? '', color: leg.route.color ?? undefined }
+        ? {
+            id: leg.route.gtfsId,
+            name: leg.route.shortName ?? '',
+            color: leg.route.color ?? undefined,
+          }
         : undefined,
+    tripId: leg.trip?.gtfsId,
     // The last stop, as on a stop's departures. The feeds' own signs are uneven:
     // Varna's have the whole route, Plovdiv's a short name such as "А13".
     headsign: !leg.transitLeg
@@ -354,11 +402,16 @@ export function toLeg(leg: OtpLeg): PlannerLeg {
         : leg.headsign
           ? { name: leg.headsign }
           : undefined,
-    stops: (leg.intermediateStops ?? []).map((s) => ({ ...toName(s), lat: s.lat, lon: s.lon })),
+    stops: (leg.intermediateStops ?? []).map((s) => ({
+      stopId: s.gtfsId,
+      ...toName(s),
+      lat: s.lat,
+      lon: s.lon,
+    })),
     geometry: leg.legGeometry?.points ?? '',
   };
 }
 
 function toPlace({ stop, lat, lon }: OtpPlace): PlannerPlace {
-  return stop ? { ...toName(stop), lat, lon } : { name: null, lat, lon };
+  return stop ? { stopId: stop.gtfsId, ...toName(stop), lat, lon } : { name: null, lat, lon };
 }

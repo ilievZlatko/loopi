@@ -1,4 +1,12 @@
-import { feedNotice, planTime, startOfDay, utcOffsetMs } from './service-dates';
+import {
+  feedNotice,
+  localDate,
+  planDay,
+  planParts,
+  planTime,
+  startOfDay,
+  utcOffsetMs,
+} from './service-dates';
 
 // The Varna feed checked on 2026-12-07: 13 August to 31 December 2026, Sofia time.
 const range = {
@@ -46,6 +54,82 @@ describe('planTime', () => {
     const short = { start: range.start, end: new Date(range.start.getTime() + 72 * hour) };
     const t = new Date('2026-12-08T09:00:00+02:00');
     expect(planTime(t, short).offsetMs).toBe(0);
+  });
+});
+
+describe('planDay', () => {
+  const zone = 'Europe/Sofia';
+
+  it('leaves a day inside the feed alone, its first and last included', () => {
+    for (const date of ['2026-08-13', '2026-12-10', '2026-12-31']) {
+      const plan = planDay(date, range, zone);
+      expect(plan).toMatchObject({ date, estimated: false });
+      const at = new Date(`${date}T08:00:00Z`);
+      expect(plan.move(at)).toEqual(at);
+    }
+  });
+
+  it('takes the same weekday of the last week for a day after the feed', () => {
+    const plan = planDay('2027-01-01', range, zone); // a Friday
+    expect(plan).toMatchObject({ date: '2026-12-25', estimated: true });
+    expect(plan.move(new Date('2026-12-25T08:00:00+02:00'))).toEqual(
+      new Date('2027-01-01T08:00:00+02:00'),
+    );
+    // A trip that leaves after midnight still belongs to the day before.
+    expect(plan.move(new Date('2026-12-26T00:20:00+02:00'))).toEqual(
+      new Date('2027-01-02T00:20:00+02:00'),
+    );
+  });
+
+  it('keeps the local time in summer time', () => {
+    const plan = planDay('2027-04-06', range, zone);
+    expect(plan.date).toBe('2026-12-29');
+    expect(sofia(plan.move(new Date('2026-12-29T08:00:00+02:00')))).toBe('Tue 6 Apr, 08:00');
+  });
+});
+
+describe('planParts', () => {
+  const zone = 'Europe/Sofia';
+  const parts = (from: string, to: string) =>
+    planParts(new Date(from), new Date(to), range, zone).map((p) => [
+      sofia(p.start),
+      sofia(p.end),
+      sofia(p.planFrom),
+      sofia(p.planTo),
+    ]);
+
+  it('is one part inside the feed', () => {
+    expect(parts('2026-12-10T22:00:00+02:00', '2026-12-11T22:00:00+02:00')).toEqual([
+      ['Thu 10 Dec, 22:00', 'Fri 11 Dec, 22:00', 'Thu 10 Dec, 22:00', 'Fri 11 Dec, 22:00'],
+    ]);
+  });
+
+  it('is cut at the end of the feed: tonight is real, tomorrow an earlier week', () => {
+    expect(parts('2026-12-31T22:00:00+02:00', '2027-01-01T22:00:00+02:00')).toEqual([
+      ['Thu 31 Dec, 22:00', 'Fri 1 Jan, 00:00', 'Thu 31 Dec, 22:00', 'Fri 1 Jan, 00:00'],
+      ['Fri 1 Jan, 00:00', 'Fri 1 Jan, 22:00', 'Fri 25 Dec, 00:00', 'Fri 25 Dec, 22:00'],
+    ]);
+  });
+
+  it('goes on past the last week’s end, long after the feed', () => {
+    expect(parts('2027-01-07T22:00:00+02:00', '2027-01-08T22:00:00+02:00')).toEqual([
+      ['Thu 7 Jan, 22:00', 'Fri 8 Jan, 00:00', 'Thu 31 Dec, 22:00', 'Fri 1 Jan, 00:00'],
+      ['Fri 8 Jan, 00:00', 'Fri 8 Jan, 22:00', 'Fri 25 Dec, 00:00', 'Fri 25 Dec, 22:00'],
+    ]);
+  });
+
+  it('is cut at the start of the feed, too', () => {
+    expect(parts('2026-08-12T22:00:00+03:00', '2026-08-13T22:00:00+03:00')).toEqual([
+      ['Wed 12 Aug, 22:00', 'Thu 13 Aug, 00:00', 'Wed 19 Aug, 22:00', 'Thu 20 Aug, 00:00'],
+      ['Thu 13 Aug, 00:00', 'Thu 13 Aug, 22:00', 'Thu 13 Aug, 00:00', 'Thu 13 Aug, 22:00'],
+    ]);
+  });
+});
+
+describe('localDate', () => {
+  it('is the city’s date, which is a day ahead late in the UTC evening', () => {
+    expect(localDate(new Date('2026-12-10T21:30:00Z'))).toBe('2026-12-10');
+    expect(localDate(new Date('2026-12-10T22:30:00Z'))).toBe('2026-12-11');
   });
 });
 

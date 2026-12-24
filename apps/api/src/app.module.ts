@@ -7,6 +7,7 @@ import { AuthnModule } from './authn/authn.module';
 import { CitiesModule } from './cities/cities.module';
 import { Clock, SystemClock } from './common/clock';
 import { CONFIG, type Config } from './common/config';
+import { DEFAULT_LIMIT } from './common/rate-limits';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 import { JourneysModule } from './journeys/journeys.module';
@@ -38,7 +39,7 @@ export class AppModule {
       imports: [
         CoreModule.forRoot(config),
         // Every route is limited: tighter limits are set per route, this is the fallback.
-        ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
+        ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: DEFAULT_LIMIT }]),
         DatabaseModule,
         MailModule,
         AuthnModule,

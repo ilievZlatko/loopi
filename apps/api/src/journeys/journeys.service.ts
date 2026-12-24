@@ -119,6 +119,7 @@ function toJourney(j: PlannerJourney, offsetMs: number, locale: Locale, best: bo
 
 function toLeg(leg: PlannerLeg, offsetMs: number, locale: Locale): LegDto {
   const place = (p: PlannerPlace): LegPlaceDto => ({
+    stop_id: p.stopId ?? null,
     name: p.name === null ? null : feedName({ name: p.name, english: p.english }, locale),
     lat: p.lat,
     lon: p.lon,
@@ -131,7 +132,10 @@ function toLeg(leg: PlannerLeg, offsetMs: number, locale: Locale): LegDto {
     distance_meters: Math.round(leg.distance),
     from: place(leg.from),
     to: place(leg.to),
-    line: leg.line ? { name: leg.line.name, ...lineColors(leg.line.color) } : undefined,
+    line: leg.line
+      ? { id: leg.line.id, name: leg.line.name, ...lineColors(leg.line.color) }
+      : undefined,
+    trip_id: leg.tripId,
     headsign: leg.headsign ? feedName(leg.headsign, locale) : undefined,
     stops: leg.stops.map(place),
     geometry: leg.geometry,

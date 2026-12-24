@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import { localDate } from '../journeys/timetable';
-import { TimetableService } from '../journeys/timetable.service';
+import { CatalogueService } from '../journeys/catalogue.service';
+import { localDate } from '../journeys/service-dates';
 import { CITIES, type City } from './cities';
 import type { CitiesDto, CityDto } from './cities.dto';
 
 /** The cities, with the days their timetables cover. */
 @Injectable()
 export class CitiesService {
-  constructor(private readonly timetable: TimetableService) {}
+  constructor(private readonly catalogue: CatalogueService) {}
 
   async list(): Promise<CitiesDto> {
     return { cities: await Promise.all(CITIES.map((c) => this.toDto(c))) };
@@ -16,7 +16,7 @@ export class CitiesService {
 
   private async toDto(c: City): Promise<CityDto> {
     // The list has to open the app even while the timetable service is down.
-    const range = await this.timetable.serviceRange(c.id).catch(() => null);
+    const range = await this.catalogue.serviceRange(c.id).catch(() => null);
     return {
       id: c.id,
       names: c.names,

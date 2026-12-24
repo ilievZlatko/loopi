@@ -36,11 +36,12 @@ function journey(start: string, rideMin: number, transfers = 0, walk = 200): Pla
         start: at(3),
         end: at(3 + rideMin),
         distance: 2500,
-        from: { name: 'КОЗИРКАТА / KOZIRKATA', lat: 43.205, lon: 27.912 },
-        to: { name: 'ПАМЕТНИКА / ЗА КК / PAMETNIKA', lat: 43.216, lon: 27.928 },
-        line: { name: '31', color: '5C8B00' },
+        from: { stopId: 'varna:10', name: 'КОЗИРКАТА / KOZIRKATA', lat: 43.205, lon: 27.912 },
+        to: { stopId: 'varna:12', name: 'ПАМЕТНИКА / ЗА КК / PAMETNIKA', lat: 43.216, lon: 27.928 },
+        line: { id: 'varna:TASRUD_31', name: '31', color: '5C8B00' },
+        tripId: 'varna:trip-1',
         headsign: { name: 'ВИНИЦА / VINITSA' },
-        stops: [{ name: 'МУЗЕЯ / ЗА ЦЕНТЪР / MUZEYA', lat: 43.21, lon: 27.92 }],
+        stops: [{ stopId: 'varna:11', name: 'МУЗЕЯ / ЗА ЦЕНТЪР / MUZEYA', lat: 43.21, lon: 27.92 }],
         geometry: '_p~iF~ps|U',
       },
       {
@@ -96,17 +97,20 @@ describeWithDatabase('journeys', () => {
     expect(other.best).toBe(false);
     expect(best.legs[0]).toMatchObject({
       mode: 'walk',
-      from: { name: null },
+      from: { stop_id: null, name: null },
       to: { name: 'Kozirkata' },
     });
     expect(best.legs[1]).toMatchObject({
       mode: 'bus',
-      line: { name: '31', color: '#5C8B00', text_color: '#FFFFFF' },
+      line: { id: 'varna:TASRUD_31', name: '31', color: '#5C8B00', text_color: '#FFFFFF' },
+      trip_id: 'varna:trip-1',
       headsign: 'Vinitsa',
-      stops: [{ name: 'Muzeya' }],
-      to: { name: 'Pametnika' },
+      from: { stop_id: 'varna:10' },
+      stops: [{ stop_id: 'varna:11', name: 'Muzeya' }],
+      to: { stop_id: 'varna:12', name: 'Pametnika' },
     });
     expect(best.legs[0].line).toBeUndefined();
+    expect(best.legs[0].trip_id).toBeUndefined();
   });
 
   it('names stops in Bulgarian by default and passes arrive-by and the page', async () => {

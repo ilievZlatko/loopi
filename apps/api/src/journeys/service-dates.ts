@@ -36,9 +36,83 @@ export function planTime(
 
   // The fewest whole weeks that bring the time inside the feed.
   const weeks = t >= end ? -(Math.floor((t - end) / week) + 1) : Math.ceil((start - t) / week);
-  let planAt = t + weeks * week;
-  planAt += utcOffsetMs(requested, timeZone) - utcOffsetMs(new Date(planAt), timeZone);
-  return { planAt: new Date(planAt), offsetMs: t - planAt };
+  const planAt = moveWeeks(requested, weeks, timeZone);
+  return { planAt, offsetMs: t - planAt.getTime() };
+}
+
+/** The same weekday and local time, some weeks later or, with a minus, earlier. */
+function moveWeeks(at: Date, weeks: number, timeZone: string): Date {
+  const moved = at.getTime() + weeks * week;
+  return new Date(moved + utcOffsetMs(at, timeZone) - utcOffsetMs(new Date(moved), timeZone));
+}
+
+/** Which day's times to show for a day that may be outside the timetable. */
+export interface PlanDay {
+  /** The day to ask the planner for (`YYYY-MM-DD`, local). */
+  date: string;
+  /** Whether it's another day than the one asked for. */
+  estimated: boolean;
+  /** Moves a time of the planner's day to the rider's. */
+  move(at: Date): Date;
+}
+
+/** `planTime` for a whole service day. */
+export function planDay(date: string, range: ServiceRange, timeZone: string): PlanDay {
+  // Midday tells the day apart from its neighbours in winter and in summer time.
+  const midday = new Date(startOfDay(date.replaceAll('-', ''), timeZone).getTime() + day / 2);
+  const { planAt, offsetMs } = planTime(midday, range, timeZone);
+  const weeks = Math.round(offsetMs / week);
+  return {
+    date: localDate(planAt, timeZone),
+    estimated: weeks !== 0,
+    move: (at) => (weeks === 0 ? at : moveWeeks(at, weeks, timeZone)),
+  };
+}
+
+/** A part of a stretch of time that one week of the timetable answers. */
+export interface PlanPart {
+  /** When the part starts and ends for the rider. */
+  start: Date;
+  end: Date;
+  /** The same, in the timetable's own days. */
+  planFrom: Date;
+  planTo: Date;
+  /** Add to the planner's times to get the rider's: 0 inside the feed. */
+  offsetMs: number;
+}
+
+/**
+ * `planTime` for a stretch of time, cut where the timetable starts or ends: on
+ * its last evening, tonight has its own times and tomorrow an earlier week's.
+ */
+export function planParts(from: Date, to: Date, range: ServiceRange, timeZone: string): PlanPart[] {
+  const parts: PlanPart[] = [];
+  let start = from;
+  while (start < to) {
+    const { planAt, offsetMs } = planTime(start, range, timeZone);
+    let end = to.getTime();
+    if (planAt < range.end) end = Math.min(end, range.end.getTime() + offsetMs);
+    if (start < range.start) end = Math.min(end, range.start.getTime());
+    parts.push({
+      start,
+      end: new Date(end),
+      planFrom: planAt,
+      planTo: new Date(end - offsetMs),
+      offsetMs,
+    });
+    start = new Date(end);
+  }
+  return parts;
+}
+
+/** The local calendar date (`YYYY-MM-DD`) of an instant. */
+export function localDate(instant: Date, timeZone = 'Europe/Sofia'): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(instant);
 }
 
 /** The zone's offset from UTC at that moment, such as +2 h in Sofia's winter. */
