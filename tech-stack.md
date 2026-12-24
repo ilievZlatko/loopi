@@ -104,7 +104,7 @@ loopi/
 
 The paths decide whether a job starts. Inside a pull request's job, `moon ci` runs only the tasks the change affects; on `main` everything runs.
 
-The repository is private since 24 Dec 2026, so Actions minutes are limited and macOS ones cost the most. The macOS job runs only on its own paths. On GitHub's free plan a private repository can't require checks before a merge, so checking that CI is green is up to us.
+The repository is public since 24 Dec 2026, so GitHub's standard runners, macOS included, cost nothing. Each job still runs only on its own paths, to keep pull requests quick. No branch rule requires checks before a merge yet, so checking that CI is green is up to us.
 
 ---
 
@@ -204,9 +204,9 @@ Apple requires a support address with real contact details and a privacy policy 
 
 | Module | Owns | Status |
 |---|---|---|
-| `cities` | The list of cities: area, centre, time zone, timetable dates, data credit | Built. Live comes with the `live` module |
-| `journeys` | Plans, lines, stops, timetables | Metro, tram, trolleybus and bus in four cities, with each feed's names made readable in Bulgarian and Latin letters. By the timetable only |
-| `live` | Live feeds, positions, delays, alerts, feed age | New |
+| `cities` | The list of cities: area, centre, time zone, timetable dates, data credit | Built |
+| `journeys` | Plans, lines, stops, timetables, and the vehicles and alerts with their names | Metro, tram, trolleybus and bus in four cities, with each feed's names made readable in Bulgarian and Latin letters. Live in Sofia |
+| `live` | Live feeds, positions, delays, alerts, feed age | Built, with Sofia's adapter. It knows only ids, so it needs no other module |
 | `places` | Address search, within one city | Built |
 | `trips` | Push tokens of running trips, updates to Apple | New |
 | `auth`, `users` | Accounts, saved places, stops and lines | Built. Used when the rider signs in |
@@ -214,13 +214,17 @@ Apple requires a support address with real contact details and a privacy policy 
 ### 5.3 Live data
 
 - Each source has an **adapter** behind one `LiveFeed` interface. GTFS-Realtime is the first; a city with another format gets its own adapter.
-- The API reads a feed once for everyone and keeps the latest state in memory. Phones never call a city's servers.
-- Each answer says where its times come from: `live`, `estimated` or `scheduled`, and when the position was seen.
+- The API reads a feed once for everyone and keeps the latest state in memory: positions every 10 seconds, delays every 20, alerts every 5 minutes. Phones never call a city's servers.
+- Each answer says where its times come from, and when the position was seen:
+  - `live`: a vehicle heard from in the last 90 seconds is on the trip.
+  - `estimated`: the city expects another time than the timetable's, but no vehicle is seen. Also a time taken from an earlier week, after a timetable has ended.
+  - `scheduled`: all the rest, also when the feed only repeats the timetable.
+- A line with live data shows only real vehicles. A trip without one isn't drawn where the timetable would put it.
 - How live a line is (`full`, `positions`, `none`) is worked out from how fresh its feed is, so a dead feed turns itself off. It is kept per line, because Sofia's metro has no live data while its buses do.
-- OpenTripPlanner reads the same delays **from our API, never from the city**, so plans take them into account. When a feed stops, OpenTripPlanner would keep the last delays and call them live, so after 90 seconds the API hands it an empty feed, which clears them (tested 24 Dec 2026).
+- OpenTripPlanner reads the same delays **from our API, never from the city**, so plans take them into account. When a feed stops, OpenTripPlanner would keep the last delays and call them live, so after 90 seconds the API hands it an empty feed, which clears them (tested 24 Dec 2026). The address is `/v1/internal/{city}/trip-updates`, not in the contract. It answers only to `LOOPI_FEED_TOKEN`, or without one to the same machine, because a city's feed isn't ours to publish.
 - An alarm goes off when a feed is over 5 minutes old in service hours, or a timetable ends within 14 days.
 
-**Sofia:** `https://gtfs.sofiatraffic.bg/api/v1/` with `static`, `trip-updates`, `vehicle-positions` and `alerts`. Checked on 24 Dec 2026: every trip in the live ones was in that day's timetable. Delays come as clock times, positions without a heading (we take it from the line's path), alerts as HTML in Bulgarian and English. Metro is only in the timetable.
+**Sofia:** `https://gtfs.sofiatraffic.bg/api/v1/` with `static`, `trip-updates`, `vehicle-positions` and `alerts`. Checked on 24 Dec 2026: every trip in the live ones was in that day's timetable. Delays come as clock times, positions without a heading (we take it from the line's path), alerts as HTML in Bulgarian and English, once for each line and with new ids on every read, so we join them by their text. About half the trips have no vehicle. Metro is only in the timetable.
 
 **Varna, Burgas, Plovdiv:** no address we are allowed to use yet (scope, section 2). The timetables come through the national access point, `sipbg.gov.bg/bgnap`, where each upload gets a new address, so we follow them through the Mobility Database.
 
@@ -261,8 +265,8 @@ Base path `/v1`. Ids carry their city (`varna:…`).
 | Cities | `GET /cities` |
 | Nearby | `POST /departures/nearby` (a POST so the position stays out of addresses and logs) |
 | Lines and stops | `GET /lines?city=` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?city=` · `GET /stops/{id}/departures` (a whole day) · `GET /stops/{id}/departures/next` |
-| Vehicles | `GET /vehicles/{id}` |
-| Alerts | `GET /alerts?city=` |
+| Vehicles | `POST /vehicles/nearby` (live ones only; a POST for the same reason) · `GET /vehicles/{id}`, with the stops ahead |
+| Alerts | `GET /alerts?city=`. `available` is false when a city has none to read: the app must not say that all is as planned |
 | Places | `POST /places/search` · `POST /places/reverse` (POST for the same reason) |
 | Planning | `POST /journeys/plan` |
 | Trips | `POST /trips` · `PATCH /trips/{id}` (new push token) · `DELETE /trips/{id}` |

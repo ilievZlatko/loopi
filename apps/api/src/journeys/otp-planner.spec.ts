@@ -5,8 +5,8 @@ const ride = (mode: string, more: Partial<OtpLeg> = {}): OtpLeg => ({
   transitLeg: true,
   distance: 900,
   headsign: 'ОБЕЛЯ',
-  start: { scheduledTime: '2026-12-24T10:00:00+02:00' },
-  end: { scheduledTime: '2026-12-24T10:05:00+02:00' },
+  start: { scheduledTime: '2026-12-24T10:00:00+02:00', estimated: null },
+  end: { scheduledTime: '2026-12-24T10:05:00+02:00', estimated: null },
   from: {
     lat: 42.68,
     lon: 23.31,
@@ -42,6 +42,20 @@ describe('toLeg', () => {
     });
   });
 
+  it('leaves when it is expected to, with the timetable’s times beside', () => {
+    const late = ride('BUS', {
+      start: {
+        scheduledTime: '2026-12-24T10:00:00+02:00',
+        estimated: { time: '2026-12-24T10:04:00+02:00' },
+      },
+    });
+    expect(toLeg(late)).toMatchObject({
+      start: new Date('2026-12-24T10:04:00+02:00'),
+      end: new Date('2026-12-24T10:05:00+02:00'),
+      scheduled: { start: new Date('2026-12-24T10:00:00+02:00') },
+    });
+  });
+
   it('takes everything off a line for a walk', () => {
     const walk = toLeg(
       ride('WALK', {
@@ -55,6 +69,7 @@ describe('toLeg', () => {
     expect(walk).toMatchObject({ mode: 'walk', from: { name: null } });
     expect(walk.from.stopId).toBeUndefined();
     expect(walk.tripId).toBeUndefined();
+    expect(walk.scheduled).toBeUndefined();
     expect(walk.line).toBeUndefined();
     expect(walk.headsign).toBeUndefined();
   });

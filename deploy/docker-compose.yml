@@ -35,8 +35,15 @@ services:
     profiles: ["routing"]
     environment:
       JAVA_OPTS: -Xmx2G
+      # It reads the live delays from the API on this machine (router-config.json).
+      # Without the API it plans by the timetable.
+      LOOPI_API_URL: ${LOOPI_API_URL:-http://host.docker.internal:8080}
+      LOOPI_FEED_TOKEN: ${LOOPI_FEED_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     command: ["--load", "--serve"]
     volumes:
+      - ./otp/router-config.json:/var/opentripplanner/router-config.json:ro
       # <city>.gtfs.zip, <city>.osm.pbf, build-config.json and the built graph.obj
       - ../data/otp:/var/opentripplanner
     ports:

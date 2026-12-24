@@ -11,6 +11,7 @@ import { DEFAULT_LIMIT } from './common/rate-limits';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 import { JourneysModule } from './journeys/journeys.module';
+import { LiveModule } from './live/live.module';
 import { MailModule } from './mail/mail.module';
 import { PlacesModule } from './places/places.module';
 import { UsersModule } from './users/users.module';
@@ -46,6 +47,7 @@ export class AppModule {
         UsersModule,
         AuthModule,
         CitiesModule,
+        LiveModule,
         JourneysModule,
         PlacesModule,
       ],

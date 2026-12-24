@@ -119,11 +119,12 @@ Each step is one pull request, in this order:
 
 **5. Live Sofia**
 
-- [ ] `live` module: the `LiveFeed` interface and a GTFS-Realtime adapter for positions, delays and alerts, tested with recorded samples
-- [ ] An internal address that gives OpenTripPlanner the delays, and an empty feed once they are over 90 seconds old
-- [ ] `live`, `estimated` or `scheduled` on every time, with the timetable's own time beside it, so the app can say "4 min late"
-- [ ] Real vehicles on a line and near a point, `GET /vehicles/{id}`, `GET /alerts` as plain text
-- [ ] Live is decided per line, not only per city; after 90 seconds without news a time is scheduled again
+- [x] `live` module: the `LiveFeed` interface and a GTFS-Realtime adapter for positions, delays and alerts, tested with recorded samples
+- [x] An internal address that gives OpenTripPlanner the delays, and an empty feed once they are over 90 seconds old. It took all 685 trips. Each now carries its service day, which Sofia leaves out and buses after midnight need
+- [x] `live`, `estimated` or `scheduled` on every time, with the timetable's own time beside it, so the app can say "4 min late". Half of the trips in Sofia's feed have no vehicle, and nearly all of those only repeat the timetable: they stay `scheduled`. At the 40 busiest stops every live and estimated time was the one in the feed
+- [x] Real vehicles on a line (`GET /lines/{id}/vehicles`) and near a point (`POST /vehicles/nearby`), `GET /vehicles/{id}`, `GET /alerts` as plain text
+- [x] Live is decided per line, not only per city; after 90 seconds without news a time is scheduled again. Tried with Sofia's feed cut off: 88 seconds later nothing was live, in our answers or in OpenTripPlanner, and it came back by itself
+- [ ] Compare a few buses with the street: does one arrive when Loopi says?
 
 **6. Keeping it running**
 
@@ -243,7 +244,7 @@ For each: permission, feeds, names, 10 test trips, a real ride, data credit. Tim
 ## 5. Workflow
 
 - `main` stays runnable; one short branch per task; small commits.
-- Check that CI is green before merging: a private repository on GitHub's free plan doesn't enforce it.
+- Check that CI is green before merging: no branch rule enforces it yet.
 - Each milestone is tagged.
 
 ## 6. If time runs short

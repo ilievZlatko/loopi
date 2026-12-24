@@ -35,6 +35,7 @@ function journey(start: string, rideMin: number, transfers = 0, walk = 200): Pla
         mode: 'bus',
         start: at(3),
         end: at(3 + rideMin),
+        scheduled: { start: at(3), end: at(3 + rideMin) },
         distance: 2500,
         from: { stopId: 'varna:10', name: 'КОЗИРКАТА / KOZIRKATA', lat: 43.205, lon: 27.912 },
         to: { stopId: 'varna:12', name: 'ПАМЕТНИКА / ЗА КК / PAMETNIKA', lat: 43.216, lon: 27.928 },
@@ -104,6 +105,8 @@ describeWithDatabase('journeys', () => {
       mode: 'bus',
       line: { id: 'varna:TASRUD_31', name: '31', color: '#5C8B00', text_color: '#FFFFFF' },
       trip_id: 'varna:trip-1',
+      status: 'scheduled',
+      scheduled_departure_time: '2026-12-07T10:05:00.000Z',
       headsign: 'Vinitsa',
       from: { stop_id: 'varna:10' },
       stops: [{ stop_id: 'varna:11', name: 'Muzeya' }],
@@ -111,6 +114,7 @@ describeWithDatabase('journeys', () => {
     });
     expect(best.legs[0].line).toBeUndefined();
     expect(best.legs[0].trip_id).toBeUndefined();
+    expect(best.legs[0].status).toBeUndefined();
   });
 
   it('names stops in Bulgarian by default and passes arrive-by and the page', async () => {

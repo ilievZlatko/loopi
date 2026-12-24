@@ -1295,6 +1295,79 @@
         ]
       }
     },
+    "/v1/alerts": {
+      "get": {
+        "operationId": "listAlerts",
+        "parameters": [
+          {
+            "name": "city",
+            "required": true,
+            "in": "query",
+            "description": "The city, from `GET /cities`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sofia",
+                "plovdiv",
+                "varna",
+                "burgas"
+              ]
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg",
+                "uk",
+                "de"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: no `city`, or a bad `city` or `locale`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A city's notices about changes to its lines and stops, in its own words.\nNo sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
     "/v1/departures/nearby": {
       "post": {
         "operationId": "findNearbyDepartures",
@@ -1605,7 +1678,7 @@
             "name": "direction",
             "required": false,
             "in": "query",
-            "description": "Only the buses going this way (a direction's `id`).",
+            "description": "Only the vehicles going this way (a direction's `id`).",
             "schema": {
               "type": "number",
               "enum": [
@@ -1672,7 +1745,7 @@
             }
           }
         },
-        "summary": "Where the line's vehicles should be right now, by the timetable.\nNot live positions: a late one isn't shown late. No sign-in needed.",
+        "summary": "The line's vehicles right now: real positions where it has live data, else\nwhere the timetable says they should be. `status` tells which. No sign-in needed.",
         "tags": [
           "transit"
         ]
@@ -1967,6 +2040,144 @@
           }
         },
         "summary": "What leaves a stop next, within 24 hours: late in the evening that includes\ntomorrow's first. Narrow it to one line and direction with `line` and\n`direction`. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/vehicles/nearby": {
+      "post": {
+        "operationId": "findNearbyVehicles",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NearbyVehiclesQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyVehiclesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad point, `radius_meters` or `locale`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`outside_service_area`: the point is outside the cities Loopi serves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The live vehicles around a point, for the map. A POST, so the rider's\nposition stays out of addresses and logs. It isn't stored. No sign-in needed.",
+        "tags": [
+          "transit"
+        ]
+      }
+    },
+    "/v1/vehicles/{id}": {
+      "get": {
+        "operationId": "getVehicle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "The language for names. Defaults to `bg`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "bg",
+                "uk",
+                "de"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: a bad `locale`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`vehicle_not_found`: unknown, or not heard from for 90 seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`planner_unavailable`: the timetable service is down. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One live vehicle and when it reaches each stop ahead, for following it.\nNo sign-in needed.",
         "tags": [
           "transit"
         ]
@@ -2760,7 +2971,7 @@
           },
           "live": {
             "type": "boolean",
-            "description": "Whether any of its lines has live times or positions."
+            "description": "Whether any of its lines has live times or positions right now."
           },
           "credit": {
             "$ref": "#/components/schemas/CityCreditDto"
@@ -2790,6 +3001,201 @@
         },
         "required": [
           "cities"
+        ]
+      },
+      "LineSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The line's ID, which starts with its city.",
+            "example": "varna:TASRUD_5"
+          },
+          "name": {
+            "type": "string",
+            "description": "The line number.",
+            "example": "9"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "metro",
+              "tram",
+              "trolleybus",
+              "bus",
+              "other"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "description": "The line's colour in the timetable, or a neutral one where it has none.",
+            "example": "#326B00"
+          },
+          "text_color": {
+            "type": "string",
+            "description": "Readable on `color`.",
+            "example": "#FFFFFF"
+          },
+          "from": {
+            "type": "string",
+            "description": "Where the line starts."
+          },
+          "to": {
+            "type": "string",
+            "description": "Where the line ends. For a line that loops, the stop farthest from its start.",
+            "example": "Republika"
+          },
+          "live": {
+            "type": "string",
+            "description": "What live data it has right now. A line that isn't running has none.",
+            "enum": [
+              "full",
+              "positions",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mode",
+          "color",
+          "text_color",
+          "from",
+          "to",
+          "live"
+        ]
+      },
+      "StopDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The stop's ID, which starts with its city.",
+            "example": "varna:1000"
+          },
+          "name": {
+            "type": "string",
+            "example": "Devnya"
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.24562
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.85674
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon"
+        ]
+      },
+      "AlertDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stays the same while the notice does."
+          },
+          "effect": {
+            "type": "string",
+            "description": "What it means for riders.",
+            "enum": [
+              "no_service",
+              "reduced_service",
+              "delays",
+              "detour",
+              "stop_moved",
+              "extra_service",
+              "modified_service",
+              "other"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "The city's own words, as plain text with line breaks."
+          },
+          "language": {
+            "type": "string",
+            "description": "The text's language: the rider's own, or the nearest the city writes in.",
+            "example": "en"
+          },
+          "lines": {
+            "description": "The lines it's about, in number order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineSummaryDto"
+            }
+          },
+          "stops": {
+            "description": "The stops it's about.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StopDto"
+            }
+          },
+          "starts_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the city doesn't say. It can be ahead."
+          },
+          "ends_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the city doesn't say."
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "The city's page about it."
+          }
+        },
+        "required": [
+          "id",
+          "effect",
+          "text",
+          "language",
+          "lines",
+          "stops",
+          "starts_at",
+          "ends_at",
+          "url"
+        ]
+      },
+      "AlertsDto": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "sofia",
+              "plovdiv",
+              "varna",
+              "burgas"
+            ]
+          },
+          "available": {
+            "type": "boolean",
+            "description": "False when the city shares no notices, or they can't be read now: don't say that all is as planned."
+          },
+          "alerts": {
+            "description": "Those that apply now first, then the coming ones.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertDto"
+            }
+          }
+        },
+        "required": [
+          "city",
+          "available",
+          "alerts"
         ]
       },
       "NearbyDeparturesQueryDto": {
@@ -2829,34 +3235,6 @@
           }
         },
         "required": [
-          "lat",
-          "lon"
-        ]
-      },
-      "StopDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The stop's ID, which starts with its city.",
-            "example": "varna:1000"
-          },
-          "name": {
-            "type": "string",
-            "example": "Devnya"
-          },
-          "lat": {
-            "type": "number",
-            "example": 43.24562
-          },
-          "lon": {
-            "type": "number",
-            "example": 27.85674
-          }
-        },
-        "required": [
-          "id",
-          "name",
           "lat",
           "lon"
         ]
@@ -2907,7 +3285,33 @@
           },
           "time": {
             "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "description": "When it leaves. `status` says how we know."
+          },
+          "scheduled_time": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The timetable's own time: with a `live` or `estimated` time, the difference is how late it is."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "live",
+              "estimated",
+              "scheduled"
+            ]
+          },
+          "vehicle_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The vehicle to follow with `GET /vehicles/{id}`. Only with a `live` time.",
+            "example": "sofia:A7059"
+          },
+          "seen_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the vehicle was last heard from. Over 90 seconds ago it's no longer live."
           }
         },
         "required": [
@@ -2919,7 +3323,11 @@
           "text_color",
           "direction",
           "to",
-          "time"
+          "time",
+          "scheduled_time",
+          "status",
+          "vehicle_id",
+          "seen_at"
         ]
       },
       "NearbyStopDto": {
@@ -3124,6 +3532,34 @@
             "format": "date-time",
             "type": "string"
           },
+          "status": {
+            "type": "string",
+            "description": "How we know the ride's times. Only on rides.",
+            "enum": [
+              "live",
+              "estimated",
+              "scheduled"
+            ]
+          },
+          "scheduled_departure_time": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The timetable's own times. Only on rides."
+          },
+          "scheduled_arrival_time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "description": "The vehicle to follow with `GET /vehicles/{id}`. Only with `live` times.",
+            "example": "sofia:A7059"
+          },
+          "seen_at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the vehicle was last heard from. Only with `live` times."
+          },
           "duration_seconds": {
             "type": "number"
           },
@@ -3246,59 +3682,6 @@
         "required": [
           "journeys",
           "timetable_estimated"
-        ]
-      },
-      "LineSummaryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The line's ID, which starts with its city.",
-            "example": "varna:TASRUD_5"
-          },
-          "name": {
-            "type": "string",
-            "description": "The line number.",
-            "example": "9"
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "metro",
-              "tram",
-              "trolleybus",
-              "bus",
-              "other"
-            ]
-          },
-          "color": {
-            "type": "string",
-            "description": "The line's colour in the timetable, or a neutral one where it has none.",
-            "example": "#326B00"
-          },
-          "text_color": {
-            "type": "string",
-            "description": "Readable on `color`.",
-            "example": "#FFFFFF"
-          },
-          "from": {
-            "type": "string",
-            "description": "Where the line starts."
-          },
-          "to": {
-            "type": "string",
-            "description": "Where the line ends. For a line that loops, the stop farthest from its start.",
-            "example": "Republika"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "mode",
-          "color",
-          "text_color",
-          "from",
-          "to"
         ]
       },
       "LinesDto": {
@@ -3437,16 +3820,67 @@
           "directions"
         ]
       },
-      "ScheduledVehicleDto": {
+      "VehicleDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Stays the same for one trip while it runs, to keep its marker."
+            "description": "Keeps its marker on the map. A `live` one's works with `GET /vehicles/{id}`.",
+            "example": "sofia:A7059"
+          },
+          "status": {
+            "type": "string",
+            "description": "`live` is a real position. Otherwise it is only where the timetable says\na vehicle should be: never show it as a live one.",
+            "enum": [
+              "live",
+              "estimated",
+              "scheduled"
+            ]
+          },
+          "seen_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the vehicle reported this position. Null when it isn't `live`."
+          },
+          "trip_id": {
+            "type": "string"
+          },
+          "line_id": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string",
+            "description": "The line number.",
+            "example": "9"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "metro",
+              "tram",
+              "trolleybus",
+              "bus",
+              "other"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "example": "#326B00"
+          },
+          "text_color": {
+            "type": "string",
+            "description": "Readable on `color`.",
+            "example": "#FFFFFF"
           },
           "direction": {
             "type": "number",
             "description": "Which way it goes: a direction's `id` from the line."
+          },
+          "to": {
+            "type": "string",
+            "description": "Where the trip ends.",
+            "example": "Republika"
           },
           "lat": {
             "type": "number",
@@ -3463,7 +3897,9 @@
             "example": 45
           },
           "next_stop": {
-            "description": "The next stop it reaches.",
+            "nullable": true,
+            "description": "The next stop it reaches. Null when we don't know.",
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/StopDto"
@@ -3473,17 +3909,34 @@
           "next_at": {
             "format": "date-time",
             "type": "string",
-            "description": "When it's due there."
+            "nullable": true,
+            "description": "When it's expected there."
+          },
+          "next_scheduled_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "The timetable's own time there."
           }
         },
         "required": [
           "id",
+          "status",
+          "seen_at",
+          "trip_id",
+          "line_id",
+          "line",
+          "mode",
+          "color",
+          "text_color",
           "direction",
+          "to",
           "lat",
           "lon",
           "heading",
           "next_stop",
-          "next_at"
+          "next_at",
+          "next_scheduled_at"
         ]
       },
       "LineVehiclesDto": {
@@ -3494,19 +3947,29 @@
             "type": "string",
             "description": "The moment the positions are for."
           },
+          "live": {
+            "type": "string",
+            "description": "What live data the line has. With `none` the vehicles are where the timetable puts them.",
+            "enum": [
+              "full",
+              "positions",
+              "none"
+            ]
+          },
           "timetable_estimated": {
             "type": "boolean",
-            "description": "True when the timetable doesn't cover today: the times come from the same\nweekday in its nearest week. Show them as old."
+            "description": "True when the vehicles come from the same weekday in the timetable's\nnearest week, because it doesn't cover today. Show them as old."
           },
           "vehicles": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ScheduledVehicleDto"
+              "$ref": "#/components/schemas/VehicleDto"
             }
           }
         },
         "required": [
           "at",
+          "live",
           "timetable_estimated",
           "vehicles"
         ]
@@ -3590,6 +4053,150 @@
           "at",
           "timetable_estimated",
           "departures"
+        ]
+      },
+      "NearbyVehiclesQueryDto": {
+        "type": "object",
+        "properties": {
+          "radius_meters": {
+            "type": "number",
+            "description": "How far around the point to look.",
+            "default": 1500,
+            "minimum": 100,
+            "maximum": 5000
+          },
+          "locale": {
+            "type": "string",
+            "description": "The language for names. Defaults to `bg`.",
+            "enum": [
+              "en",
+              "bg",
+              "uk",
+              "de"
+            ]
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.2045
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.91
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      },
+      "NearbyVehiclesDto": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "sofia",
+              "plovdiv",
+              "varna",
+              "burgas"
+            ]
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The moment the positions are for."
+          },
+          "live": {
+            "type": "boolean",
+            "description": "False when the city has no live positions now: an empty list then says nothing about the streets."
+          },
+          "vehicles": {
+            "description": "Only `live` ones, the nearest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleDto"
+            }
+          }
+        },
+        "required": [
+          "city",
+          "at",
+          "live",
+          "vehicles"
+        ]
+      },
+      "VehicleStopDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The stop's ID, which starts with its city.",
+            "example": "varna:1000"
+          },
+          "name": {
+            "type": "string",
+            "example": "Devnya"
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.24562
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.85674
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When it leaves."
+          },
+          "scheduled_time": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The timetable's own time."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "live",
+              "estimated",
+              "scheduled"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon",
+          "time",
+          "scheduled_time",
+          "status"
+        ]
+      },
+      "VehicleDetailDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The moment the answer is for."
+          },
+          "vehicle": {
+            "$ref": "#/components/schemas/VehicleDto"
+          },
+          "stops": {
+            "description": "The stops still ahead, in order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleStopDto"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "vehicle",
+          "stops"
         ]
       },
       "SearchPlacesDto": {

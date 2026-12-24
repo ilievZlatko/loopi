@@ -83,6 +83,10 @@ describeWithDatabase('next departures', () => {
       line: '9',
       mode: 'bus',
       direction: 0,
+      status: 'scheduled',
+      scheduled_time: '2026-12-07T08:04:00.000Z',
+      vehicle_id: null,
+      seen_at: null,
     });
   });
 
@@ -91,7 +95,8 @@ describeWithDatabase('next departures', () => {
     expect(back.body.departures.map((d: { to: string }) => d.to)).toEqual(['Gara']);
     const one = await next('&limit=1').expect(200);
     expect(one.body.departures).toHaveLength(1);
-    expect(t.planner.nextCalls.at(-1)).toMatchObject({ perPattern: 1 });
+    // A few more, for those that turn out to have passed.
+    expect(t.planner.nextCalls.at(-1)).toMatchObject({ perPattern: 3 });
     for (const bad of ['&limit=0', '&limit=31', '&limit=x', '&direction=2'])
       expect((await next(bad).expect(400)).body.error.code).toBe('invalid_request');
   });
@@ -118,6 +123,10 @@ describeWithDatabase('next departures', () => {
     expect(both.body.departures.map((d: { time: string }) => d.time)).toEqual([
       '2026-12-31T20:10:00.000Z',
       '2027-01-01T03:10:00.000Z',
+    ]);
+    expect(both.body.departures.map((d: { status: string }) => d.status)).toEqual([
+      'scheduled',
+      'estimated',
     ]);
     // Only tonight's own are shown: nothing is estimated.
     const tonight = await next('&limit=1').expect(200);

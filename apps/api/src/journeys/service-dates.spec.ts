@@ -4,6 +4,8 @@ import {
   planDay,
   planParts,
   planTime,
+  serviceDayOf,
+  serviceDayStart,
   startOfDay,
   utcOffsetMs,
 } from './service-dates';
@@ -149,6 +151,29 @@ describe('startOfDay', () => {
     expect(at('20270624')).toBe('2027-06-23T21:00:00.000Z');
     expect(at('20270328')).toBe('2027-03-27T22:00:00.000Z');
     expect(at('20270328', 1)).toBe('2027-03-28T21:00:00.000Z');
+  });
+});
+
+describe('serviceDayStart', () => {
+  it('is 12 hours before noon, which is not midnight when the clocks change', () => {
+    const at = (date: string) => serviceDayStart(date, 'Europe/Sofia').toISOString();
+    expect(at('2026-12-24')).toBe('2026-12-23T22:00:00.000Z');
+    expect(at('2027-03-28')).toBe('2027-03-27T21:00:00.000Z');
+  });
+});
+
+describe('serviceDayOf', () => {
+  const dayOf = (at: string, seconds: number) =>
+    serviceDayOf(new Date(at), seconds, 'Europe/Sofia').date;
+
+  it('gives a night bus the day its timetable counts from', () => {
+    // 24:15 is yesterday's, 00:15 today's, and both can be some minutes late.
+    expect(dayOf('2026-12-24T00:20:00+02:00', 24.25 * 3600)).toBe('2026-12-23');
+    expect(dayOf('2026-12-24T00:20:00+02:00', 0.25 * 3600)).toBe('2026-12-24');
+    expect(dayOf('2026-12-24T00:05:00+02:00', 23.9 * 3600)).toBe('2026-12-23');
+    // Early for its first stop just after midnight.
+    expect(dayOf('2026-12-23T23:58:00+02:00', 0)).toBe('2026-12-24');
+    expect(dayOf('2026-12-24T12:00:00+02:00', 12 * 3600)).toBe('2026-12-24');
   });
 });
 

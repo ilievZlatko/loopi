@@ -2,13 +2,17 @@ import { Injectable } from '@nestjs/common';
 
 import { CatalogueService } from '../journeys/catalogue.service';
 import { localDate } from '../journeys/service-dates';
+import { LiveService } from '../live/live.service';
 import { CITIES, type City } from './cities';
 import type { CitiesDto, CityDto } from './cities.dto';
 
 /** The cities, with the days their timetables cover. */
 @Injectable()
 export class CitiesService {
-  constructor(private readonly catalogue: CatalogueService) {}
+  constructor(
+    private readonly catalogue: CatalogueService,
+    private readonly live: LiveService,
+  ) {}
 
   async list(): Promise<CitiesDto> {
     return { cities: await Promise.all(CITIES.map((c) => this.toDto(c))) };
@@ -32,8 +36,7 @@ export class CitiesService {
         first_day: localDate(range.start, c.timeZone),
         last_day: localDate(new Date(range.end.getTime() - 1), c.timeZone),
       },
-      // No city has a live feed in the API yet (implementation-plan.md, phase 1, step 5).
-      live: false,
+      live: this.live.isLive(c.id),
       credit: c.credit,
     };
   }

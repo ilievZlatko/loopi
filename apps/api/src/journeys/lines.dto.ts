@@ -14,6 +14,7 @@ import {
 
 import { CityId } from '../cities/cities';
 import { PointDto } from '../common/point.dto';
+import { LiveLevel, TimeStatus } from '../live/live.dto';
 import { Locale } from '../users/user.dto';
 import { StopDto } from './stops.dto';
 
@@ -108,6 +109,8 @@ export class LineSummaryDto {
   from: string;
   /** Where the line ends. For a line that loops, the stop farthest from its start. @example Republika */
   to: string;
+  /** What live data it has right now. A line that isn't running has none. */
+  live: LiveLevel;
 }
 
 export class LinesDto {
@@ -167,7 +170,15 @@ export class DepartureDto {
   direction: number;
   /** Where this trip ends. @example Republika */
   to: string;
+  /** When it leaves. `status` says how we know. */
   time: Date;
+  /** The timetable's own time: with a `live` or `estimated` time, the difference is how late it is. */
+  scheduled_time: Date;
+  status: TimeStatus;
+  /** The vehicle to follow with `GET /vehicles/{id}`. Only with a `live` time. @example sofia:A7059 */
+  vehicle_id: string | null;
+  /** When the vehicle was last heard from. Over 90 seconds ago it's no longer live. */
+  seen_at: Date | null;
 }
 
 export class StopDeparturesDto {
@@ -217,41 +228,4 @@ export class NearbyDeparturesDto {
   timetable_estimated: boolean;
   /** The nearest first. Stops where every trip ends are left out. */
   stops: NearbyStopDto[];
-}
-
-export class LineVehiclesQueryDto extends LocaleQueryDto {
-  /** Only the buses going this way (a direction's `id`). */
-  @IsOptional()
-  @Type(() => Number)
-  @IsIn([0, 1])
-  direction?: 0 | 1;
-}
-
-/** Where one bus should be by the timetable. Not live: a late bus isn't shown late. */
-export class ScheduledVehicleDto {
-  /** Stays the same for one trip while it runs, to keep its marker. @example out 2026-12-10T06:00:00.000Z */
-  id: string;
-  /** Which way it goes: a direction's `id` from the line. */
-  direction: number;
-  /** @example 43.2051 */
-  lat: number;
-  /** @example 27.9112 */
-  lon: number;
-  /** Degrees clockwise from north, or null when it can't be told. @example 45 */
-  heading: number | null;
-  /** The next stop it reaches. */
-  next_stop: StopDto;
-  /** When it's due there. */
-  next_at: Date;
-}
-
-export class LineVehiclesDto {
-  /** The moment the positions are for. */
-  at: Date;
-  /**
-   * True when the timetable doesn't cover today: the times come from the same
-   * weekday in its nearest week. Show them as old.
-   */
-  timetable_estimated: boolean;
-  vehicles: ScheduledVehicleDto[];
 }

@@ -7,20 +7,18 @@ import {
 } from '@nestjs/swagger';
 
 import { ErrorDto } from '../common/error.dto';
-import {
-  LineDetailDto,
-  LinesDto,
-  LineVehiclesDto,
-  LineVehiclesQueryDto,
-  ListLinesQueryDto,
-  TimetableQueryDto,
-} from './lines.dto';
+import { LineDetailDto, LinesDto, ListLinesQueryDto, TimetableQueryDto } from './lines.dto';
 import { TimetableService } from './timetable.service';
+import { LineVehiclesDto, LineVehiclesQueryDto } from './vehicles.dto';
+import { VehiclesService } from './vehicles.service';
 
 @ApiTags('transit')
 @Controller('lines')
 export class LinesController {
-  constructor(private readonly timetable: TimetableService) {}
+  constructor(
+    private readonly timetable: TimetableService,
+    private readonly vehicles: VehiclesService,
+  ) {}
 
   /** A city's lines, in number order. No sign-in needed. */
   @Get()
@@ -55,8 +53,8 @@ export class LinesController {
   }
 
   /**
-   * Where the line's vehicles should be right now, by the timetable.
-   * Not live positions: a late one isn't shown late. No sign-in needed.
+   * The line's vehicles right now: real positions where it has live data, else
+   * where the timetable says they should be. `status` tells which. No sign-in needed.
    */
   @Get(':id/vehicles')
   @ApiBadRequestResponse({
@@ -72,6 +70,6 @@ export class LinesController {
     @Param('id') id: string,
     @Query() query: LineVehiclesQueryDto,
   ): Promise<LineVehiclesDto> {
-    return this.timetable.vehicles(id, query.direction, query.locale);
+    return this.vehicles.onLine(id, query.direction, query.locale);
   }
 }

@@ -137,6 +137,39 @@ export function startOfDay(date: string, timeZone: string, plusDays = 0): Date {
   return new Date(utc - utcOffsetMs(new Date(utc), timeZone));
 }
 
+/**
+ * When a service day (`YYYY-MM-DD`) begins, which times over 24:00 count from.
+ * GTFS says 12 hours before noon: midnight, but for the two nights the clocks change.
+ */
+export function serviceDayStart(date: string, timeZone: string): Date {
+  const noon = Date.UTC(
+    Number(date.slice(0, 4)),
+    Number(date.slice(5, 7)) - 1,
+    Number(date.slice(8, 10)),
+    12,
+  );
+  return new Date(noon - utcOffsetMs(new Date(noon), timeZone) - day / 2);
+}
+
+/**
+ * The service day a trip runs on, when it's expected at a stop at `at` and its
+ * timetable has it there `seconds` into the day. A night bus at 00:20 can belong
+ * to today (00:15) or to yesterday (24:15).
+ */
+export function serviceDayOf(
+  at: Date,
+  seconds: number,
+  timeZone: string,
+): { date: string; start: Date } {
+  const days = [-1, 0, 1].map((n) => {
+    const date = localDate(new Date(at.getTime() + n * day), timeZone);
+    const start = serviceDayStart(date, timeZone);
+    return { date, start, off: Math.abs(start.getTime() + seconds * 1000 - at.getTime()) };
+  });
+  const { date, start } = days.reduce((best, d) => (d.off < best.off ? d : best));
+  return { date, start };
+}
+
 /** How long before the feed ends to start warning. */
 export const FEED_WARNING_DAYS = 14;
 

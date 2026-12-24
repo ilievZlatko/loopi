@@ -30,6 +30,20 @@ export const configSchema = z.object({
   LOOPI_OTP_URL: z.string().url().default('http://127.0.0.1:8180/otp/gtfs/v1'),
   /** A Photon server for place search. The public one is fair use only. */
   LOOPI_PHOTON_URL: z.string().url().default('https://photon.komoot.io'),
+  /**
+   * Reading the cities' live feeds. With `off` every time is the timetable's.
+   */
+  LOOPI_LIVE: z.enum(['on', 'off']).default('on'),
+  /**
+   * What OpenTripPlanner shows to read the delays from us. Without one, only a
+   * request from this machine gets them.
+   */
+  LOOPI_FEED_TOKEN: z
+    .string()
+    .optional()
+    .refine((value) => !value || Buffer.byteLength(value) >= 32, {
+      message: 'must be at least 32 bytes',
+    }),
   /** Interactive API docs (Swagger UI) at /docs. Turn off where the API is public. */
   LOOPI_API_DOCS: z.enum(['on', 'off']).default('on'),
   /**

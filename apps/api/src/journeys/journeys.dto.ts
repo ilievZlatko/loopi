@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 
 import { PointDto } from '../common/point.dto';
+import { TimeStatus } from '../live/live.dto';
 import { Locale } from '../users/user.dto';
 
 export enum TimeMode {
@@ -86,6 +87,15 @@ export class LegDto {
   mode: LegMode;
   departure_time: Date;
   arrival_time: Date;
+  /** How we know the ride's times. Only on rides. */
+  status?: TimeStatus;
+  /** The timetable's own times. Only on rides. */
+  scheduled_departure_time?: Date;
+  scheduled_arrival_time?: Date;
+  /** The vehicle to follow with `GET /vehicles/{id}`. Only with `live` times. @example sofia:A7059 */
+  vehicle_id?: string;
+  /** When the vehicle was last heard from. Only with `live` times. */
+  seen_at?: Date;
   duration_seconds: number;
   distance_meters: number;
   from: LegPlaceDto;

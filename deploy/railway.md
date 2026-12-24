@@ -53,6 +53,8 @@ If the logs say the data directory "was initialized by PostgreSQL version 17", t
 | `LOOPI_TRUSTED_PROXIES` | `1`, so rate limits count each rider's own address, not Railway's proxy |
 | `LOOPI_API_DOCS` | `on` while you test (Swagger UI at `/docs`), `off` once anyone else has the address |
 | `LOOPI_OTP_URL` | `http://${{otp.RAILWAY_PRIVATE_DOMAIN}}:8080/otp/gtfs/v1`, once step 3 is done (replace `otp` with that service's name) |
+| `LOOPI_FEED_TOKEN` | The output of `openssl rand -hex 32`, another one than the secret above. OpenTripPlanner shows it to read the live delays |
+| `PORT` | `8080`, so OpenTripPlanner knows where to find the API |
 
 Generate the secret on your own machine and paste it only into Railway. Never put it in the repository or in chat. Without it the API still starts, but signs with a random key, so every restart signs riders out.
 
@@ -77,6 +79,10 @@ Journeys, departures and line timetables come from OpenTripPlanner. Without it t
 |---|---|
 | `RAILWAY_DOCKERFILE_PATH` | `deploy/otp/Dockerfile` |
 | `PORT` | `8080`, the port OpenTripPlanner listens on, for the health check |
+| `LOOPI_API_URL` | `http://${{loopi.RAILWAY_PRIVATE_DOMAIN}}:8080` (replace `loopi` with the API service's name) |
+| `LOOPI_FEED_TOKEN` | `${{loopi.LOOPI_FEED_TOKEN}}`, the same as on the API |
+
+Without the last two it plans by the timetable only, and writes an error to its log every 15 seconds. The same happens while the API is down. This part hasn't been tried on Railway yet.
 
 The build downloads the four cities' feeds (about 26 MB) and Bulgaria's streets (about 180 MB), cuts the streets to the cities, and builds the graph: a few minutes. Once it's Online, set `LOOPI_OTP_URL` on the API (step 2's table) and deploy.
 
