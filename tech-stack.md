@@ -170,6 +170,7 @@ Apple requires a support address with real contact details and a privacy policy 
 | Styles | Tailwind CSS 4 | Aura colours as CSS variables, copied from `design/tokens.json` |
 | Components | shadcn/ui on Base UI | The user's choice, 24 Dec 2026. Its code lives in `src/components/ui`, reshaped to Aura; only what the pages need (now: button, menu) |
 | Icons | Phosphor (`@phosphor-icons/react`) | The same set as the apps |
+| Motion | CSS, and one small client component that sees what scrolls in | No animation library: the page only needs entrances |
 | Fonts | Manrope and Nunito through `next/font` | Served by the site itself |
 | Languages | `/bg`, `/en`, `/uk`, `/de`; texts in typed files in `src/i18n` | No translation library: the pages are static. An address without a language redirects to the visitor's |
 | Hosting | Railway for now | The user's choice, 24 Dec 2026. `apps/site/Dockerfile`, set up as in `deploy/railway.md`, step 4 |

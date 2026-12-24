@@ -4,7 +4,7 @@
 
 **The concept changed on 24 Dec 2026** (`project-scope.md`). Loopi has no tickets, payments or QR codes. The apps are native: Swift for iPhone and Apple Watch first, then Kotlin for Android and Wear OS. The NestJS API stays.
 
-**Today the repository holds the API and the website, which isn't online yet.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`. The Xcode project arrives in phase 2 of `implementation-plan.md`.
+**Today the repository holds the API and the website, online as a preview on Railway since 24 Dec 2026.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`. The Xcode project arrives in phase 2 of `implementation-plan.md`.
 
 **Loopi is meant to become a real app.** Don't use a transport operator's name, logo or branding without its written permission, except as the data credit a licence asks for.
 
@@ -64,6 +64,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 - `.claude/skills/swiftui-pro`: for writing and reviewing SwiftUI.
 - `.claude/skills/ui-ux-pro-max`: the only design skill for this project (the user's choice, 24 Dec 2026; the Aura designs were made with it). Loopi's own design rules win. `.claude/settings.json` switches `impeccable`, `mobile-taste-skill` and the plugin copy of ui-ux-pro-max off here. Don't use other design skills. Figma's own skills are tools for building in Figma and stay.
+- `.claude/skills/emil-design-eng`, `choreograph` and `review-animations` (run by name): Emil Kowalski's (MIT, `EMIL-SKILLS-LICENSE`, from `emilkowalski/skills`), added again on 24 Dec 2026, only for motion on the website. For everything else about design, `ui-ux-pro-max` and Loopi's own rules decide.
 - `.claude/skills/nestjs-best-practices`: Kadajett's NestJS rules (MIT, per its `SKILL.md`, from `Kadajett/agent-nestjs-skills`), for writing and reviewing API code. Its TypeORM, microservice and queue rules don't apply; the API notes below win where they differ (Drizzle, `ApiError`, one module per table set).
 - `.claude/skills/vercel-react-best-practices`, `next-performance` and `next-bundle-optimizer`: Vercel's own (versions in `skills-lock.json`), only for `apps/site`. Vercel has no separate Next.js best-practices skill any more: that knowledge ships inside Next.js, and `apps/site/AGENTS.md` points to it.
 - `.claude/settings.json` turns on Google's official Android plugin (`android-skills@android-skills`, from `android/skills`), for the Android and Wear OS apps in phases 8 and 9.
@@ -96,6 +97,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Texts are in `src/i18n/`, one file per language. `en.ts` sets the shape, so a missing translation fails the build. Get them with `getTexts()` in a Server Component; pass only what's needed to a client one.
 - Facts the owner still has to decide are `null` in `src/lib/site.ts` and show as a "To decide" note. Never invent them.
 - App pictures are in `src/pictures/`, exported from Figma with a transparent background.
+- Motion is for the landing page; support and privacy stay still. It's plain CSS in `globals.css`: `arrive` when the page opens, `reveal` when scrolled to (`src/components/reveal-on-scroll.tsx` hides only what is still below the screen, so everything shows without JavaScript). Set where something comes from with `--from`, and its turn in a group with `--delay`. A container that moves doesn't also move its children. With reduced motion things only fade.
 - Hosted on Railway from `apps/site/Dockerfile` (`deploy/railway.md`, step 4). It runs Next.js's `standalone` server, so there is no `next start`.
 - Pages stay static (`ensureStatic` fails the build otherwise). Search engines are kept out (`robots` in `src/app/[lang]/layout.tsx`) until the site goes live.
 - Show only what is true today: no invented riders, reviews or partners, and no city shown as live before it is.

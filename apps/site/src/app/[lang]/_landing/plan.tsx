@@ -13,7 +13,7 @@ export async function Plan() {
     <section
       className={`${container} grid grid-cols-1 items-center gap-11 py-24 lg:grid-cols-[1fr_auto] lg:gap-20 lg:py-40 xl:gap-37.5 xl:px-20`}
     >
-      <div className="max-w-150">
+      <div className="reveal max-w-150 lg:[--from:-4rem_0]">
         <h2 className="text-title text-balance">{plan.title}</h2>
         <p className="text-lead text-muted-foreground mt-6 max-w-135">{plan.lead}</p>
         <ul className="mt-9 max-w-135">
@@ -36,7 +36,7 @@ export async function Plan() {
         picture={pictures[language].routes}
         alt={plan.picture}
         width={373}
-        className="mx-auto w-88 max-w-full lg:w-[23.3125rem] lg:max-w-none"
+        className="reveal mx-auto w-88 max-w-full [--from:0_4rem] lg:[--from:5rem_0] lg:w-[23.3125rem] lg:max-w-none"
       />
     </section>
   );

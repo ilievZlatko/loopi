@@ -2,6 +2,7 @@ import { CheckIcon } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import { LanguageMenu } from '@/components/language-menu';
+import { RevealOnScroll } from '@/components/reveal-on-scroll';
 import { getTexts } from '@/i18n';
 import { languageCodes, languages } from '@/i18n/languages';
 
@@ -20,9 +21,7 @@ export async function Page({ path, children }: { path: Path; children: React.Rea
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
       <Header path={path} />
-      <main id="content" tabIndex={-1} className="flex-1 outline-none">
-        {children}
-      </main>
+      <RevealOnScroll>{children}</RevealOnScroll>
       <Footer path={path} />
     </div>
   );
