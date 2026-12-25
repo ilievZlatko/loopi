@@ -1,4 +1,5 @@
 import LoopiCore
+import LoopiDesign
 import SwiftUI
 
 /// Stands where the content would be when it couldn't be loaded.
@@ -9,17 +10,23 @@ struct LoadFailedView: View {
     let retry: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            if error == .offline {
-                Label(.errorOfflineTitle, systemImage: "wifi.slash")
-            } else {
-                Label(.errorUnavailableTitle, systemImage: "exclamationmark.triangle")
+        let isOffline = error == .offline
+        VStack(spacing: Space.l) {
+            IconView(isOffline ? .wifiSlash : .warningFill, size: 40, growsLike: .title)
+            VStack(spacing: Space.s) {
+                Text(isOffline ? .errorOfflineTitle : .errorUnavailableTitle)
+                    .textStyle(.headingBold)
+                    .accessibilityAddTraits(.isHeader)
+                Text(isOffline ? .errorOfflineText : .errorUnavailableText)
+                    .textStyle(.bodyText)
+                    .foregroundStyle(.textSub)
             }
-        } description: {
-            Text(error == .offline ? .errorOfflineText : .errorUnavailableText)
-        } actions: {
+            .multilineTextAlignment(.center)
             Button(.actionRetry, action: retry)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.main)
         }
+        .padding(Space.xl)
+        .frame(maxWidth: .infinity)
+        .glassCard()
     }
 }

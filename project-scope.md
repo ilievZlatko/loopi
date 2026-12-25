@@ -276,7 +276,7 @@ Measured on 24 Dec 2026: main and second text keep at least 4.5:1 on the backgro
 ### 8.3 Style
 
 - **Background:** soft, blurred light on every screen without a map. Maps are plain and flat, with no glows. "Get off next" and the splash screen have their own warm version.
-- **Glass:** cards, buttons and the dock are glass with a thin light edge and no heavy outline. Use Liquid Glass where the system has it (iOS 26 and later), else the `surface` tokens with their blur.
+- **Glass:** cards, buttons and the dock are glass with a thin light edge and no heavy outline. Our cards and buttons use the `surface` tokens on every iOS version, so tests can hold their contrast; the system's own bars and menus bring Liquid Glass by themselves (iOS 26 and later). The light behind a card is already soft, so it needs no blur of its own.
 - **Minutes are the biggest thing on the screen:** a plain thin number, never inside a ring.
 - **The ride bar** is the only progress bar in Loopi, on every device: a soft tube with a coral fill, the bus riding inside, stops as plain dots, the last dot where the rider gets off. Solid coral is live, a dashed outline is timetable. The card around it stays small, so the map shows.
 - **The bus** is the logo and has four faces: awake (live), asleep (no live data, or no buses), late (late or changed), happy (arrived). It sits in a glass circle. On lime or coral it is always dark, in the dark theme too.

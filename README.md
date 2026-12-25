@@ -86,7 +86,7 @@ Each city's timetable ends on its own day, and `make dev` warns two weeks before
 | `make ios` | Open the iPhone app in Xcode |
 | `make test` | Tests (the database ones need `make services`) |
 | `make check` | Linters, types, formatting, and that generated files are up to date |
-| `make generate` | Rewrite `contracts/openapi.json` and the Swift client after changing the API |
+| `make generate` | Rewrite `contracts/openapi.json` and the Swift client after changing the API; the Swift design files after changing `design/` |
 | `make migration name=…` | Write a migration after changing the database schema |
 | `make db-reset` | Start with an empty local database |
 
@@ -99,7 +99,7 @@ apps/api/     NestJS API and its Drizzle migrations
 apps/site/    Next.js website: landing, support and privacy pages
 apps/ios/     Xcode project and the shared Swift package LoopiKit
 contracts/    openapi.json and test cases shared by every platform
-design/       Design tokens and the app icon
+design/       Design tokens, icons and the app icon
 deploy/       Docker Compose, the OpenTripPlanner image, hosting
 docs/         Guides
 ```

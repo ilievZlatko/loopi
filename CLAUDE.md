@@ -28,7 +28,7 @@ apps/site/       Next.js website: landing, support and privacy pages in four lan
 apps/ios/        Xcode project: iPhone app, Packages/LoopiKit (shared Swift); later widgets and the Watch app
 apps/android/    phase 8: Gradle project
 contracts/       openapi.json (generated) and fixtures shared by every platform
-design/          tokens.json (from Figma), logo/, later map styles
+design/          tokens.json (from Figma), icons/, logo/, later map styles
 deploy/          docker-compose.yml, OpenTripPlanner image, hosting guide
 docs/            guides, data request letters
 scripts/         shell scripts behind the Makefile
@@ -46,7 +46,7 @@ data/            timetable and street data (git-ignored)
 | `make site` | Only the website, at http://localhost:3000 |
 | `make ios` | Opens the iPhone app in Xcode. In the simulator it talks to `make dev` |
 | `make services` / `make stop` | Only PostgreSQL and Mailpit / stop every container |
-| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json` and the Swift client (on a Mac). CI fails if the contract drifts; for the client run `make check` on a Mac |
+| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json` and the Swift client (on a Mac). After changing `design/tokens.json` or `design/icons/`: rewrite the Swift colours, texts, sizes and icons. CI fails if the contract drifts; for the client run `make check` on a Mac |
 | `make migration name=…` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
 | `make test` / `make test-api` / `make test-ios` | Tests. Database tests use the Docker PostgreSQL (`make services`); the Swift ones need no simulator |
 | `make check` / `make fmt` | ESLint, types, Prettier check, the contract and migrations in step / Prettier |
@@ -118,6 +118,10 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Values from a fixed list (city, mode, status) arrive as plain text. A model must accept one it doesn't know, because installed apps are older than the API.
 - Folders in `apps/ios/Loopi` are read by Xcode itself: add files without touching `project.pbxproj`. Build settings per person go in `Config/Local.xcconfig` (git-ignored); never commit a team ID or the hosted API's address.
 - Work a screen starts belongs to the screen (`.task(id:)`), not to a view that disappears when it starts: its task would be cancelled with it.
+- Screens look like Aura only through `LoopiDesign`: `.foregroundStyle(.textInk)`, `.textStyle(.rowBold)`, `IconView(.bell)`, `.glassCard()`, `AuraBackground()`, `.buttonStyle(.main)`. Never a colour, font or size of its own. Its `Generated` folder comes from `design/`; an icon is added in `design/icons/icons.json`.
+- `.textSub` goes on the background, a card or a sheet, never on clear glass (too weak at night).
+- No `scaleEffect` around text, not even at 1: SwiftUI then cuts words at some positions ("Faste…").
+- A debug build started with `-DesignGallery YES` shows every component; `-Greyscale YES` without colour, `-GetOff YES` on the warm background. Add a new component there and compare it with Figma.
 - The Live Activity can't use the network or location: the app or the server updates it. Keep its data under 4 KB, and always set when it becomes stale.
 - The map sits behind our own `TransitMap` view (MapLibre on iPhone, MapKit on the Watch).
 - Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.
@@ -154,7 +158,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - iPhone Duo: keep the top right corner free; the menu stands under the camera. Use the standard SwiftUI tab bar and toolbar, which do this.
 - Use the tokens, not hard-coded colours in components.
 - Motion explains change. Respect reduce motion.
-- Accessible: text pairs keep 4.5:1 contrast in both themes (add a test for the tokens with the design package); every control has a role and a name; text grows with the phone's text size up to 2×, so controls take minimum heights, not fixed ones; tap targets are at least 44 points (a larger hit area when the visual is smaller).
+- Accessible: text pairs keep 4.5:1 contrast in both themes (`ContrastTests` in `LoopiDesignTests` holds the app's; add a new pair there); every control has a role and a name; text grows with the phone's text size up to 2×, so controls take minimum heights, not fixed ones; tap targets are at least 44 points (a larger hit area when the visual is smaller).
 - Readable without colour: some riders are colour-blind. Colour is never the only signal; pair it with a word, icon, shape or a clear difference in lightness (selected tabs, days and filters are filled dark with light text, no ring). Check new screens in greyscale.
 
 ## Every feature

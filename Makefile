@@ -44,7 +44,7 @@ fmt: ## Format everything; Swift only on a Mac
 	@pnpm fmt
 	@if [ "$$(uname)" = Darwin ]; then scripts/swift-format.sh; fi
 
-generate: ## Rewrite the API contract, and the Swift client from it
+generate: ## Rewrite the API contract, and the Swift client and design files
 	@$(MOON) run :generate
 
 migration: ## Write a migration after a schema change: make migration name=add_x

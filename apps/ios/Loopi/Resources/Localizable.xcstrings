@@ -61,6 +61,66 @@
         }
       }
     },
+    "city.live": {
+      "comment": "Under a city's name: it has live times as well as the timetable",
+      "extractionState": "manual",
+      "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На живо и по разписание"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live und Fahrplan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live and timetable"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наживо та за розкладом"
+          }
+        }
+      }
+    },
+    "city.timetable": {
+      "comment": "Under a city's name: there is no live data, only the timetable",
+      "extractionState": "manual",
+      "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Само по разписание"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Fahrplan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timetable only"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише за розкладом"
+          }
+        }
+      }
+    },
     "error.offline.text": {
       "comment": "Text under 'No connection'",
       "extractionState": "manual",
@@ -177,66 +237,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Щось пішло не так"
-          }
-        }
-      }
-    },
-    "status.live": {
-      "comment": "The city has live times and positions right now",
-      "extractionState": "manual",
-      "localizations": {
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На живо"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Наживо"
-          }
-        }
-      }
-    },
-    "status.timetable": {
-      "comment": "Times come from the timetable, not from live data",
-      "extractionState": "manual",
-      "localizations": {
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разписание"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fahrplan"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Timetable"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Розклад"
           }
         }
       }

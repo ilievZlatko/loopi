@@ -145,8 +145,8 @@ Each step is one pull request, in this order:
 - [x] Figma, in the Aura style chosen on 24 Dec 2026: every iPhone screen with sign-in, the Live Activity's states and the Watch, with iPhone Duo, Android and Wear OS. Light and dark, some screens in Bulgarian, Ukrainian and German
 - [x] The design system and `design/tokens.json`
 - [x] Xcode project with the iPhone app and `LoopiKit`, as a moon project; its macOS CI job runs only by hand, because GitHub had no free Mac; Swift client generated from `openapi.json`. Its one screen lists the cities from the API, in four languages; the tabs take its place
-- [ ] Tokens, Manrope, Phosphor and the basic components, checked in greyscale and at 200% text
-- [ ] The dock with its four tabs, the profile circle, settings, four languages, city choice
+- [x] Tokens, Manrope, Phosphor and the basic components, checked in greyscale and at 200% text
+- [ ] The dock with its four tabs, the profile circle, settings, four languages, city choice. In Settings: the licences of Manrope, Nunito and Phosphor, which ask to be named
 - [ ] `TransitMap` with Loopi's style, light and night
 
 **Done when:** the app runs on your iPhone with the four tabs and the map of each city.
