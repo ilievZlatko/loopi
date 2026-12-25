@@ -37,6 +37,10 @@ struct ContrastTests {
                     expectReadable(.textSub, on: surface, scheme, "sub on \(glass) on \(name)")
                 }
             }
+            let chosen = PlainColor(AuraGlass.clear.fill, scheme)
+                .on(PlainColor(AuraGlass.card.fill, scheme).on(light))
+            expectReadable(.textInk, on: chosen, scheme, "ink on the chosen row on \(name)")
+            expectReadable(.textSub, on: chosen, scheme, "sub on the chosen row on \(name)")
             let off = PlainColor(.surfaceLine, scheme).on(light)
             expectReadable(.textSub, on: off, scheme, "button that is off on \(name)", atLeast: 3)
         }

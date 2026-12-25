@@ -119,6 +119,9 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Folders in `apps/ios/Loopi` are read by Xcode itself: add files without touching `project.pbxproj`. Build settings per person go in `Config/Local.xcconfig` (git-ignored); never commit a team ID or the hosted API's address.
 - Work a screen starts belongs to the screen (`.task(id:)`), not to a view that disappears when it starts: its task would be cancelled with it.
 - Screens look like Aura only through `LoopiDesign`: `.foregroundStyle(.textInk)`, `.textStyle(.rowBold)`, `IconView(.bell)`, `.glassCard()`, `AuraBackground()`, `.buttonStyle(.main)`. Never a colour, font or size of its own. Its `Generated` folder comes from `design/`; an icon is added in `design/icons/icons.json`.
+- What the rider chose (city, theme) is in `Preferences` (`LoopiStore`), read from the environment. The language belongs to iOS: never store it.
+- A tab's screen goes inside `TabScreen` (title and profile circle), a page of Settings inside `SettingsScreen`. Rows to pick one from are a `ChoiceCard`. Show a setting only when it does something.
+- A new Swift package or font needs its licence in Settings (`Licence`).
 - `.textSub` goes on the background, a card or a sheet, never on clear glass (too weak at night).
 - No `scaleEffect` around text, not even at 1: SwiftUI then cuts words at some positions ("Faste…").
 - A debug build started with `-DesignGallery YES` shows every component; `-Greyscale YES` without colour, `-GetOff YES` on the warm background. Add a new component there and compare it with Figma.
@@ -147,7 +150,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - The design is **Aura** (the user's choice, 24 Dec 2026): soft coloured light, glass, big thin numbers. Every value is in `design/tokens.json`, the rules in `project-scope.md` §8. Older looks (Sofia Sans, lavender, "Friendly signage") are gone; don't bring them back.
 - Designs live in the Figma file "Loopi mobile app": pages for iPhone, iPhone Duo, Apple Watch, Android and the design system. Compare every new screen with them.
 - Font: **Manrope**, Light for big numbers. The "loopi" wordmark alone is **Nunito Black**. Icons: **Phosphor** (Bold for actions, Fill for meaning) and our own bus stop icon. Apple and Google buttons use their own logos and colours.
-- Colours have one job each: coral is the rider's own ride (progress bar, route, position), lime `#E0EF4B` is only a live bus on the map, dark ink (white at night) is the main button, the selected tab and bus stops. Text on coral or lime is always dark, in dark mode too.
+- Colours have one job each: coral is the rider's own ride (progress bar, route, position), lime `#E0EF4B` is only a live bus on the map, dark ink (white at night) is the main button, the selected day or filter and bus stops. Text on coral or lime is always dark, in dark mode too.
 - Minutes are a big plain number, never inside a ring.
 - One progress bar everywhere, the ride bar: a soft tube, coral fill, the bus inside, plain dots for stops. Solid is live, a dashed outline is timetable.
 - One main button per screen. Lime and coral are never buttons; no lime or green screen backgrounds.
@@ -159,7 +162,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Use the tokens, not hard-coded colours in components.
 - Motion explains change. Respect reduce motion.
 - Accessible: text pairs keep 4.5:1 contrast in both themes (`ContrastTests` in `LoopiDesignTests` holds the app's; add a new pair there); every control has a role and a name; text grows with the phone's text size up to 2×, so controls take minimum heights, not fixed ones; tap targets are at least 44 points (a larger hit area when the visual is smaller).
-- Readable without colour: some riders are colour-blind. Colour is never the only signal; pair it with a word, icon, shape or a clear difference in lightness (selected tabs, days and filters are filled dark with light text, no ring). Check new screens in greyscale.
+- Readable without colour: some riders are colour-blind. Colour is never the only signal; pair it with a word, icon, shape or a clear difference in lightness (selected days and filters are filled dark with light text, no ring; the chosen tab has the filled icon, the others outlines, because iOS draws the tab bar). Check new screens in greyscale.
 
 ## Every feature
 

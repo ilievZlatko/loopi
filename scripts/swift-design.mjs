@@ -133,6 +133,7 @@ const files = new Map([
   ['Texts.swift', texts()],
   ['Icon.swift', iconNames()],
   ['Icons.xcassets/Contents.json', json({})],
+  ['Phosphor-MIT.txt', read('design/icons/PHOSPHOR-LICENSE')],
 ]);
 for (const name of [...icons.phosphor, ...icons.own]) {
   const own = icons.own.includes(name);

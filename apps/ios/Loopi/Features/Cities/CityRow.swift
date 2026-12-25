@@ -13,8 +13,5 @@ struct CityRow: View {
                 city.isLive ? .live : .timetable,
                 Text(city.isLive ? .cityLive : .cityTimetable))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, Space.l)
-        .accessibilityElement(children: .combine)
     }
 }

@@ -256,7 +256,7 @@ Proposed, to be decided before phase 7. Prices are set after the test with rider
 |---|---|---|---|
 | `text/ink` | `#1F1B33` | `#FFFFFF` | Main text, icons and minutes |
 | `text/sub` | `#4B4563` | `#D3CCEB` | Second line of text, status words |
-| `action/go` | `#1F1B33` | `#FFFFFF` | Main button, the selected tab and filter, bus stops |
+| `action/go` | `#1F1B33` | `#FFFFFF` | Main button, the selected day and filter, bus stops |
 | `action/got` | `#FFFFFF` | `#1F1B33` | Text and icons on `action/go` |
 | `ride/fill` | `#FF9E84` | `#FF8A6B` | **The ride:** progress bar, the route on the map, you, the destination |
 | `ride/route` | `#F0481C` | `#FF8A6B` | A stronger coral for thin lines and small details. Not for text in the light theme |
@@ -276,7 +276,7 @@ Measured on 24 Dec 2026: main and second text keep at least 4.5:1 on the backgro
 ### 8.3 Style
 
 - **Background:** soft, blurred light on every screen without a map. Maps are plain and flat, with no glows. "Get off next" and the splash screen have their own warm version.
-- **Glass:** cards, buttons and the dock are glass with a thin light edge and no heavy outline. Our cards and buttons use the `surface` tokens on every iOS version, so tests can hold their contrast; the system's own bars and menus bring Liquid Glass by themselves (iOS 26 and later). The light behind a card is already soft, so it needs no blur of its own.
+- **Glass:** cards, buttons and the dock are glass with a thin light edge and no heavy outline. Our cards and buttons use the `surface` tokens on every iOS version, so tests can hold their contrast; the system's own bars and menus bring Liquid Glass by themselves (iOS 26 and later). The light behind a card is already soft, so it needs no blur of its own. The iPhone's dock is the system's tab bar, which marks the chosen tab with darker glass, not with our dark fill; so its icon is filled and the others are outlines.
 - **Minutes are the biggest thing on the screen:** a plain thin number, never inside a ring.
 - **The ride bar** is the only progress bar in Loopi, on every device: a soft tube with a coral fill, the bus riding inside, stops as plain dots, the last dot where the rider gets off. Solid coral is live, a dashed outline is timetable. The card around it stays small, so the map shows.
 - **The bus** is the logo and has four faces: awake (live), asleep (no live data, or no buses), late (late or changed), happy (arrived). It sits in a glass circle. On lime or coral it is always dark, in the dark theme too.

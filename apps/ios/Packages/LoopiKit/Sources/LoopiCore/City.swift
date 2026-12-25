@@ -1,6 +1,6 @@
 /// A city Loopi works in. Which ones there are is the API's to say, so a new
 /// city shows up in apps that are already installed.
-public struct City: Identifiable, Hashable, Sendable {
+public struct City: Identifiable, Hashable, Codable, Sendable {
     /// Every line, stop and trip id in the city starts with it: `varna:1000`.
     public let id: String
     public let names: [Language: String]
@@ -9,15 +9,19 @@ public struct City: Identifiable, Hashable, Sendable {
     public let timeZone: String
     /// Whether any of its lines has live times or positions right now.
     public let isLive: Bool
+    /// Whom the timetable's licence asks to name.
+    public let credit: DataCredit
 
     public init(
-        id: String, names: [Language: String], center: Coordinate, timeZone: String, isLive: Bool
+        id: String, names: [Language: String], center: Coordinate, timeZone: String, isLive: Bool,
+        credit: DataCredit
     ) {
         self.id = id
         self.names = names
         self.center = center
         self.timeZone = timeZone
         self.isLive = isLive
+        self.credit = credit
     }
 
     public func name(in language: Language) -> String {

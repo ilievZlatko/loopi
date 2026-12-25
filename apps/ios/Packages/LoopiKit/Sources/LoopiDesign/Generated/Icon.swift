@@ -4,9 +4,11 @@
 public enum Icon: String, CaseIterable, Sendable {
     case arrowLeft = "arrow-left"
     case arrowRight = "arrow-right"
+    case arrowSquareOut = "arrow-square-out"
     case arrowsDownUp = "arrows-down-up"
     case bell
     case bellFill = "bell-fill"
+    case bookmarkSimple = "bookmark-simple"
     case bookmarkSimpleFill = "bookmark-simple-fill"
     case briefcaseFill = "briefcase-fill"
     case broadcastFill = "broadcast-fill"
@@ -32,6 +34,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case lightningFill = "lightning-fill"
     case magnifyingGlass = "magnifying-glass"
     case mapTrifold = "map-trifold"
+    case mapTrifoldFill = "map-trifold-fill"
     case mapPin = "map-pin"
     case mapPinFill = "map-pin-fill"
     case moon
@@ -41,6 +44,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case personSimpleWalk = "person-simple-walk"
     case personSimpleWalkFill = "person-simple-walk-fill"
     case plus
+    case rows
     case rowsFill = "rows-fill"
     case shieldCheck = "shield-check"
     case signOut = "sign-out"
