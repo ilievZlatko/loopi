@@ -57,6 +57,7 @@ loopi/
     fixtures/                # sample answers and recorded trips, tested on every platform
   design/
     tokens.json              # colours, radii, spacing, for Swift and Kotlin
+    icons/                   # icons.json: which Phosphor icons; our own as SVG
     map/                     # map styles, light and dark; pins and markers (phase 2)
     logo/                    # the app icon
   deploy/                    # Docker Compose, hosting notes, OpenTripPlanner image
@@ -79,7 +80,7 @@ loopi/
 | `make dev` | Services and the API |
 | `make site` | The website on its own |
 | `make ios` | Opens the Xcode project |
-| `make generate` | API → OpenAPI document → Swift client (on a Mac). Later also tokens → Swift, and Kotlin |
+| `make generate` | API → OpenAPI document → Swift client (on a Mac); `design/` → Swift colours, sizes, texts and icons (`scripts/swift-design.mjs`). Later also Kotlin |
 | `make test`, `make test-api`, `make test-ios` | `moon run :test`, `api:test`, `ios:test` (`swift test` on LoopiKit: seconds, no simulator) |
 | `make check` | `moon run :check`: linters, types, formatting, the contract and migrations |
 
@@ -141,11 +142,11 @@ One local Swift package, so the app, widgets and Watch share code instead of cop
 | `LoopiAPI` | Generated client, errors, retries | |
 | `LoopiCore` | Models, the trip engine, best route, live or scheduled, clock | Nothing Apple-specific, no UI: plain, fast tests |
 | `LoopiStore` | Saved items, offline copies | `LoopiCore` |
-| `LoopiDesign` | Tokens, type, icons, line badge, departure row, trip progress | `LoopiCore` |
+| `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar; later the departure row | Nothing |
 
 The **trip engine** is a port of the tested logic in the Expo app (`apps/mobile/src/features/trip/` in the tag `expo-app-final`): steps, off route, weak GPS, missed ride. Its test cases are in `contracts/fixtures/trip/`, so Android can pass the same ones.
 
-The generated types stay inside `LoopiAPI`: it answers with `LoopiCore`'s models and one `LoopiError` (offline, refused with the API's code, unreadable). A module is added when the first screen needs it; `LoopiCore` and `LoopiAPI` are there.
+The generated types stay inside `LoopiAPI`: it answers with `LoopiCore`'s models and one `LoopiError` (offline, refused with the API's code, unreadable). A module is added when the first screen needs it; `LoopiCore`, `LoopiAPI` and `LoopiDesign` are there.
 
 **The Xcode project** is a plain one with folders that Xcode reads by itself, so a new file never changes `project.pbxproj`. Settings that differ per person or place are in `apps/ios/Config/`: `Local.xcconfig` (git-ignored) holds the signing team and, when wanted, another API address. The hosted address is never in the repository.
 

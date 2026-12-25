@@ -6,7 +6,7 @@ language: 'unknown'
 tasks:
   check:
     description: 'Every check of the whole repository'
-    deps: ['~:lint', '~:format']
+    deps: ['~:lint', '~:format', '~:design']
     toolchain: 'system'
 
   lint:
@@ -27,3 +27,23 @@ tasks:
       - '**/*.{ts,tsx,js,mjs,css,json,yml,yaml}'
       - '.prettierrc.json'
       - '.prettierignore'
+
+  generate:
+    description: 'Rewrite the Swift colours, texts, sizes and icons from design/'
+    command: 'node scripts/swift-design.mjs'
+    toolchain: 'system'
+    options:
+      cache: false
+      runInCI: false
+
+  design:
+    description: 'Fail when the Swift design files differ from design/'
+    command: 'node scripts/swift-design.mjs --check'
+    toolchain: 'system'
+    inputs:
+      - 'design/tokens.json'
+      - 'design/icons/**/*'
+      - 'scripts/swift-design.mjs'
+      - 'apps/site/package.json'
+      - 'pnpm-lock.yaml'
+      - 'apps/ios/Packages/LoopiKit/Sources/LoopiDesign/Generated/**/*'

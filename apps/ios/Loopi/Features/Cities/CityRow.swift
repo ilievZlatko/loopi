@@ -1,35 +1,20 @@
 import LoopiCore
+import LoopiDesign
 import SwiftUI
 
 struct CityRow: View {
     let city: City
 
     var body: some View {
-        // Side by side, or under each other when the text is large.
-        ViewThatFits(in: .horizontal) {
-            HStack {
-                name
-                Spacer()
-                status
-            }
-            VStack(alignment: .leading) {
-                name
-                status
-            }
+        VStack(alignment: .leading, spacing: 3) {
+            Text(city.name(in: .ofTheApp))
+                .textStyle(.headingSmall)
+            StatusLabel(
+                city.isLive ? .live : .timetable,
+                Text(city.isLive ? .cityLive : .cityTimetable))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, Space.l)
         .accessibilityElement(children: .combine)
-    }
-
-    private var name: some View {
-        Text(city.name(in: .ofTheApp))
-    }
-
-    private var status: some View {
-        HStack {
-            Image(systemName: city.isLive ? "dot.radiowaves.left.and.right" : "calendar")
-                .accessibilityHidden(true)
-            Text(city.isLive ? .statusLive : .statusTimetable)
-        }
-        .foregroundStyle(.secondary)
     }
 }

@@ -1,0 +1,134 @@
+#if DEBUG
+    import LoopiDesign
+    import SwiftUI
+
+    /// Every component of the design system on one screen, to compare with the
+    /// page "Design system" in Figma. Start the app with `-DesignGallery YES`;
+    /// `-Greyscale YES` shows it as someone who sees no colours does.
+    struct DesignGallery: View {
+        static let isWanted = UserDefaults.standard.bool(forKey: "DesignGallery")
+
+        @State private var filter = 0
+        @State private var progress = 0.64
+
+        var body: some View {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    Text(verbatim: "loopi").textStyle(.wordmark)
+                    texts
+                    rides
+                    statuses
+                    buttons
+                    icons
+                }
+                .padding(Space.l)
+            }
+            .background {
+                AuraBackground(UserDefaults.standard.bool(forKey: "GetOff") ? .getOff : .calm)
+            }
+            .grayscale(UserDefaults.standard.bool(forKey: "Greyscale") ? 1 : 0)
+        }
+
+        private var texts: some View {
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text(verbatim: "3 min").textStyle(.minutesLarge)
+                Text(verbatim: "Следваща спирка").textStyle(.titleLarge)
+                Text(verbatim: "Морська градина").textStyle(.headingBold)
+                Text(verbatim: "Наступна зупинка: Приморський парк. Straßenbahn über Möhringen.")
+                    .textStyle(.bodyText)
+                    .foregroundStyle(.textSub)
+            }
+        }
+
+        private var rides: some View {
+            VStack(spacing: Space.l) {
+                RideBar(progress: progress, stops: [0.5, 0.75, 1], isLive: true)
+                RideBar(progress: progress, isLive: false)
+                Button {
+                    progress = progress > 0.9 ? 0 : progress + 0.12
+                } label: {
+                    Text(verbatim: "Drive on")
+                }
+                .buttonStyle(.quiet)
+            }
+            .padding(Space.l)
+            .glassCard()
+        }
+
+        private var statuses: some View {
+            VStack(alignment: .leading, spacing: Space.m) {
+                HStack {
+                    LineNumber("17")
+                    LineNumber("М3")
+                    LineNumber("409", on: .bus)
+                }
+                StatusLabel(.live, Text(verbatim: "Live"))
+                StatusLabel(.late, Text(verbatim: "4 min late"))
+                StatusLabel(.estimated, Text(verbatim: "Estimated"))
+                StatusLabel(.timetable, Text(verbatim: "Timetable"))
+                StatusLabel(.noLiveData, Text(verbatim: "No live data"))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Space.l)
+            .glassCard()
+        }
+
+        private var buttons: some View {
+            VStack(spacing: Space.l) {
+                Button {
+                } label: {
+                    Text(verbatim: "Continue")
+                }
+                .buttonStyle(.main)
+                .controlSize(.large)
+                Button {
+                } label: {
+                    Text(verbatim: "Continue")
+                }
+                .buttonStyle(.quiet)
+                .controlSize(.large)
+                Button {
+                } label: {
+                    Text(verbatim: "Continue")
+                }
+                .buttonStyle(.main)
+                .disabled(true)
+                ChipRow {
+                    ForEach(0..<3) { index in
+                        Button {
+                            filter = index
+                        } label: {
+                            Text(verbatim: ["Fastest", "Less walk", "Bus"][index])
+                        }
+                        .buttonStyle(.chip(isSelected: filter == index))
+                    }
+                }
+                HStack(spacing: Space.l) {
+                    round(.caretLeft, .clear)
+                    round(.user, .clear)
+                    round(.crosshair, .sheet)
+                }
+            }
+        }
+
+        private func round(_ icon: Icon, _ glass: AuraGlass) -> some View {
+            Button {
+            } label: {
+                Label {
+                    Text(verbatim: icon.rawValue)
+                } icon: {
+                    IconView(icon, size: 22)
+                }
+            }
+            .buttonStyle(.round(on: glass))
+        }
+
+        private var icons: some View {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: Space.m) {
+                ForEach(Icon.allCases, id: \.self) { IconView($0) }
+            }
+            .padding(Space.l)
+            .glassCard()
+        }
+    }
+#endif
