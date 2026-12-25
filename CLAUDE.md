@@ -4,7 +4,7 @@
 
 **The concept changed on 24 Dec 2026** (`project-scope.md`). Loopi has no tickets, payments or QR codes. The apps are native: Swift for iPhone and Apple Watch first, then Kotlin for Android and Wear OS. The NestJS API stays.
 
-**Today the repository holds the API and the website, online as a preview on Railway since 24 Dec 2026.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`. The Xcode project arrives in phase 2 of `implementation-plan.md`.
+**Today the repository holds the API, the website (both online as a preview on Railway since 24 Dec 2026) and the start of the iPhone app.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`.
 
 **Loopi is meant to become a real app.** Don't use a transport operator's name, logo or branding without its written permission, except as the data credit a licence asks for.
 
@@ -25,7 +25,7 @@ One repository for every language: pnpm is only for the API and the website, Xco
 ```
 apps/api/        NestJS API: src/<module>/, drizzle/ (migrations)
 apps/site/       Next.js website: landing, support and privacy pages in four languages
-apps/ios/        phase 2: Xcode project: iPhone app, widgets, Watch app, Packages/LoopiKit (shared Swift)
+apps/ios/        Xcode project: iPhone app, Packages/LoopiKit (shared Swift); later widgets and the Watch app
 apps/android/    phase 8: Gradle project
 contracts/       openapi.json (generated) and fixtures shared by every platform
 design/          tokens.json (from Figma), logo/, later map styles
@@ -44,10 +44,11 @@ data/            timetable and street data (git-ignored)
 | `make bootstrap` | One-time setup on a fresh checkout (`.env`, install, services, routing and place search data); asks before downloads, skips what's done |
 | `make dev` | Everything: PostgreSQL, Mailpit (inbox at http://127.0.0.1:8025), OpenTripPlanner and Photon (when their data is built) and the API, which restarts on change. Starts Docker Desktop if needed |
 | `make site` | Only the website, at http://localhost:3000 |
+| `make ios` | Opens the iPhone app in Xcode. In the simulator it talks to `make dev` |
 | `make services` / `make stop` | Only PostgreSQL and Mailpit / stop every container |
-| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json`. CI fails if it drifts |
+| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json` and the Swift client (on a Mac). CI fails if either drifts |
 | `make migration name=…` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
-| `make test` / `make test-api` | Tests. Database tests use the Docker PostgreSQL (`make services`) |
+| `make test` / `make test-api` / `make test-ios` | Tests. Database tests use the Docker PostgreSQL (`make services`); the Swift ones need no simulator |
 | `make check` / `make fmt` | ESLint, types, Prettier check, the contract and migrations in step / Prettier |
 | `make db-reset` | Delete the local database and start empty (asks first) |
 | `make data` | Fetch the four cities' GTFS feeds and the OpenStreetMap extract into `data/otp/`, cut to the cities (needs `brew install osmium-tool`). `scripts/fetch-data.sh --offline` only cuts again, without downloads |
@@ -111,10 +112,14 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 
 - Swift 6 with strict concurrency, SwiftUI, `@Observable`. Lowest versions: iOS 18, watchOS 11.
 - Code used by more than one target goes in `LoopiKit`. `LoopiCore` has no UI and no Apple-only frameworks, so its tests are fast.
-- The API client is generated from the OpenAPI document and committed. Never edit it by hand.
+- The API client is generated from the OpenAPI document and committed (`LoopiAPI/Generated`). Never edit it by hand. Only `LoopiAPI` sees its types: map them to `LoopiCore` models there, and give screens `LoopiError`.
+- Values from a fixed list (city, mode, status) arrive as plain text. A model must accept one it doesn't know, because installed apps are older than the API.
+- Folders in `apps/ios/Loopi` are read by Xcode itself: add files without touching `project.pbxproj`. Build settings per person go in `Config/Local.xcconfig` (git-ignored); never commit a team ID or the hosted API's address.
+- Work a screen starts belongs to the screen (`.task(id:)`), not to a view that disappears when it starts: its task would be cancelled with it.
 - The Live Activity can't use the network or location: the app or the server updates it. Keep its data under 4 KB, and always set when it becomes stale.
 - The map sits behind our own `TransitMap` view (MapLibre on iPhone, MapKit on the Watch).
-- Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German.
+- Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.
+- Sample answers for tests are in `contracts/fixtures/api/`, recorded from the real API.
 
 ## Architecture rules
 

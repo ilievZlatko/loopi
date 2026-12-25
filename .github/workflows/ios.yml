@@ -1,0 +1,63 @@
+# The Apple apps. The Swift client is made from contracts/, so a change there
+# runs this too.
+name: iOS
+
+on:
+  pull_request:
+    paths: &paths
+      - 'apps/ios/**'
+      - 'contracts/**'
+      - 'scripts/build-ios.sh'
+      - 'scripts/swift-*.sh'
+      - '.github/workflows/ios.yml'
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run in progress.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS
+    runs-on: xcode-27
+    timeout-minutes: 40
+    env:
+      # The version the project is built with on the Mac.
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # moon compares with the base branch, so it needs the history.
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The client generator takes minutes to build and rarely changes.
+      - uses: actions/cache@v6
+        with:
+          path: apps/ios/Tools/.build
+          key: swift-tools-xcode27.3-${{ hashFiles('apps/ios/Tools/Package.resolved') }}
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Checks and tests
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            pnpm exec moon ci ios:format ios:client ios:build ios:test
+          else
+            pnpm exec moon run ios:check ios:test
+          fi

@@ -1,0 +1,80 @@
+# The Apple apps' tasks. They need Xcode, so moon skips them on Linux. An input
+# that isn't listed isn't noticed: when a task starts to use a new file outside
+# these, add it here.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'swift'
+layer: 'application'
+stack: 'frontend'
+
+fileGroups:
+  kit:
+    - 'Packages/LoopiKit/Package.*'
+    - 'Packages/LoopiKit/Sources/**/*'
+
+tasks:
+  check:
+    description: 'Every check of the Apple apps'
+    deps: ['~:format', '~:client', '~:build']
+    toolchain: 'system'
+
+  format:
+    description: 'swift-format, without changing files'
+    command: 'bash ../../scripts/swift-format.sh --check'
+    toolchain: 'system'
+    inputs:
+      - 'Loopi/**/*.swift'
+      - 'Packages/LoopiKit/{Package.swift,Sources/**/*.swift,Tests/**/*.swift}'
+      - 'Tools/Package.swift'
+      - '.swift-format'
+      - '/scripts/swift-format.sh'
+    options:
+      os: 'macos'
+
+  build:
+    description: 'Build the iPhone app for the simulator'
+    command: 'bash ../../scripts/build-ios.sh'
+    toolchain: 'system'
+    inputs:
+      - '@group(kit)'
+      - 'Loopi/**/*'
+      - 'Config/**/*'
+      - 'Loopi.xcodeproj/project.pbxproj'
+      - 'Loopi.xcodeproj/xcshareddata/**/*'
+      - '/scripts/build-ios.sh'
+    options:
+      os: 'macos'
+
+  test:
+    description: "LoopiKit's tests, on this Mac and without a simulator"
+    command: 'swift test --package-path Packages/LoopiKit'
+    toolchain: 'system'
+    inputs:
+      - '@group(kit)'
+      - 'Packages/LoopiKit/Tests/**/*'
+      - '/contracts/fixtures/**/*'
+    options:
+      os: 'macos'
+
+  generate:
+    description: 'Rewrite the Swift API client from contracts/openapi.json'
+    command: 'bash ../../scripts/swift-client.sh'
+    toolchain: 'system'
+    deps: ['api:generate']
+    options:
+      cache: false
+      runInCI: false
+      os: 'macos'
+
+  client:
+    description: 'Fail when the Swift API client differs from contracts/openapi.json'
+    command: 'bash ../../scripts/swift-client.sh --check'
+    toolchain: 'system'
+    inputs:
+      - 'openapi-generator-config.yaml'
+      - 'Tools/Package.*'
+      - 'Packages/LoopiKit/Sources/LoopiAPI/Generated/**/*'
+      - '/scripts/swift-client.sh'
+      - '/contracts/openapi.json'
+    options:
+      os: 'macos'

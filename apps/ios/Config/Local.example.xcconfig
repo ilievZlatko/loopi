@@ -1,0 +1,7 @@
+// Your own settings. Copy this file to Local.xcconfig, which git ignores.
+
+// To run on a real iPhone: your team's ID (Xcode → Settings → Accounts).
+// DEVELOPMENT_TEAM = ABCDE12345
+
+// Another API than the one on this Mac, such as the hosted one. Keep the `$()`.
+// LOOPI_API_URL = https:/$()/api.example.com

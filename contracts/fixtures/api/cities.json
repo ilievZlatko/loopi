@@ -1,0 +1,120 @@
+{
+  "cities": [
+    {
+      "id": "sofia",
+      "names": {
+        "bg": "София",
+        "en": "Sofia",
+        "uk": "Софія",
+        "de": "Sofia"
+      },
+      "area": {
+        "min_lat": 42.45,
+        "min_lon": 23.05,
+        "max_lat": 42.88,
+        "max_lon": 23.63
+      },
+      "center": {
+        "lat": 42.6977,
+        "lon": 23.3219
+      },
+      "time_zone": "Europe/Sofia",
+      "timetable": {
+        "first_day": "2026-12-17",
+        "last_day": "2027-06-24"
+      },
+      "live": false,
+      "credit": {
+        "name": "Център за градска мобилност",
+        "url": "https://www.sofiatraffic.bg/"
+      }
+    },
+    {
+      "id": "plovdiv",
+      "names": {
+        "bg": "Пловдив",
+        "en": "Plovdiv",
+        "uk": "Пловдив",
+        "de": "Plowdiw"
+      },
+      "area": {
+        "min_lat": 42.07,
+        "min_lon": 24.65,
+        "max_lat": 42.22,
+        "max_lon": 24.83
+      },
+      "center": {
+        "lat": 42.1437,
+        "lon": 24.7495
+      },
+      "time_zone": "Europe/Sofia",
+      "timetable": {
+        "first_day": "2026-12-17",
+        "last_day": "2026-12-31"
+      },
+      "live": false,
+      "credit": {
+        "name": "livetransport.eu",
+        "url": "https://livetransport.eu"
+      }
+    },
+    {
+      "id": "varna",
+      "names": {
+        "bg": "Варна",
+        "en": "Varna",
+        "uk": "Варна",
+        "de": "Warna"
+      },
+      "area": {
+        "min_lat": 43.1,
+        "min_lon": 27.75,
+        "max_lat": 43.33,
+        "max_lon": 28.08
+      },
+      "center": {
+        "lat": 43.2049,
+        "lon": 27.9105
+      },
+      "time_zone": "Europe/Sofia",
+      "timetable": {
+        "first_day": "2026-12-17",
+        "last_day": "2026-12-31"
+      },
+      "live": false,
+      "credit": {
+        "name": "livetransport.eu",
+        "url": "https://livetransport.eu"
+      }
+    },
+    {
+      "id": "burgas",
+      "names": {
+        "bg": "Бургас",
+        "en": "Burgas",
+        "uk": "Бургас",
+        "de": "Burgas"
+      },
+      "area": {
+        "min_lat": 42.42,
+        "min_lon": 27.34,
+        "max_lat": 42.65,
+        "max_lon": 27.56
+      },
+      "center": {
+        "lat": 42.4972,
+        "lon": 27.4703
+      },
+      "time_zone": "Europe/Sofia",
+      "timetable": {
+        "first_day": "2026-12-17",
+        "last_day": "2027-04-04"
+      },
+      "live": false,
+      "credit": {
+        "name": "TransitData",
+        "url": "https://transitdata.eu"
+      }
+    }
+  ]
+}

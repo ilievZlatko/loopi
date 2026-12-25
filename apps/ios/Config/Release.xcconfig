@@ -1,0 +1,4 @@
+// No default address: the hosted API's isn't public. It comes from Local.xcconfig.
+LOOPI_API_URL =
+
+#include? "Local.xcconfig"
