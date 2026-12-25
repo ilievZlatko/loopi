@@ -32,6 +32,7 @@ export class FakeTripPlanner extends TripPlanner {
   };
   /** Cities whose timetable covers other days. */
   readonly ranges = new Map<CityId, ServiceRange>();
+  renewed = '2026-12-07';
   readonly queries: PlannerQuery[] = [];
   stopList: PlannerStop[] = [];
   stopCalls = 0;
@@ -57,6 +58,11 @@ export class FakeTripPlanner extends TripPlanner {
   async serviceRange(city: CityId): Promise<ServiceRange> {
     if (this.error) throw this.error;
     return this.ranges.get(city) ?? this.range;
+  }
+
+  async renewedOn(): Promise<string> {
+    if (this.error) throw this.error;
+    return this.renewed;
   }
 
   async stops(city: CityId): Promise<PlannerStop[]> {

@@ -1,5 +1,5 @@
 {
-  "transitServiceStart": "-P7D",
+  "transitServiceStart": "-P365D",
   "transitServiceEnd": "P6M",
   "osmDefaults": { "timeZone": "Europe/Sofia" },
   "osm": [

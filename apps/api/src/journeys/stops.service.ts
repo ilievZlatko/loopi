@@ -6,10 +6,12 @@ import { Clock } from '../common/clock';
 import { Locale } from '../users/user.dto';
 import { feedName } from './feed-names';
 import type { StopsDto } from './stops.dto';
-import { type PlannerStop, PlannerUnavailableError, TripPlanner } from './trip-planner';
-
-/** Stops change only with a new timetable, so the list is kept for an hour. */
-const TTL_MS = 60 * 60_000;
+import {
+  type PlannerStop,
+  PlannerUnavailableError,
+  TIMETABLE_TTL_MS,
+  TripPlanner,
+} from './trip-planner';
 
 /** A city's stops, for the map. */
 @Injectable()
@@ -37,7 +39,7 @@ export class StopsService {
   private async all(city: CityId): Promise<PlannerStop[]> {
     const now = this.clock.now().getTime();
     const kept = this.cache.get(city);
-    if (kept && now - kept.fetchedAt < TTL_MS) return kept.stops;
+    if (kept && now - kept.fetchedAt < TIMETABLE_TTL_MS) return kept.stops;
     try {
       const stops = await this.planner.stops(city);
       this.cache.set(city, { stops, fetchedAt: now });

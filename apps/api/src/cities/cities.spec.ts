@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { GRAPH_DAYS_BACK } from '../journeys/otp-planner';
 import { CITIES, cityAt, cityOfId } from './cities';
 
 const root = join(__dirname, '../../../..');
@@ -38,8 +39,10 @@ describe('cities', () => {
     const ids = CITIES.map((c) => c.id);
     const build = JSON.parse(readFileSync(join(root, 'deploy/otp/build-config.json'), 'utf8')) as {
       transitFeeds: { feedId: string }[];
+      transitServiceStart: string;
     };
     expect(build.transitFeeds.map((f) => f.feedId)).toEqual(ids);
+    expect(build.transitServiceStart).toBe(`-P${GRAPH_DAYS_BACK}D`);
     const scripts = readFileSync(join(root, 'scripts/feeds.sh'), 'utf8');
     expect(/^CITIES=\((.*)\)$/m.exec(scripts)?.[1]?.split(' ')).toEqual(ids);
   });

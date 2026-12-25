@@ -32,6 +32,7 @@ if [ "${1:-}" != --offline ]; then
 fi
 
 for city in "${CITIES[@]}"; do
+  check_feed "$city" "$DATA/otp/$city.gtfs.zip"
   # The box around every stop in the feed, plus a margin.
   bbox=$(unzip -p "$DATA/otp/$city.gtfs.zip" stops.txt | python3 -c "
 import csv, io, sys

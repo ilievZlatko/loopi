@@ -86,7 +86,15 @@ Without the last two it plans by the timetable only, and writes an error to its 
 
 The build downloads the four cities' feeds (about 26 MB) and Bulgaria's streets (about 180 MB), cuts the streets to the cities, and builds the graph: a few minutes. Once it's Online, set `LOOPI_OTP_URL` on the API (step 2's table) and deploy.
 
-**A newer timetable:** the graph is built into the image, so a new feed needs a new build. Sofia's is new every day. Open the otp service's latest deployment → **⋮ → Redeploy**, which builds again and fetches the newest feeds. (Restart reuses the old image.)
+**Newer timetables:** the graph is built into the image, so a new feed needs a new build, and Sofia's is new every night. The GitHub workflow **Timetables** asks Railway for that build at 01:50 UTC (03:50 in Bulgaria in winter, 04:50 in summer). It needs a token:
+
+1. Railway → the project → **Settings → Tokens**: create one for the production environment. It can change everything in this project, so paste it only into GitHub.
+2. GitHub → the repository → **Settings → Secrets and variables → Actions → New repository secret**: name `RAILWAY_TOKEN`, value the token.
+3. **Actions → Timetables → Run workflow** tries it at once. It follows the build and ends green when the new timetables are in use.
+
+Without the secret the workflow does nothing. When a build fails, for example because a city's feed is broken or its site is down, the version that runs stays, and GitHub emails you. GitHub turns the schedule off after 60 days without a commit; the alarms below notice that.
+
+By hand: open the otp service's latest deployment → **⋮ → Redeploy**. (Restart reuses the old image.)
 
 ### 4. The website
 
@@ -104,6 +112,18 @@ The build downloads the four cities' feeds (about 26 MB) and Bulgaria's streets 
 **Variables:** only `RAILWAY_DOCKERFILE_PATH` = `apps/site/Dockerfile`.
 
 Anyone with the address can open it. It still shows "To decide" notes and a draft privacy text, and asks search engines to stay away (`robots` in `apps/site/src/app/[lang]/layout.tsx`). Before Apple gets the address, finish the open website tasks in `implementation-plan.md`, phase 7.
+
+### 5. Alarms on your phone
+
+The API watches its own data and says when a timetable gets old or ends, a live feed goes silent, or OpenTripPlanner doesn't answer (the list is in `tech-stack.md` §5.3). Without a place to send that to, it's only in the API's log.
+
+[ntfy](https://ntfy.sh) shows them on a phone, without an account:
+
+1. Make a name nobody can guess: `echo "loopi-$(openssl rand -hex 16)"`. Anyone who knows it can read the alarms and send false ones, so treat it as a password.
+2. In the ntfy app: **+**, and subscribe to that name.
+3. On the API service in Railway, set `LOOPI_ALARM_URL` to `https://ntfy.sh/<the name>`.
+
+The messages are about timetables and feeds, never about riders. They don't tell when the API itself is down.
 
 ## Check it
 

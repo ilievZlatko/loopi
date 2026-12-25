@@ -73,7 +73,7 @@ make dev
 
 To try signed-in routes in the API docs, call `POST /v1/auth/register`, copy `access_token` and paste it under **Authorize**.
 
-Each city's timetable ends on its own day, and `make dev` warns two weeks before. `make feed` looks for newer ones.
+Each city's timetable ends on its own day, and `make dev` warns two weeks before. `make feed` looks for newer ones. The hosted version renews them every night ([hosting guide](deploy/railway.md)).
 
 ## Commands
 
