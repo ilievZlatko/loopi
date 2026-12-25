@@ -4,6 +4,9 @@
 <dict>
 	<key>LoopiAPIURL</key>
 	<string>$(LOOPI_API_URL)</string>
+	<!-- Keeps the language on Loopi's page in iOS Settings, also with one language on the phone. -->
+	<key>UIPrefersShowingLanguageSettings</key>
+	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

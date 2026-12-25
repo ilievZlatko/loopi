@@ -1,5 +1,5 @@
 /// The languages Loopi speaks. The raw value is what the API calls it.
-public enum Language: String, CaseIterable, Sendable {
+public enum Language: String, CaseIterable, Codable, CodingKeyRepresentable, Sendable {
     case bulgarian = "bg"
     case english = "en"
     case ukrainian = "uk"

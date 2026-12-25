@@ -1,3 +1,4 @@
+import Foundation
 import LoopiCore
 
 extension City {
@@ -12,7 +13,8 @@ extension City {
             ],
             center: Coordinate(dto.center.value1),
             timeZone: dto.timeZone,
-            isLive: dto.live
+            isLive: dto.live,
+            credit: DataCredit(name: dto.credit.name, address: URL(string: dto.credit.url))
         )
     }
 }

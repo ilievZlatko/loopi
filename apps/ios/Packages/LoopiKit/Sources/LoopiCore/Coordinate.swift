@@ -1,5 +1,5 @@
 /// A point on the map, in degrees.
-public struct Coordinate: Hashable, Sendable {
+public struct Coordinate: Hashable, Codable, Sendable {
     public let latitude: Double
     public let longitude: Double
 

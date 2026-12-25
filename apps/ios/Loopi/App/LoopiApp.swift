@@ -1,14 +1,18 @@
 import LoopiAPI
 import LoopiDesign
+import LoopiStore
 import SwiftUI
 
 @main
 struct LoopiApp: App {
+    @State private var preferences = Preferences()
     @State private var cities = CitiesModel(client: LoopiClient(address: AppSettings.apiAddress))
 
     var body: some Scene {
         WindowGroup {
             firstScreen
+                .environment(preferences)
+                .environment(cities)
                 .foregroundStyle(.textInk)
                 // Twice the usual size. The layouts are made for text up to there.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -20,10 +24,11 @@ struct LoopiApp: App {
             if DesignGallery.isWanted {
                 DesignGallery()
             } else {
-                CitiesView(model: cities)
+                RootView()
+                    .grayscale(DesignGallery.isGreyscale ? 1 : 0)
             }
         #else
-            CitiesView(model: cities)
+            RootView()
         #endif
     }
 }

@@ -1,5 +1,12 @@
 import SwiftUI
 
+extension Image {
+    /// For the places that take only an image, such as a tab. Else `IconView`.
+    public init(icon: Icon) {
+        self.init(decorative: icon.rawValue, bundle: .module)
+    }
+}
+
 /// An icon of the design system. It grows with the text around it and takes its
 /// colour. VoiceOver skips it: a word beside it, or the button's title, says it.
 public struct IconView: View {
@@ -12,7 +19,7 @@ public struct IconView: View {
     }
 
     public var body: some View {
-        Image(decorative: icon.rawValue, bundle: .module)
+        Image(icon: icon)
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)

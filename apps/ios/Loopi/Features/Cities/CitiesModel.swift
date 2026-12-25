@@ -13,6 +13,10 @@ final class CitiesModel {
     private(set) var phase = Phase.loading
     private let client: LoopiClient
 
+    var all: [City] {
+        if case .loaded(let cities) = phase { cities } else { [] }
+    }
+
     init(client: LoopiClient) {
         self.client = client
     }

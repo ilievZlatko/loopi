@@ -1,15 +1,18 @@
 #if DEBUG
     import LoopiDesign
+    import LoopiStore
     import SwiftUI
 
     /// Every component of the design system on one screen, to compare with the
     /// page "Design system" in Figma. Start the app with `-DesignGallery YES`;
-    /// `-Greyscale YES` shows it as someone who sees no colours does.
+    /// `-Greyscale YES` shows it, or the app, as someone who sees no colours does.
     struct DesignGallery: View {
         static let isWanted = UserDefaults.standard.bool(forKey: "DesignGallery")
+        static let isGreyscale = UserDefaults.standard.bool(forKey: "Greyscale")
 
         @State private var filter = 0
         @State private var progress = 0.64
+        @State private var theme = Theme.automatic
 
         var body: some View {
             ScrollView {
@@ -19,6 +22,9 @@
                     rides
                     statuses
                     buttons
+                    choice
+                    Orb(.bookmarkSimpleFill)
+                        .frame(maxWidth: .infinity)
                     icons
                 }
                 .padding(Space.l)
@@ -26,7 +32,7 @@
             .background {
                 AuraBackground(UserDefaults.standard.bool(forKey: "GetOff") ? .getOff : .calm)
             }
-            .grayscale(UserDefaults.standard.bool(forKey: "Greyscale") ? 1 : 0)
+            .grayscale(Self.isGreyscale ? 1 : 0)
         }
 
         private var texts: some View {
@@ -109,6 +115,12 @@
                     round(.crosshair, .sheet)
                 }
             }
+        }
+
+        private var choice: some View {
+            ChoiceCard(
+                Theme.allCases, chosen: theme, choose: { theme = $0 },
+                row: { Text($0.title).textStyle(.bodySemiBold) })
         }
 
         private func round(_ icon: Icon, _ glass: AuraGlass) -> some View {

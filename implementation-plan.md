@@ -146,7 +146,9 @@ Each step is one pull request, in this order:
 - [x] The design system and `design/tokens.json`
 - [x] Xcode project with the iPhone app and `LoopiKit`, as a moon project; its macOS CI job runs only by hand, because GitHub had no free Mac; Swift client generated from `openapi.json`. Its one screen lists the cities from the API, in four languages; the tabs take its place
 - [x] Tokens, Manrope, Phosphor and the basic components, checked in greyscale and at 200% text
-- [ ] The dock with its four tabs, the profile circle, settings, four languages, city choice. In Settings: the licences of Manrope, Nunito and Phosphor, which ask to be named
+- [x] The dock with its four tabs, the profile circle, settings, four languages, city choice. In Settings: the data credits, and the licences of Manrope, Nunito, Phosphor and Apple's OpenAPI packages. Now, Map and Lines only say they aren't ready yet
+  - [ ] On a real iPhone: "Language" in Settings opens Loopi's own page in iOS Settings. In the simulator it stopped at the front page, though iOS got the right address
+  - Settings gets its other rows when they do something: time format with the first times (phase 3), notifications and privacy with the alerts, account and Loopi Plus with theirs. Picking the city from the location comes with the Welcome screen
 - [ ] `TransitMap` with Loopi's style, light and night
 
 **Done when:** the app runs on your iPhone with the four tabs and the map of each city.

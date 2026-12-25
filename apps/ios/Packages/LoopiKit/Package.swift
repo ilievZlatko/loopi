@@ -9,6 +9,7 @@ let package = Package(
         .library(name: "LoopiCore", targets: ["LoopiCore"]),
         .library(name: "LoopiAPI", targets: ["LoopiAPI"]),
         .library(name: "LoopiDesign", targets: ["LoopiDesign"]),
+        .library(name: "LoopiStore", targets: ["LoopiStore"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.13.4"),
@@ -29,9 +30,15 @@ let package = Package(
         // How Loopi looks: Aura's colours, texts, icons and components.
         .target(
             name: "LoopiDesign",
-            resources: [.process("Generated/Icons.xcassets"), .process("Fonts")]),
+            resources: [
+                .process("Generated/Icons.xcassets"), .process("Generated/Phosphor-MIT.txt"),
+                .process("Fonts"),
+            ]),
+        // What stays on the phone: the rider's choices.
+        .target(name: "LoopiStore", dependencies: ["LoopiCore"]),
         .testTarget(name: "LoopiCoreTests", dependencies: ["LoopiCore"]),
         .testTarget(name: "LoopiAPITests", dependencies: ["LoopiAPI"]),
         .testTarget(name: "LoopiDesignTests", dependencies: ["LoopiDesign"]),
+        .testTarget(name: "LoopiStoreTests", dependencies: ["LoopiStore"]),
     ]
 )
