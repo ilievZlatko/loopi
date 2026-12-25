@@ -5,6 +5,11 @@ next-env.d.ts
 **/coverage/
 apps/api/drizzle/meta/
 contracts/openapi.json
+contracts/fixtures/api/
+# Xcode writes its own JSON
+*.xcassets/
+apps/ios/**/.build/
+apps/ios/DerivedData/
 *.md
 deploy/
 .mcp.json

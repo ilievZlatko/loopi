@@ -25,6 +25,7 @@ coverage/
 *.tsbuildinfo
 DerivedData/
 xcuserdata/
+/apps/ios/Config/Local.xcconfig
 .build/
 
 # OS and editors

@@ -1,0 +1,7 @@
+# How the Swift client is written from contracts/openapi.json (`make generate`).
+generate:
+  - types
+  - client
+# Only LoopiAPI sees the generated types. It gives the apps LoopiCore's models.
+accessModifier: internal
+namingStrategy: idiomatic

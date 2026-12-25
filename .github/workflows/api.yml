@@ -1,6 +1,6 @@
 # The API and its contract. Each platform has its own workflow, which runs only
 # when its files change, so a pull request doesn't wait for unrelated checks.
-# The iOS one comes with the Xcode project (phase 2). In a pull request
+# In a pull request
 # moon runs only the tasks the change affects; on main it runs all of them.
 name: API
 

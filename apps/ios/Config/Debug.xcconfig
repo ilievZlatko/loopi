@@ -1,0 +1,4 @@
+// The API on this Mac (`make dev`). `$()` keeps `//` from starting a comment.
+LOOPI_API_URL = http:/$()/127.0.0.1:8080
+
+#include? "Local.xcconfig"

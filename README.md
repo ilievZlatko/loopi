@@ -13,7 +13,7 @@
   <img src="docs/designs.jpg" width="100%" alt="Four designed iPhone screens: what leaves nearby, the best routes, a live trip on the night map, and Get off next">
 </p>
 
-> **In development.** The pictures are designs. This repository holds the API; the native iPhone and Apple Watch apps come next, then Android and Wear OS. Loopi is not affiliated with any transport operator.
+> **In development.** The pictures are designs. This repository holds the API, the website and the start of the native iPhone app; the Apple Watch, Android and Wear OS come later. Loopi is not affiliated with any transport operator.
 
 ## What it will do
 
@@ -75,15 +75,18 @@ To try signed-in routes in the API docs, call `POST /v1/auth/register`, copy `ac
 
 Each city's timetable ends on its own day, and `make dev` warns two weeks before. `make feed` looks for newer ones. The hosted version renews them every night ([hosting guide](deploy/railway.md)).
 
+**The iPhone app** needs a Mac with Xcode 27. `make ios` opens it; run the `Loopi` scheme in a simulator while `make dev` runs. For a real iPhone, copy `apps/ios/Config/Local.example.xcconfig` to `Local.xcconfig` and fill in your team.
+
 ## Commands
 
 | Command | Does |
 | --- | --- |
 | `make` | List every command |
 | `make site` | Only the website, at <http://localhost:3000> |
+| `make ios` | Open the iPhone app in Xcode |
 | `make test` | Tests (the database ones need `make services`) |
 | `make check` | Linters, types, formatting, and that generated files are up to date |
-| `make generate` | Rewrite `contracts/openapi.json` after changing the API |
+| `make generate` | Rewrite `contracts/openapi.json` and the Swift client after changing the API |
 | `make migration name=…` | Write a migration after changing the database schema |
 | `make db-reset` | Start with an empty local database |
 
@@ -94,6 +97,7 @@ Tests and checks run through [moon](https://moonrepo.dev), which skips what hasn
 ```
 apps/api/     NestJS API and its Drizzle migrations
 apps/site/    Next.js website: landing, support and privacy pages
+apps/ios/     Xcode project and the shared Swift package LoopiKit
 contracts/    openapi.json and test cases shared by every platform
 design/       Design tokens and the app icon
 deploy/       Docker Compose, the OpenTripPlanner image, hosting

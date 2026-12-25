@@ -5,7 +5,7 @@
 MOON := pnpm exec moon
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap dev site services stop test test-api check fmt generate migration data feed db-reset
+.PHONY: help bootstrap dev site services stop ios test test-api test-ios check fmt generate migration data feed db-reset
 
 help: ## List the commands
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-11s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -19,6 +19,9 @@ dev: ## Services and the API, which restarts on change
 site: ## Only the website, at http://localhost:3000
 	@pnpm --filter @loopi/site dev
 
+ios: ## Open the iPhone app in Xcode; it talks to `make dev`
+	@open apps/ios/Loopi.xcodeproj
+
 services: ## Only the services: PostgreSQL and Mailpit
 	@pnpm services
 
@@ -31,13 +34,17 @@ test: ## Tests of every app; skips what hasn't changed
 test-api: ## API tests; the database ones need `make services`
 	@$(MOON) run api:test
 
+test-ios: ## Tests of the shared Swift code; no simulator needed
+	@$(MOON) run ios:test
+
 check: ## Linters, types and formatting
 	@$(MOON) run :check
 
-fmt: ## Format everything
+fmt: ## Format everything; Swift only on a Mac
 	@pnpm fmt
+	@if [ "$$(uname)" = Darwin ]; then scripts/swift-format.sh; fi
 
-generate: ## Rewrite contracts/openapi.json from the API
+generate: ## Rewrite the API contract, and the Swift client from it
 	@$(MOON) run :generate
 
 migration: ## Write a migration after a schema change: make migration name=add_x

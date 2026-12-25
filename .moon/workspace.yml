@@ -5,11 +5,12 @@ $schema: 'https://moonrepo.dev/schemas/workspace.json'
 # The version is pinned in package.json. An older global moon stops here.
 versionConstraint: '>=2.6.0'
 
-# Later: ios: 'apps/ios' (phase 2) and android: 'apps/android' (phase 8).
+# Later: android: 'apps/android' (phase 8).
 projects:
   root: '.'
   api: 'apps/api'
   site: 'apps/site'
+  ios: 'apps/ios'
 
 vcs:
   client: 'git'

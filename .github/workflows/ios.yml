@@ -1,0 +1,46 @@
+# The Apple apps. Only by hand (Actions → iOS → Run workflow): on 25 Dec 2026
+# GitHub had no free Mac with Xcode 27 for 15 minutes and cancelled the job, and
+# pull requests shouldn't wait for that. `make check` and `make test` on the Mac
+# do the same.
+name: iOS
+
+on:
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run in progress.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS
+    runs-on: xcode-27
+    timeout-minutes: 40
+    env:
+      # The version the project is built with on the Mac.
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The client generator takes minutes to build and rarely changes.
+      - uses: actions/cache@v6
+        with:
+          path: apps/ios/Tools/.build
+          key: swift-tools-xcode27.3-${{ hashFiles('apps/ios/Tools/Package.resolved') }}
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Checks and tests
+        run: pnpm exec moon run ios:check ios:test
