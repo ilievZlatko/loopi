@@ -99,6 +99,7 @@ loopi/
 |---|---|---|
 | API, with the contract in step (`api.yml`) | `apps/api`, `contracts`, `design`, `deploy`, `scripts`, moon's settings | Linux |
 | Website (`site.yml`) | `apps/site` | Linux |
+| Nightly timetable renewal on Railway (`timetables.yml`) | Every night, no code | Linux |
 | iOS, with the Swift client in step (`ios.yml`) | `apps/ios`, `contracts`, its scripts | macOS with Xcode 27.3 (`xcode-27`) |
 | Android (phase 8) | `apps/android`, `contracts`, `design` | Linux |
 
@@ -200,7 +201,7 @@ Apple requires a support address with real contact details and a privacy policy 
 
 - Modules call each other only through exported services and never query each other's tables.
 - Controllers stay thin; logic lives in services.
-- External services (OpenTripPlanner, Photon, live feeds, push, mail) sit behind interfaces, provided by Nest's dependency injection.
+- External services (OpenTripPlanner, Photon, live feeds, push, mail, alarms) sit behind interfaces, provided by Nest's dependency injection.
 - Time comes from an injectable `Clock`, so time-based rules are testable.
 - Errors always have the shape `{ "error": { "code", "message" } }`.
 
@@ -211,6 +212,7 @@ Apple requires a support address with real contact details and a privacy policy 
 | `cities` | The list of cities: area, centre, time zone, timetable dates, data credit | Built |
 | `journeys` | Plans, lines, stops, timetables, and the vehicles and alerts with their names | Metro, tram, trolleybus and bus in four cities, with each feed's names made readable in Bulgarian and Latin letters. Live in Sofia |
 | `live` | Live feeds, positions, delays, alerts, feed age | Built, with Sofia's adapter. It knows only ids, so it needs no other module |
+| `alarms` | Messages to whoever runs Loopi, once for each problem | Built |
 | `places` | Address search, within one city | Built |
 | `trips` | Push tokens of running trips, updates to Apple | New |
 | `auth`, `users` | Accounts, saved places, stops and lines | Built. Used when the rider signs in |
@@ -226,7 +228,18 @@ Apple requires a support address with real contact details and a privacy policy 
 - A line with live data shows only real vehicles. A trip without one isn't drawn where the timetable would put it.
 - How live a line is (`full`, `positions`, `none`) is worked out from how fresh its feed is, so a dead feed turns itself off. It is kept per line, because Sofia's metro has no live data while its buses do.
 - OpenTripPlanner reads the same delays **from our API, never from the city**, so plans take them into account. When a feed stops, OpenTripPlanner would keep the last delays and call them live, so after 90 seconds the API hands it an empty feed, which clears them (tested 24 Dec 2026). The address is `/v1/internal/{city}/trip-updates`, not in the contract. It answers only to `LOOPI_FEED_TOKEN`, or without one to the same machine, because a city's feed isn't ours to publish.
-- An alarm goes off when a feed is over 5 minutes old in service hours, or a timetable ends within 14 days.
+
+**Renewing the timetables:** GitHub Actions asks Railway for a new OpenTripPlanner image every night at 01:50 UTC (`.github/workflows/timetables.yml`), just after Sofia publishes its timetable at about 03:35. The build fetches every feed, refuses one that is cut or empty, and builds the graph. When it fails, the version that runs stays, and GitHub sends an email. The graph keeps a year of past days: with a week, as before, a rebuild after 31 Dec would have dropped Varna and Plovdiv completely, with no last week to estimate from (tried 24 Dec 2026). The API keeps lines and stops for 10 minutes, so it follows a new graph by itself.
+
+**Alarms:** the API checks its data every minute and sends one message when a problem starts and one when it's over, as plain text to `LOOPI_ALARM_URL`. Not by email, which Railway's smaller plans don't let out over SMTP. It tells when:
+
+- a live feed has had no fresh times or vehicles for 5 minutes, between 06:00 and 23:00
+- most live trips aren't in our timetable, for 15 minutes: their ids changed and we missed it
+- the timetables weren't renewed for 3 days
+- a city's timetable ends within 14 days, and again when it has ended
+- OpenTripPlanner doesn't answer for 5 minutes
+
+It can't tell when the API itself is down.
 
 **Sofia:** `https://gtfs.sofiatraffic.bg/api/v1/` with `static`, `trip-updates`, `vehicle-positions` and `alerts`. Checked on 24 Dec 2026: every trip in the live ones was in that day's timetable. Delays come as clock times, positions without a heading (we take it from the line's path), alerts as HTML in Bulgarian and English, once for each line and with new ids on every read, so we join them by their text. About half the trips have no vehicle. Metro is only in the timetable.
 

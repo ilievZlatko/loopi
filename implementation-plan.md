@@ -128,8 +128,11 @@ Each step is one pull request, in this order:
 
 **6. Keeping it running**
 
-- [ ] Timetables renew by themselves, with an alarm for an old timetable or a silent live feed
-- [ ] Hosting: 2 GB for OpenTripPlanner with a 1 GB heap, and the guide updated
+- [x] Timetables renew by themselves: a nightly GitHub job builds the hosted OpenTripPlanner again. A cut or empty feed stops the build, and the version that runs stays
+- [x] A city whose timetable has ended keeps its estimated times. A rebuild would have dropped Varna and Plovdiv in January
+- [x] Alarms for a silent live feed, live trips we can't match, an old or ending timetable, and OpenTripPlanner that doesn't answer (`tech-stack.md` §5.3)
+- [ ] Switch both on for Railway and see one night's renewal work: the token and the alarm address (`deploy/railway.md`, steps 3 and 5)
+- [ ] Hosting: 2 GB for OpenTripPlanner with a 1 GB heap, on Railway. The image and the guide have it
 
 **When permission arrives:** an adapter each for Varna, Burgas and Plovdiv.
 

@@ -1,6 +1,6 @@
-import { type CityId, city } from '../cities/cities';
+import { CITIES, type CityId, city } from '../cities/cities';
 import type { Clock } from '../common/clock';
-import { type ServiceRange, startOfDay } from './service-dates';
+import { localDate, type ServiceRange, startOfDay } from './service-dates';
 import {
   OutsideServiceAreaError,
   type PlannerDeparture,
@@ -13,6 +13,7 @@ import {
   type PlannerTrip,
   PlannerUnavailableError,
   type RideMode,
+  TIMETABLE_TTL_MS,
   TripPlanner,
   type TripTimes,
 } from './trip-planner';
@@ -196,7 +197,12 @@ interface OtpPlan {
 
 /** These mean A or B is somewhere the timetable and street map don't reach. */
 const OUTSIDE = new Set(['OUTSIDE_BOUNDS', 'LOCATION_NOT_FOUND']);
-const RANGE_TTL_MS = 60 * 60_000;
+/**
+ * How many days before its own day a graph keeps: `transitServiceStart` in
+ * deploy/otp/build-config.json. A year, so that a city whose timetable has ended
+ * still has a last week to estimate from.
+ */
+export const GRAPH_DAYS_BACK = 365;
 /** Services asked about in one request. */
 const SERVICES_AT_ONCE = 200;
 /** Trips asked about in one request: OpenTripPlanner refuses very long questions. */
@@ -248,7 +254,7 @@ export class OtpTripPlanner extends TripPlanner {
   async serviceRange(cityId: CityId): Promise<ServiceRange> {
     const now = this.clock.now().getTime();
     const kept = this.ranges.get(cityId);
-    if (kept && now - kept.fetchedAt < RANGE_TTL_MS) return kept.value;
+    if (kept && now - kept.fetchedAt < TIMETABLE_TTL_MS) return kept.value;
 
     const { trips } = await this.request<{ trips: { gtfsId: string; serviceId: string }[] }>(
       SERVICES,
@@ -274,6 +280,17 @@ export class OtpTripPlanner extends TripPlanner {
     const value = { start: startOfDay(first, timeZone), end: startOfDay(last, timeZone, 1) };
     this.ranges.set(cityId, { value, fetchedAt: now });
     return value;
+  }
+
+  /** OpenTripPlanner doesn't say when its graph was built, but the days it covers count from then. */
+  async renewedOn(): Promise<string> {
+    const { serviceTimeRange } = await this.request<{ serviceTimeRange: { start: number } }>(
+      '{ serviceTimeRange { start } }',
+      {},
+    );
+    const { timeZone } = CITIES[0]!;
+    const first = localDate(new Date(serviceTimeRange.start * 1000), timeZone).replaceAll('-', '');
+    return localDate(startOfDay(first, timeZone, GRAPH_DAYS_BACK), timeZone);
   }
 
   async stops(cityId: CityId): Promise<PlannerStop[]> {

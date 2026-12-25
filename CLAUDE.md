@@ -52,7 +52,7 @@ data/            timetable and street data (git-ignored)
 | `make check` / `make fmt` | ESLint, types, Prettier check, the contract and migrations in step / Prettier |
 | `make db-reset` | Delete the local database and start empty (asks first) |
 | `make data` | Fetch the four cities' GTFS feeds and the OpenStreetMap extract into `data/otp/`, cut to the cities (needs `brew install osmium-tool`). `scripts/fetch-data.sh --offline` only cuts again, without downloads |
-| `make feed` | Look for newer timetable feeds; when there is one, rebuild the routing graph and restart OpenTripPlanner. Sofia's is new every day (22 MB). `make dev` and the API warn two weeks before a city's feed ends |
+| `make feed` | Look for newer timetable feeds; when there is one, rebuild the routing graph and restart OpenTripPlanner. Sofia's is new every day (22 MB). `make dev` and the API warn two weeks before a city's feed ends. On Railway `.github/workflows/timetables.yml` does this every night |
 | `pnpm routing:build` / `pnpm routing` | Build the OpenTripPlanner graph, then run OpenTripPlanner (GraphQL at http://127.0.0.1:8180/otp/gtfs/v1). `pnpm routing:stop` stops it. `pnpm geocoder…` does the same for Photon |
 
 Node is pinned by `.nvmrc`, pnpm by `packageManager` in `package.json`. TypeScript is 6.0 (the Nest CLI and its Swagger plugin need it).
@@ -80,6 +80,8 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - A day or moment outside a city's timetable goes through `planDay`, `planParts` or `planTime` (`src/journeys/service-dates.ts`): they take the same weekday of the nearest week, and the answer says so in `timetable_estimated`. Read a city's lines and stops from `CatalogueService`.
 - Live data: `src/live` reads the cities' feeds and knows only ids; `src/journeys` adds names and timetable times. Ask `LiveService.stopTime(trip, stop, scheduled)` for a time and its status: `undefined` means passed or cancelled. Never work out a status anywhere else.
 - A new city's live source: an adapter that extends `LiveFeed`, provided in `live.module.ts`, tested with a recorded sample in `test/fixtures/live/`, and an updater in `deploy/otp/router-config.json`. That file reads environment variables, and OpenTripPlanner doesn't start when one is missing: give each a default in the Dockerfile and `docker-compose.yml`.
+- Alarms for whoever runs Loopi go through `AlarmsService` (`src/alarms`): `raise(key, …)` for as long as a problem lasts, `clear(key, …)` when it's over; it sends one message for each. `DataWatch` (`src/journeys`) checks the timetables, OpenTripPlanner and the live feeds every minute. Never put a rider's data in an alarm.
+- `transitServiceStart` in `deploy/otp/build-config.json` keeps a year of past days, so a city whose timetable has ended still has a week to estimate from. `GRAPH_DAYS_BACK` has the same number: the API works out the graph's age from it.
 - Tests never read a real feed: use `t.live` (`FakeLiveFeed`), then `LiveService.refresh()`.
 - A rider's position comes in a POST body (`PointDto`), never in the address.
 - Names from a feed always go through `feedName` (`src/journeys/feed-names.ts`) and colours through `lineColors`. When a feed writes something a new way, add the real name to `feed-names.spec.ts` first.

@@ -170,30 +170,35 @@ export function serviceDayOf(
   return { date, start };
 }
 
-/** How long before the feed ends to start warning. */
-export const FEED_WARNING_DAYS = 14;
+/** How long before a timetable ends to start warning. */
+const WARNING_DAYS = 14;
 
 /**
- * A warning for whoever runs the API when a city's timetable is about to run out
+ * What to tell whoever runs the API when a city's timetable is about to run out
  * or has run out, or null while it has more than two weeks left. Riders
  * see "estimated" times instead (`timetable_estimated`).
  */
-export function feedNotice(
+export function timetableNotice(
   cityName: string,
   range: ServiceRange,
   now: Date,
-  timeZone = 'Europe/Sofia',
-): string | null {
+  timeZone: string,
+): { stage: 'ends' | 'ended'; text: string } | null {
   const daysLeft = Math.ceil((range.end.getTime() - now.getTime()) / day);
-  if (daysLeft > FEED_WARNING_DAYS) return null;
+  if (daysLeft > WARNING_DAYS) return null;
   const last = new Intl.DateTimeFormat('en-GB', {
     timeZone,
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   }).format(new Date(range.end.getTime() - 1));
-  const renew = 'Run `make feed` to look for a newer one.';
   return daysLeft <= 0
-    ? `${cityName}'s timetable ended on ${last}: its times are estimated. ${renew}`
-    : `${cityName}'s timetable ends on ${last}, in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}. ${renew}`;
+    ? {
+        stage: 'ended',
+        text: `${cityName}'s timetable ended on ${last}. Its times are estimated until there is a newer one.`,
+      }
+    : {
+        stage: 'ends',
+        text: `${cityName}'s timetable ends on ${last}, in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}. Without a newer one its times will be estimated.`,
+      };
 }

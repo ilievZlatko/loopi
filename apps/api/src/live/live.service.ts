@@ -87,6 +87,11 @@ export class LiveService implements OnApplicationBootstrap, OnApplicationShutdow
     );
   }
 
+  /** The cities whose live feeds are being read. */
+  cities(): CityId[] {
+    return this.config.LOOPI_LIVE === 'off' ? [] : [...this.state.keys()];
+  }
+
   /** Whether the city has fresh live data for any line. */
   isLive(city: CityId): boolean {
     return this.vehicles(city).length > 0 || this.trips(city).length > 0;

@@ -21,8 +21,25 @@ feed_url() { # city
   esac
 }
 
+# Whether a file is a whole, readable feed with trips in it. A source can send a
+# cut or empty one, and a graph built from that would lose the city.
+check_feed() { # city file
+  local part
+  if ! unzip -tqq "$2" >/dev/null 2>&1; then
+    echo "$1's timetable isn't a readable zip file." >&2
+    return 1
+  fi
+  for part in stops.txt routes.txt trips.txt stop_times.txt; do
+    # Something after the line with the column names.
+    if [ -z "$(unzip -p "$2" "$part" 2>/dev/null | awk 'NR == 2 { print "yes"; exit }')" ]; then
+      echo "$1's timetable has no $part, or an empty one." >&2
+      return 1
+    fi
+  done
+}
+
 # Downloads a city's feed into a folder when the source has another one, and
-# keeps the current file when the download isn't a readable feed.
+# keeps the current file when the download isn't a whole feed.
 # Prints "new" or "same" on the last line.
 fetch_feed() { # city folder
   local file="$2/$1.gtfs.zip" tmp="$2/$1.gtfs.zip.download" result=same
@@ -34,9 +51,8 @@ fetch_feed() { # city folder
   fi
   # No file: the source has nothing newer.
   if [ -f "$tmp" ]; then
-    if ! unzip -l "$tmp" stops.txt stop_times.txt trips.txt routes.txt >/dev/null 2>&1; then
+    if ! check_feed "$1" "$tmp"; then
       rm -f "$tmp"
-      echo "$1's download isn't a complete GTFS feed." >&2
       return 1
     fi
     cmp -s "$tmp" "$file" || result=new

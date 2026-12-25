@@ -44,6 +44,12 @@ export const configSchema = z.object({
     .refine((value) => !value || Buffer.byteLength(value) >= 32, {
       message: 'must be at least 32 bytes',
     }),
+  /**
+   * Where alarms about old timetables and silent live feeds go: a web address
+   * that takes a POST of plain text, such as an ntfy topic. Without one they are
+   * only in the log.
+   */
+  LOOPI_ALARM_URL: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).optional(),
   /** Interactive API docs (Swagger UI) at /docs. Turn off where the API is public. */
   LOOPI_API_DOCS: z.enum(['on', 'off']).default('on'),
   /**

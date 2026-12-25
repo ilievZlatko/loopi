@@ -11,12 +11,10 @@ import {
   type PlannerPattern,
   type PlannerStop,
   PlannerUnavailableError,
+  TIMETABLE_TTL_MS,
   TripPlanner,
 } from './trip-planner';
 import { type PlacedPath, placeStops } from './vehicles';
-
-/** Lines change only with a new timetable, so they're kept for an hour. */
-const TTL_MS = 60 * 60_000;
 
 export interface CatalogueLine {
   line: PlannerLine;
@@ -93,7 +91,7 @@ export class CatalogueService {
   async of(city: CityId): Promise<Catalogue> {
     const now = this.clock.now().getTime();
     const kept = this.cache.get(city);
-    if (kept && now - kept.fetchedAt < TTL_MS) return kept.value;
+    if (kept && now - kept.fetchedAt < TIMETABLE_TTL_MS) return kept.value;
     const value = build((await this.ask((planner) => planner.lines(city))).sort(byNumber));
     this.cache.set(city, { value, fetchedAt: now });
     return value;
