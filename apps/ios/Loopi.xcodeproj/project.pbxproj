@@ -11,6 +11,7 @@
 		4C4F4F504900000000000003 /* LoopiCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000004 /* LoopiCore */; };
 		4C4F4F504900000000000016 /* LoopiDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000017 /* LoopiDesign */; };
 		4C4F4F504900000000000018 /* LoopiStore in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000019 /* LoopiStore */; };
+		4C4F4F504900000000000020 /* LoopiMap in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000021 /* LoopiMap */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +32,7 @@
 				4C4F4F504900000000000003 /* LoopiCore in Frameworks */,
 				4C4F4F504900000000000016 /* LoopiDesign in Frameworks */,
 				4C4F4F504900000000000018 /* LoopiStore in Frameworks */,
+				4C4F4F504900000000000020 /* LoopiMap in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +80,7 @@
 				4C4F4F504900000000000004 /* LoopiCore */,
 				4C4F4F504900000000000017 /* LoopiDesign */,
 				4C4F4F504900000000000019 /* LoopiStore */,
+				4C4F4F504900000000000021 /* LoopiMap */,
 			);
 			productName = Loopi;
 			productReference = 4C4F4F504900000000000005 /* Loopi.app */;
@@ -287,6 +290,10 @@
 		4C4F4F504900000000000019 /* LoopiStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LoopiStore;
+		};
+		4C4F4F504900000000000021 /* LoopiMap */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LoopiMap;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

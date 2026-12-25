@@ -1,6 +1,15 @@
 {
-  "originHash" : "0db3901f7b73d2f5192d1b03380650d2aead0b007ae75e8c06ee2e8a26dc38a7",
+  "originHash" : "93df97aca911903b37d58dff99123207a0d394a53786d9bb832142af334f34b4",
   "pins" : [
+    {
+      "identity" : "maplibre-gl-native-distribution",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/maplibre/maplibre-gl-native-distribution",
+      "state" : {
+        "revision" : "51a47dd173ffa4218826e1631b560bb1143f528a",
+        "version" : "7.1.0"
+      }
+    },
     {
       "identity" : "swift-collections",
       "kind" : "remoteSourceControl",
