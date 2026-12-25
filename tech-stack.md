@@ -100,8 +100,10 @@ loopi/
 | API, with the contract in step (`api.yml`) | `apps/api`, `contracts`, `design`, `deploy`, `scripts`, moon's settings | Linux |
 | Website (`site.yml`) | `apps/site` | Linux |
 | Nightly timetable renewal on Railway (`timetables.yml`) | Every night, no code | Linux |
-| iOS, with the Swift client in step (`ios.yml`) | `apps/ios`, `contracts`, its scripts | macOS with Xcode 27.3 (`xcode-27`) |
+| iOS, with the Swift client in step (`ios.yml`) | Only by hand | macOS with Xcode 27.3 (`xcode-27`) |
 | Android (phase 8) | `apps/android`, `contracts`, `design` | Linux |
+
+The iOS job is off for pull requests (the user's choice, 25 Dec 2026): GitHub had no free Mac for it in 15 minutes. So before merging a change to `apps/ios` or the contract, run `make check` and `make test` on the Mac.
 
 The paths decide whether a job starts. Inside a pull request's job, `moon ci` runs only the tasks the change affects; on `main` everything runs.
 

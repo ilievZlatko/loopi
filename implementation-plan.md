@@ -56,7 +56,7 @@ Phases 1 and 2 don't depend on each other.
 **Layout** (tech stack, section 2)
 
 - [x] `contracts/`, `design/`, the `Makefile` and moon; pnpm workspace narrowed to the API
-- [x] CI by path: the API and its contract. The iOS workflow came with the Xcode project (phase 2)
+- [x] CI by path: the API and its contract. The iOS one runs only by hand
 - [x] README and `CLAUDE.md` for the new layout
 
 **Done when:** the requests are sent, `make test` passes, and the API builds and runs with no ticket code.
@@ -144,7 +144,7 @@ Each step is one pull request, in this order:
 
 - [x] Figma, in the Aura style chosen on 24 Dec 2026: every iPhone screen with sign-in, the Live Activity's states and the Watch, with iPhone Duo, Android and Wear OS. Light and dark, some screens in Bulgarian, Ukrainian and German
 - [x] The design system and `design/tokens.json`
-- [x] Xcode project with the iPhone app and `LoopiKit`, as a moon project with its own CI job on macOS; Swift client generated from `openapi.json`. Its one screen lists the cities from the API, in four languages; the tabs take its place
+- [x] Xcode project with the iPhone app and `LoopiKit`, as a moon project; its macOS CI job runs only by hand, because GitHub had no free Mac; Swift client generated from `openapi.json`. Its one screen lists the cities from the API, in four languages; the tabs take its place
 - [ ] Tokens, Manrope, Phosphor and the basic components, checked in greyscale and at 200% text
 - [ ] The dock with its four tabs, the profile circle, settings, four languages, city choice
 - [ ] `TransitMap` with Loopi's style, light and night

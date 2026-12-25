@@ -46,7 +46,7 @@ data/            timetable and street data (git-ignored)
 | `make site` | Only the website, at http://localhost:3000 |
 | `make ios` | Opens the iPhone app in Xcode. In the simulator it talks to `make dev` |
 | `make services` / `make stop` | Only PostgreSQL and Mailpit / stop every container |
-| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json` and the Swift client (on a Mac). CI fails if either drifts |
+| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json` and the Swift client (on a Mac). CI fails if the contract drifts; for the client run `make check` on a Mac |
 | `make migration name=…` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
 | `make test` / `make test-api` / `make test-ios` | Tests. Database tests use the Docker PostgreSQL (`make services`); the Swift ones need no simulator |
 | `make check` / `make fmt` | ESLint, types, Prettier check, the contract and migrations in step / Prettier |
@@ -172,5 +172,5 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - The rider's position is never stored on the server or put in an address.
 - An account is optional. Never lock a feature behind it.
 - The repository is public since 24 Dec 2026: anything pushed, in any branch, pull request or CI log, can be read and copied by anyone. Never put personal details, the hosted API's address or filled-in data request letters in it.
-- No branch rule enforces checks before a merge yet: make sure CI is green yourself.
+- No branch rule enforces checks before a merge yet: make sure CI is green yourself. CI doesn't check the iPhone app on pull requests (GitHub had no free Mac): run `make check` and `make test` on the Mac when `apps/ios` or the contract changed.
 - Don't log tokens, passwords or locations.
