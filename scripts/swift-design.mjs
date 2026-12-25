@@ -1,11 +1,11 @@
-// Writes the Aura design system's values and icons as Swift, from design/.
+// Writes the Aura design system's values, icons and map style for Swift, from design/.
 // With --check: changes nothing, and fails when the committed files are out of step.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const target = join(root, 'apps/ios/Packages/LoopiKit/Sources/LoopiDesign/Generated');
+const sources = join(root, 'apps/ios/Packages/LoopiKit/Sources');
 const phosphor = join(root, 'apps/site/node_modules/@phosphor-icons/react/dist/defs');
 
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -127,7 +127,7 @@ ${lines.join('\n')}
 const json = (value) =>
   `${JSON.stringify({ ...value, info: { author: 'xcode', version: 1 } }, null, 2)}\n`;
 
-const files = new Map([
+const design = new Map([
   ['Colors.swift', colors()],
   ['Sizes.swift', sizes()],
   ['Texts.swift', texts()],
@@ -138,11 +138,11 @@ const files = new Map([
 for (const name of [...icons.phosphor, ...icons.own]) {
   const own = icons.own.includes(name);
   const folder = `Icons.xcassets/${name}.imageset`;
-  files.set(
+  design.set(
     `${folder}/${name}.svg`,
     own ? read(`design/icons/${name}.svg`) : await phosphorDrawing(name),
   );
-  files.set(
+  design.set(
     `${folder}/Contents.json`,
     json({
       images: [{ filename: `${name}.svg`, idiom: 'universal' }],
@@ -154,28 +154,42 @@ for (const name of [...icons.phosphor, ...icons.own]) {
   );
 }
 
-const present = existsSync(target)
-  ? readdirSync(target, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name !== '.DS_Store')
-      .map((entry) => relative(target, join(entry.parentPath, entry.name)))
-  : [];
-const extra = present.filter((path) => !files.has(path));
-const changed = [...files].filter(
-  ([path, content]) =>
-    !present.includes(path) || readFileSync(join(target, path), 'utf8') !== content,
-);
+/** What each module's `Generated` folder holds, and nothing else. */
+const generated = {
+  LoopiDesign: design,
+  LoopiMap: new Map([['style.json', read('design/map/style.json')]]),
+};
+
+const outOfStep = [];
+for (const [module, files] of Object.entries(generated)) {
+  const target = join(sources, module, 'Generated');
+  const present = existsSync(target)
+    ? readdirSync(target, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name !== '.DS_Store')
+        .map((entry) => join(entry.parentPath, entry.name))
+    : [];
+  const wanted = new Map([...files].map(([path, content]) => [join(target, path), content]));
+  for (const path of present) if (!wanted.has(path)) outOfStep.push({ path });
+  for (const [path, content] of wanted) {
+    if (!present.includes(path) || readFileSync(path, 'utf8') !== content)
+      outOfStep.push({ path, content });
+  }
+}
 
 if (process.argv.includes('--check')) {
-  if (extra.length || changed.length) {
-    const names = [...changed.map(([path]) => path), ...extra].join('\n  ');
+  if (outOfStep.length) {
+    const names = outOfStep.map(({ path }) => relative(sources, path)).join('\n  ');
     console.error(`These Swift files don't match design/:\n  ${names}\nRun: make generate`);
     process.exit(1);
   }
 } else {
-  for (const [path, content] of changed) {
-    mkdirSync(dirname(join(target, path)), { recursive: true });
-    writeFileSync(join(target, path), content);
+  for (const { path, content } of outOfStep) {
+    if (content === undefined) {
+      rmSync(path);
+      continue;
+    }
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
   }
-  for (const path of extra) rmSync(join(target, path));
-  console.log(`Design system: ${changed.length} files written, ${extra.length} removed`);
+  console.log(`Design system: ${outOfStep.length} files changed`);
 }

@@ -28,7 +28,7 @@ apps/site/       Next.js website: landing, support and privacy pages in four lan
 apps/ios/        Xcode project: iPhone app, Packages/LoopiKit (shared Swift); later widgets and the Watch app
 apps/android/    phase 8: Gradle project
 contracts/       openapi.json (generated) and fixtures shared by every platform
-design/          tokens.json (from Figma), icons/, logo/, later map styles
+design/          tokens.json (from Figma), icons/, logo/, map/ (the map style)
 deploy/          docker-compose.yml, OpenTripPlanner image, hosting guide
 docs/            guides, data request letters
 scripts/         shell scripts behind the Makefile
@@ -46,7 +46,7 @@ data/            timetable and street data (git-ignored)
 | `make site` | Only the website, at http://localhost:3000 |
 | `make ios` | Opens the iPhone app in Xcode. In the simulator it talks to `make dev` |
 | `make services` / `make stop` | Only PostgreSQL and Mailpit / stop every container |
-| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json` and the Swift client (on a Mac). After changing `design/tokens.json` or `design/icons/`: rewrite the Swift colours, texts, sizes and icons. CI fails if the contract drifts; for the client run `make check` on a Mac |
+| `make generate` | After changing a controller or DTO: rewrite `contracts/openapi.json` and the Swift client (on a Mac). After changing `design/tokens.json`, `design/icons/` or `design/map/`: rewrite the Swift colours, texts, sizes, icons and map style. CI fails if the contract drifts; for the client run `make check` on a Mac |
 | `make migration name=…` | After changing `apps/api/src/database/schema.ts`: write the SQL migration. Migrations run at API start-up |
 | `make test` / `make test-api` / `make test-ios` | Tests. Database tests use the Docker PostgreSQL (`make services`); the Swift ones need no simulator |
 | `make check` / `make fmt` | ESLint, types, Prettier check, the contract and migrations in step / Prettier |
@@ -126,7 +126,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - No `scaleEffect` around text, not even at 1: SwiftUI then cuts words at some positions ("Faste…").
 - A debug build started with `-DesignGallery YES` shows every component; `-Greyscale YES` without colour, `-GetOff YES` on the warm background. Add a new component there and compare it with Figma.
 - The Live Activity can't use the network or location: the app or the server updates it. Keep its data under 4 KB, and always set when it becomes stale.
-- The map sits behind our own `TransitMap` view (MapLibre on iPhone, MapKit on the Watch).
+- The map sits behind our own `TransitMap` view (`LoopiMap`: MapLibre on iPhone, later MapKit on the Watch). Only `LoopiMap` imports MapLibre. Its style is `design/map/style.json`; `@` words in it are filled in by `MapStyle`. A screen with a map shows `MapCredit` (the licences ask for it) and no `AuraBackground`.
 - Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.
 - Sample answers for tests are in `contracts/fixtures/api/`, recorded from the real API.
 

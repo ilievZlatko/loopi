@@ -11,8 +11,18 @@ struct SourcesView: View {
                 SettingsCard {
                     ForEach(cities) { city in
                         if city.id != cities.first?.id { RowLine() }
-                        CreditRow(city: city)
+                        CreditRow(
+                            title: city.name(in: .ofTheApp), source: city.credit.name,
+                            address: city.credit.address)
                     }
+                }
+            }
+            heading(.tabMap)
+                .padding(.top, Space.s)
+            SettingsCard {
+                ForEach(MapSource.allCases, id: \.self) { source in
+                    if source != MapSource.allCases.first { RowLine() }
+                    CreditRow(title: source.name, address: source.address)
                 }
             }
             heading(.sourcesApp)

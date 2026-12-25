@@ -99,7 +99,7 @@ apps/api/     NestJS API and its Drizzle migrations
 apps/site/    Next.js website: landing, support and privacy pages
 apps/ios/     Xcode project and the shared Swift package LoopiKit
 contracts/    openapi.json and test cases shared by every platform
-design/       Design tokens, icons and the app icon
+design/       Design tokens, icons, the map style and the app icon
 deploy/       Docker Compose, the OpenTripPlanner image, hosting
 docs/         Guides
 ```

@@ -12,12 +12,20 @@ struct TabScreen<Content: View>: View {
         NavigationStack(path: $path) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background { AuraBackground() }
+                .background {
+                    // No glows behind a map.
+                    if tab == .map {
+                        Rectangle().fill(.mapLand).ignoresSafeArea()
+                    } else {
+                        AuraBackground()
+                    }
+                }
                 .navigationTitle(Text(tab.title))
                 .toolbar(removing: .title)
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
-                    titleItem
+                    // The map says itself what it is, and its names would run into a title.
+                    if tab != .map { titleItem }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             path = [.settings]

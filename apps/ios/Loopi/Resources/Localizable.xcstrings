@@ -301,6 +301,36 @@
         }
       }
     },
+    "map.incomplete": {
+      "comment": "On top of the map when some of it could not be loaded, mostly without internet",
+      "extractionState": "manual",
+      "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картата не се зареди напълно"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte nicht vollständig geladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The map hasn't fully loaded"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта завантажилася не повністю"
+          }
+        }
+      }
+    },
     "saved.empty.text": {
       "comment": "Under the title when nothing is saved. The bookmark is an icon on a stop, line or trip",
       "extractionState": "manual",

@@ -29,7 +29,7 @@ tasks:
       - '.prettierignore'
 
   generate:
-    description: 'Rewrite the Swift colours, texts, sizes and icons from design/'
+    description: 'Rewrite the Swift colours, texts, sizes, icons and map style from design/'
     command: 'node scripts/swift-design.mjs'
     toolchain: 'system'
     options:
@@ -43,7 +43,9 @@ tasks:
     inputs:
       - 'design/tokens.json'
       - 'design/icons/**/*'
+      - 'design/map/**/*'
       - 'scripts/swift-design.mjs'
       - 'apps/site/package.json'
       - 'pnpm-lock.yaml'
       - 'apps/ios/Packages/LoopiKit/Sources/LoopiDesign/Generated/**/*'
+      - 'apps/ios/Packages/LoopiKit/Sources/LoopiMap/Generated/**/*'

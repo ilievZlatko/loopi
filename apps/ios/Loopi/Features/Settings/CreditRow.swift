@@ -1,31 +1,34 @@
-import LoopiCore
 import LoopiDesign
 import SwiftUI
 
-/// Who publishes a city's timetable, with a link to them.
+/// Whom something comes from, with a link to them.
 struct CreditRow: View {
-    let city: City
+    let title: String
+    var source: String?
+    let address: URL?
 
     var body: some View {
-        if let address = city.credit.address {
-            Link(destination: address) { row(leadsOut: true) }
+        if let address {
+            Link(destination: address) { row }
         } else {
-            row(leadsOut: false)
+            row
         }
     }
 
-    private func row(leadsOut: Bool) -> some View {
+    private var row: some View {
         HStack(spacing: Space.s) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(city.name(in: .ofTheApp))
+                Text(verbatim: title)
                     .textStyle(.bodySemiBold)
-                Text(city.credit.name)
-                    .textStyle(.smallSemiBold)
-                    .foregroundStyle(.textSub)
+                if let source {
+                    Text(verbatim: source)
+                        .textStyle(.smallSemiBold)
+                        .foregroundStyle(.textSub)
+                }
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if leadsOut { IconView(.arrowSquareOut, size: 18) }
+            if address != nil { IconView(.arrowSquareOut, size: 18) }
         }
         .padding(.vertical, Space.m)
         .accessibilityElement(children: .combine)
