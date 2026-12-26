@@ -1,0 +1,774 @@
+{
+  "line": {
+    "id": "sofia:TM27",
+    "name": "1",
+    "mode": "tram",
+    "color": "#F7941D",
+    "text_color": "#1F1B33",
+    "from": "Zh.k. Zapaden park",
+    "to": "Zh.k. Ivan Vazov",
+    "live": "full"
+  },
+  "date": "2026-12-26",
+  "timetable_estimated": false,
+  "directions": [
+    {
+      "id": 0,
+      "to": "Zh.k. Ivan Vazov",
+      "stops": [
+        {
+          "id": "sofia:TM0619",
+          "name": "Zh.k. Zapaden park",
+          "lat": 42.7014313,
+          "lon": 23.2781811,
+          "minutes": 0,
+          "first_at": "2026-12-26T04:31:00.000Z",
+          "last_at": "2026-12-26T20:20:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:04:00.000Z",
+              "scheduled_time": "2026-12-26T12:04:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:35:00.000Z",
+              "scheduled_time": "2026-12-26T12:35:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM2196",
+          "name": "Bl. 13 zh.k. Zapaden park",
+          "lat": 42.7018242,
+          "lon": 23.2816181,
+          "minutes": 1,
+          "first_at": "2026-12-26T04:32:00.000Z",
+          "last_at": "2026-12-26T20:21:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:05:00.000Z",
+              "scheduled_time": "2026-12-26T12:05:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:36:00.000Z",
+              "scheduled_time": "2026-12-26T12:36:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0707",
+          "name": "Bul. Vardar",
+          "lat": 42.7021255,
+          "lon": 23.2864475,
+          "minutes": 3,
+          "first_at": "2026-12-26T04:34:00.000Z",
+          "last_at": "2026-12-26T20:23:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:07:00.000Z",
+              "scheduled_time": "2026-12-26T12:07:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:38:00.000Z",
+              "scheduled_time": "2026-12-26T12:38:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1165",
+          "name": "10-ti DKTS",
+          "lat": 42.701149,
+          "lon": 23.2927132,
+          "minutes": 5,
+          "first_at": "2026-12-26T04:36:00.000Z",
+          "last_at": "2026-12-26T20:25:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:09:00.000Z",
+              "scheduled_time": "2026-12-26T12:09:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:40:00.000Z",
+              "scheduled_time": "2026-12-26T12:40:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0327",
+          "name": "Bul. K. Velichkov",
+          "lat": 42.7005272,
+          "lon": 23.2968426,
+          "minutes": 6,
+          "first_at": "2026-12-26T04:37:00.000Z",
+          "last_at": "2026-12-26T20:26:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:10:00.000Z",
+              "scheduled_time": "2026-12-26T12:10:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:41:00.000Z",
+              "scheduled_time": "2026-12-26T12:41:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1925",
+          "name": "Dimitar Petkov St",
+          "lat": 42.7000465,
+          "lon": 23.2999477,
+          "minutes": 8,
+          "first_at": "2026-12-26T03:27:00.000Z",
+          "last_at": "2026-12-26T20:28:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:12:00.000Z",
+              "scheduled_time": "2026-12-26T12:12:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:43:00.000Z",
+              "scheduled_time": "2026-12-26T12:43:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM2075",
+          "name": "Ul. Odrin",
+          "lat": 42.69944,
+          "lon": 23.3038902,
+          "minutes": 9,
+          "first_at": "2026-12-26T03:28:00.000Z",
+          "last_at": "2026-12-26T20:29:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:13:00.000Z",
+              "scheduled_time": "2026-12-26T12:13:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:44:00.000Z",
+              "scheduled_time": "2026-12-26T12:44:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM2084",
+          "name": "Ul. Opalchenska",
+          "lat": 42.698658,
+          "lon": 23.3089046,
+          "minutes": 11,
+          "first_at": "2026-12-26T03:30:00.000Z",
+          "last_at": "2026-12-26T20:31:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:15:00.000Z",
+              "scheduled_time": "2026-12-26T12:15:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:46:00.000Z",
+              "scheduled_time": "2026-12-26T12:46:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1269",
+          "name": "Pl. Vazrazhdane",
+          "lat": 42.6973076,
+          "lon": 23.3148746,
+          "minutes": 13,
+          "first_at": "2026-12-26T03:32:00.000Z",
+          "last_at": "2026-12-26T20:33:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:17:00.000Z",
+              "scheduled_time": "2026-12-26T12:17:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:48:00.000Z",
+              "scheduled_time": "2026-12-26T12:48:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1282",
+          "name": "Pl. Makedonia",
+          "lat": 42.6938248,
+          "lon": 23.3150043,
+          "minutes": 15,
+          "first_at": "2026-12-26T03:34:00.000Z",
+          "last_at": "2026-12-26T20:35:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:20:00.000Z",
+              "scheduled_time": "2026-12-26T12:20:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:51:00.000Z",
+              "scheduled_time": "2026-12-26T12:51:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0364",
+          "name": "Bul. Praga",
+          "lat": 42.6889229,
+          "lon": 23.3145294,
+          "minutes": 17,
+          "first_at": "2026-12-26T03:36:00.000Z",
+          "last_at": "2026-12-26T20:37:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:22:00.000Z",
+              "scheduled_time": "2026-12-26T12:22:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:53:00.000Z",
+              "scheduled_time": "2026-12-26T12:53:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1134",
+          "name": "NDK",
+          "lat": 42.6855965,
+          "lon": 23.3172722,
+          "minutes": 20,
+          "first_at": "2026-12-26T03:39:00.000Z",
+          "last_at": "2026-12-26T20:40:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:25:00.000Z",
+              "scheduled_time": "2026-12-26T12:25:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:56:00.000Z",
+              "scheduled_time": "2026-12-26T12:56:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0356",
+          "name": "Bul. Pencho Slaveykov",
+          "lat": 42.6827507,
+          "lon": 23.3144398,
+          "minutes": 21,
+          "first_at": "2026-12-26T03:40:00.000Z",
+          "last_at": "2026-12-26T20:41:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:26:00.000Z",
+              "scheduled_time": "2026-12-26T12:26:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-1-14-13066746630",
+              "time": "2026-12-26T12:57:00.000Z",
+              "scheduled_time": "2026-12-26T12:57:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0011",
+          "name": "14-ti DKTS",
+          "lat": 42.6788406,
+          "lon": 23.3105507,
+          "minutes": 23,
+          "first_at": "2026-12-26T03:42:00.000Z",
+          "last_at": "2026-12-26T20:43:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-2-12-13066746630",
+              "time": "2026-12-26T12:02:33.000Z",
+              "scheduled_time": "2026-12-26T11:59:00.000Z",
+              "status": "live"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:28:00.000Z",
+              "scheduled_time": "2026-12-26T12:28:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0929",
+          "name": "Chitalishte d-r P. Beron",
+          "lat": 42.6762466,
+          "lon": 23.3087654,
+          "minutes": 25,
+          "first_at": "2026-12-26T03:44:00.000Z",
+          "last_at": "2026-12-26T20:45:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-2-12-13066746630",
+              "time": "2026-12-26T12:03:43.000Z",
+              "scheduled_time": "2026-12-26T12:01:00.000Z",
+              "status": "live"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:30:00.000Z",
+              "scheduled_time": "2026-12-26T12:30:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0624",
+          "name": "Zh.k. Ivan Vazov",
+          "lat": 42.6768608,
+          "lon": 23.3057022,
+          "minutes": 26,
+          "first_at": "2026-12-26T03:45:00.000Z",
+          "last_at": "2026-12-26T20:46:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1846-2-12-13066746630",
+              "time": "2026-12-26T12:04:48.000Z",
+              "scheduled_time": "2026-12-26T12:02:00.000Z",
+              "status": "live"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1846-3-14-13066746630",
+              "time": "2026-12-26T12:31:00.000Z",
+              "scheduled_time": "2026-12-26T12:31:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        }
+      ],
+      "shape": "}bscGsoamCmAmT??gAmSCo@Ck@?a@?S@[@S@YBWHcAjDwa@Fm@Fu@Fi@?A?CnBcVJoA??Fe@NqBfAsM??TmCRiCZsDNkBHcAVyC??N{Ap@aIZqDXiDd@oF??b@kFNiBZuDr@kIBK@EBEBCBABEXQ^SDCDEDGDK@IHiANsBDa@??@O@MBKBGBEDEDCHAHAbLGZD~@JfC`@??j@JjBX`PbCxBZXDNBH?D?D?DADCDGDEHK|@oA??r@cA\\QnCwDvBwCjAcC`BwBFGFADAD@JBFBJHPPHJHLn@fA??|@bBPTJNNN`@\\ZRfAr@l@`@l@d@NLLLVVjApAfBfB??tArAzA`B`N|Nf@`@RP`@RZLvNlEHBFFDFDFBJ?LAPMjAAB??{BbR",
+      "trips": 35,
+      "every_minutes": 30,
+      "first_departure": "2026-12-26T04:31:00.000Z",
+      "last_departure": "2026-12-26T20:20:00.000Z"
+    },
+    {
+      "id": 1,
+      "to": "Zh.k. Zapaden park",
+      "stops": [
+        {
+          "id": "sofia:TM0625",
+          "name": "Zh.k. Ivan Vazov",
+          "lat": 42.6767349,
+          "lon": 23.3047829,
+          "minutes": 0,
+          "first_at": "2026-12-26T03:49:00.000Z",
+          "last_at": "2026-12-26T20:50:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:06:00.000Z",
+              "scheduled_time": "2026-12-26T12:06:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:36:00.000Z",
+              "scheduled_time": "2026-12-26T12:36:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0928",
+          "name": "Chitalishte d-r P. Beron",
+          "lat": 42.6761589,
+          "lon": 23.3090305,
+          "minutes": 2,
+          "first_at": "2026-12-26T03:51:00.000Z",
+          "last_at": "2026-12-26T20:52:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:08:00.000Z",
+              "scheduled_time": "2026-12-26T12:08:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:38:00.000Z",
+              "scheduled_time": "2026-12-26T12:38:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0010",
+          "name": "14-ti DKTS",
+          "lat": 42.679718,
+          "lon": 23.3113632,
+          "minutes": 4,
+          "first_at": "2026-12-26T03:53:00.000Z",
+          "last_at": "2026-12-26T20:54:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:10:00.000Z",
+              "scheduled_time": "2026-12-26T12:10:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:40:00.000Z",
+              "scheduled_time": "2026-12-26T12:40:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0357",
+          "name": "Bul. Pencho Slaveykov",
+          "lat": 42.6837616,
+          "lon": 23.3155556,
+          "minutes": 6,
+          "first_at": "2026-12-26T03:55:00.000Z",
+          "last_at": "2026-12-26T20:56:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:12:00.000Z",
+              "scheduled_time": "2026-12-26T12:12:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:42:00.000Z",
+              "scheduled_time": "2026-12-26T12:42:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1135",
+          "name": "NDK",
+          "lat": 42.6858406,
+          "lon": 23.3177223,
+          "minutes": 7,
+          "first_at": "2026-12-26T03:56:00.000Z",
+          "last_at": "2026-12-26T20:57:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:13:00.000Z",
+              "scheduled_time": "2026-12-26T12:13:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:43:00.000Z",
+              "scheduled_time": "2026-12-26T12:43:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0365",
+          "name": "Bul. Praga",
+          "lat": 42.6892548,
+          "lon": 23.314167,
+          "minutes": 10,
+          "first_at": "2026-12-26T03:59:00.000Z",
+          "last_at": "2026-12-26T21:00:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:16:00.000Z",
+              "scheduled_time": "2026-12-26T12:16:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:46:00.000Z",
+              "scheduled_time": "2026-12-26T12:46:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1281",
+          "name": "Pl. Makedonia",
+          "lat": 42.6940918,
+          "lon": 23.3151188,
+          "minutes": 12,
+          "first_at": "2026-12-26T04:01:00.000Z",
+          "last_at": "2026-12-26T21:02:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:18:00.000Z",
+              "scheduled_time": "2026-12-26T12:18:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:48:00.000Z",
+              "scheduled_time": "2026-12-26T12:48:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1270",
+          "name": "Pl. Vazrazhdane",
+          "lat": 42.6974258,
+          "lon": 23.3143044,
+          "minutes": 14,
+          "first_at": "2026-12-26T04:03:00.000Z",
+          "last_at": "2026-12-26T21:04:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:21:00.000Z",
+              "scheduled_time": "2026-12-26T12:21:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:51:00.000Z",
+              "scheduled_time": "2026-12-26T12:51:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM2085",
+          "name": "Ul. Opalchenska",
+          "lat": 42.6985283,
+          "lon": 23.3100204,
+          "minutes": 16,
+          "first_at": "2026-12-26T04:05:00.000Z",
+          "last_at": "2026-12-26T21:06:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:23:00.000Z",
+              "scheduled_time": "2026-12-26T12:23:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:53:00.000Z",
+              "scheduled_time": "2026-12-26T12:53:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM2076",
+          "name": "Ul. Odrin",
+          "lat": 42.6994247,
+          "lon": 23.3042889,
+          "minutes": 18,
+          "first_at": "2026-12-26T04:07:00.000Z",
+          "last_at": "2026-12-26T21:08:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:25:00.000Z",
+              "scheduled_time": "2026-12-26T12:25:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:55:00.000Z",
+              "scheduled_time": "2026-12-26T12:55:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1926",
+          "name": "Dimitar Petkov St",
+          "lat": 42.6999931,
+          "lon": 23.3005848,
+          "minutes": 19,
+          "first_at": "2026-12-26T04:08:00.000Z",
+          "last_at": "2026-12-26T21:09:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:26:00.000Z",
+              "scheduled_time": "2026-12-26T12:26:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:56:00.000Z",
+              "scheduled_time": "2026-12-26T12:56:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0326",
+          "name": "Bul. K. Velichkov",
+          "lat": 42.7006187,
+          "lon": 23.2964592,
+          "minutes": 21,
+          "first_at": "2026-12-26T04:10:00.000Z",
+          "last_at": "2026-12-26T19:53:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:28:00.000Z",
+              "scheduled_time": "2026-12-26T12:28:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:58:00.000Z",
+              "scheduled_time": "2026-12-26T12:58:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM1166",
+          "name": "10-ti DKTS",
+          "lat": 42.7013435,
+          "lon": 23.2917442,
+          "minutes": 22,
+          "first_at": "2026-12-26T04:11:00.000Z",
+          "last_at": "2026-12-26T19:54:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:29:00.000Z",
+              "scheduled_time": "2026-12-26T12:29:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T12:59:00.000Z",
+              "scheduled_time": "2026-12-26T12:59:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0706",
+          "name": "Bul. Vardar",
+          "lat": 42.7022247,
+          "lon": 23.286005,
+          "minutes": 24,
+          "first_at": "2026-12-26T04:13:00.000Z",
+          "last_at": "2026-12-26T19:56:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:31:00.000Z",
+              "scheduled_time": "2026-12-26T12:31:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T13:01:00.000Z",
+              "scheduled_time": "2026-12-26T13:01:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM2197",
+          "name": "Bl. 13 zh.k. Zapaden park",
+          "lat": 42.7018738,
+          "lon": 23.2817135,
+          "minutes": 26,
+          "first_at": "2026-12-26T04:15:00.000Z",
+          "last_at": "2026-12-26T19:58:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:33:00.000Z",
+              "scheduled_time": "2026-12-26T12:33:00.000Z",
+              "status": "scheduled"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-3-15-13066746630",
+              "time": "2026-12-26T13:03:00.000Z",
+              "scheduled_time": "2026-12-26T13:03:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "sofia:TM0618",
+          "name": "Zh.k. Zapaden park",
+          "lat": 42.7016983,
+          "lon": 23.2777576,
+          "minutes": 27,
+          "first_at": "2026-12-26T04:16:00.000Z",
+          "last_at": "2026-12-26T19:59:00.000Z",
+          "next": [
+            {
+              "trip_id": "sofia:TM27-TM1847-1-13-13066746630",
+              "time": "2026-12-26T12:02:50.000Z",
+              "scheduled_time": "2026-12-26T12:04:00.000Z",
+              "status": "live"
+            },
+            {
+              "trip_id": "sofia:TM27-TM1847-2-13-13066746630",
+              "time": "2026-12-26T12:34:00.000Z",
+              "scheduled_time": "2026-12-26T12:34:00.000Z",
+              "status": "scheduled"
+            }
+          ]
+        }
+      ],
+      "shape": "qhncG{ufmC@H@@@@HN@@?BL\\BFBHHFHDH@F@JAHEJIFMDK@O@O?KCKCKEICEIG{A}@GEECGGCGCI?G?I?I@KzBoRHu@??D[@OAKCMCKEGCCECGEECmM_Ee@O_@MMIOISQg@a@y@_AA?mEwEwC_DaAcAoAuA_B_BkBmBcBeBOOWSm@c@aAq@cAq@a@[KKKMW]}@aBa@u@QY??OSYWKGKCG?K@IBgB~BgAfCuBrCaCdD_@LaChDCDKJADE@CBC?G@EAEAIAKAuASs@KmGaAmGaA_De@w@KsAU_AKYEcLFM@G@EBEBGJEJAJCH?FQ~B??MdBCJCHCFEBe@VSJGDIFA@CDADCFALs@lI[tDQtBc@fFc@bF[lD[nDs@pI??ObBS`CIdAOjB[pDWxC??{ArQMnBQtByBrWGv@Gl@Gr@_@rEaClYMxACTAZ?Z?P?P?N@b@D~@bArR??nAlT?HAHABg@pA",
+      "trips": 35,
+      "every_minutes": 30,
+      "first_departure": "2026-12-26T03:49:00.000Z",
+      "last_departure": "2026-12-26T20:50:00.000Z"
+    }
+  ]
+}

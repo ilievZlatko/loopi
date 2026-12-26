@@ -5,15 +5,17 @@ public struct MapMarkers: Equatable, Sendable {
     public var stops: [Stop]
     public var vehicles: [Vehicle]
     public var rider: Coordinate?
+    public var route: MapRoute?
     public var chosen: MapMarker?
 
     public init(
         stops: [Stop] = [], vehicles: [Vehicle] = [], rider: Coordinate? = nil,
-        chosen: MapMarker? = nil
+        route: MapRoute? = nil, chosen: MapMarker? = nil
     ) {
         self.stops = stops
         self.vehicles = vehicles
         self.rider = rider
+        self.route = route
         self.chosen = chosen
     }
 

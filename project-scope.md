@@ -116,7 +116,7 @@ Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 | 9 | Live trip | **Map** or **Stops**: next stop, minutes, ride bar, where to get off. "I missed it", "End trip". Then **Get off next**, full screen | Weak GPS, off the route, missed the bus |
 | 10 | You're there | Time and distance; "Save this trip", "Way back" | |
 | 11 | Lines | Search, your lines, then all lines, filtered by type: metro, tram, trolleybus, bus | Offline copy with its date |
-| 12 | Line and timetable | The next buses at every stop, both directions, any day's timetable, "See it on the map" | No service that day |
+| 12 | Line and timetable | The next buses at every stop, both directions, any day's timetable, "See it on the map" | No times that day |
 | 13 | Alerts | Changes on your lines first, then the city | None: every line runs as planned |
 | 14 | Saved | Home, work and other places with their travel time; stops with live departures; trips | Empty |
 | 15 | Settings | Opens from the profile circle. The account on top, then Loopi Plus, city, language, theme, time format, notifications, privacy, data sources, help | Signed out: "Join or log in" on top |

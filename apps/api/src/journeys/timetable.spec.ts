@@ -1,4 +1,4 @@
-import { namedEnds, routeEnds, splitDirections, usualGap } from './timetable';
+import { namedEnds, routeEnds, splitDirections, timesAlong, usualGap } from './timetable';
 import type { PlannerPattern } from './trip-planner';
 
 const stop = (id: string, lat: number, lon: number) => ({ id, name: id, lat, lon });
@@ -86,5 +86,28 @@ describe('usualGap', () => {
 
   it('is null for fewer than two', () => {
     expect(usualGap([at('08:00')])).toBeNull();
+  });
+});
+
+describe('timesAlong', () => {
+  const at = (minute: number) => new Date(Date.UTC(2026, 11, 7, 8, minute));
+  const trip = (...ids: string[]) => ({
+    id: 't',
+    pattern: 'p',
+    calls: ids.map((stopId, i) => ({ stopId, at: at(i) })),
+  });
+
+  it('leaves out the stops a short turn skips', () => {
+    expect(timesAlong([A, B, C, D], trip('B', 'C'))).toEqual([undefined, at(0), at(1), undefined]);
+  });
+
+  it('keeps the start and the end of a loop apart', () => {
+    const loop = [A, B, C, A];
+    expect(timesAlong(loop, trip('A', 'B', 'C', 'A'))).toEqual([at(0), at(1), at(2), at(3)]);
+    expect(timesAlong(loop, trip('C', 'A'))).toEqual([undefined, undefined, at(0), at(1)]);
+  });
+
+  it('skips a stop that isn’t on the route', () => {
+    expect(timesAlong([A, C], trip('A', 'B', 'C'))).toEqual([at(0), at(2)]);
   });
 });

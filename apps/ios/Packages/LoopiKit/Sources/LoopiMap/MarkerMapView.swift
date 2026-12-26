@@ -45,13 +45,14 @@
                 made.append(
                     MarkerElement(on: self, at: point(of: rider), words: speech.rider, tap: nil))
             }
-            guard zoomLevel >= MarkerLayers.closest else { return made }
+            guard zoomLevel >= MarkerLayers.closest || markers.route != nil else { return made }
             made += nearest(markers.vehicles, at: \.location).map { vehicle, point in
                 MarkerElement(on: self, at: point, words: speech.vehicle(vehicle)) { [weak self] in
                     self?.choose(.vehicle(vehicle.id))
                 }
             }
-            made += nearest(markers.stops, at: \.location).map { stop, point in
+            let stops = markers.stops + (markers.route?.stops ?? [])
+            made += nearest(stops, at: \.location).map { stop, point in
                 MarkerElement(on: self, at: point, words: speech.stop(stop)) { [weak self] in
                     self?.choose(.stop(stop.id))
                 }

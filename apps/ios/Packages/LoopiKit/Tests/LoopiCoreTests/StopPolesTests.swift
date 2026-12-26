@@ -11,6 +11,11 @@ struct StopPolesTests {
         #expect(poles.stops.map(\.id) == ["sofia:A2336", "sofia:A2337", "sofia:A1"])
         #expect(poles.ids(of: "sofia:A2336") == ["sofia:A2336", "sofia:TM2336", "sofia:TB2336"])
         #expect(poles.ids(of: "sofia:A2337") == ["sofia:A2337"])
+        // By another id of the pole, or of a stop we don't know.
+        #expect(poles.stop("sofia:TB2336")?.id == "sofia:A2336")
+        #expect(poles.ids(of: "sofia:TB2336") == poles.ids(of: "sofia:A2336"))
+        #expect(poles.stop("sofia:X") == nil)
+        #expect(poles.ids(of: "sofia:X") == ["sofia:X"])
     }
 
     private func stop(

@@ -7,7 +7,7 @@ public struct RoundButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .labelStyle(.iconOnly)
+            .labelStyle(.namedIcon)
             .foregroundStyle(.textInk)
             .padding(Space.m)
             .frame(minWidth: Size.round, minHeight: Size.round)

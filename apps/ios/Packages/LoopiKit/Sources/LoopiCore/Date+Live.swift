@@ -2,7 +2,7 @@ import Foundation
 
 extension Date {
     /// Whether news from this moment still counts as live (`project-scope.md`, 2.1).
-    func isFresh(at now: Date) -> Bool {
+    public func isFresh(at now: Date) -> Bool {
         now.timeIntervalSince(self) <= 90
     }
 

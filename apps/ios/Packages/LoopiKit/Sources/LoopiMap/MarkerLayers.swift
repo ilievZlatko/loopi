@@ -2,7 +2,7 @@
     import LoopiCore
     @preconcurrency import MapLibre
 
-    /// Loopi's markers in one loaded map style. A new style starts empty and
+    /// Loopi's markers and the route in one loaded map style. A new style starts empty and
     /// needs new ones.
     @MainActor final class MarkerLayers {
         /// Closer than this the markers show. From farther away they would only
@@ -19,27 +19,41 @@
             static let rider = "loopi-rider"
             static let chosen = "loopi-chosen"
             static let label = "loopi-label"
+            static let routeStop = "loopi-route-stop"
+            static let routeEnd = "loopi-route-end"
+            static let routeName = "loopi-route-name"
         }
 
-        static let stopLayers: Set = [Name.stop, Name.stopFar]
+        static let stopLayers: Set = [
+            Name.stop, Name.stopFar, Name.routeStop, Name.routeEnd,
+        ]
         static let vehicleLayers: Set = [Name.vehicle, Name.vehicleFar]
 
         private let style: MLNStyle
         private let images: MarkerImages
+        private let route: RouteLayers
         private var shown = MapMarkers()
         private var linesDrawn = Set<String>()
         private var label: MLNSymbolStyleLayer?
         private var isLabelOnLeft: Bool?
+        private var vehicleLayer: MLNSymbolStyleLayer?
+        private var vehiclePoints: [Vehicle.ID: MLNPointFeature] = [:]
+        private var chosenPoint: MLNPointFeature?
 
         private let stops = MLNShapeSource(identifier: Name.stop, shape: nil)
         private let vehicles = MLNShapeSource(identifier: Name.vehicle, shape: nil)
         private let rider = MLNShapeSource(identifier: Name.rider, shape: nil)
         private let chosen = MLNShapeSource(identifier: Name.chosen, shape: nil)
+        private let routeStops = MLNShapeSource(identifier: Name.routeStop, shape: nil)
+        private let routeEnds = MLNShapeSource(identifier: Name.routeEnd, shape: nil)
 
         init(in style: MLNStyle, look: MarkerLook) {
             self.style = style
             images = MarkerImages(look: look)
-            for source in [stops, vehicles, rider, chosen] { style.addSource(source) }
+            route = RouteLayers(in: style, scheme: look.scheme)
+            for source in [stops, vehicles, rider, chosen, routeStops, routeEnds] {
+                style.addSource(source)
+            }
             for (image, name) in [
                 (images.stop, Name.stop), (images.stopFar, Name.stopFar),
                 (images.vehicleFar, Name.vehicleFar), (images.rider, Name.rider),
@@ -63,6 +77,14 @@
             // The picture's shadow may lie over another one's.
             stop.iconPadding = NSExpression(forConstantValue: -12)
 
+            style.addLayer(route.dots(Name.routeStop, routeStops))
+            let end = layer(Name.routeEnd, routeEnds, image: Name.stop)
+            end.iconScale = NSExpression(forConstantValue: 1)
+            let endName = layer(Name.routeName, routeEnds)
+            endName.iconAnchor = NSExpression(forConstantValue: "top")
+            endName.iconOffset = NSExpression(
+                forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 8)))
+
             layer(Name.rider, rider, image: Name.rider)
 
             let vehicleFar = layer(Name.vehicleFar, vehicles, image: Name.vehicleFar)
@@ -71,6 +93,7 @@
             let vehicle = layer(Name.vehicle, vehicles)
             vehicle.minimumZoomLevel = Float(Self.near)
             vehicle.iconScale = growing(from: 0.7, to: 1, until: 16)
+            vehicleLayer = vehicle
 
             layer(Name.chosen, chosen).iconScale = NSExpression(forConstantValue: 1.3)
             let label = layer(Name.label, chosen, image: Name.label)
@@ -117,24 +140,55 @@
                 stops.shape = MLNShapeCollectionFeature(
                     shapes: markers.stops.map { point(at: $0.location, id: $0.id) })
             }
-            if markers.vehicles != shown.vehicles {
-                vehicles.shape = MLNShapeCollectionFeature(
-                    shapes: markers.vehicles.map {
-                        point(at: $0.location, id: $0.id, image: picture(of: $0))
-                    })
-            }
             if markers.rider != shown.rider {
                 rider.shape = markers.rider.map { point(at: $0, id: Name.rider) }
+            }
+            if markers.route != shown.route { show(markers.route) }
+            if markers.vehicles != shown.vehicles {
+                vehiclePoints = Dictionary(
+                    markers.vehicles.map {
+                        ($0.id, point(at: $0.location, id: $0.id, image: picture(of: $0)))
+                    }, uniquingKeysWith: { first, _ in first })
             }
             if markers.chosenStop != shown.chosenStop
                 || markers.chosenVehicle != shown.chosenVehicle
             {
-                chosen.shape = chosenPoint(in: markers)
+                chosenPoint = makeChosenPoint(in: markers)
+                chosen.shape = chosenPoint
             }
             shown = markers
         }
 
-        private func chosenPoint(in markers: MapMarkers) -> MLNPointFeature? {
+        /// Puts the vehicles where they are at this moment of their drive.
+        func put(_ places: [Vehicle.ID: Coordinate]) {
+            for (id, place) in places { vehiclePoints[id]?.coordinate = place.forMapLibre }
+            // Without a shape of its own, the map would keep the last one.
+            vehicles.shape = MLNShapeCollectionFeature(shapes: Array(vehiclePoints.values))
+            if let vehicle = shown.chosenVehicle, let place = places[vehicle.id],
+                let chosenPoint
+            {
+                chosenPoint.coordinate = place.forMapLibre
+                chosen.shape = chosenPoint
+            }
+        }
+
+        private func show(_ latest: MapRoute?) {
+            route.show(latest?.path)
+            routeStops.shape = MLNShapeCollectionFeature(
+                shapes: (latest?.dots ?? []).map { point(at: $0.location, id: $0.id) })
+            routeEnds.shape = MLNShapeCollectionFeature(
+                shapes: (latest?.named ?? []).map { stop, name in
+                    let picture = "\(Name.routeName)-\(name)"
+                    if linesDrawn.insert(picture).inserted, let image = images.name(name) {
+                        style.setImage(image, forName: picture)
+                    }
+                    return point(at: stop.location, id: stop.id, image: picture)
+                })
+            // A whole line shows its vehicles from any distance.
+            vehicleLayer?.minimumZoomLevel = latest == nil ? Float(Self.near) : 0
+        }
+
+        private func makeChosenPoint(in markers: MapMarkers) -> MLNPointFeature? {
             if let stop = markers.chosenStop {
                 if let label = images.name(stop.name) {
                     style.setImage(label, forName: Name.label)

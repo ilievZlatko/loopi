@@ -4,9 +4,8 @@ import SwiftUI
 /// What every tab has: its title, and the profile circle that opens Settings.
 struct TabScreen<Content: View>: View {
     let tab: AppTab
+    @Binding var path: NavigationPath
     @ViewBuilder let content: Content
-
-    @State private var path: [SettingsPage] = []
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -27,7 +26,7 @@ struct TabScreen<Content: View>: View {
                     if tab.hasTitle { titleItem }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
-                            path = [.settings]
+                            path = NavigationPath([SettingsPage.settings])
                         } label: {
                             Label {
                                 Text(.settingsTitle)
@@ -38,6 +37,8 @@ struct TabScreen<Content: View>: View {
                     }
                 }
                 .navigationDestination(for: SettingsPage.self) { SettingsPageView(page: $0) }
+                .navigationDestination(for: LinePage.self) { LineView(page: $0) }
+                .navigationDestination(for: TimetablePage.self) { TimetableView(page: $0) }
         }
     }
 

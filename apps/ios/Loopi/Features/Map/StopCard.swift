@@ -10,6 +10,7 @@ struct StopCard: View {
     let ids: [Stop.ID]
     let city: City
     let rider: Coordinate?
+    let follow: (MapChoice.Ride) -> Void
     let close: () -> Void
 
     @State private var model = StopModel(client: .ofTheApp)
@@ -33,6 +34,14 @@ struct StopCard: View {
                 departures(at: timeline.date)
             }
             .padding(.top, Space.s)
+        } footer: {
+            NavigationLink(value: TimetablePage(stop: stop, ids: ids, city: city)) {
+                HStack(spacing: Space.s) {
+                    IconView(.calendarBlank, size: 20)
+                    Text(.timetableOpen)
+                }
+            }
+            .buttonStyle(.quiet(on: .sheet))
         }
         .task(id: Work(isActive: scenePhase == .active, attempt: attempt)) {
             if scenePhase == .active { await model.keepUpdating(ids) }
@@ -62,11 +71,10 @@ struct StopCard: View {
     private func list(_ answer: StopDepartures, at now: Date) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             VStack(spacing: 0) {
-                let next = answer.departures.prefix(height == .compact ? 2 : 3)
+                let next = answer.departures.prefix(height == .compact ? 2 : 5)
                 ForEach(next) { departure in
                     if departure != next.first { RowLine() }
-                    DepartureRow(departure: departure, now: now, timeZone: city.timeZone)
-                        .padding(.vertical, Space.s)
+                    row(departure, at: now)
                 }
             }
             if let refreshError = model.refreshError {
@@ -79,6 +87,23 @@ struct StopCard: View {
                     .textStyle(.captionSemiBold)
                     .foregroundStyle(.textSub)
             }
+        }
+    }
+
+    /// A live vehicle can be followed on the map.
+    @ViewBuilder private func row(_ departure: Departure, at now: Date) -> some View {
+        let row = DepartureRow(departure: departure, now: now, timeZone: city.timeZone)
+            .padding(.vertical, Space.s)
+        if let ride = MapChoice.Ride(departure, from: ids) {
+            Button {
+                follow(ride)
+            } label: {
+                row
+            }
+            .buttonStyle(.row)
+            .accessibilityHint(Text(.mapRideHint))
+        } else {
+            row
         }
     }
 

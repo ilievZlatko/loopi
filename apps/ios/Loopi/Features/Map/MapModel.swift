@@ -21,13 +21,14 @@ final class MapModel {
     private(set) var stopsError: LoopiError?
     private(set) var vehicles: [Vehicle] = []
     private(set) var news = News.unknown
-    private(set) var chosen: MapMarker?
-    /// The chosen vehicle as we last saw it, also when it isn't live any more.
-    private(set) var chosenVehicle: Vehicle?
+    private(set) var chosen: MapChoice?
+    /// How many times the rider chose: the same line again brings it back on the
+    /// screen.
+    private(set) var choices = 0
 
     var chosenStop: Stop? {
         guard case .stop(let id) = chosen else { return nil }
-        return poles.stops.first { $0.id == id }
+        return poles.stop(id)
     }
 
     private static let pause: TimeInterval = 15
@@ -41,22 +42,22 @@ final class MapModel {
         self.client = client
     }
 
-    func choose(_ marker: MapMarker?) {
-        chosen = marker
-        chosenVehicle =
-            if case .vehicle(let id) = marker { vehicles.first { $0.id == id } } else { nil }
+    func choose(_ choice: MapChoice?) {
+        chosen = choice
+        choices += 1
     }
 
     /// Forgets another city.
     func open(_ city: City) {
         guard city.id != cityID else { return }
+        // A line can be chosen before the map is open for the first time.
+        if cityID != nil { choose(nil) }
         cityID = city.id
         poles = StopPoles()
         stopsError = nil
         vehicles = []
         news = .unknown
         looked = nil
-        choose(nil)
     }
 
     /// Asks until it has the stops. They change only with a new timetable.
@@ -105,7 +106,7 @@ final class MapModel {
             // Another city's vehicles would drive between stops we don't show.
             let isHere = answer.cityID == city.id
             news = !isHere ? .unknown : answer.isLive ? .live : .none
-            try await show(isHere ? answer.vehicles : [])
+            vehicles = isHere ? answer.vehicles : []
         } catch let error as LoopiError where error.isOutsideServiceArea {
             news = .unknown
             vehicles = []
@@ -117,26 +118,6 @@ final class MapModel {
             return
         }
         looked = (area, .now)
-    }
-
-    /// The chosen vehicle stays on the map when it leaves the part we asked for.
-    private func show(_ around: [Vehicle]) async throws {
-        var latest = around
-        if case .vehicle(let id) = chosen {
-            if let vehicle = around.first(where: { $0.id == id }) {
-                chosenVehicle = vehicle
-            } else {
-                do {
-                    let vehicle = try await client.vehicle(id, in: .ofTheApp)
-                    try Task.checkCancellation()
-                    latest.append(vehicle)
-                    if chosen == .vehicle(id) { chosenVehicle = vehicle }
-                } catch let error as LoopiError where error.isNoVehicle {
-                    // Its card says so.
-                }
-            }
-        }
-        vehicles = latest
     }
 
     private func dropOldVehicles() {

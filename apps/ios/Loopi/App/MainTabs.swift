@@ -7,23 +7,26 @@ import SwiftUI
 struct MainTabs: View {
     let city: City
 
-    @State private var selected = AppTab.now
+    @State private var navigator = Navigator()
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        TabView(selection: $selected) {
+        TabView(selection: $navigator.tab) {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Tab(value: tab) {
-                    TabScreen(tab: tab) { content(of: tab) }
+                    TabScreen(tab: tab, path: $navigator[tab]) {
+                        content(of: tab)
+                    }
                 } label: {
                     Label {
                         Text(tab.title)
                     } icon: {
-                        Image(icon: tab.icon(isSelected: tab == selected))
+                        Image(icon: tab.icon(isSelected: tab == navigator.tab))
                     }
                 }
             }
         }
+        .environment(navigator)
         .tint(AuraColor.textInk.color(in: scheme))
     }
 
@@ -32,7 +35,7 @@ struct MainTabs: View {
         case .now: NowView(city: city)
         case .saved: SavedView()
         case .map: MapView(city: city)
-        case .lines: UnfinishedView(tab: tab, city: city)
+        case .lines: LinesView(city: city)
         }
     }
 }

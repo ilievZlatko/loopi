@@ -4,6 +4,8 @@ import SwiftUI
 public struct LineNumber: View {
     public enum Place {
         case list
+        /// At the top of the line's own page.
+        case title
         /// The small dark label under a bus on the map.
         case bus
     }
@@ -17,9 +19,9 @@ public struct LineNumber: View {
     }
 
     public var body: some View {
-        let isInList = place == .list
+        let isInList = place != .bus
         Text(verbatim: number)
-            .textStyle(isInList ? .rowBold : .lineNumber)
+            .textStyle(style)
             .lineLimit(1)
             .foregroundStyle(isInList ? .textInk : .actionGot)
             .padding(.horizontal, isInList ? 14 : Space.m)
@@ -30,5 +32,13 @@ public struct LineNumber: View {
                     .strokeBorder(isInList ? .surfaceEdge : .actionGot, lineWidth: isInList ? 1 : 2)
             }
             .fixedSize()
+    }
+
+    private var style: AuraText {
+        switch place {
+        case .list: .rowBold
+        case .title: .headingBold
+        case .bus: .lineNumber
+        }
     }
 }

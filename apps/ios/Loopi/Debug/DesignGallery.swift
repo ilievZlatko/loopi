@@ -49,10 +49,23 @@
             }
         }
 
+        private func rail(isLive: Bool) -> some View {
+            let coming = LineRail.Vehicle(next: 2, isLive: isLive)
+            return LineRail(
+                stops: [30, 90, 150, 210, 270], boarding: 3,
+                vehicles: [coming, .init(next: 4, isLive: isLive)], coming: coming
+            )
+            .frame(height: 300, alignment: .top)
+        }
+
         private var rides: some View {
             VStack(spacing: Space.l) {
                 RideBar(progress: progress, stops: [0.5, 0.75, 1], isLive: true)
                 RideBar(progress: progress, isLive: false)
+                HStack(spacing: Space.xxl) {
+                    rail(isLive: true)
+                    rail(isLive: false)
+                }
                 Button {
                     progress = progress > 0.9 ? 0 : progress + 0.12
                 } label: {

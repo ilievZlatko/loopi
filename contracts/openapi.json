@@ -3699,6 +3699,40 @@
           "lines"
         ]
       },
+      "LineStopTimeDto": {
+        "type": "object",
+        "properties": {
+          "trip_id": {
+            "type": "string",
+            "description": "The trip's ID.",
+            "example": "varna:TASRUD_1_183518_1_1"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When it leaves; at the last stop, when it arrives. `status` says how we know."
+          },
+          "scheduled_time": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The timetable's own time."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "live",
+              "estimated",
+              "scheduled"
+            ]
+          }
+        },
+        "required": [
+          "trip_id",
+          "time",
+          "scheduled_time",
+          "status"
+        ]
+      },
       "LineStopDto": {
         "type": "object",
         "properties": {
@@ -3723,6 +3757,25 @@
             "type": "number",
             "nullable": true,
             "description": "Minutes from the first stop on the day's first trip. Null when nothing runs that day."
+          },
+          "first_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "The day's first time here. Null when nothing runs."
+          },
+          "last_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "The day's last time here."
+          },
+          "next": {
+            "description": "With today's day: the next two times here, the soonest first. Late in the\nevening they can be tomorrow's. Empty for another day.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineStopTimeDto"
+            }
           }
         },
         "required": [
@@ -3730,7 +3783,10 @@
           "name",
           "lat",
           "lon",
-          "minutes"
+          "minutes",
+          "first_at",
+          "last_at",
+          "next"
         ]
       },
       "LineDirectionDto": {

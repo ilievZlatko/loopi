@@ -1,0 +1,44 @@
+{
+  "lines": [
+    {
+      "id": "sofia:TM27",
+      "name": "1",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "from": "Zh.k. Zapaden park",
+      "to": "Zh.k. Ivan Vazov",
+      "live": "full"
+    },
+    {
+      "id": "sofia:TB10",
+      "name": "1",
+      "mode": "trolleybus",
+      "color": "#27AAE1",
+      "text_color": "#1F1B33",
+      "from": "Fifth Municipal Hospital",
+      "to": "Zh.k. Levski G",
+      "live": "full"
+    },
+    {
+      "id": "sofia:A2",
+      "name": "9",
+      "mode": "bus",
+      "color": "#BE1E2D",
+      "text_color": "#FFFFFF",
+      "from": "Avtobaza Iskar",
+      "to": "General Yosif Gurko St",
+      "live": "full"
+    },
+    {
+      "id": "sofia:M1",
+      "name": "M1",
+      "mode": "metro",
+      "color": "#EB2227",
+      "text_color": "#FFFFFF",
+      "from": "Slivnitsa",
+      "to": "Business Park",
+      "live": "none"
+    }
+  ]
+}
