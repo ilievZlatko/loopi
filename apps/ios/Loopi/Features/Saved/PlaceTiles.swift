@@ -3,9 +3,11 @@ import LoopiDesign
 import LoopiStore
 import SwiftUI
 
-/// The rider's places beside each other, with how long it takes to get there.
+/// The rider's places beside each other, with how long it takes to get there. A
+/// tap plans a trip, or changes the place when the rider asked for that.
 struct PlaceTiles: View {
     let city: City
+    let isChanging: Bool
 
     @State private var times = TravelTimes(client: .ofTheApp)
     @ScaledMetric(relativeTo: .subheadline) private var width: CGFloat = 78
@@ -19,7 +21,17 @@ struct PlaceTiles: View {
             columns: [GridItem(.adaptive(minimum: width), spacing: Space.s)], spacing: Space.s
         ) {
             ForEach(places) { place in
-                tile(.change(place), place.kind.icon, place.title, detail(of: place))
+                if isChanging {
+                    tile(.change(place), place.kind.icon, place.title, Text(.savedChange))
+                } else {
+                    NavigationLink(
+                        value: RoutesPage(trip: Trip(to: .place(TripPlace(place))), city: city)
+                    ) {
+                        PlaceTile(
+                            icon: place.kind.icon, name: place.title, detail: detail(of: place))
+                    }
+                    .buttonStyle(.row)
+                }
             }
             ForEach(missing, id: \.self) { kind in
                 tile(.search(kind), kind.icon, Text(kind.name), Text(.savedAdd))
@@ -27,7 +39,7 @@ struct PlaceTiles: View {
             tile(.search(nil), .plus, Text(.savedAdd), Text(.savedAddPlace))
         }
         .task(id: Work(places: places, isLocated: rider != nil, isActive: scenePhase == .active)) {
-            if scenePhase == .active { await times.keepUpdating(places) { rider } }
+            if scenePhase == .active { await times.keepUpdating(places.map(\.location)) { rider } }
         }
     }
 
@@ -51,12 +63,8 @@ struct PlaceTiles: View {
 
     /// The time when we know it, else how far it is, else where.
     private func detail(of place: SavedPlace) -> Text? {
-        if let minutes = times.minutes[place.id] { return Text(.timeMinutes(minutes)) }
-        if let rider {
-            let metres = Measurement(
-                value: rider.metres(to: place.location), unit: UnitLength.meters)
-            return Text(metres.formatted(.measurement(width: .abbreviated, usage: .road)))
-        }
+        if let time = times.known[place.location] { return Text(.timeMinutes(time.minutes)) }
+        if let rider { return Text(verbatim: rider.metres(to: place.location).distanceName) }
         return place.address.isEmpty ? nil : Text(verbatim: place.address)
     }
 

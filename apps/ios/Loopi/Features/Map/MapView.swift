@@ -35,6 +35,15 @@ struct MapView: View {
         }
         .overlay { MapTopFade() }
         .overlay(alignment: .top) { note }
+        // Not while a card has the lower half: then the map needs the rest.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if model.chosen == nil {
+                WhereToBar(city: city, glass: .sheet)
+                    .frame(maxWidth: 480)
+                    .padding(.horizontal, Space.l)
+                    .padding(.top, Space.s)
+            }
+        }
         .overlay(alignment: .bottom) {
             HStack(alignment: .bottom, spacing: 0) {
                 MapCredit()

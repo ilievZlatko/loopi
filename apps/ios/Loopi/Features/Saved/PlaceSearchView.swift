@@ -17,6 +17,13 @@ struct PlaceSearchView: View {
         CityScreen(name: title) {
             ScreenTitle(title)
             SearchField(words: $words, prompt: .placeSearch, isReady: true)
+            NavigationLink(value: PlacePage(step: .pick(kind), city: city)) {
+                HStack(spacing: Space.s) {
+                    IconView(.mapTrifoldFill, size: 20)
+                    Text(.pickTitle)
+                }
+            }
+            .buttonStyle(.quiet)
             switch model.phase {
             case .waiting:
                 Text(.placeSearchHint(city.name(in: .ofTheApp)))

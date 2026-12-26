@@ -202,7 +202,11 @@ struct LoopiClientTests {
             try await client.departures(near: somewhere, in: .german)
         }
         #expect(error?.isOutsideServiceArea == true)
+        #expect(error?.isNotWithinOneCity == true)
         #expect(!LoopiError.offline.isOutsideServiceArea)
+        let refused = { LoopiError.refused(status: 422, code: $0, message: "") }
+        #expect(refused("different_cities").isNotWithinOneCity)
+        #expect(!refused("validation_failed").isNotWithinOneCity)
     }
 
     @Test func readsPlaces() async throws {
@@ -214,15 +218,42 @@ struct LoopiClientTests {
         #expect(garden.location == Coordinate(latitude: 43.2072646, longitude: 27.9294773))
     }
 
-    @Test func saysWhenTheBestJourneyArrives() async throws {
-        let arrival = try await client(StubTransport(body: fixture("journeys")))
-            .arrival(from: somewhere, to: somewhere)
-        #expect(arrival == Date(timeIntervalSince1970: 1_798_301_602))
+    @Test func readsJourneys() async throws {
+        let answer = try await client(StubTransport(body: fixture("journeys")))
+            .journeys(from: somewhere, to: somewhere, names: .english)
+        #expect(!answer.isFromEndedTimetable)
+        let best = try #require(answer.all.first)
+        #expect(best.isBest)
+        #expect(best.minutes == 13)
+        #expect(best.walkMetres == 371)
+        #expect(best.end == Date(timeIntervalSince1970: 1_798_301_602))
+        #expect(best.legs.map { $0.ride != nil } == [false, true, false])
+        let ride = try #require(best.rides.first)
+        #expect(ride.line == "148")
+        #expect(ride.from.name == "Katedralata")
+        #expect(ride.between.map(\.name) == ["Trakia", "Patriarh Evtimiy"])
+        #expect(ride.certainty == .scheduled)
+        #expect(ride.path.points.count > 50)
+    }
 
+    @Test func saysWhenThereIsNoWay() async throws {
         let none = Data(#"{ "journeys": [], "timetable_estimated": false }"#.utf8)
+        let answer = try await client(StubTransport(body: none))
+            .journeys(
+                from: somewhere, to: somewhere, at: .arrive(.now), names: .bulgarian)
+        #expect(answer.all.isEmpty)
+    }
+
+    @Test func namesAPointOfTheMap() async throws {
+        let body = #"{"id":"1","name":"Sea Garden","address":"","lat":43.2,"lon":27.9}"#
+        let place = try await client(StubTransport(body: Data(body.utf8)))
+            .place(at: somewhere, names: .english)
+        #expect(place?.name == "Sea Garden")
+
+        let nothing = Data(#"{ "error": { "code": "place_not_found", "message": "" } }"#.utf8)
         #expect(
-            try await client(StubTransport(body: none)).arrival(from: somewhere, to: somewhere)
-                == nil)
+            try await client(StubTransport(status: 404, body: nothing))
+                .place(at: somewhere, names: .english) == nil)
     }
 
     @Test func asksEveryIdOfAPole() async throws {

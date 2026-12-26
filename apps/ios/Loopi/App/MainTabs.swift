@@ -26,6 +26,13 @@ struct MainTabs: View {
                 }
             }
         }
+        // Not on the bar that opens it: a screen that reloads replaces that, and
+        // would close the planner with it.
+        .fullScreenCover(isPresented: $navigator.isPlanning) {
+            PlanView(city: city) {
+                navigator[navigator.tab].append(RoutesPage(trip: $0, city: city))
+            }
+        }
         .environment(navigator)
         .keepingSavedItems(of: city)
         .keepingAccount()

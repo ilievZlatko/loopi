@@ -7,6 +7,7 @@ import SwiftUI
 struct LoopiApp: App {
     @State private var preferences = Preferences()
     @State private var saved: SavedStore
+    @State private var recent = RecentStore()
     @State private var account: AccountModel
     @State private var cities = CitiesModel(client: .ofTheApp)
     @State private var now = NowModel(client: .ofTheApp)
@@ -26,6 +27,7 @@ struct LoopiApp: App {
             firstScreen
                 .environment(preferences)
                 .environment(saved)
+                .environment(recent)
                 .environment(account)
                 .environment(cities)
                 .environment(now)

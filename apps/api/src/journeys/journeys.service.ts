@@ -28,6 +28,11 @@ import {
   TripPlanner,
 } from './trip-planner';
 
+/** More than an hour on foot isn't a way anyone asks a transport app for, in metres. */
+const LONGEST_WALK = 5000;
+/** So short a walk that no ride is needed, in metres. */
+const EASY_WALK = 1500;
+
 /** Plans journeys with the trip planner and returns them in Loopi's format. */
 @Injectable()
 export class JourneysService {
@@ -53,31 +58,37 @@ export class JourneysService {
       );
     }
 
+    const arriveBy = input.time_mode === TimeMode.Arrive;
     try {
       const range = await this.planner.serviceRange(city.id);
       const { planAt, offsetMs } = planTime(requested, range, city.timeZone);
-      const result = await this.planner.plan({
+      const query = {
         from: input.from,
         to: input.to,
         time: planAt,
-        arriveBy: input.time_mode === TimeMode.Arrive,
+        arriveBy,
         page: input.page,
-      });
+      };
+      let result = await this.planner.plan(query);
+      // At night the next hours can be empty: then the first ways of the next day.
+      if (!input.page && !arriveBy && !hasGoodWay(result.journeys)) {
+        result = await this.planner.plan({ ...query, wide: true });
+      }
 
       const estimated = offsetMs !== 0;
       const timed = result.journeys
+        .filter(isSensible)
         .map((j) => this.withLiveTimes(j, estimated))
         .filter((j) => j !== undefined);
       const journeys = timed.map((j) => ({
         journey: j,
-        arrival: j.end.getTime(),
+        time: arriveBy ? -j.start.getTime() : j.end.getTime(),
+        duration: j.end.getTime() - j.start.getTime(),
         transfers: j.transfers,
         walkDistance: j.walkDistance,
       }));
       // Later departures continue the list, so only the first page has a Best.
-      const ordered = input.page
-        ? journeys.sort((a, b) => a.arrival - b.arrival)
-        : inBestOrder(journeys);
+      const ordered = input.page ? journeys.sort((a, b) => a.time - b.time) : inBestOrder(journeys);
 
       return {
         journeys: ordered.map((j, i) =>
@@ -208,6 +219,11 @@ function toLeg(leg: TimedLeg, offsetMs: number, locale: Locale): LegDto {
   };
 }
 
+const isSensible = (j: PlannerJourney) => j.walkDistance <= LONGEST_WALK;
+const hasGoodWay = (journeys: PlannerJourney[]) =>
+  journeys.some(
+    (j) => isSensible(j) && (j.walkDistance <= EASY_WALK || j.legs.some((l) => l.line)),
+  );
 const isDelayed = (leg: PlannerLeg, scheduled: { start: Date; end: Date }) =>
   leg.start.getTime() !== scheduled.start.getTime() ||
   leg.end.getTime() !== scheduled.end.getTime();

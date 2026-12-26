@@ -44,6 +44,9 @@ struct TabScreen<Content: View>: View {
                 .navigationDestination(for: LinePage.self) { LineView(page: $0) }
                 .navigationDestination(for: TimetablePage.self) { TimetableView(page: $0) }
                 .navigationDestination(for: PlacePage.self) { PlacePageView(page: $0) }
+                .navigationDestination(for: RoutesPage.self) { RoutesView(page: $0) }
+                .navigationDestination(for: JourneyPage.self) { JourneyView(page: $0) }
+                .navigationDestination(for: JourneyMapPage.self) { JourneyMapView(page: $0) }
                 .navigationDestination(for: AlertsPage.self) { AlertsView(page: $0) }
                 .navigationDestination(for: AlertPage.self) { AlertView(page: $0) }
         }

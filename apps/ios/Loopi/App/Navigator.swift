@@ -5,6 +5,8 @@ import SwiftUI
 @MainActor @Observable
 final class Navigator {
     var tab = AppTab.now
+    /// Whether the trip planner is open, over any tab.
+    var isPlanning = false
     private var paths: [AppTab: NavigationPath] = [:]
 
     subscript(tab: AppTab) -> NavigationPath {

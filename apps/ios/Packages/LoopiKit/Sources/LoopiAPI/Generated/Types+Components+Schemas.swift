@@ -1730,7 +1730,9 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/JourneysDto`.
         internal struct JourneysDto: Codable, Hashable, Sendable {
-            /// The best first, then by arrival. Empty when there's no way to get there.
+            /// The best first, then by arrival, or by departure from the last when arriving by a time.
+            /// When nothing leaves in the next hours, they start later, up to a day ahead.
+            /// Empty when we found no way to get there.
             ///
             /// - Remark: Generated from `#/components/schemas/JourneysDto/journeys`.
             internal var journeys: [Components.Schemas.JourneyDto]
@@ -1746,7 +1748,7 @@ extension Components {
             /// Creates a new `JourneysDto`.
             ///
             /// - Parameters:
-            ///   - journeys: The best first, then by arrival. Empty when there's no way to get there.
+            ///   - journeys: The best first, then by arrival, or by departure from the last when arriving by a time.
             ///   - nextPage: Pass as `page` for later departures.
             ///   - timetableEstimated: True when the timetable doesn't cover the day asked for and the times
             internal init(

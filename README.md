@@ -22,7 +22,7 @@
 - **Ride along:** the next stop and when to get off, in the app, the Dynamic Island, on the Lock Screen and on the Apple Watch.
 - **For everyone:** Bulgarian, English, Ukrainian and German, light and dark, large text, screen readers, colour-blind safe.
 
-What works today is the API, in all four cities: routes, lines, stops, departures, place search and accounts, for metro, trams, trolleybuses and buses. Sofia's buses, trams and trolleybuses are live, with their positions, delays and alerts; everything else goes by the timetable. The iPhone app shows what leaves nearby, the map with live buses gliding on it, every line with its stops, any day's timetable, and the city's notices about changes. Your saved stops, lines and places open without a connection; with an account (optional) they are the same on every phone. The website has its landing, support and privacy pages in four languages, and is online as a preview.
+What works today is the API, in all four cities: routes, lines, stops, departures, place search and accounts, for metro, trams, trolleybuses and buses. Sofia's buses, trams and trolleybuses are live, with their positions, delays and alerts; everything else goes by the timetable. The iPhone app plans a trip from door to door, by address, stop or a pin on the map, for now or later, with every step on the map. It shows what leaves nearby, the map with live buses gliding on it, every line with its stops, any day's timetable, and the city's notices about changes. Your saved stops, lines and places open without a connection; with an account (optional) they are the same on every phone. The website has its landing, support and privacy pages in four languages, and is online as a preview.
 
 ## How it works
 

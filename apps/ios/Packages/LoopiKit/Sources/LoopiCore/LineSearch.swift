@@ -5,6 +5,9 @@ public struct LineSearch: Sendable {
     /// More stops than this are too many to choose from.
     private static let mostStops = 30
 
+    /// How far apart the poles of one goal can stand, in metres.
+    private static let oneGoal = 700.0
+
     private let words: String
 
     public init(_ words: String) {
@@ -25,6 +28,24 @@ public struct LineSearch: Sendable {
 
     /// Those whose name begins with the words first. Without words, none.
     public func stops(in all: [Stop]) -> [Stop] {
+        Array(everyStop(in: all).prefix(Self.mostStops))
+    }
+
+    /// The same for somebody who wants to go there: the poles of a stop, on both
+    /// sides of a street or around a square, are one place.
+    public func goals(in all: [Stop], limit: Int) -> [Stop] {
+        var goals: [Stop] = []
+        for stop in everyStop(in: all) {
+            guard goals.count < limit else { break }
+            let isKnown = goals.contains {
+                $0.name == stop.name && $0.location.metres(to: stop.location) < Self.oneGoal
+            }
+            if !isKnown { goals.append(stop) }
+        }
+        return goals
+    }
+
+    private func everyStop(in all: [Stop]) -> [Stop] {
         guard !isEmpty else { return [] }
         let found = all.filter { has($0.name) }
         let first = found.filter { begins($0.name) }
@@ -32,7 +53,7 @@ public struct LineSearch: Sendable {
         let byName = { (a: Stop, b: Stop) in
             a.name.localizedStandardCompare(b.name) == .orderedAscending
         }
-        return Array((first.sorted(by: byName) + others.sorted(by: byName)).prefix(Self.mostStops))
+        return first.sorted(by: byName) + others.sorted(by: byName)
     }
 
     private static let loose: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]

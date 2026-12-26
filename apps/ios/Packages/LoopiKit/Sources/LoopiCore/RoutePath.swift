@@ -79,6 +79,19 @@ public struct RoutePath: Hashable, Codable, Sendable {
         }
     }
 
+    /// The place so many metres from the start.
+    public func place(at metres: Double) -> Coordinate {
+        guard let first = points.first, let last = points.last else {
+            return Coordinate(latitude: 0, longitude: 0)
+        }
+        guard let next = lengths.firstIndex(where: { $0 >= metres }) else { return last }
+        guard next > 0 else { return first }
+        let step = lengths[next] - lengths[next - 1]
+        return place(
+            from: points[next - 1], to: points[next],
+            share: step > 0 ? (metres - lengths[next - 1]) / step : 0)
+    }
+
     private func place(from start: Coordinate, to end: Coordinate, share: Double) -> Coordinate {
         Coordinate(
             latitude: start.latitude + (end.latitude - start.latitude) * share,
