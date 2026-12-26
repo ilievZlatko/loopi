@@ -12,6 +12,8 @@ struct LoopiClientTests {
         #expect(cities[2].name(in: .german) == "Warna")
         #expect(cities[2].center == Coordinate(latitude: 43.2049, longitude: 27.9105))
         #expect(cities[2].timeZone == "Europe/Sofia")
+        #expect(cities[2].contains(cities[2].center))
+        #expect(!cities[2].contains(cities[0].center))
     }
 
     @Test func readsACityItDoesNotKnowYet() async throws {
@@ -36,6 +38,66 @@ struct LoopiClientTests {
         #expect(tram.time.timeIntervalSince(tram.scheduledTime) == 22)
         #expect(tram.seenAt != nil)
         #expect(answer.stops[0].departures[1].certainty == .scheduled)
+    }
+
+    @Test func readsTheStopsOfACity() async throws {
+        let stops = try await client(StubTransport(body: fixture("stops")))
+            .stops(in: "sofia", names: .english)
+
+        #expect(stops.map(\.id) == ["sofia:A0002", "sofia:TM1308", "sofia:TM2335"])
+        #expect(stops[1].name == "Sveta Nedelya Sq")
+        #expect(stops[1].location == Coordinate(latitude: 42.6970634, longitude: 23.3209705))
+    }
+
+    @Test func readsWhatLeavesAStop() async throws {
+        let answer = try await client(StubTransport(body: fixture("next-departures")))
+            .departures(from: "sofia:TM1308", in: .english)
+
+        #expect(answer.departures.map(\.line).prefix(2) == ["18", "27"])
+        #expect(answer.departures.first?.certainty == .live)
+        #expect(!answer.isFromEndedTimetable)
+    }
+
+    @Test func readsTheVehiclesAround() async throws {
+        let answer = try await client(StubTransport(body: fixture("nearby-vehicles")))
+            .vehicles(in: MapArea(center: somewhere, radius: 1500), names: .english)
+
+        #expect(answer.cityID == "sofia")
+        #expect(answer.isLive)
+        #expect(answer.vehicles.map(\.line) == ["27", "22", "280"])
+        let tram = try #require(answer.vehicles.first)
+        #expect(tram.mode == .tram)
+        #expect(tram.destination == "Kv. Manastirski Livadi - Zapad")
+        #expect(tram.next?.stop.name == "Bul. Vitosha")
+        #expect(tram.minutesLate == 1)
+        #expect(answer.vehicles.last?.next == nil)
+    }
+
+    @Test func leavesOutAVehicleThatIsNotLive() async throws {
+        let text = try String(decoding: fixture("nearby-vehicles"), as: UTF8.self)
+            .replacing(
+                "\"status\": \"live\"", with: "\"status\": \"scheduled\"", maxReplacements: 1)
+        let answer = try await client(StubTransport(body: Data(text.utf8)))
+            .vehicles(in: MapArea(center: somewhere, radius: 1500), names: .english)
+
+        #expect(answer.vehicles.map(\.line) == ["22", "280"])
+    }
+
+    @Test func readsOneVehicle() async throws {
+        let vehicle = try await client(StubTransport(body: fixture("vehicle")))
+            .vehicle("sofia:TM2341", in: .english)
+
+        #expect(vehicle.id == "sofia:TM2341")
+        #expect(vehicle.line == "27")
+    }
+
+    @Test func knowsWhenAVehicleIsGone() async throws {
+        let body = #"{ "error": { "code": "vehicle_not_found", "message": "No news." } }"#
+        let client = try client(StubTransport(status: 404, body: Data(body.utf8)))
+        let error = await #expect(throws: LoopiError.self) {
+            try await client.vehicle("sofia:TM2341", in: .english)
+        }
+        #expect(error?.isNoVehicle == true)
     }
 
     @Test func knowsWhenAPointIsOutsideEveryCity() async throws {

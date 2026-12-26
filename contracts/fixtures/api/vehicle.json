@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-26T11:20:30.023Z",
+  "vehicle": {
+    "line_id": "sofia:TM55",
+    "line": "27",
+    "mode": "tram",
+    "color": "#F7941D",
+    "text_color": "#1F1B33",
+    "direction": 0,
+    "to": "Kv. Manastirski Livadi - Zapad",
+    "id": "sofia:TM2341",
+    "status": "live",
+    "seen_at": "2026-12-26T11:20:18.000Z",
+    "trip_id": "sofia:TM55-TM1652-6-11-4252047960",
+    "lat": 42.69589,
+    "lon": 23.32111,
+    "heading": 185,
+    "next_stop": {
+      "id": "sofia:TM2825",
+      "name": "Bul. Vitosha",
+      "lat": 42.695015,
+      "lon": 23.3200092
+    },
+    "next_at": "2026-12-26T11:21:31.000Z",
+    "next_scheduled_at": "2026-12-26T11:21:00.000Z"
+  },
+  "stops": [
+    {
+      "id": "sofia:TM2825",
+      "name": "Bul. Vitosha",
+      "lat": 42.695015,
+      "lon": 23.3200092,
+      "time": "2026-12-26T11:21:31.000Z",
+      "scheduled_time": "2026-12-26T11:21:00.000Z",
+      "status": "live"
+    },
+    {
+      "id": "sofia:TM1284",
+      "name": "Pl. Makedonia",
+      "lat": 42.6947975,
+      "lon": 23.3160152,
+      "time": "2026-12-26T11:22:46.000Z",
+      "scheduled_time": "2026-12-26T11:22:00.000Z",
+      "status": "live"
+    },
+    {
+      "id": "sofia:TM1282",
+      "name": "Pl. Makedonia",
+      "lat": 42.6938248,
+      "lon": 23.3150043,
+      "time": "2026-12-26T11:24:46.000Z",
+      "scheduled_time": "2026-12-26T11:24:00.000Z",
+      "status": "live"
+    }
+  ]
+}

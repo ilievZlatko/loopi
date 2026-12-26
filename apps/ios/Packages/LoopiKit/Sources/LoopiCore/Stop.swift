@@ -10,4 +10,9 @@ public struct Stop: Identifiable, Hashable, Codable, Sendable {
         self.name = name
         self.location = location
     }
+
+    /// About how long the walk takes, in whole minutes.
+    public func walkingMinutes(from place: Coordinate) -> Int {
+        NearbyStop.walkingMinutes(metres: place.metres(to: location))
+    }
 }

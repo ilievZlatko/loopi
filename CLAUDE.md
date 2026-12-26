@@ -129,6 +129,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - The rider's position comes from `RiderLocation` (in the environment), only while a screen follows it. It stays in memory: never store or log it.
 - Show departures only as `NearbyDepartures.current(at:)` gives them: it drops what has left and stops calling an old time live. When everything we knew has left (`hasRunOut`), we don't know what comes next: never say that nothing leaves.
 - The map sits behind our own `TransitMap` view (`LoopiMap`: MapLibre on iPhone, later MapKit on the Watch). Only `LoopiMap` imports MapLibre. Its style is `design/map/style.json`; `@` words in it are filled in by `MapStyle`. A screen with a map shows `MapCredit` (the licences ask for it) and no `AuraBackground`.
+- What stands on the map goes in as `MapMarkers`, and its texts for VoiceOver as `MapSpeech`. Markers are views in `LoopiDesign` that `MarkerImages` draws as pictures. Get a stop's ids from `StopPoles.ids(of:)`: in Sofia a pole has several. Panels over a map are `.glassCard(.sheet)` and stand in a safe area inset, so the map knows what they cover.
 - Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.
 - Sample answers for tests are in `contracts/fixtures/api/`, recorded from the real API.
 

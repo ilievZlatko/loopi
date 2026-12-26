@@ -23,6 +23,10 @@ public struct NearbyStop: Identifiable, Hashable, Codable, Sendable {
     /// About how long the walk takes, in whole minutes: streets are a third
     /// longer than the straight line, at 75 metres a minute.
     public var walkingMinutes: Int {
+        Self.walkingMinutes(metres: metres)
+    }
+
+    static func walkingMinutes(metres: Double) -> Int {
         max(1, Int((metres * 1.3 / 75).rounded(.up)))
     }
 

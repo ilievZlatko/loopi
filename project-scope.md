@@ -121,7 +121,7 @@ Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 | 14 | Saved | Home, work and other places with their travel time; stops with live departures; trips | Empty |
 | 15 | Settings | Opens from the profile circle. The account on top, then Loopi Plus, city, language, theme, time format, notifications, privacy, data sources, help | Signed out: "Join or log in" on top |
 | 16 | Loopi Plus | What it adds, prices, restore | Store unavailable, already subscribed |
-| 17 | Map | Stops and live buses around you; the selected bus in a small card | No live buses, offline |
+| 17 | Map | Stops and live buses around you; the selected bus or stop in a small card | No live buses, offline, too far out, another city |
 | 18 | Join and log in | Apple, Google, or email and password; create an account, log in, forgotten password with an emailed code. "Not now" is always there | Email taken, wrong password, offline |
 | 19 | Account | Name, email, password, connected Apple and Google, log out, delete account | Confirm before deleting |
 

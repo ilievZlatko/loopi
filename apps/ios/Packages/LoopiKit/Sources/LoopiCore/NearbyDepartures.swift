@@ -30,10 +30,7 @@ public struct NearbyDepartures: Hashable, Codable, Sendable {
             stops: stops.map { nearby in
                 NearbyStop(
                     stop: nearby.stop, metres: nearby.metres,
-                    departures: nearby.departures
-                        .map { $0.settled(at: now, answeredAt: at) }
-                        .filter { $0.minutesLeft(at: now) > -Self.leavingFor }
-                        .sorted { $0.time < $1.time })
+                    departures: nearby.departures.current(at: now, answeredAt: at))
             })
     }
 
@@ -65,6 +62,4 @@ public struct NearbyDepartures: Hashable, Codable, Sendable {
     private static let soon = 15.0
     /// How much farther a better stop may be, in metres.
     private static let fewSteps = 250.0
-    /// How long a vehicle still counts as leaving, in minutes.
-    private static let leavingFor = 0.5
 }

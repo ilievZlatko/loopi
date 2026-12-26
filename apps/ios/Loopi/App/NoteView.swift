@@ -1,11 +1,12 @@
 import LoopiDesign
 import SwiftUI
 
-/// One thing the rider should know about the times below, and what they can do
+/// One thing the rider should know about what they see, and what they can do
 /// about it.
 struct NoteView: View {
     let icon: Icon
     let text: Text
+    var glass = AuraGlass.clear
     var action: (title: LocalizedStringResource, run: () -> Void)?
 
     var body: some View {
@@ -33,7 +34,7 @@ struct NoteView: View {
         .padding(.horizontal, Space.l)
         .padding(.vertical, Space.s)
         .frame(minHeight: 52)
-        .glass(.clear, in: .rect(cornerRadius: 26))
+        .glass(glass, in: .rect(cornerRadius: 26))
         .contentShape(.rect(cornerRadius: 26))
     }
 }

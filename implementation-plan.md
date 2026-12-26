@@ -160,7 +160,7 @@ Screens #1–4, #11–15, #17–19
 - [x] Now, with live and timetable departures: the time line, the stops around the rider, their position, and every state (loading, offline, timetable only, ended timetable, nothing leaving, no location, another city, outside the cities). Very large text and low screens get a plain list
   - Waiting for what they open: "Where to?" and Home (phase 4), the bell (alerts, below), "Catch the 17" (phase 5), "Wake me" (with the notifications)
   - [ ] On a real iPhone, outdoors: the nearest stop is the right one, and it changes on the way
-- [ ] The map with stops, live buses and the rider's position
+- [x] The map with stops, live buses and the rider's position. A tap on a bus shows its line and next stop, a tap on a stop what leaves there next. The button at the bottom goes to the rider. Still to check on a real iPhone: that it stays smooth with 200 vehicles
 - [ ] Stop, vehicle and line screens; vehicles gliding on the map
 - [ ] Any day's timetable; alerts
 - [ ] Saved stops, lines and places; offline copies

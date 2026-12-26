@@ -1,4 +1,5 @@
 #if DEBUG
+    import LoopiCore
     import LoopiDesign
     import LoopiStore
     import SwiftUI
@@ -21,6 +22,7 @@
                     texts
                     rides
                     vehicles
+                    markers
                     statuses
                     buttons
                     choice
@@ -74,6 +76,28 @@
                 }
             }
             .frame(maxWidth: .infinity)
+        }
+
+        /// What stands on the map.
+        private var markers: some View {
+            VStack(spacing: Space.xl) {
+                HStack(spacing: Space.xl) {
+                    LiveVehicleMarker(.bus, line: "17")
+                    LiveVehicleMarker(.trolleybus, line: "9")
+                    LiveVehicleMarker(.tram, line: "409")
+                    LiveVehicleMarker(.metro, line: "M3")
+                    LiveVehicleDot()
+                }
+                HStack(spacing: Space.xl) {
+                    StopMarker(.near)
+                    StopMarker(.far)
+                    RiderMarker()
+                    MapName("Морска градина")
+                }
+            }
+            .padding(.vertical, Space.xl)
+            .frame(maxWidth: .infinity)
+            .background(.mapLand, in: .rect(cornerRadius: Radius.card))
         }
 
         private var statuses: some View {
