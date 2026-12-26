@@ -20,8 +20,8 @@ import {
 
 const PLAN = `
 query Plan($from: PlanLabeledLocationInput!, $to: PlanLabeledLocationInput!,
-           $time: PlanDateTimeInput!, $after: String) {
-  planConnection(origin: $from, destination: $to, dateTime: $time, after: $after, first: 6) {
+           $time: PlanDateTimeInput!, $window: Duration, $after: String) {
+  planConnection(origin: $from, destination: $to, dateTime: $time, searchWindow: $window, after: $after, first: 6) {
     routingErrors { code }
     pageInfo { endCursor }
     edges { node {
@@ -209,6 +209,8 @@ const OUTSIDE = new Set(['OUTSIDE_BOUNDS', 'LOCATION_NOT_FOUND']);
  * still has a last week to estimate from.
  */
 export const GRAPH_DAYS_BACK = 365;
+/** A wide search looks this far ahead: the most OpenTripPlanner allows. */
+const WIDE_WINDOW = 'PT24H';
 /** Services asked about in one request. */
 const SERVICES_AT_ONCE = 200;
 /** Trips asked about in one request: OpenTripPlanner refuses very long questions. */
@@ -235,6 +237,7 @@ export class OtpTripPlanner extends TripPlanner {
       from: point(query.from),
       to: point(query.to),
       time: query.arriveBy ? { latestArrival: iso } : { earliestDeparture: iso },
+      window: query.wide ? WIDE_WINDOW : null,
       after: query.page ?? null,
     });
     const plan = data.planConnection;

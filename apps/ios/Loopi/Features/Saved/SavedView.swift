@@ -7,6 +7,7 @@ import SwiftUI
 struct SavedView: View {
     let city: City
 
+    @State private var isChanging = false
     @Environment(SavedStore.self) private var saved
     @Environment(LinesModel.self) private var lines
     @Environment(MapModel.self) private var map
@@ -38,7 +39,16 @@ struct SavedView: View {
         let lines = savedLines
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.m) {
-                PlaceTiles(city: city)
+                HStack {
+                    LinesHeading(text: .planPlaces)
+                    Spacer(minLength: Space.s)
+                    if !saved.items.places(in: city.id).isEmpty {
+                        SmallLink(title: isChanging ? .savedChangeDone : .savedChange) {
+                            isChanging.toggle()
+                        }
+                    }
+                }
+                PlaceTiles(city: city, isChanging: isChanging)
                 if !stops.isEmpty {
                     LinesHeading(text: .linesStops)
                     ForEach(stops) { SavedStopCard(saved: $0, city: city) }

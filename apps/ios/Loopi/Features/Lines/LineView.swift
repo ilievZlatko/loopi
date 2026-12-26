@@ -111,21 +111,8 @@ struct LineView: View {
         }
     }
 
-    /// Says that the city changed something on this line, and leads to it.
     private var changes: some View {
-        ForEach(alerts.alerts(about: page.lineID, in: page.city)) { alert in
-            let effect = String(localized: alert.effect.title)
-            NoteView(
-                icon: alert.effect.icon,
-                text: alert.startName(in: page.city).map { Text(.alertsEffectFrom(effect, $0)) }
-                    ?? Text(verbatim: effect),
-                action: (
-                    .alertsRead,
-                    {
-                        navigator[navigator.tab].append(AlertPage(alert: alert, city: page.city))
-                    }
-                ))
-        }
+        LineAlerts(lines: [.init(id: page.lineID, name: nil)], city: page.city)
     }
 
     private var days: some View {

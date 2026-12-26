@@ -122,7 +122,15 @@
         }
 
         private func fit(_ area: CoordinateBounds, on map: MarkerMapView) {
-            let open = openPart(of: map).inset(by: Self.routeMargin)
+            let part = openPart(of: map)
+            // A small part keeps most of itself for the route.
+            let across = min(1, part.width / 390)
+            let down = min(1, part.height / 480)
+            let margin = Self.routeMargin
+            let open = part.inset(
+                by: UIEdgeInsets(
+                    top: margin.top * down, left: margin.left * across,
+                    bottom: margin.bottom * down, right: margin.right * across))
             guard !open.isEmpty else { return }
             map.setVisibleCoordinateBounds(
                 area.forMapLibre,

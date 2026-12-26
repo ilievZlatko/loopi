@@ -21,6 +21,7 @@
                     Text(verbatim: "loopi").textStyle(.wordmark)
                     texts
                     rides
+                    journeys
                     vehicles
                     markers
                     statuses
@@ -48,6 +49,19 @@
                 Text(verbatim: "Наступна зупинка: Приморський парк. Straßenbahn über Möhringen.")
                     .textStyle(.bodyText)
                     .foregroundStyle(.textSub)
+            }
+        }
+
+        /// Walk, a live ride, a wait and a ride by the timetable.
+        private var journeys: some View {
+            VStack(alignment: .leading, spacing: Space.m) {
+                JourneyBar(SampleJourney.journey, isLarge: true)
+                JourneyBar(SampleJourney.journey)
+                HStack(alignment: .top, spacing: Space.xl) {
+                    JourneyRail(.bus, isLive: true, count: 3).frame(height: 180)
+                    JourneyRail(.tram, isLive: false, count: 3).frame(height: 180)
+                    WalkDots(axis: .vertical).frame(width: 5, height: 180)
+                }
             }
         }
 
@@ -108,6 +122,11 @@
                     StopMarker(.far)
                     RiderMarker()
                     MapName("Морска градина")
+                }
+                HStack(spacing: Space.xl) {
+                    StartMarker()
+                    FinishMarker()
+                    PickMarker()
                 }
             }
             .padding(.vertical, Space.xl)

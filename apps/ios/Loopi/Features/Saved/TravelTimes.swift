@@ -3,11 +3,18 @@ import LoopiAPI
 import LoopiCore
 import Observation
 
-/// How long it takes to the rider's places if they go now.
+/// How long it takes to some places if the rider goes now.
 @MainActor @Observable
 final class TravelTimes {
-    /// In minutes, by the best journey. None for a place we can't say it for.
-    private(set) var minutes: [SavedPlace.ID: Int] = [:]
+    struct Time: Equatable {
+        /// Until the rider is there, with the wait.
+        let minutes: Int
+        /// What they take first. `nil` for a way on foot.
+        let ride: JourneyRide?
+    }
+
+    /// By the best journey. None for a place we can't say it for.
+    private(set) var known: [Coordinate: Time] = [:]
 
     /// Nearer than this nobody takes a bus, in metres.
     static let nearby = 300.0
@@ -22,26 +29,28 @@ final class TravelTimes {
     }
 
     /// Asks again and again until the task is cancelled.
-    func keepUpdating(_ places: [SavedPlace], from rider: () -> Coordinate?) async {
+    func keepUpdating(_ places: [Coordinate], from rider: () -> Coordinate?) async {
         while !Task.isCancelled {
             for place in places {
                 guard let position = rider() else {
-                    minutes = [:]
+                    known = [:]
                     return
                 }
                 let time = await time(from: position, to: place)
                 if Task.isCancelled { return }
-                minutes[place.id] = time
+                known[place] = time
             }
             try? await Task.sleep(for: Self.pause)
         }
     }
 
-    private func time(from position: Coordinate, to place: SavedPlace) async -> Int? {
-        guard position.metres(to: place.location) > Self.nearby,
-            let arrival = try? await client.arrival(from: position, to: place.location)
+    private func time(from position: Coordinate, to place: Coordinate) async -> Time? {
+        guard position.metres(to: place) > Self.nearby,
+            let answer = try? await client.journeys(from: position, to: place, names: .ofTheApp),
+            let best = answer.all.first
         else { return nil }
-        let minutes = Int((arrival.timeIntervalSinceNow / 60).rounded(.up))
-        return (1...Self.longest).contains(minutes) ? minutes : nil
+        let minutes = Int((best.end.timeIntervalSinceNow / 60).rounded(.up))
+        guard (1...Self.longest).contains(minutes) else { return nil }
+        return Time(minutes: minutes, ride: best.rides.first)
     }
 }

@@ -130,7 +130,11 @@ export class JourneyDto {
 }
 
 export class JourneysDto {
-  /** The best first, then by arrival. Empty when there's no way to get there. */
+  /**
+   * The best first, then by arrival, or by departure from the last when arriving by a time.
+   * When nothing leaves in the next hours, they start later, up to a day ahead.
+   * Empty when we found no way to get there.
+   */
   journeys: JourneyDto[];
   /** Pass as `page` for later departures. */
   next_page?: string;

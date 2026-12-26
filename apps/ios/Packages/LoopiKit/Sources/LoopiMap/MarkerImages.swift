@@ -16,6 +16,8 @@
         var stopFar: UIImage? { picture(of: StopMarker(.far)) }
         var vehicleFar: UIImage? { picture(of: LiveVehicleDot()) }
         var rider: UIImage? { picture(of: RiderMarker()) }
+        var start: UIImage? { picture(of: StartMarker()) }
+        var finish: UIImage? { picture(of: FinishMarker()) }
 
         func vehicle(_ vehicle: Vehicle) -> UIImage? {
             // The same room below as the number takes above, so the middle of the
@@ -24,8 +26,23 @@
         }
 
         func name(_ name: String) -> UIImage? {
-            picture(of: MapName(name), width: 190)
+            picture(of: MapName(name), width: nameWidth)
         }
+
+        func number(_ line: String) -> UIImage? {
+            picture(of: LineNumber(line, on: .bus))
+        }
+
+        /// Grows with the text, so that no word breaks in the middle.
+        private var nameWidth: CGFloat {
+            UIFontMetrics(forTextStyle: .subheadline).scaledValue(
+                for: 130,
+                compatibleWith: UITraitCollection(
+                    preferredContentSizeCategory: UIContentSizeCategory(textSize)))
+        }
+
+        /// Larger, a marker would cover the streets. Its card has it in full size.
+        private var textSize: DynamicTypeSize { min(look.textSize, .xxxLarge) }
 
         private func picture(
             of marker: some View, extra: CGFloat = 0, width: CGFloat? = nil
@@ -35,8 +52,7 @@
                     marker
                     .padding(Self.shadow + extra)
                     .environment(\.colorScheme, look.scheme)
-                    // Larger, a marker would cover the streets. Its card has it in full size.
-                    .environment(\.dynamicTypeSize, min(look.textSize, .xxxLarge)))
+                    .environment(\.dynamicTypeSize, textSize))
             renderer.scale = look.displayScale
             renderer.proposedSize = .init(
                 width: width.map { $0 + 2 * (Self.shadow + extra) }, height: nil)

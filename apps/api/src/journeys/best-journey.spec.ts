@@ -1,8 +1,9 @@
 import { bestJourneyIndex, inBestOrder, type Rankable } from './best-journey';
 
 const at = (minutes: number) => minutes * 60_000;
-const j = (arriveMin: number, transfers: number, walkDistance: number): Rankable => ({
-  arrival: at(arriveMin),
+const j = (arriveMin: number, transfers: number, walkDistance: number, minutes = 20): Rankable => ({
+  time: at(arriveMin),
+  duration: at(minutes),
   transfers,
   walkDistance,
 });
@@ -12,6 +13,7 @@ describe('bestJourneyIndex', () => {
     ['no journeys', [], -1],
     ['one journey', [j(30, 0, 200)], 0],
     ['the earliest arrival', [j(35, 0, 200), j(30, 0, 200)], 1],
+    ['the shorter of two that arrive together', [j(30, 2, 200, 60), j(30, 2, 200, 51)], 1],
     ['fewer changes, 4 min later', [j(30, 1, 200), j(34, 0, 200)], 1],
     ['fewer changes, exactly 5 min later', [j(30, 1, 200), j(35, 0, 200)], 1],
     ['fewer changes, 6 min later', [j(30, 1, 200), j(36, 0, 200)], 0],
@@ -31,6 +33,6 @@ describe('bestJourneyIndex', () => {
 describe('inBestOrder', () => {
   it('puts the best first and the rest by arrival', () => {
     const list = [j(40, 0, 100), j(30, 1, 200), j(34, 0, 200), j(31, 1, 250)];
-    expect(inBestOrder(list).map((x) => x.arrival / 60_000)).toEqual([34, 30, 31, 40]);
+    expect(inBestOrder(list).map((x) => x.time / 60_000)).toEqual([34, 30, 31, 40]);
   });
 });

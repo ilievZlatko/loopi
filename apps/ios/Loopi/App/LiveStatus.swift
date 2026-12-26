@@ -8,7 +8,7 @@ struct LiveStatus: View {
     var leaveNow = false
 
     /// Less than this isn't worth a word, in minutes.
-    private static let late = 2
+    static let late = 2
 
     var body: some View {
         if minutesLate >= Self.late {

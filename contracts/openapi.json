@@ -3303,7 +3303,7 @@
         "type": "object",
         "properties": {
           "journeys": {
-            "description": "The best first, then by arrival. Empty when there's no way to get there.",
+            "description": "The best first, then by arrival, or by departure from the last when arriving by a time.\nWhen nothing leaves in the next hours, they start later, up to a day ahead.\nEmpty when we found no way to get there.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/JourneyDto"

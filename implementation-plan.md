@@ -158,16 +158,16 @@ Each step is one pull request, in this order:
 Screens #1–4, #11–15, #17–19
 
 - [x] Now, with live and timetable departures: the time line, the stops around the rider, their position, and every state (loading, offline, timetable only, ended timetable, nothing leaving, no location, another city, outside the cities). Very large text and low screens get a plain list
-  - Waiting for what they open: "Where to?" and Home (phase 4), "Catch the 17" (phase 5), "Wake me" (with the notifications)
+  - Waiting for what they open: "Catch the 17" (phase 5), "Wake me" (with the notifications)
   - [ ] On a real iPhone, outdoors: the nearest stop is the right one, and it changes on the way
 - [x] The map with stops, live buses and the rider's position. A tap on a bus shows its line and next stop, a tap on a stop what leaves there next. The button at the bottom goes to the rider. Still to check on a real iPhone: that it stays smooth with 200 vehicles
 - [x] Stop, vehicle and line screens; vehicles gliding on the map. Following a bus shows its way, the rider's stop and the ride bar; a line shows its stops with their next two times and where its vehicles are
-  - Waiting for what they open: "Catch this bus" (phase 5), "Go here" (phase 4)
+  - Waiting for what they open: "Catch this bus" (phase 5)
 - [x] The Lines tab with search, and any day's timetable of a line and of a stop. Plovdiv's feed has no weekend trips, so there the app says that the timetable has no times, not that nothing runs
 - [x] Alerts: the bell on Now and Lines, the city's notices with their lines, each in full on a page of its own, and a note on the page of a line it names. Only Sofia shares them, in Bulgarian and English; in the other cities the app says that it has no data, not that all is as planned
 - [x] Saved stops, lines and places, kept on the phone: a bookmark on a stop, a line and a timetable, the Saved tab, "Yours" first in Lines and "Your lines" first in the alerts. Offline copies of the lists of lines and stops, and of today's and tomorrow's timetables of what is saved
-  - A place's minutes are the best journey's from where the rider is. A tap on a place edits it for now
-  - Waiting for what they open: planning a trip to a place, picking one on the map (phase 4), saved trips (phases 4 and 5), the rider's own iCloud (needs the Apple Developer Program)
+  - A place's minutes are the best journey's from where the rider is. A tap on a place plans the trip there; "Change" edits it
+  - Waiting for what they open: saved trips (phase 5), the rider's own iCloud (needs the Apple Developer Program)
 - [x] Optional account with email and password: join, log in, forgotten password, name, new password, log out, delete. Saved items follow it to every phone, also when they change offline
   - Waiting: Sign in with Apple needs the Apple Developer Program, Google needs client IDs ([guide](docs/sign-in-providers.md)); a photo picked in the app; the rider's own iCloud
   - [ ] Real emails from the hosted API: without them nobody there can set a new password, and the app says so ([deploy/railway.md](deploy/railway.md), "Not covered yet")
@@ -179,9 +179,11 @@ Screens #1–4, #11–15, #17–19
 
 Screens #5–8
 
-- [ ] From and To, search, pick on map, recent trips
-- [ ] Route options and details with live delays
-- [ ] "Get me home"
+- [x] From and To, search, pick on map, recent places; for now, for later or to be there by a time
+- [x] Route options and details with live delays. Every way as a bar with its walks, rides and waits; the steps one by one, and all of it on the map
+- [x] "Get me home": the Home button beside "Where to?" on Now and Map. "Go here" on a stop and a tap on a saved place plan a trip, too
+  - Waiting for what they open: "Start trip" and saved trips (phase 5), "Disrupted" on a step (when a city's alerts name their lines reliably)
+  - Tried on 26 Dec 2026 with ten trips in each city. Burgas's own file lacks most return trips of several lines (scope, section 2), so some ways back there are poor until we get a better one
 
 **Done when:** 10 hand-picked trips in each city give believable routes, and no route, outside the city and offline are handled.
 

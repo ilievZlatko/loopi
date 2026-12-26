@@ -30,6 +30,20 @@ struct LineSearchTests {
                 == ["Vítosha", "Vitosha Metro", "Bul. Vitosha"])
     }
 
+    @Test func `takes the poles of a stop for one goal`() {
+        let stops = [
+            stop("Opera", at: 0), stop("Opera", at: 60), stop("Opera", at: 5000),
+            stop("Opera Square", at: 90),
+        ]
+        let goals = LineSearch("opera").goals(in: stops, limit: 9)
+        #expect(goals.map(\.id) == ["Opera0.0", "Opera5000.0", "Opera Square90.0"])
+        #expect(LineSearch("opera").goals(in: stops, limit: 1).count == 1)
+    }
+
+    private func stop(_ name: String, at metres: Double) -> Stop {
+        Stop(id: "\(name)\(metres)", name: name, location: .metres(metres, 0))
+    }
+
     private static func line(
         _ name: String, _ mode: VehicleMode, _ from: String, _ to: String
     ) -> Line {

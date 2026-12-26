@@ -25,6 +25,8 @@ import { type FetchedPhoto, ProfilePhotos } from '../src/auth/profile-photos';
 /** A trip planner that answers what the test sets, and remembers what it was asked. */
 export class FakeTripPlanner extends TripPlanner {
   result: PlannerResult = { journeys: [] };
+  /** What it finds when it looks a whole day ahead, when that is something else. */
+  wideResult?: PlannerResult;
   error?: Error;
   range: ServiceRange = {
     start: new Date('2026-08-13T00:00:00+03:00'),
@@ -52,7 +54,7 @@ export class FakeTripPlanner extends TripPlanner {
   async plan(query: PlannerQuery): Promise<PlannerResult> {
     this.queries.push(query);
     if (this.error) throw this.error;
-    return this.result;
+    return (query.wide && this.wideResult) || this.result;
   }
 
   async serviceRange(city: CityId): Promise<ServiceRange> {

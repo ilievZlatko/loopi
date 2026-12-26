@@ -71,6 +71,7 @@ describeWithDatabase('journeys', () => {
   beforeEach(() => {
     t.planner.error = undefined;
     t.planner.result = { journeys: [] };
+    t.planner.wideResult = undefined;
     t.planner.queries.length = 0;
   });
 
@@ -131,6 +132,48 @@ describeWithDatabase('journeys', () => {
     expect(res.body.journeys[0].legs[1].headsign).toBe('Виница');
     // Later departures carry no Best.
     expect(res.body.journeys[0].best).toBe(false);
+  });
+
+  it('lets the rider leave as late as they can to arrive by a time', async () => {
+    t.planner.result = {
+      journeys: [journey('08:00', 12), journey('08:40', 12), journey('08:20', 12)],
+    };
+    const res = await plan({
+      from,
+      to,
+      time: '2026-12-07T07:00:00Z',
+      time_mode: 'arrive',
+    }).expect(200);
+    expect(
+      res.body.journeys.map((j: { departure_time: string }) => j.departure_time.slice(11, 16)),
+    ).toEqual(['06:40', '06:20', '06:00']);
+    expect(res.body.journeys[0].best).toBe(true);
+  });
+
+  it('looks a day ahead when nothing leaves in the next hours', async () => {
+    t.planner.wideResult = { journeys: [journey('23:30', 12)] };
+    const res = await plan({ from, to }).expect(200);
+    expect(t.planner.queries.map((q) => !!q.wide)).toEqual([false, true]);
+    expect(res.body.journeys).toHaveLength(1);
+    expect(res.body.journeys[0].best).toBe(true);
+  });
+
+  it('does not look further when the way on foot is short, for a page or to arrive by a time', async () => {
+    const [walk] = journey('12:00', 12).legs;
+    t.planner.result = { journeys: [{ ...journey('12:00', 12, 0, 900), legs: [walk!] }] };
+    await plan({ from, to }).expect(200);
+    t.planner.result = { journeys: [] };
+    await plan({ from, to, page: 'cursor-1' }).expect(200);
+    await plan({ from, to, time_mode: 'arrive', time: '2026-12-08T07:00:00Z' }).expect(200);
+    expect(t.planner.queries.some((q) => q.wide)).toBe(false);
+  });
+
+  it('never sends anyone on a walk of more than 5 km', async () => {
+    const [walk] = journey('12:00', 12).legs;
+    t.planner.result = { journeys: [{ ...journey('12:00', 120, 0, 10_261), legs: [walk!] }] };
+    const res = await plan({ from, to }).expect(200);
+    expect(t.planner.queries).toHaveLength(2);
+    expect(res.body.journeys).toEqual([]);
   });
 
   it('plans after the timetable ends on the same weekday, with times moved back', async () => {

@@ -47,17 +47,32 @@ struct StopCard: View {
             }
             .padding(.top, Space.s)
         } footer: {
-            NavigationLink(value: TimetablePage(stop: stop, ids: ids, city: city)) {
-                HStack(spacing: Space.s) {
-                    IconView(.calendarBlank, size: 20)
-                    Text(.timetableOpen)
+            HStack(spacing: Space.s) {
+                NavigationLink(
+                    value: RoutesPage(trip: Trip(to: .place(TripPlace(stop))), city: city)
+                ) {
+                    HStack(spacing: Space.s) {
+                        IconView(.pathFill, size: 20)
+                        Text(.pickTo)
+                    }
                 }
+                .buttonStyle(.main)
+                timetable
             }
-            .buttonStyle(.quiet(on: .sheet))
         }
         .task(id: Work(isActive: scenePhase == .active, attempt: attempt)) {
             if scenePhase == .active { await model.keepUpdating(ids, in: city) }
         }
+    }
+
+    private var timetable: some View {
+        NavigationLink(value: TimetablePage(stop: stop, ids: ids, city: city)) {
+            HStack(spacing: Space.s) {
+                IconView(.calendarBlank, size: 20)
+                Text(.statusTimetable)
+            }
+        }
+        .buttonStyle(.quiet(on: .sheet))
     }
 
     @ViewBuilder private func departures(at now: Date) -> some View {

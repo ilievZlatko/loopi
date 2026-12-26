@@ -14,6 +14,8 @@ export interface PlannerQuery {
   to: Point;
   time: Date;
   arriveBy: boolean;
+  /** Look a whole day ahead, not only at the next hours: for the first bus after a night without any. */
+  wide?: boolean;
   /** The planner's own cursor, for the next page. */
   page?: string;
 }

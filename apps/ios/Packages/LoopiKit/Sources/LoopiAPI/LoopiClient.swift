@@ -167,14 +167,46 @@ public struct LoopiClient: Sendable {
         }
     }
 
-    /// When the rider is at a place if they go now, by the best journey. `nil`
-    /// when there is no way.
-    public func arrival(from start: Coordinate, to end: Coordinate) async throws -> Date? {
+    /// What stands at a point of the map: a name, or a street and number. `nil`
+    /// when the map knows nothing there.
+    public func place(at point: Coordinate, names language: Language) async throws -> Place? {
+        do {
+            return try await answer {
+                Place(
+                    try await client.reversePlace(
+                        body: .json(
+                            .init(
+                                lat: point.latitude, lon: point.longitude,
+                                locale: language.rawValue))
+                    ).ok.body.json)
+            }
+        } catch let error as LoopiError where error.code == "place_not_found" {
+            return nil
+        }
+    }
+
+    /// The ways from one point to another in the same city.
+    public func journeys(
+        from start: Coordinate, to end: Coordinate, at time: Trip.Time = .now,
+        names language: Language
+    ) async throws -> Journeys {
         try await answer {
-            let journeys = try await client.planJourneys(
-                body: .json(.init(from: .init(start), to: .init(end)))
-            ).ok.body.json.journeys
-            return (journeys.first(where: \.best) ?? journeys.first)?.arrivalTime
+            let askedAt = Date.now
+            var question = Components.Schemas.PlanJourneysDto(
+                from: .init(start), to: .init(end), locale: language.rawValue)
+            switch time {
+            case .now:
+                break
+            case .leave(let moment):
+                question.time = moment.formatted(.iso8601)
+                question.timeMode = "depart"
+            case .arrive(let moment):
+                question.time = moment.formatted(.iso8601)
+                question.timeMode = "arrive"
+            }
+            return Journeys(
+                try await client.planJourneys(body: .json(question)).ok.body.json,
+                askedAt: askedAt)
         }
     }
 }

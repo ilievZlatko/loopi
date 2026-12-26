@@ -23,6 +23,7 @@ struct NowScreen: View {
                     StopDistance(walkingMinutes: walkingMinutes)
                         .padding(.horizontal, Space.xl)
                     VStack(spacing: Space.s) {
+                        WhereToBar(city: city)
                         PlaceNote(place: place, city: city)
                         DataNote(
                             city: city, answer: answer, refreshError: refreshError)

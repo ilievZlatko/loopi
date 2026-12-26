@@ -62,7 +62,7 @@ What we know on **24 Dec 2026**. "Live" means vehicle positions or real delays, 
 |---|---|---|---|
 | **Sofia** | Open feed from the Urban Mobility Centre | **Yes,** for buses, trams and trolleybuses. Public feeds for positions, delays and alerts, checked and answering. Metro isn't in them | Written confirmation of the licence. A third-party project reads it as CC BY 4.0 for positions and CC BY-SA for the rest |
 | **Varna** | On the national access point. **Ends 31 Dec 2026** | **Exists**, on the city's own traffic site and on transit.bg. No public feed found | Access and terms from the municipality, OP TASRUD and Gradski Transport |
-| **Burgas** | From Burgasbus. transit.bg credits it as CC BY 4.0 | **Exists** on transit.bg. An April 2026 article says it was cut off for a while | Access and terms from Burgasbus |
+| **Burgas** | From Burgasbus. transit.bg credits it as CC BY 4.0. **Its file lacks most return trips** of several lines (15 has 49 out and 1 back; 15А, 3, 6, 7 and 8 are alike), so many ways back into the centre are missing from ours | **Exists** on transit.bg. An April 2026 article says it was cut off for a while | Access and terms from Burgasbus |
 | **Plovdiv** | On the national access point. **Ends 31 Dec 2026** | **None published**, says transit.bg. A municipal app with live locations was reported in April 2026 | Ask the municipality's transport control unit to share its feed |
 
 **Rules**
@@ -181,7 +181,10 @@ The same product, designed for its platform, not a copy of the iPhone app: Andro
 ### 6.1 Route planning
 
 - Results combine walking, metro, tram, trolleybus, bus and, within a city's area, trains.
-- **Best** is the earliest arrival, unless a route up to 5 minutes later has fewer changes or at least 300 m less walking. Other sorts: fastest, fewest changes, least walking.
+- **Best** is the earliest arrival, unless a route up to 5 minutes later has fewer changes or at least 300 m less walking. Of two that arrive together, the one that leaves later. To be there by a time, the same with the latest start. Other sorts: fastest, fewest changes, least walking.
+- Nobody is sent more than 5 km on foot. When there is no good way soon, such as at night, the search goes a day ahead: the first bus in the morning is an answer.
+- A stop with several poles is one place to go to. The last places the rider went to stay on the phone only.
+- When nothing is found the app says that *we* found no way, never that nothing runs: a feed can have gaps.
 - Where a city has live data, delays count in the plan.
 - Trips between cities are out of the first release.
 

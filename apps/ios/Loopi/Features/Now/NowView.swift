@@ -57,14 +57,14 @@ struct NowView: View {
     @ViewBuilder private func content(at now: Date) -> some View {
         switch model.phase {
         case .loading:
-            NowLoading()
+            loading
         case .failed(let error):
             failed(error)
         case .loaded(let answer, let place):
             if let stop = answer.current(at: now).stop(chosen: model.stopID, at: now) {
                 if answer.hasRunOut(at: stop.id, now: now) {
                     // Offline for long, or back in the app after hours.
-                    if let error = model.refreshError { failed(error) } else { NowLoading() }
+                    if let error = model.refreshError { failed(error) } else { loading }
                 } else {
                     NowScreen(
                         city: city, stop: stop, place: place, answer: answer,
@@ -78,12 +78,26 @@ struct NowView: View {
         }
     }
 
-    private func failed(_ error: LoopiError) -> some View {
-        LoadFailedView(error: error) {
-            model.startOver()
-            attempt += 1
+    private var loading: some View {
+        VStack(spacing: 0) {
+            WhereToBar(city: city)
+                .padding(.horizontal, Space.l)
+                .padding(.top, Space.s)
+            NowLoading()
         }
-        .padding(Space.l)
+    }
+
+    private func failed(_ error: LoopiError) -> some View {
+        VStack(spacing: 0) {
+            WhereToBar(city: city)
+            LoadFailedView(error: error) {
+                model.startOver()
+                attempt += 1
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .padding(.horizontal, Space.l)
+        .padding(.vertical, Space.s)
     }
 
     private struct Work: Hashable {

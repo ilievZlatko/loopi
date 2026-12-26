@@ -308,7 +308,7 @@ The app polls: every 15 seconds for what is on screen, nothing in the background
 
 ## 9. Accounts
 
-An account is **optional** (scope, section 6.5). Without one, saved items live on the device and in the rider's iCloud. With one, saved stops, lines and places also go to the API, so they follow the rider to every phone. Saved trips have no table in the API yet.
+An account is **optional** (scope, section 6.5). Without one, saved items live on the device and in the rider's iCloud. With one, saved stops, lines and places also go to the API, so they follow the rider to every phone. Saved trips come with the live trip (phase 5) and have no table in the API yet. Recent places stay on the phone.
 
 **Saved items on every phone:** a phone keeps what the account had when they last spoke (`account.json`, `AccountLink`). It sends only its own changes since then to `POST /me/saved`, which makes all of them or none, and takes the whole answer as the truth. Asking twice changes nothing more, so a lost answer does no harm. This is why two phones can change things offline and nothing comes back from the dead. The rules are in `LoopiCore` (`SavedItems+Account`), without network or disk, with their tests.
 

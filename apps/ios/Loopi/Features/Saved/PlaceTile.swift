@@ -19,7 +19,7 @@ struct PlaceTile: View {
                 .foregroundStyle(.textSub)
         }
         .lineLimit(1)
-        .padding(.horizontal, Space.s)
+        .padding(.horizontal, Space.xs)
         .padding(.vertical, Space.m)
         .frame(maxWidth: .infinity, minHeight: 104)
         .glass(.card, in: .rect(cornerRadius: 26))
