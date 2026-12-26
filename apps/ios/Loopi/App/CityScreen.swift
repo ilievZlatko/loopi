@@ -18,9 +18,13 @@ struct CityScreen<Content: View, Footer: View>: View {
                 .padding(.bottom, Space.xl)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            footer
-                .padding(.horizontal, Space.l)
-                .padding(.vertical, Space.s)
+            // Without the stack, a page without a button would keep the whole
+            // screen free for it and scroll far past its end.
+            VStack(spacing: 0) {
+                footer
+                    .padding(.horizontal, Space.l)
+                    .padding(.vertical, Space.s)
+            }
         }
         .background { AuraBackground() }
         .navigationTitle(name)

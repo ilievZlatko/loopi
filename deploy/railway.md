@@ -36,10 +36,12 @@ If the logs say the data directory "was initialized by PostgreSQL version 17", t
 | Settings → Source | Branch `main`; root directory empty (the Dockerfile needs the workspace files) |
 | Settings → Source | **Wait for CI** on, so a merge deploys only after GitHub Actions passes |
 | Settings → Config-as-code | Railway config file: `/apps/api/railway.json` |
-| Settings → Build | Watch paths: `/apps/api/**`, `/package.json`, `/pnpm-lock.yaml`, so other changes don't redeploy the API |
+| Settings → Build | Three watch paths, **each added as its own entry**: `/apps/api/**`, then `/package.json`, then `/pnpm-lock.yaml`. Other changes don't redeploy the API |
 | Settings → Deploy | Healthcheck path: `/v1/health`, so a broken version never replaces a working one |
 | Settings → Scale | EU West (Amsterdam), 1 replica |
 | Settings → Networking | Generate a domain. The API listens on the `PORT` Railway gives it |
+
+Watch paths pasted as one line with commas count as a single path that matches nothing. Railway then skips every deploy with "No changes to watched files". To deploy a skipped commit: open the service, press **⌘K** → **Deploy latest commit** ("Redeploy" runs the old commit again).
 
 `railway.json` holds the build, watch path and health check settings, but Railway doesn't always pick it up from a subfolder: set them in the dashboard as well. If a build log says "Railpack failed", Railway ignored the Dockerfile; the `RAILWAY_DOCKERFILE_PATH` variable below fixes that.
 
@@ -68,7 +70,7 @@ Journeys, departures and line timetables come from OpenTripPlanner. Without it t
 |---|---|
 | Settings → Source | Branch `main`, root directory empty, **Wait for CI** on |
 | Settings → Config-as-code | Railway config file: `/deploy/otp/railway.json` |
-| Settings → Build | Watch paths: `/deploy/otp/**`, `/scripts/feeds.sh`, `/scripts/fetch-data.sh`, `/scripts/feed-info.sh` |
+| Settings → Build | Watch paths, each as its own entry: `/deploy/otp/**`, `/scripts/feeds.sh`, `/scripts/fetch-data.sh`, `/scripts/feed-info.sh` |
 | Settings → Deploy | Healthcheck path: `/otp/`, timeout 300 seconds |
 | Settings → Scale | EU West (Amsterdam), 1 replica. It uses about 1.2 GB; set the memory limit to 2 GB |
 | Settings → Networking | **No public domain**: only the API talks to it, over the private network |
@@ -104,7 +106,7 @@ By hand: open the otp service's latest deployment → **⋮ → Redeploy**. (Res
 |---|---|
 | Settings → Source | Branch `main`, root directory empty, **Wait for CI** on |
 | Settings → Config-as-code | Railway config file: `/apps/site/railway.json` |
-| Settings → Build | Watch paths: `/apps/site/**`, `/package.json`, `/pnpm-lock.yaml` |
+| Settings → Build | Watch paths, each as its own entry: `/apps/site/**`, `/package.json`, `/pnpm-lock.yaml` |
 | Settings → Deploy | Healthcheck path: `/en` (`/` only redirects, and a health check needs a 200) |
 | Settings → Scale | EU West (Amsterdam), 1 replica. It used about 200 MB in a local test; a memory limit of 512 MB is enough |
 | Settings → Networking | Generate a domain once it's Online. The website listens on the `PORT` Railway gives it |

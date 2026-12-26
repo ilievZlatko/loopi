@@ -296,7 +296,7 @@ Base path `/v1`. Ids carry their city (`varna:…`).
 | Nearby | `POST /departures/nearby` (a POST so the position stays out of addresses and logs) |
 | Lines and stops | `GET /lines?city=` · `GET /lines/{id}` (a day; at each stop its first and last time, and today the next two, live where there is news) · `GET /lines/{id}/vehicles` · `GET /stops?city=` · `GET /stops/{id}/departures` (a whole day) · `GET /stops/{id}/departures/next` |
 | Vehicles | `POST /vehicles/nearby` (live ones only; a POST for the same reason) · `GET /vehicles/{id}`, with the stops ahead |
-| Alerts | `GET /alerts?city=`. `available` is false when a city has none to read: the app must not say that all is as planned |
+| Alerts | `GET /alerts?city=`. `available` is false when a city has none to read: the app must not say that all is as planned. Sofia's `ends_at` often contradicts the notice's own text, and its `lines` can miss some, so the app shows neither an end nor "every other line runs" |
 | Places | `POST /places/search` · `POST /places/reverse` (POST for the same reason) |
 | Planning | `POST /journeys/plan` |
 | Trips | `POST /trips` · `PATCH /trips/{id}` (new push token) · `DELETE /trips/{id}` |

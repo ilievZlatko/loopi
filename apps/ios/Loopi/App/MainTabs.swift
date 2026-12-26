@@ -14,7 +14,7 @@ struct MainTabs: View {
         TabView(selection: $navigator.tab) {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Tab(value: tab) {
-                    TabScreen(tab: tab, path: $navigator[tab]) {
+                    TabScreen(tab: tab, city: city, path: $navigator[tab]) {
                         content(of: tab)
                     }
                 } label: {

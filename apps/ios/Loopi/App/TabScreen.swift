@@ -1,9 +1,12 @@
+import LoopiCore
 import LoopiDesign
 import SwiftUI
 
 /// What every tab has: its title, and the profile circle that opens Settings.
+/// On two of them the bell stands beside it.
 struct TabScreen<Content: View>: View {
     let tab: AppTab
+    let city: City
     @Binding var path: NavigationPath
     @ViewBuilder let content: Content
 
@@ -24,6 +27,7 @@ struct TabScreen<Content: View>: View {
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if tab.hasTitle { titleItem }
+                    if tab.hasBell { bellItem }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             path = NavigationPath([SettingsPage.settings])
@@ -39,6 +43,26 @@ struct TabScreen<Content: View>: View {
                 .navigationDestination(for: SettingsPage.self) { SettingsPageView(page: $0) }
                 .navigationDestination(for: LinePage.self) { LineView(page: $0) }
                 .navigationDestination(for: TimetablePage.self) { TimetableView(page: $0) }
+                .navigationDestination(for: AlertsPage.self) { AlertsView(page: $0) }
+                .navigationDestination(for: AlertPage.self) { AlertView(page: $0) }
+        }
+    }
+
+    @ToolbarContentBuilder private var bellItem: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                path = NavigationPath([AlertsPage(city: city)])
+            } label: {
+                Label {
+                    Text(.alertsTitle)
+                } icon: {
+                    Image(icon: .bell)
+                }
+            }
+        }
+        if #available(iOS 26, *) {
+            // Two circles, not one long pill.
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
     }
 
