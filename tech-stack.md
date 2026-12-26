@@ -143,8 +143,8 @@ One local Swift package, so the app, widgets and Watch share code instead of cop
 | `LoopiAPI` | Generated client, errors, retries | |
 | `LoopiCore` | Models, the trip engine, best route, live or scheduled, clock | Nothing Apple-specific, no UI: plain, fast tests |
 | `LoopiStore` | The rider's city and theme; later saved items and offline copies | `LoopiCore` |
-| `LoopiMap` | `TransitMap` on iPhone: MapLibre and Loopi's map style. Nothing outside it knows MapLibre | `LoopiCore`, `LoopiDesign` |
-| `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar, the vehicle in its ball, the road of Now (`RoadLayout`) | Nothing |
+| `LoopiMap` | `TransitMap` on iPhone: MapLibre, Loopi's map style, and the stops, vehicles and rider on it. Nothing outside it knows MapLibre | `LoopiCore`, `LoopiDesign` |
+| `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar, the vehicle in its ball, the markers of the map, the road of Now (`RoadLayout`) | `LoopiCore` (the kinds of vehicle) |
 
 The **trip engine** is a port of the tested logic in the Expo app (`apps/mobile/src/features/trip/` in the tag `expo-app-final`): steps, off route, weak GPS, missed ride. Its test cases are in `contracts/fixtures/trip/`, so Android can pass the same ones.
 
@@ -153,6 +153,8 @@ The generated types stay inside `LoopiAPI`: it answers with `LoopiCore`'s models
 **Now** asks `POST /v1/departures/nearby` every 20 seconds while something is live, else every minute, and only while the app is open. Between two answers the phone counts down by itself (`NearbyDepartures.current`): what has left goes away, and a live time without news for 90 seconds becomes the timetable's again.
 
 **The map style** is one drawing, `design/map/style.json`, that `make generate` copies into `LoopiMap`. Words that start with `@` in it are filled in on the phone: the colours of the theme (`@map.land`), the names' language (`@name`) and the phone's text size (`@textScale`). Android can fill in the same words.
+
+**On the map** the markers are the SwiftUI views of `LoopiDesign`, drawn once as pictures: MapLibre moves pictures smoothly, not views. The app loads all stops of the city once and keeps them in memory. It asks for the vehicles of a part 1.5 times as wide as the screen every 15 seconds, and at once when the rider moves out of it. From far away there are no markers: one answer covers 5 km. Sofia gives one pole an id for each kind of vehicle that stops there; `StopPoles` makes one stop of them.
 
 **The Xcode project** is a plain one with folders that Xcode reads by itself, so a new file never changes `project.pbxproj`. Settings that differ per person or place are in `apps/ios/Config/`: `Local.xcconfig` (git-ignored) holds the signing team and, when wanted, another API address. The hosted address is never in the repository.
 

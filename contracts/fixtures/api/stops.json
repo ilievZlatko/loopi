@@ -1,0 +1,22 @@
+{
+  "stops": [
+    {
+      "id": "sofia:A0002",
+      "name": "102-ro OU",
+      "lat": 42.7357559,
+      "lon": 23.3052082
+    },
+    {
+      "id": "sofia:TM1308",
+      "name": "Sveta Nedelya Sq",
+      "lat": 42.6970634,
+      "lon": 23.3209705
+    },
+    {
+      "id": "sofia:TM2335",
+      "name": "Central Market Hall",
+      "lat": 42.699913,
+      "lon": 23.3237438
+    }
+  ]
+}

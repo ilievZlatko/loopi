@@ -11,4 +11,9 @@ public enum LoopiError: Error, Equatable, Sendable {
     public var isOutsideServiceArea: Bool {
         if case .refused(_, "outside_service_area", _) = self { true } else { false }
     }
+
+    /// A vehicle that hasn't told where it is for too long.
+    public var isNoVehicle: Bool {
+        if case .refused(_, "vehicle_not_found", _) = self { true } else { false }
+    }
 }

@@ -6,7 +6,7 @@ struct MapCredit: View {
     var body: some View {
         NavigationLink(value: SettingsPage.sources) {
             Text(verbatim: "OpenFreeMap © OpenMapTiles © OpenStreetMap")
-                .textStyle(.captionSemiBold)
+                .textStyle(.noteSemiBold)
                 // Larger, it would cover the map. The sources page has it in full size.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(.textSub)

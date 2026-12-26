@@ -30,7 +30,7 @@ struct DepartureView: View {
     var body: some View {
         HStack(spacing: Space.m) {
             VehicleOrb(
-                .init(departure.mode), isLive: departure.certainty != .scheduled,
+                departure.mode, isLive: departure.certainty != .scheduled,
                 diameter: place.diameter)
             VStack(alignment: .leading, spacing: 0) {
                 DepartureTime(departure: departure, now: now, timeZone: timeZone)
@@ -52,17 +52,5 @@ struct DepartureView: View {
     private var leaveNow: Bool {
         guard departure.certainty == .live, let walkingMinutes else { return false }
         return (0..<2).contains(departure.minutesLeft(at: now) - Double(walkingMinutes))
-    }
-}
-
-extension VehicleOrb.Vehicle {
-    init(_ mode: VehicleMode) {
-        self =
-            switch mode {
-            case .metro: .metro
-            case .tram: .tram
-            case .trolleybus: .trolleybus
-            case .bus, .other: .bus
-            }
     }
 }

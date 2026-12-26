@@ -40,21 +40,30 @@ public struct Departure: Identifiable, Hashable, Codable, Sendable {
 
     /// How late it is, in whole minutes. The timetable's own time is never late.
     public var minutesLate: Int {
-        guard certainty != .scheduled else { return 0 }
-        return max(0, Int((time.timeIntervalSince(scheduledTime) / 60).rounded()))
+        certainty == .scheduled ? 0 : time.minutesLate(for: scheduledTime)
     }
 
     /// The same departure as we know it now: a time that comes from a vehicle
     /// we haven't heard from for too long falls back to the timetable's.
     func settled(at now: Date, answeredAt: Date) -> Departure {
         guard certainty != .scheduled,
-            now.timeIntervalSince(seenAt ?? answeredAt) > Self.freshFor
+            !(seenAt ?? answeredAt).isFresh(at: now)
         else { return self }
         return Departure(
             tripID: tripID, lineID: lineID, line: line, mode: mode, destination: destination,
             time: scheduledTime, scheduledTime: scheduledTime, certainty: .scheduled, seenAt: nil)
     }
+}
 
-    /// How long live news counts, in seconds (`project-scope.md`, 2.1).
-    private static let freshFor: TimeInterval = 90
+extension [Departure] {
+    /// As we know them now: without what has left, and without live times that
+    /// are too old.
+    func current(at now: Date, answeredAt: Date) -> [Departure] {
+        map { $0.settled(at: now, answeredAt: answeredAt) }
+            .filter { $0.minutesLeft(at: now) > -Self.leavingFor }
+            .sorted { $0.time < $1.time }
+    }
+
+    /// How long a vehicle still counts as leaving, in minutes.
+    private static let leavingFor = 0.5
 }

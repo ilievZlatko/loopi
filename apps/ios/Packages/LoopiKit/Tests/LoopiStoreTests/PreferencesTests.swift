@@ -39,6 +39,16 @@ struct PreferencesTests {
         #expect(preferences.theme == .automatic)
     }
 
+    /// Versions before the map's stops kept no area.
+    @Test func keepsACityChosenInAnOlderVersion() throws {
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let kept = try JSONEncoder().encode(city("varna"))
+        #expect(!String(decoding: kept, as: UTF8.self).contains("area"))
+        defaults.set(kept, forKey: "city")
+
+        #expect(Preferences(defaults: defaults).city == city("varna"))
+    }
+
     @Test func takesOverNewsAboutTheChosenCityOnly() {
         defer { defaults.removePersistentDomain(forName: suite) }
         let preferences = Preferences(defaults: defaults)
@@ -57,7 +67,8 @@ struct PreferencesTests {
     private func city(_ id: String, isLive: Bool = false) -> City {
         City(
             id: id, names: [.english: id.capitalized, .bulgarian: "Град"],
-            center: Coordinate(latitude: 43.2, longitude: 27.9), timeZone: "Europe/Sofia",
+            center: Coordinate(latitude: 43.2, longitude: 27.9), area: nil,
+            timeZone: "Europe/Sofia",
             isLive: isLive,
             credit: DataCredit(name: "Source", address: URL(string: "https://example.com")))
     }

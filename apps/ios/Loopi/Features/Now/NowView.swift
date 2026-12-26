@@ -35,9 +35,7 @@ struct NowView: View {
                     choose: model.pick)
             }
         }
-        .task(id: Following(isActive: scenePhase == .active, access: location.access)) {
-            if scenePhase == .active { await location.follow() }
-        }
+        .followingRider()
         .task(id: Work(question: question, attempt: attempt)) {
             if let question { await model.keepUpdating(question) }
         }
@@ -86,11 +84,6 @@ struct NowView: View {
             attempt += 1
         }
         .padding(Space.l)
-    }
-
-    private struct Following: Hashable {
-        let isActive: Bool
-        let access: RiderLocation.Access
     }
 
     private struct Work: Hashable {

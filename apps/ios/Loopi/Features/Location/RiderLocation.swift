@@ -13,6 +13,8 @@ final class RiderLocation {
     private(set) var access: Access
     /// `nil` when the phone doesn't know it well enough to find the nearest stop.
     private(set) var position: Coordinate?
+    /// The same with every step, to draw the rider on a map.
+    private(set) var exactPosition: Coordinate?
     /// Whether it's worth waiting for a first position.
     private(set) var isLooking: Bool
 
@@ -68,6 +70,7 @@ final class RiderLocation {
         guard (0...Self.leastAccuracy).contains(location.horizontalAccuracy) else { return }
         let latest = Coordinate(
             latitude: location.coordinate.latitude, longitude: location.coordinate.longitude)
+        exactPosition = latest
         if position.map({ $0.metres(to: latest) >= Self.step }) ?? true { position = latest }
         isLooking = false
     }
@@ -77,7 +80,10 @@ final class RiderLocation {
         guard latest != access else { return }
         access = latest
         isLooking = latest == .allowed
-        if latest != .allowed { position = nil }
+        if latest != .allowed {
+            position = nil
+            exactPosition = nil
+        }
     }
 }
 

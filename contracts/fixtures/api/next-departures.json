@@ -1,0 +1,72 @@
+{
+  "stop": {
+    "id": "sofia:TM1308",
+    "name": "Sveta Nedelya Sq",
+    "lat": 42.6970634,
+    "lon": 23.3209705
+  },
+  "at": "2026-12-26T11:20:30.178Z",
+  "timetable_estimated": false,
+  "departures": [
+    {
+      "trip_id": "sofia:TM34-TM125-1-19-32462980720",
+      "line_id": "sofia:TM34",
+      "line": "18",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Pl. Zhurnalist",
+      "time": "2026-12-26T11:23:10.000Z",
+      "scheduled_time": "2026-12-26T11:24:00.000Z",
+      "status": "live",
+      "vehicle_id": "sofia:TM2366",
+      "seen_at": "2026-12-26T11:20:28.000Z"
+    },
+    {
+      "trip_id": "sofia:TM55-TM1652-1-14-4252047960",
+      "line_id": "sofia:TM55",
+      "line": "27",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Kv. Manastirski Livadi - Zapad",
+      "time": "2026-12-26T11:32:57.000Z",
+      "scheduled_time": "2026-12-26T11:34:00.000Z",
+      "status": "live",
+      "vehicle_id": "sofia:TM2329",
+      "seen_at": "2026-12-26T11:20:27.000Z"
+    },
+    {
+      "trip_id": "sofia:TM34-TM125-2-15-32462980720",
+      "line_id": "sofia:TM34",
+      "line": "18",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Pl. Zhurnalist",
+      "time": "2026-12-26T11:39:00.000Z",
+      "scheduled_time": "2026-12-26T11:39:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    },
+    {
+      "trip_id": "sofia:TM55-TM1652-2-11-4252047960",
+      "line_id": "sofia:TM55",
+      "line": "27",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Kv. Manastirski Livadi - Zapad",
+      "time": "2026-12-26T11:49:00.000Z",
+      "scheduled_time": "2026-12-26T11:49:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    }
+  ]
+}

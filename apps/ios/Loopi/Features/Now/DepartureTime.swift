@@ -12,13 +12,7 @@ struct DepartureTime: View {
         if departure.certainty == .scheduled {
             Text(departure.time.clockTime(in: timeZone, isShort: true))
         } else {
-            let minutes = Int(departure.minutesLeft(at: now).rounded(.down))
-            if minutes > 0 {
-                Text(.timeMinutes(minutes))
-                    .contentTransition(.numericText(value: Double(-minutes)))
-            } else {
-                Text(.timeNow)
-            }
+            MinutesText(minutesLeft: departure.minutesLeft(at: now))
         }
     }
 }

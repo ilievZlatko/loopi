@@ -49,6 +49,59 @@ public struct LoopiClient: Sendable {
         }
     }
 
+    /// Every stop of a city.
+    public func stops(in city: City.ID, names language: Language) async throws -> [Stop] {
+        try await answer {
+            try await client.listStops(query: .init(city: city, locale: language.rawValue))
+                .ok.body.json.stops.map(Stop.init)
+        }
+    }
+
+    /// What leaves a stop next.
+    public func departures(from stop: Stop.ID, in language: Language) async throws
+        -> StopDepartures
+    {
+        try await answer {
+            StopDepartures(
+                try await client.listNextDepartures(
+                    path: .init(id: stop), query: .init(locale: language.rawValue, limit: 10)
+                ).ok.body.json)
+        }
+    }
+
+    /// The live vehicles in a part of the map. Outside every city it throws an
+    /// error that `isOutsideServiceArea`.
+    public func vehicles(in area: MapArea, names language: Language) async throws
+        -> NearbyVehicles
+    {
+        try await answer {
+            NearbyVehicles(
+                try await client.findNearbyVehicles(
+                    body: .json(
+                        .init(
+                            // Whole metres: the API refuses anything else.
+                            radiusMeters: min(max(area.radius.rounded(.up), 100), Self.widestArea),
+                            locale: language.rawValue, lat: area.center.latitude,
+                            lon: area.center.longitude))
+                ).ok.body.json)
+        }
+    }
+
+    /// The largest radius `vehicles(in:names:)` can look in, in metres.
+    public static let widestArea = 5000.0
+
+    /// One live vehicle, wherever it is now. Once it isn't live any more it
+    /// throws an error that `isNoVehicle`.
+    public func vehicle(_ id: Vehicle.ID, in language: Language) async throws -> Vehicle {
+        try await answer {
+            let answer = try await client.getVehicle(
+                path: .init(id: id), query: .init(locale: language.rawValue)
+            ).ok.body.json
+            guard let vehicle = Vehicle(answer.vehicle) else { throw LoopiError.unreadable }
+            return vehicle
+        }
+    }
+
     /// Turns the generated client's errors into ours. A cancelled task stays cancelled.
     private func answer<Value>(_ call: () async throws -> Value) async throws -> Value {
         do {

@@ -33,6 +33,7 @@ let package = Package(
         // How Loopi looks: Aura's colours, texts, icons and components.
         .target(
             name: "LoopiDesign",
+            dependencies: ["LoopiCore"],
             resources: [
                 .process("Generated/Icons.xcassets"), .process("Generated/Phosphor-MIT.txt"),
                 .process("Fonts"),
