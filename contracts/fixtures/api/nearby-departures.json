@@ -1,0 +1,149 @@
+{
+  "city": "sofia",
+  "at": "2026-12-26T10:38:26.829Z",
+  "timetable_estimated": false,
+  "stops": [
+    {
+      "stop": {
+        "id": "sofia:TM1308",
+        "name": "Sveta Nedelya Sq",
+        "lat": 42.6970634,
+        "lon": 23.3209705
+      },
+      "distance_meters": 104,
+      "departures": [
+        {
+          "trip_id": "sofia:TM34-TM125-2-13-32462980720",
+          "line_id": "sofia:TM34",
+          "line": "18",
+          "mode": "tram",
+          "color": "#F7941D",
+          "text_color": "#1F1B33",
+          "direction": 0,
+          "to": "Pl. Zhurnalist",
+          "time": "2026-12-26T10:39:22.000Z",
+          "scheduled_time": "2026-12-26T10:39:00.000Z",
+          "status": "live",
+          "vehicle_id": "sofia:TM2344",
+          "seen_at": "2026-12-26T10:38:12.000Z"
+        },
+        {
+          "trip_id": "sofia:TM34-TM125-3-17-32462980720",
+          "line_id": "sofia:TM34",
+          "line": "18",
+          "mode": "tram",
+          "color": "#F7941D",
+          "text_color": "#1F1B33",
+          "direction": 0,
+          "to": "Pl. Zhurnalist",
+          "time": "2026-12-26T10:54:00.000Z",
+          "scheduled_time": "2026-12-26T10:54:00.000Z",
+          "status": "scheduled",
+          "vehicle_id": null,
+          "seen_at": null
+        },
+        {
+          "trip_id": "sofia:TM55-TM1652-5-11-4252047960",
+          "line_id": "sofia:TM55",
+          "line": "27",
+          "mode": "tram",
+          "color": "#F7941D",
+          "text_color": "#1F1B33",
+          "direction": 0,
+          "to": "Kv. Manastirski Livadi - Zapad",
+          "time": "2026-12-26T11:04:00.000Z",
+          "scheduled_time": "2026-12-26T11:04:00.000Z",
+          "status": "scheduled",
+          "vehicle_id": null,
+          "seen_at": null
+        },
+        {
+          "trip_id": "sofia:TM34-TM125-4-13-32462980720",
+          "line_id": "sofia:TM34",
+          "line": "18",
+          "mode": "tram",
+          "color": "#F7941D",
+          "text_color": "#1F1B33",
+          "direction": 0,
+          "to": "Pl. Zhurnalist",
+          "time": "2026-12-26T11:10:00.000Z",
+          "scheduled_time": "2026-12-26T11:10:00.000Z",
+          "status": "scheduled",
+          "vehicle_id": null,
+          "seen_at": null
+        }
+      ]
+    },
+    {
+      "stop": {
+        "id": "sofia:TM1307",
+        "name": "Sveta Nedelya Sq",
+        "lat": 42.6964264,
+        "lon": 23.3209438
+      },
+      "distance_meters": 162,
+      "departures": [
+        {
+          "trip_id": "sofia:TM55-TM1651-6-10-4252047960",
+          "line_id": "sofia:TM55",
+          "line": "27",
+          "mode": "tram",
+          "color": "#F7941D",
+          "text_color": "#1F1B33",
+          "direction": 1,
+          "to": "Kv. Orlandovtsi",
+          "time": "2026-12-26T10:41:13.000Z",
+          "scheduled_time": "2026-12-26T10:41:00.000Z",
+          "status": "live",
+          "vehicle_id": "sofia:TM2341",
+          "seen_at": "2026-12-26T10:38:13.000Z"
+        },
+        {
+          "trip_id": "sofia:TM34-TM124-1-18-32462980720",
+          "line_id": "sofia:TM34",
+          "line": "18",
+          "mode": "tram",
+          "color": "#F7941D",
+          "text_color": "#1F1B33",
+          "direction": 1,
+          "to": "Kv. Orlandovtsi",
+          "time": "2026-12-26T10:46:33.000Z",
+          "scheduled_time": "2026-12-26T10:46:00.000Z",
+          "status": "live",
+          "vehicle_id": "sofia:TM2366",
+          "seen_at": "2026-12-26T10:38:13.000Z"
+        },
+        {
+          "trip_id": "sofia:TM55-TM1651-1-13-4252047960",
+          "line_id": "sofia:TM55",
+          "line": "27",
+          "mode": "tram",
+          "color": "#F7941D",
+          "text_color": "#1F1B33",
+          "direction": 1,
+          "to": "Kv. Orlandovtsi",
+          "time": "2026-12-26T10:56:28.000Z",
+          "scheduled_time": "2026-12-26T10:56:00.000Z",
+          "status": "live",
+          "vehicle_id": "sofia:TM2329",
+          "seen_at": "2026-12-26T10:38:12.000Z"
+        },
+        {
+          "trip_id": "sofia:TM34-TM124-2-14-32462980720",
+          "line_id": "sofia:TM34",
+          "line": "18",
+          "mode": "tram",
+          "color": "#F7941D",
+          "text_color": "#1F1B33",
+          "direction": 1,
+          "to": "Kv. Orlandovtsi",
+          "time": "2026-12-26T11:01:00.000Z",
+          "scheduled_time": "2026-12-26T11:01:00.000Z",
+          "status": "scheduled",
+          "vehicle_id": null,
+          "seen_at": null
+        }
+      ]
+    }
+  ]
+}

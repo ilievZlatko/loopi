@@ -126,6 +126,8 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - No `scaleEffect` around text, not even at 1: SwiftUI then cuts words at some positions ("Faste…").
 - A debug build started with `-DesignGallery YES` shows every component; `-Greyscale YES` without colour, `-GetOff YES` on the warm background. Add a new component there and compare it with Figma.
 - The Live Activity can't use the network or location: the app or the server updates it. Keep its data under 4 KB, and always set when it becomes stale.
+- The rider's position comes from `RiderLocation` (in the environment), only while a screen follows it. It stays in memory: never store or log it.
+- Show departures only as `NearbyDepartures.current(at:)` gives them: it drops what has left and stops calling an old time live. When everything we knew has left (`hasRunOut`), we don't know what comes next: never say that nothing leaves.
 - The map sits behind our own `TransitMap` view (`LoopiMap`: MapLibre on iPhone, later MapKit on the Watch). Only `LoopiMap` imports MapLibre. Its style is `design/map/style.json`; `@` words in it are filled in by `MapStyle`. A screen with a map shows `MapCredit` (the licences ask for it) and no `AuraBackground`.
 - Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.
 - Sample answers for tests are in `contracts/fixtures/api/`, recorded from the real API.

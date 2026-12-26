@@ -13,6 +13,10 @@ enum AppTab: CaseIterable {
         }
     }
 
+    /// Now shows the stop's name there. The map says itself what it is, and its
+    /// names would run into a title.
+    var hasTitle: Bool { self != .now && self != .map }
+
     /// Filled for the chosen tab only: the system's own mark, a slightly darker
     /// glass, is hard to see.
     func icon(isSelected: Bool) -> Icon {

@@ -60,5 +60,6 @@ public enum Icon: String, CaseIterable, Sendable {
     case busStop = "bus-stop"
     case busBody = "bus-body"
     case busFace = "bus-face"
+    case busFaceAsleep = "bus-face-asleep"
     case trolleybusFill = "trolleybus-fill"
 }

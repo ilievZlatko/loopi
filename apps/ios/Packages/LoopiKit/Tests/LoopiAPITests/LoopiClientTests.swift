@@ -22,6 +22,32 @@ struct LoopiClientTests {
         #expect(cities.last?.id == "ruse")
     }
 
+    @Test func readsWhatLeavesNearby() async throws {
+        let transport = try StubTransport(body: fixture("nearby-departures"))
+        let answer = try await client(transport).departures(near: somewhere, in: .english)
+
+        #expect(answer.cityID == "sofia")
+        #expect(answer.stops.map(\.metres) == [104, 162])
+        let tram = try #require(answer.stops.first?.departures.first)
+        #expect(tram.line == "18")
+        #expect(tram.mode == .tram)
+        #expect(tram.destination == "Pl. Zhurnalist")
+        #expect(tram.certainty == .live)
+        #expect(tram.time.timeIntervalSince(tram.scheduledTime) == 22)
+        #expect(tram.seenAt != nil)
+        #expect(answer.stops[0].departures[1].certainty == .scheduled)
+    }
+
+    @Test func knowsWhenAPointIsOutsideEveryCity() async throws {
+        let body = #"{ "error": { "code": "outside_service_area", "message": "Outside." } }"#
+        let client = try client(StubTransport(status: 422, body: Data(body.utf8)))
+        let error = await #expect(throws: LoopiError.self) {
+            try await client.departures(near: somewhere, in: .german)
+        }
+        #expect(error?.isOutsideServiceArea == true)
+        #expect(!LoopiError.offline.isOutsideServiceArea)
+    }
+
     @Test func givesTheCodeOfARefusal() async {
         let body = #"{ "error": { "code": "timetable_unavailable", "message": "Try later." } }"#
         await #expect(
@@ -60,6 +86,8 @@ struct LoopiClientTests {
         let answer = StubTransport(contentType: contentType, body: Data(body.utf8))
         await #expect(throws: LoopiError.unreadable) { try await client(answer).cities() }
     }
+
+    private let somewhere = Coordinate(latitude: 42.6977, longitude: 23.3219)
 
     private func client(_ transport: StubTransport) throws -> LoopiClient {
         LoopiClient(address: try #require(URL(string: "http://api.test")), transport: transport)

@@ -24,8 +24,7 @@ struct TabScreen<Content: View>: View {
                 .toolbar(removing: .title)
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
-                    // The map says itself what it is, and its names would run into a title.
-                    if tab != .map { titleItem }
+                    if tab.hasTitle { titleItem }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             path = [.settings]
@@ -43,16 +42,7 @@ struct TabScreen<Content: View>: View {
     }
 
     @ToolbarContentBuilder private var titleItem: some ToolbarContent {
-        let title = ToolbarItem(placement: .topBarLeading) {
-            Text(tab.title)
-                .textStyle(.titleLarge)
-                .foregroundStyle(.textInk)
-                .fixedSize()
-                // In line with the content below, and level with the circle.
-                .padding(.leading, Space.s)
-                .padding(.bottom, Space.s)
-                .accessibilityAddTraits(.isHeader)
-        }
+        let title = ToolbarItem(placement: .topBarLeading) { TabTitle(tab: tab) }
         if #available(iOS 26, *) {
             title.sharedBackgroundVisibility(.hidden)
         } else {

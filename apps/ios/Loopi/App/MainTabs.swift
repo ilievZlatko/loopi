@@ -29,9 +29,10 @@ struct MainTabs: View {
 
     @ViewBuilder private func content(of tab: AppTab) -> some View {
         switch tab {
+        case .now: NowView(city: city)
         case .saved: SavedView()
         case .map: MapView(city: city)
-        case .now, .lines: UnfinishedView(tab: tab, city: city)
+        case .lines: UnfinishedView(tab: tab, city: city)
         }
     }
 }

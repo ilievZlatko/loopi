@@ -7,6 +7,9 @@
 	<!-- Keeps the language on Loopi's page in iOS Settings, also with one language on the phone. -->
 	<key>UIPrefersShowingLanguageSettings</key>
 	<true/>
+	<!-- Translated in Loopi/Resources/InfoPlist.xcstrings. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Loopi shows what leaves near you and how far the stop is. Your location is never stored.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

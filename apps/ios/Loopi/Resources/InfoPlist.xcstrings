@@ -1,0 +1,36 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocationWhenInUseUsageDescription": {
+      "comment": "iOS shows it when it asks for the location",
+      "extractionState": "manual",
+      "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopi показва какво тръгва близо до вас и колко е до спирката. Местоположението ви не се съхранява."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopi zeigt, was in deiner Nähe abfährt und wie weit es zur Haltestelle ist. Dein Standort wird nicht gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopi shows what leaves near you and how far the stop is. Your location is never stored."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopi показує, що відправляється поруч і як далеко до зупинки. Ваша геопозиція не зберігається."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.1"
+}

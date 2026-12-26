@@ -6,4 +6,9 @@ public enum LoopiError: Error, Equatable, Sendable {
     case refused(status: Int, code: String, message: String)
     /// An answer this version of the app doesn't understand.
     case unreadable
+
+    /// A point that no city's lines serve.
+    public var isOutsideServiceArea: Bool {
+        if case .refused(_, "outside_service_area", _) = self { true } else { false }
+    }
 }
