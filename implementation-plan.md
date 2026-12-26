@@ -148,7 +148,7 @@ Each step is one pull request, in this order:
 - [x] Tokens, Manrope, Phosphor and the basic components, checked in greyscale and at 200% text
 - [x] The dock with its four tabs, the profile circle, settings, four languages, city choice. In Settings: the data credits, and the licences of Manrope, Nunito, Phosphor and Apple's OpenAPI packages. Now and Lines only say they aren't ready yet
   - [ ] On a real iPhone: "Language" in Settings opens Loopi's own page in iOS Settings. In the simulator it stopped at the front page, though iOS got the right address
-  - Settings gets its other rows when they do something: time format with the first times (phase 3), notifications and privacy with the alerts, account and Loopi Plus with theirs. Picking the city from the location comes with the Welcome screen
+  - Settings gets its other rows when they do something: time format when riders ask for one other than the phone's, notifications and privacy with the alerts, account and Loopi Plus with theirs. Picking the city from the location comes with the Welcome screen
 - [x] `TransitMap` with Loopi's style, light and night, in the four cities. Its names are in the rider's language where OpenStreetMap has them. Without internet the map fills in by itself later; when the tile server has trouble, the rider can try again. Stops, buses, the rider's position and "Where to?" come in phase 3
 
 **Done when:** the app runs on your iPhone with the four tabs and the map of each city.
@@ -157,7 +157,10 @@ Each step is one pull request, in this order:
 
 Screens #1–4, #11–15, #17–19
 
-- [ ] Now, with live and timetable departures; the map with live buses
+- [x] Now, with live and timetable departures: the time line, the stops around the rider, their position, and every state (loading, offline, timetable only, ended timetable, nothing leaving, no location, another city, outside the cities). Very large text and low screens get a plain list
+  - Waiting for what they open: "Where to?" and Home (phase 4), the bell (alerts, below), "Catch the 17" (phase 5), "Wake me" (with the notifications)
+  - [ ] On a real iPhone, outdoors: the nearest stop is the right one, and it changes on the way
+- [ ] The map with stops, live buses and the rider's position
 - [ ] Stop, vehicle and line screens; vehicles gliding on the map
 - [ ] Any day's timetable; alerts
 - [ ] Saved stops, lines and places; offline copies

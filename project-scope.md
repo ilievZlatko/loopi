@@ -89,7 +89,7 @@ What we know on **24 Dec 2026**. "Live" means vehicle positions or real delays, 
 
 Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 
-- **Now** is home: what leaves soon from the stop nearest to you. The stop's name at the top switches to another stop.
+- **Now** is home: what leaves soon from the stop nearest to you. Of the stops at most 250 metres farther than the nearest, the first where something leaves within 15 minutes comes up. The stop's name at the top switches to another stop; the one on screen stays until you move.
 - **Map** shows stops and live buses around you.
 - **Lines** has every line and stop with its timetable.
 - **Saved** holds places, stops and trips.
@@ -106,7 +106,7 @@ Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 | # | Screen | What it does | States |
 |---|---|---|---|
 | 1 | Welcome | What Loopi does, location, notifications, city. Comes after the splash screen | Skippable. Works without location: "Choose a city instead" |
-| 2 | Now | One stop's departures on a time line, the soonest lowest and biggest: minutes, line, direction, how sure we are. One button: "Catch the 17" | Loading, timetable only, offline, nothing leaving (the first bus, "Wake me"), outside the four cities |
+| 2 | Now | One stop's departures on a time line, the soonest lowest and biggest: minutes, line, direction, how sure we are. One button: "Catch the 17" | Loading, timetable only, offline, nothing leaving (the next three, "Wake me"). No location, or outside the city: its centre, and a note that says why. In another of our cities: "Switch city" |
 | 3 | Stop | A sheet over the map: next departures, walking time, "Go here", "Full timetable" | No more today: tomorrow's first |
 | 4 | Following a bus | One bus on the map: where it is, your stop, minutes, "Catch this bus" | Position lost |
 | 5 | Plan a trip | From and To, saved places with their travel time, recent trips, leave now or later | Empty, offline |

@@ -144,11 +144,13 @@ One local Swift package, so the app, widgets and Watch share code instead of cop
 | `LoopiCore` | Models, the trip engine, best route, live or scheduled, clock | Nothing Apple-specific, no UI: plain, fast tests |
 | `LoopiStore` | The rider's city and theme; later saved items and offline copies | `LoopiCore` |
 | `LoopiMap` | `TransitMap` on iPhone: MapLibre and Loopi's map style. Nothing outside it knows MapLibre | `LoopiCore`, `LoopiDesign` |
-| `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar; later the departure row | Nothing |
+| `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar, the vehicle in its ball, the road of Now (`RoadLayout`) | Nothing |
 
 The **trip engine** is a port of the tested logic in the Expo app (`apps/mobile/src/features/trip/` in the tag `expo-app-final`): steps, off route, weak GPS, missed ride. Its test cases are in `contracts/fixtures/trip/`, so Android can pass the same ones.
 
 The generated types stay inside `LoopiAPI`: it answers with `LoopiCore`'s models and one `LoopiError` (offline, refused with the API's code, unreadable). A module is added when the first screen needs it.
+
+**Now** asks `POST /v1/departures/nearby` every 20 seconds while something is live, else every minute, and only while the app is open. Between two answers the phone counts down by itself (`NearbyDepartures.current`): what has left goes away, and a live time without news for 90 seconds becomes the timetable's again.
 
 **The map style** is one drawing, `design/map/style.json`, that `make generate` copies into `LoopiMap`. Words that start with `@` in it are filled in on the phone: the colours of the theme (`@map.land`), the names' language (`@name`) and the phone's text size (`@textScale`). Android can fill in the same words.
 

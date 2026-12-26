@@ -57,5 +57,5 @@
     "wifi-slash",
     "x"
   ],
-  "own": ["bus-stop", "bus-body", "bus-face", "trolleybus-fill"]
+  "own": ["bus-stop", "bus-body", "bus-face", "bus-face-asleep", "trolleybus-fill"]
 }

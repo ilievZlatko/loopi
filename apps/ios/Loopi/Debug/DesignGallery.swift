@@ -20,6 +20,7 @@
                     Text(verbatim: "loopi").textStyle(.wordmark)
                     texts
                     rides
+                    vehicles
                     statuses
                     buttons
                     choice
@@ -59,6 +60,20 @@
             }
             .padding(Space.l)
             .glassCard()
+        }
+
+        private var vehicles: some View {
+            VStack(alignment: .leading, spacing: Space.l) {
+                ForEach([true, false], id: \.self) { isLive in
+                    HStack(spacing: Space.m) {
+                        VehicleOrb(.bus, isLive: isLive, diameter: 96)
+                        VehicleOrb(.trolleybus, isLive: isLive, diameter: 60)
+                        VehicleOrb(.tram, isLive: isLive, diameter: 60)
+                        VehicleOrb(.metro, isLive: isLive, diameter: 60)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
         }
 
         private var statuses: some View {
