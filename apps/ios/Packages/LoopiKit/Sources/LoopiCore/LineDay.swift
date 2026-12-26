@@ -1,7 +1,7 @@
 import Foundation
 
 /// A line and how it runs on one day.
-public struct LineDay: Hashable, Sendable {
+public struct LineDay: Hashable, Codable, Sendable {
     public let line: Line
     /// Whether the times come from an earlier week, because the timetable has ended.
     public let isFromEndedTimetable: Bool
@@ -24,6 +24,12 @@ public struct LineDay: Hashable, Sendable {
         directions.first { $0.id == id } ?? directions.first
     }
 
+    /// Whether the line still has a next time anywhere. Hours after the answer
+    /// it has none left.
+    public func hasNext(at now: Date, on direction: LineDirection) -> Bool {
+        direction.stops.contains { !$0.next(at: now, askedAt: askedAt).isEmpty }
+    }
+
     /// The other way, if the line has one.
     public func opposite(of id: Int) -> LineDirection? {
         directions.first { $0.id != id }
@@ -31,7 +37,7 @@ public struct LineDay: Hashable, Sendable {
 }
 
 /// One way that a line runs.
-public struct LineDirection: Identifiable, Hashable, Sendable {
+public struct LineDirection: Identifiable, Hashable, Codable, Sendable {
     public let id: Int
     /// The last stop.
     public let destination: String
@@ -61,9 +67,9 @@ public struct LineDirection: Identifiable, Hashable, Sendable {
 }
 
 /// A stop of a line, and when the line is there.
-public struct LineStop: Hashable, Sendable {
+public struct LineStop: Hashable, Codable, Sendable {
     /// One time there.
-    public struct Time: Hashable, Sendable {
+    public struct Time: Hashable, Codable, Sendable {
         public let tripID: String
         public let time: Date
         public let scheduledTime: Date

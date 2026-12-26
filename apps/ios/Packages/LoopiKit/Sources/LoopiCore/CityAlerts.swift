@@ -20,4 +20,12 @@ public struct CityAlerts: Hashable, Sendable {
     public func about(_ line: Line.ID) -> [ServiceAlert] {
         alerts.filter { $0.lines.contains { $0.id == line } }
     }
+
+    /// The notices that name any of the rider's own lines, and the others.
+    public func split(by own: Set<Line.ID>) -> (own: [ServiceAlert], others: [ServiceAlert]) {
+        (
+            alerts.filter { $0.names(any: own) },
+            alerts.filter { !$0.names(any: own) }
+        )
+    }
 }

@@ -92,7 +92,7 @@ Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 - **Now** is home: what leaves soon from the stop nearest to you. Of the stops at most 250 metres farther than the nearest, the first where something leaves within 15 minutes comes up. The stop's name at the top switches to another stop; the one on screen stays until you move.
 - **Map** shows stops and live buses around you.
 - **Lines** has every line and stop with its timetable.
-- **Saved** holds places, stops and trips.
+- **Saved** holds places, stops, lines and trips.
 - **Search is one tap away:** "Where to?" is at the top of Now and Map and opens the trip planner. **Home** beside it gives the best way home in one tap.
 - **The profile circle** is at the top right of all four tabs: the rider's photo, else the first letter of their name, else a person when signed out. It opens Settings, with the account on top. It isn't on trip, detail or sign-in screens. The bell for alerts stands to its left on Now and Lines.
 - While a trip runs, a small **trip card** sits above the dock on every tab.
@@ -118,7 +118,7 @@ Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 | 11 | Lines | Search, your lines, then all lines, filtered by type: metro, tram, trolleybus, bus | Offline copy with its date |
 | 12 | Line and timetable | The next buses at every stop, both directions, any day's timetable, "See it on the map" | No times that day |
 | 13 | Alerts | Changes on your lines first, then the city: which lines, what happens, from when, and the city's own text | None announced; no data from this city (never "all as planned"); not started yet; text in another language; offline |
-| 14 | Saved | Home, work and other places with their travel time; stops with live departures; trips | Empty |
+| 14 | Saved | Home, work and other places with their travel time; stops with live departures; lines; trips | Empty, offline, a stop the city has taken away |
 | 15 | Settings | Opens from the profile circle. The account on top, then Loopi Plus, city, language, theme, time format, notifications, privacy, data sources, help | Signed out: "Join or log in" on top |
 | 16 | Loopi Plus | What it adds, prices, restore | Store unavailable, already subscribed |
 | 17 | Map | Stops and live buses around you; the selected bus or stop in a small card | No live buses, offline, too far out, another city |

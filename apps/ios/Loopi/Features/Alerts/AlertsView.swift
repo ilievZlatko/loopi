@@ -1,13 +1,16 @@
 import LoopiCore
 import LoopiDesign
+import LoopiStore
 import SwiftUI
 
-/// Every change the city has announced: those that apply now, then the coming ones.
+/// Every change the city has announced: those about the rider's own lines, then
+/// those that apply now, then the coming ones.
 struct AlertsView: View {
     let page: AlertsPage
 
     @State private var attempt = 0
     @Environment(AlertsModel.self) private var model
+    @Environment(SavedStore.self) private var saved
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -34,10 +37,7 @@ struct AlertsView: View {
 
     @ViewBuilder private func loaded(_ answer: CityAlerts) -> some View {
         if let error = model.refreshError {
-            let since = answer.askedAt.clockTime(in: page.city.timeZone)
-            NoteView(
-                icon: error == .offline ? .wifiSlash : .warningFill,
-                text: Text(error == .offline ? .nowDataOffline(since) : .alertsStuck(since)))
+            RefreshNote(error: error, since: answer.askedAt, city: page.city) { .alertsStuck($0) }
         }
         if !answer.isAvailable {
             AlertsNone(icon: .infoFill, title: .alertsUnknown, text: .alertsUnknownText)
@@ -45,10 +45,12 @@ struct AlertsView: View {
             AlertsNone(icon: .checkCircleFill, title: .alertsNone, text: .alertsNoneText)
         } else {
             let now = Date.now
+            let alerts = answer.split(by: Set(saved.items.lines.map(\.id)))
+            group(Text(.alertsYours), alerts.own)
             group(
                 Text(verbatim: page.city.name(in: .ofTheApp)),
-                answer.alerts.filter { !$0.isAhead(at: now) })
-            group(Text(.alertsAhead), answer.alerts.filter { $0.isAhead(at: now) })
+                alerts.others.filter { !$0.isAhead(at: now) })
+            group(Text(.alertsAhead), alerts.others.filter { $0.isAhead(at: now) })
         }
     }
 

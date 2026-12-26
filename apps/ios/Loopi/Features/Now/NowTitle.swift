@@ -19,6 +19,9 @@ struct NowTitle: ToolbarContent {
                 .buttonStyle(.plain)
                 .accessibilityHint(Text(.nowStopHint))
                 .accessibilityAddTraits(.isHeader)
+                // Folding an iPhone Duo makes the bar narrower than the name was,
+                // and the bar hides it in "…" until it is a new view.
+                .id(width)
             } else {
                 TabTitle(tab: .now)
             }

@@ -51,6 +51,10 @@ public struct ServiceAlert: Identifiable, Hashable, Sendable {
         start.map { $0 > now } ?? false
     }
 
+    func names(any own: Set<Line.ID>) -> Bool {
+        lines.contains { own.contains($0.id) }
+    }
+
     /// Its lines by kind of vehicle: Sofia has a tram 1 and a trolleybus 1.
     public var linesByMode: [(mode: VehicleMode, lines: [Line])] {
         lines.reduce(into: []) { groups, line in

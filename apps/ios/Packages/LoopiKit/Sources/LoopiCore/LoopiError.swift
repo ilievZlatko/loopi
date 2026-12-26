@@ -12,6 +12,12 @@ public enum LoopiError: Error, Equatable, Sendable {
         if case .refused(_, "outside_service_area", _) = self { true } else { false }
     }
 
+    /// A stop or line that the city's timetable doesn't have, maybe not any more.
+    public var isNotInTimetable: Bool {
+        guard case .refused(_, let code, _) = self else { return false }
+        return code == "stop_not_found" || code == "line_not_found"
+    }
+
     /// A vehicle that hasn't told where it is for too long.
     public var isNoVehicle: Bool {
         if case .refused(_, "vehicle_not_found", _) = self { true } else { false }

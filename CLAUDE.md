@@ -135,6 +135,9 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Alerts come from the one `AlertsModel` in the environment. Show the city's text as it is, and only the start from the data: Sofia's end dates and lists of lines are often wrong. When `isAvailable` is false we know nothing: never say that all is as planned.
 - A line's vehicles stand on `LineRail`, coral only up to the live one that comes for the rider. Positions older than `isFresh` allows aren't shown.
 - A label with only an icon uses `.labelStyle(.namedIcon)`: with the system's `.iconOnly` an `IconView` button has no name in VoiceOver.
+- Saved stops, lines and places are in the one `SavedStore` (environment), changed only through `change { }`; a bookmark is a `SaveButton`. `SavedItems` has the rules (one home, one work). It is the rider's own data: never log it, and never throw away a file you can't read.
+- What a screen shows offline comes from `OfflineCopies.ofTheApp`, under a `CopyKey`: show the copy first, then ask. Keep only public timetable data there, never `NearbyDepartures` (its distances tell where the rider was). A page with old data says so with a `RefreshNote`; a line's "Live" from a copy is not news (`LinesNews`).
+- Texts and icons for a failed request come from `LoopiError+Words`. `isNotInTimetable` means the city has taken the stop or line away: then there is no "Try again".
 - Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.
 - Sample answers for tests are in `contracts/fixtures/api/`, recorded from the real API.
 

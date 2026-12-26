@@ -21,6 +21,20 @@ struct StopDeparturesTests {
         #expect(!answer([]).hasRunOut(at: .sampleNow + 300))
     }
 
+    @Test func goesByTheKeptTimetableWithoutTheAPI() {
+        let midnight = Departure.sample(line: "N1", in: 60, .scheduled)
+        let today = StopDay(
+            isFromEndedTimetable: false, lines: [],
+            departures: [.sample(line: "9", in: -5, .scheduled), midnight])
+        let tomorrow = StopDay(
+            isFromEndedTimetable: false, lines: [],
+            departures: [midnight, .sample(line: "17", in: 400, .scheduled)])
+        let kept = StopDepartures(timetable: [tomorrow, today], keptAt: .sampleNow - 3600)
+        #expect(kept?.at == .sampleNow - 3600)
+        #expect(kept?.current(at: .sampleNow).departures.map(\.line) == ["N1", "17"])
+        #expect(StopDepartures(timetable: [], keptAt: .sampleNow) == nil)
+    }
+
     @Test func mergesTheListsOfOnePole() {
         let tram = answer([.sample(line: "20", in: 1), .sample(line: "22", in: 9)])
         let night = StopDepartures(

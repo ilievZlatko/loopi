@@ -5,6 +5,8 @@ import SwiftUI
 struct SearchField: View {
     @Binding var words: String
     let prompt: LocalizedStringResource
+    /// Whether the keyboard comes at once: the page is only for searching.
+    var isReady = false
 
     @FocusState private var isFocused: Bool
 
@@ -41,5 +43,6 @@ struct SearchField: View {
         .glass(.clear, in: .rect(cornerRadius: Radius.card))
         .contentShape(.rect)
         .onTapGesture { isFocused = true }
+        .onAppear { if isReady { isFocused = true } }
     }
 }
