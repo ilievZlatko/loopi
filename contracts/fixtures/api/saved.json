@@ -1,0 +1,19 @@
+{
+  "lines": [
+    "varna:TASRUD_17"
+  ],
+  "stops": [
+    "varna:1000"
+  ],
+  "places": [
+    {
+      "id": "01938a5e-7c2b-7d1e-9f3a-2b4c6d8e0f12",
+      "kind": "home",
+      "name": "Home",
+      "address": "bul. Vladislav Varnenchik 100",
+      "lat": 43.2205,
+      "lon": 27.8983,
+      "city": "varna"
+    }
+  ]
+}

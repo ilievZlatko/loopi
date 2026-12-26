@@ -1,15 +1,13 @@
 import { Module } from '@nestjs/common';
 
-import { FavouritesController } from './favourites.controller';
-import { FavouritesService } from './favourites.service';
 import { MeController } from './me.controller';
-import { SavedPlacesController } from './saved-places.controller';
-import { SavedPlacesService } from './saved-places.service';
+import { SavedController } from './saved.controller';
+import { SavedService } from './saved.service';
 import { UsersService } from './users.service';
 
 @Module({
-  controllers: [MeController, SavedPlacesController, FavouritesController],
-  providers: [UsersService, SavedPlacesService, FavouritesService],
+  controllers: [MeController, SavedController],
+  providers: [UsersService, SavedService],
   exports: [UsersService],
 })
 export class UsersModule {}

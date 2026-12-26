@@ -25,6 +25,8 @@ const minute = 60 * 1000;
 /** The auth rules; tests change them through the constructor. */
 export const authRules = {
   refreshTtlMs: 30 * 24 * 60 * minute,
+  /** How long a used refresh token can ask again for an answer that got lost. */
+  lostAnswerMs: 24 * 60 * minute,
   /** Wrong passwords in a row before the account locks. */
   maxPasswordFailures: 10,
   lockForMs: 15 * minute,
@@ -45,6 +47,8 @@ const errors = {
   tokenInvalid: () => new ApiError(HttpStatus.UNAUTHORIZED, 'token_invalid', 'Sign in again.'),
   providerDisabled: () =>
     new ApiError(HttpStatus.NOT_FOUND, 'provider_disabled', 'This sign-in method is not set up.'),
+  mailUnavailable: () =>
+    new ApiError(HttpStatus.SERVICE_UNAVAILABLE, 'mail_unavailable', "We can't send emails now."),
   codeInvalid: () =>
     new ApiError(HttpStatus.BAD_REQUEST, 'code_invalid', 'The code is wrong or has expired.'),
 };
@@ -147,6 +151,8 @@ export class AuthService {
   async requestPasswordReset(rawEmail: string): Promise<void> {
     const email = normaliseEmail(rawEmail);
     if (!email) throw errors.invalidEmail();
+    // The same for every email, so it doesn't tell who has an account.
+    if (!this.mailer.isOn) throw errors.mailUnavailable();
     const userId = await this.store.findIdentity('email', email);
     if (!userId) return;
     const now = this.clock.now();
@@ -273,20 +279,21 @@ export class AuthService {
     return filled;
   }
 
-  /** A refresh token works once; a used one revokes its whole family. */
+  /**
+   * A refresh token works once. Again only when the answer got lost on the way,
+   * so nobody has used the token that was in it. Anything else means that two
+   * have the session, and ends it.
+   */
   async refresh(token: string): Promise<SessionDto> {
     const now = this.clock.now();
     const stored = await this.store.findRefreshToken(hashRefreshToken(token));
-    if (!stored) throw errors.tokenInvalid();
-    if (stored.revokedAt) {
-      await this.store.revokeRefreshFamily(stored.familyId, now);
-      throw errors.tokenInvalid();
-    }
-    if (now >= stored.expiresAt) throw errors.tokenInvalid();
-    if (!(await this.store.revokeRefreshToken(stored.id, now))) {
-      // Used by a simultaneous request: treat it as reuse.
-      await this.store.revokeRefreshFamily(stored.familyId, now);
-      throw errors.tokenInvalid();
+    if (!stored || now >= stored.expiresAt) throw errors.tokenInvalid();
+    if (!(await this.store.useRefreshToken(stored.id, now))) {
+      const usedAfter = new Date(now.getTime() - authRules.lostAnswerMs);
+      if (!(await this.store.takeBackUnseen(stored, usedAfter, now))) {
+        await this.store.revokeRefreshFamily(stored.familyId, now);
+        throw errors.tokenInvalid();
+      }
     }
     const user = await this.users.get(stored.userId);
     if (!user) throw errors.tokenInvalid();

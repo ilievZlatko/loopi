@@ -88,6 +88,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - Errors are thrown as `ApiError` and always reach the client as `{ "error": { "code", "message" } }`; clients act on the code.
 - Each module owns its tables (`src/database/schema.ts` marks which) and is the only one that queries them. Others use its exported service.
 - Endpoints that need a rider use `@UseGuards(AccessTokenGuard)` and `@CurrentUser()`; they answer 401 without one.
+- What a rider saved goes through `POST /v1/me/saved` only: a phone sends its changes, all or none are made, and it gets everything back. Keep it safe to ask twice. A used refresh token works again only when its answer got lost (`AuthStore.takeBackUnseen`); don't loosen that.
 - Every route is rate-limited by a global `ThrottlerGuard` (600 a minute per address and route: on mobile data many riders share one address). Other limits are in `src/common/rate-limits.ts`, set with `@Throttle`; and `@SkipThrottle` only for the health check.
 - Injected classes must be value imports (not `import type`): Nest reads them at runtime.
 - Time comes from the injected `Clock`; tests use `FakeClock`. Mail goes through `Mailer`; tests use `MemoryMailer`.
@@ -136,6 +137,9 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - A line's vehicles stand on `LineRail`, coral only up to the live one that comes for the rider. Positions older than `isFresh` allows aren't shown.
 - A label with only an icon uses `.labelStyle(.namedIcon)`: with the system's `.iconOnly` an `IconView` button has no name in VoiceOver.
 - Saved stops, lines and places are in the one `SavedStore` (environment), changed only through `change { }`; a bookmark is a `SaveButton`. `SavedItems` has the rules (one home, one work). It is the rider's own data: never log it, and never throw away a file you can't read.
+- The account is the one `AccountModel` (environment; `nil` rider: nobody is logged in), over `AccountClient` (`LoopiAPI`), which alone holds the session, in the Keychain. Its sync sends `SavedStore.changes` and takes the answer; the rules are in `SavedItems+Account`, with tests. Never lock anything behind `rider`, and never throw saved items away when a session ends.
+- A text with an email or a name in it is `Text(verbatim: String(localized: …))`: a localized `Text` makes a tappable link of an address. In a toolbar only pictures show, so the letter of the profile circle is one (`Image(letter:scale:weight:)`).
+- Pages for signing in are a `SignInScreen` with `FormField` and `SendButton`; what went wrong is a `SignInProblem`, under the field it is about or in a `NoteView`.
 - What a screen shows offline comes from `OfflineCopies.ofTheApp`, under a `CopyKey`: show the copy first, then ask. Keep only public timetable data there, never `NearbyDepartures` (its distances tell where the rider was). A page with old data says so with a `RefreshNote`; a line's "Live" from a copy is not news (`LinesNews`).
 - Texts and icons for a failed request come from `LoopiError+Words`. `isNotInTimetable` means the city has taken the stop or line away: then there is no "Try again".
 - Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.

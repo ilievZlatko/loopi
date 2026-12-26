@@ -29,4 +29,32 @@ struct SavedStoreTests {
         store.change { $0.toggle(line) }
         #expect(try Data(contentsOf: folder.appending(path: "saved.json.unread")) == strange)
     }
+
+    @Test func remembersWhatTheAccountHad() {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SavedStore(folder: folder)
+        store.change { $0.toggle(line) }
+        #expect(store.changes == nil)
+
+        store.link(to: "maria")
+        #expect(store.changes == nil)
+        store.take(AccountItems(), sent: SavedItems(), known: KnownItems())
+        #expect(store.items.lines == [line])
+        #expect(store.changes?.addedLines == ["varna:17"])
+
+        store.take(AccountItems(lines: ["varna:17"]), sent: store.items, known: KnownItems())
+        #expect(store.changes?.isEmpty == true)
+
+        // The same account goes on after the next start, and another one begins anew.
+        let next = SavedStore(folder: folder)
+        #expect(next.riderID == "maria")
+        next.change { $0.toggle(line) }
+        next.link(to: "maria")
+        #expect(next.changes?.removedLines == ["varna:17"])
+        next.link(to: "ivo")
+        #expect(next.changes == nil)
+
+        next.unlink()
+        #expect(SavedStore(folder: folder).riderID == nil)
+    }
 }

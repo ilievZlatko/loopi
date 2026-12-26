@@ -83,6 +83,12 @@ public struct SavedItems: Equatable, Codable, Sendable {
         places.removeAll { $0.id == place }
     }
 
+    // MARK: What the account changes
+
+    mutating func replaceLines(with lines: [Line]) { self.lines = lines }
+    mutating func replaceStops(with stops: [SavedStop]) { self.stops = stops }
+    mutating func replacePlaces(with places: [SavedPlace]) { self.places = places }
+
     // MARK: What the city changes
 
     /// Takes over the names, places and ids that the city's stops have today, in

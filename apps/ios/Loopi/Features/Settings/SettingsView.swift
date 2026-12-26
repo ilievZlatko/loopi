@@ -8,6 +8,7 @@ struct SettingsView: View {
 
     var body: some View {
         SettingsScreen(title: Text(.settingsTitle)) {
+            AccountCard()
             SettingsCard {
                 NavigationLink(value: SettingsPage.city) {
                     SettingsRow(

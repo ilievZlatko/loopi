@@ -11,7 +11,7 @@ A private test server for the API and its database, and the website, on [Railway
 | Place search | Not yet: the public Photon server | Fair use only; fine for testing |
 | Journey planning | OpenTripPlanner built from `deploy/otp/Dockerfile`, private (no public domain) | The build fetches the four cities' feeds and streets and builds the graph into the image |
 | Website | A service built from `apps/site/Dockerfile` | Needs no variables from the other services, and doesn't call the API |
-| Email | Not yet | Without `LOOPI_SMTP_ADDR` the API logs "Email not sent" instead (password reset codes) |
+| Email | Not yet | Without `LOOPI_SMTP_ADDR` there are no password codes, and the app says so |
 
 ## Set it up
 
@@ -167,5 +167,5 @@ docker run --rm -p 8190:8080 loopi-otp
 ## Not covered yet
 
 - Our own Photon with Bulgaria's places, instead of the public server.
-- An SMTP provider for real email.
+- Real email. Until then nobody can set a new password on the hosted API: it answers `mail_unavailable`, and the app says that we can't send emails. Railway's smaller plans don't let SMTP out, so it needs a provider with an HTTPS API and a `Mailer` for it.
 - Database backups beyond what the volume gives.

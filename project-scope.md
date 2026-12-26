@@ -122,8 +122,8 @@ Four tabs in the dock at the bottom: **Now · Map · Lines · Saved**.
 | 15 | Settings | Opens from the profile circle. The account on top, then Loopi Plus, city, language, theme, time format, notifications, privacy, data sources, help | Signed out: "Join or log in" on top |
 | 16 | Loopi Plus | What it adds, prices, restore | Store unavailable, already subscribed |
 | 17 | Map | Stops and live buses around you; the selected bus or stop in a small card | No live buses, offline, too far out, another city |
-| 18 | Join and log in | Apple, Google, or email and password; create an account, log in, forgotten password with an emailed code. "Not now" is always there | Email taken, wrong password, offline |
-| 19 | Account | Name, email, password, connected Apple and Google, log out, delete account | Confirm before deleting |
+| 18 | Join and log in | Apple, Google, or email and password; create an account, log in, forgotten password with an emailed code. "Not now" is always there | Email taken, wrong password, wrong or old code, too many tries, no emails, offline |
+| 19 | Account | Name, email, password, connected Apple and Google, log out, delete account | Confirm before deleting, last changes not in the account yet, logged out from another phone |
 
 The rules for route choice, missed rides, going off route and weak GPS carry over from the first app (section 6).
 
@@ -213,7 +213,11 @@ Time to leave, get off next, arrived, disruption on a saved line. Each can be sw
 - Sign in with Apple, Google, or email and password.
 - It keeps saved stops, lines and places the same on every phone, iPhone or Android.
 - Deleting the account removes it from our server for good; what is on the phone stays.
-- **Still to decide:** what happens to items already on the phone at the first sign-in, and to saved items on the phone after logging out.
+- **At the first sign-in** what is on the phone and what is in the account are put together: nothing is lost. When both have a home (or work, school, gym), the account's stays; the phone's is dropped if it is nearly the same spot, else it becomes an ordinary place named by its address.
+- **After logging out** saved items stay on the phone. The question also offers "Log out and remove them here", for a phone that someone else gets: it first makes sure that the account has everything.
+- **When the account ends the session** (a new password on another phone), the phone keeps its items and Settings asks to log in again.
+- **Apple and Google** show only once they work: Apple needs the Apple Developer Program, Google its client IDs.
+- We never tell anyone whether an email has an account: "If … has an account, a code is on its way".
 
 ---
 

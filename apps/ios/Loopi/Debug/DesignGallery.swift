@@ -28,6 +28,8 @@
                     choice
                     Orb(.bookmarkSimpleFill)
                         .frame(maxWidth: .infinity)
+                    BusOrb(diameter: 202)
+                        .frame(maxWidth: .infinity)
                     icons
                 }
                 .padding(Space.l)

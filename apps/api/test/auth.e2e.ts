@@ -133,28 +133,37 @@ describeWithDatabase('auth', () => {
       .expect(200);
   });
 
-  it('rotates refresh tokens and revokes the family on reuse', async () => {
-    const first = (
-      await http()
-        .post('/v1/auth/login')
-        .send({ email: 'ana@example.com', password: 'correct horse' })
-        .expect(200)
-    ).body;
-    const second = (
-      await http().post('/v1/auth/refresh').send({ refresh_token: first.refresh_token }).expect(200)
-    ).body;
-    expect(second.refresh_token).not.toBe(first.refresh_token);
-
-    // Reusing the first token ends the session the second one belongs to.
-    expect(
+  it('swaps a refresh token once, and again within a day when the answer got lost', async () => {
+    const send = (token: string) => http().post('/v1/auth/refresh').send({ refresh_token: token });
+    const refresh = async (token: string) =>
+      (await send(token).expect(200)).body.refresh_token as string;
+    const refuse = async (token: string) =>
+      expect((await send(token).expect(401)).body.error.code).toBe('token_invalid');
+    const register = async (email: string) =>
       (
         await http()
-          .post('/v1/auth/refresh')
-          .send({ refresh_token: first.refresh_token })
-          .expect(401)
-      ).body.error.code,
-    ).toBe('token_invalid');
-    await http().post('/v1/auth/refresh').send({ refresh_token: second.refresh_token }).expect(401);
+          .post('/v1/auth/register')
+          .send({ email, password: 'correct horse' })
+          .expect(201)
+      ).body.refresh_token as string;
+
+    const first = await register('refresh@example.com');
+    await refresh(first);
+    t.clock.advance(23 * 60 * minute);
+    const second = await refresh(first);
+    expect(second).not.toBe(first);
+    const third = await refresh(second);
+    t.clock.advance(25 * 60 * minute);
+    // Too late, so it counts as stolen and ends the session.
+    await refuse(second);
+    await refuse(third);
+
+    // The answer somebody else caught is no good either.
+    const start = await register('refresh-2@example.com');
+    const caught = await refresh(start);
+    const again = await refresh(start);
+    await refuse(caught);
+    await refuse(again);
   });
 
   it('expires access and refresh tokens', async () => {
@@ -181,18 +190,20 @@ describeWithDatabase('auth', () => {
   });
 
   it('signs out', async () => {
-    const session = (
+    const refresh = (token: string) =>
+      http().post('/v1/auth/refresh').send({ refresh_token: token });
+    const first = (
       await http()
         .post('/v1/auth/login')
         .send({ email: 'ana@example.com', password: 'correct horse' })
         .expect(200)
-    ).body;
-    await http().post('/v1/auth/logout').send({ refresh_token: session.refresh_token }).expect(204);
+    ).body.refresh_token as string;
+    const second = (await refresh(first).expect(200)).body.refresh_token as string;
+    await http().post('/v1/auth/logout').send({ refresh_token: second }).expect(204);
     await http().post('/v1/auth/logout').send({ refresh_token: 'unknown' }).expect(204);
-    await http()
-      .post('/v1/auth/refresh')
-      .send({ refresh_token: session.refresh_token })
-      .expect(401);
+    await refresh(second).expect(401);
+    // Nor as if its answer had got lost.
+    await refresh(first).expect(401);
   });
 
   describe('forgot password', () => {
@@ -263,6 +274,15 @@ describeWithDatabase('auth', () => {
         .send({ email: 'reset@example.com' })
         .expect(202);
       expect(t.mailer.sent.length).toBe(before + 1);
+    });
+
+    it('says so when no email can be sent, whoever asks', async () => {
+      t.mailer.isOn = false;
+      for (const email of ['ana@example.com', 'nobody@example.com']) {
+        const res = await http().post('/v1/auth/password/forgot').send({ email }).expect(503);
+        expect(res.body.error.code).toBe('mail_unavailable');
+      }
+      t.mailer.isOn = true;
     });
 
     it('uses a code up after 5 wrong tries and expires it after 15 minutes', async () => {

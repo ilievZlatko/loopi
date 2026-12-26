@@ -13,6 +13,7 @@ import {
   ApiConflictResponse,
   ApiNotFoundResponse,
   ApiParam,
+  ApiServiceUnavailableResponse,
   ApiTags,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
@@ -107,6 +108,10 @@ export class AuthController {
   @HttpCode(HttpStatus.ACCEPTED)
   @Throttle({ default: { limit: 10, ttl: minute } })
   @ApiBadRequestResponse(badRequest)
+  @ApiServiceUnavailableResponse({
+    type: ErrorDto,
+    description: '`mail_unavailable`: this server sends no emails.',
+  })
   @ApiTooManyRequestsResponse(rateLimited)
   async forgotPassword(@Body() body: ForgotPasswordDto): Promise<void> {
     await this.auth.requestPasswordReset(body.email);
@@ -154,8 +159,9 @@ export class AuthController {
   }
 
   /**
-   * Swap a refresh token for a new session. Each token works once;
-   * presenting a used one ends every session from the same sign-in.
+   * Swap a refresh token for a new session. Each token works once. When the
+   * answer got lost, ask again with the same token within a day; presenting a
+   * used one otherwise ends the session.
    */
   @Post('refresh')
   @HttpCode(HttpStatus.OK)

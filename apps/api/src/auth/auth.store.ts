@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
 
 import { DATABASE, type Database } from '../database/database';
 import {
@@ -55,7 +55,7 @@ export class AuthStore {
       .where(eq(passwordCredentials.userId, userId));
   }
 
-  async insertRefreshToken(token: Omit<RefreshToken, 'id' | 'revokedAt'>) {
+  async insertRefreshToken(token: Omit<RefreshToken, 'id' | 'usedAt' | 'revokedAt'>) {
     await this.db.insert(refreshTokens).values(token);
   }
 
@@ -67,14 +67,46 @@ export class AuthStore {
     return row;
   }
 
-  /** Revokes one token. False when it was already revoked. */
-  async revokeRefreshToken(id: string, at: Date): Promise<boolean> {
+  /** Uses a token up. False when it was used or revoked already. */
+  async useRefreshToken(id: string, at: Date): Promise<boolean> {
     const rows = await this.db
       .update(refreshTokens)
-      .set({ revokedAt: at })
+      .set({ usedAt: at, revokedAt: at })
       .where(and(eq(refreshTokens.id, id), isNull(refreshTokens.revokedAt)))
       .returning({ id: refreshTokens.id });
     return rows.length === 1;
+  }
+
+  /**
+   * Takes back the tokens given for a used one that the app never got: nobody
+   * has used them, and the session hasn't ended. False when there are none.
+   */
+  async takeBackUnseen(
+    token: Pick<RefreshToken, 'id' | 'familyId'>,
+    usedAfter: Date,
+    at: Date,
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      // Ids are UUIDv7: they grow with time.
+      const [used, ...newer] = await tx
+        .select()
+        .from(refreshTokens)
+        .where(and(eq(refreshTokens.familyId, token.familyId), gte(refreshTokens.id, token.id)))
+        .orderBy(asc(refreshTokens.id))
+        .for('update');
+      if (!used?.usedAt || used.usedAt < usedAfter) return false;
+      if (newer.some((t) => t.usedAt) || !newer.some((t) => !t.revokedAt)) return false;
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: at })
+        .where(
+          inArray(
+            refreshTokens.id,
+            newer.map((t) => t.id),
+          ),
+        );
+      return true;
+    });
   }
 
   async revokeRefreshFamily(familyId: string, at: Date) {

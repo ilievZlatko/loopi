@@ -9,6 +9,9 @@ export interface MailMessage {
 
 /** Sends email. SMTP in development (Mailpit) and later in production. */
 export abstract class Mailer {
+  /** Whether emails go out. */
+  readonly isOn: boolean = true;
+
   abstract send(message: MailMessage): Promise<void>;
 }
 
@@ -31,6 +34,7 @@ export class SmtpMailer extends Mailer {
 
 /** Used when no SMTP server is set: drops the email and says so. */
 export class DisabledMailer extends Mailer {
+  override readonly isOn = false;
   private readonly logger = new Logger('Mail');
 
   async send(): Promise<void> {
@@ -40,6 +44,7 @@ export class DisabledMailer extends Mailer {
 
 /** Keeps sent email in memory. For tests. */
 export class MemoryMailer extends Mailer {
+  override isOn = true;
   readonly sent: MailMessage[] = [];
 
   async send(message: MailMessage): Promise<void> {

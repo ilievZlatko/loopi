@@ -168,7 +168,10 @@ Screens #1–4, #11–15, #17–19
 - [x] Saved stops, lines and places, kept on the phone: a bookmark on a stop, a line and a timetable, the Saved tab, "Yours" first in Lines and "Your lines" first in the alerts. Offline copies of the lists of lines and stops, and of today's and tomorrow's timetables of what is saved
   - A place's minutes are the best journey's from where the rider is. A tap on a place edits it for now
   - Waiting for what they open: planning a trip to a place, picking one on the map (phase 4), saved trips (phases 4 and 5), the rider's own iCloud (needs the Apple Developer Program)
-- [ ] Optional account: join, log in, forgotten password, account and delete; saved items follow it. Sign in with Apple needs the Apple Developer Program, Google needs client IDs ([guide](docs/sign-in-providers.md))
+- [x] Optional account with email and password: join, log in, forgotten password, name, new password, log out, delete. Saved items follow it to every phone, also when they change offline
+  - Waiting: Sign in with Apple needs the Apple Developer Program, Google needs client IDs ([guide](docs/sign-in-providers.md)); a photo picked in the app; the rider's own iCloud
+  - [ ] Real emails from the hosted API: without them nobody there can set a new password, and the app says so ([deploy/railway.md](deploy/railway.md), "Not covered yet")
+  - [ ] Before release: links to the terms and the privacy page on the first sign-in screen
 
 **Done when:** you can use it for your own daily rides in Varna, and in Sofia a bus on screen matches the one arriving.
 

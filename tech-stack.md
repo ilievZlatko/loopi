@@ -126,7 +126,7 @@ The repository is public since 24 Dec 2026, so GitHub's standard runners, macOS 
 | Widgets, complications | WidgetKit with App Intents | |
 | Location | Core Location | "While using" plus a running trip; "always" only if the test ride shows it's needed |
 | Phone and Watch | WatchConnectivity | The trip and saved items. The Watch can also call the API itself |
-| On-device data | Codable files | Saved items (`saved.json`, in the phone's backup) and copies of public timetable data (`copies/`, not in the backup, days older than two weeks removed). Never what leaves near the rider: its distances tell where they were. The city and theme are in `UserDefaults`. All of it moves to an App Group with the first widget, so that widgets and the Live Activity can read it |
+| On-device data | Codable files | Saved items (`saved.json`) and what the account had last (`account.json`), both in the phone's backup, and copies of public timetable data (`copies/`, not in the backup, days older than two weeks removed). Never what leaves near the rider: its distances tell where they were. The city and theme are in `UserDefaults`. All of it moves to an App Group with the first widget, so that widgets and the Live Activity can read it |
 | Language | iOS keeps it for each app | Settings links to Loopi's page in iOS Settings, so the system's questions, widgets and the Live Activity follow it too |
 | Subscription | StoreKit 2 | |
 | Strings | String Catalogs | Bulgarian, English, Ukrainian, German |
@@ -140,9 +140,9 @@ One local Swift package, so the app, widgets and Watch share code instead of cop
 
 | Module | Holds | Knows about |
 |---|---|---|
-| `LoopiAPI` | Generated client, errors, retries | |
+| `LoopiAPI` | Generated client, errors, retries, the account and its session (`AccountClient`) | |
 | `LoopiCore` | Models, the trip engine, best route, live or scheduled, clock | Nothing Apple-specific, no UI: plain, fast tests |
-| `LoopiStore` | The rider's city and theme, saved items (`SavedStore`), offline copies (`OfflineCopies`) | `LoopiCore` |
+| `LoopiStore` | The rider's city and theme, saved items (`SavedStore`) and what the account knows of them, the session in the Keychain, offline copies (`OfflineCopies`) | `LoopiCore` |
 | `LoopiMap` | `TransitMap` on iPhone: MapLibre, Loopi's map style, and the stops, vehicles, route and rider on it. Nothing outside it knows MapLibre | `LoopiCore`, `LoopiDesign` |
 | `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar, the bar beside a line's stops (`LineRail`), the vehicle in its ball, the markers of the map, the road of Now (`RoadLayout`) | `LoopiCore` (the kinds of vehicle) |
 
@@ -228,7 +228,7 @@ Apple requires a support address with real contact details and a privacy policy 
 | `alarms` | Messages to whoever runs Loopi, once for each problem | Built |
 | `places` | Address search, within one city | Built |
 | `trips` | Push tokens of running trips, updates to Apple | New |
-| `auth`, `users` | Accounts, saved places, stops and lines | Built. Used when the rider signs in |
+| `auth`, `users` | Accounts, and saved lines, stops and places (`users/saved.*`) | Built. Used when the rider signs in |
 
 ### 5.3 Live data
 
@@ -300,16 +300,24 @@ Base path `/v1`. Ids carry their city (`varna:…`).
 | Places | `POST /places/search` · `POST /places/reverse` (POST for the same reason) |
 | Planning | `POST /journeys/plan` |
 | Trips | `POST /trips` · `PATCH /trips/{id}` (new push token) · `DELETE /trips/{id}` |
+| Account | `/auth/…`: register, login, token, logout, password, Google, Apple · `GET`, `PATCH`, `DELETE /me` and its photo · `GET`, `POST /me/saved` (section 9) |
 
-The app polls: every 15 seconds for what is on screen, nothing in the background except a running trip. Accounts keep their endpoints.
+The app polls: every 15 seconds for what is on screen, nothing in the background except a running trip.
 
 ---
 
 ## 9. Accounts
 
-An account is **optional** (scope, section 6.5). Without one, saved items live on the device and in the rider's iCloud. With one, saved stops, lines and places also go to the API, so they follow the rider to every phone. Saved trips have no table in the API yet. Still to decide: how items already on a phone join an account at the first sign-in, and what stays on the phone after logging out.
+An account is **optional** (scope, section 6.5). Without one, saved items live on the device and in the rider's iCloud. With one, saved stops, lines and places also go to the API, so they follow the rider to every phone. Saved trips have no table in the API yet.
 
-The server side is built and works like this:
+**Saved items on every phone:** a phone keeps what the account had when they last spoke (`account.json`, `AccountLink`). It sends only its own changes since then to `POST /me/saved`, which makes all of them or none, and takes the whole answer as the truth. Asking twice changes nothing more, so a lost answer does no harm. This is why two phones can change things offline and nothing comes back from the dead. The rules are in `LoopiCore` (`SavedItems+Account`), without network or disk, with their tests.
+
+- It speaks to the account when the app opens, a moment after a change and after signing in; after a failure again in a minute.
+- The account keeps only ids of lines and stops. The phone asks for their names; one that a timetable doesn't have any more isn't shown and isn't removed.
+- At most 200 lines, stops and places each.
+- The session is in the phone's Keychain. A session without `account.json` belongs to an app that was deleted, and counts as logged out.
+
+The server side works like this:
 
 Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 
@@ -319,11 +327,11 @@ Setup steps: [docs/sign-in-providers.md](docs/sign-in-providers.md).
 | Google | Free Google Cloud OAuth client | Off until configured | `LOOPI_GOOGLE_CLIENT_IDS` |
 | Apple | Paid Apple Developer Program membership | Off until configured | `LOOPI_APPLE_CLIENT_IDS` |
 
-**Email and password:** passwords are 8 to 128 characters and stored as argon2id hashes (19 MiB, 2 passes, 1 thread; the parameters live in each hash, so they can be raised later). A wrong password and an unknown email get the same answer and take as long. 10 wrong passwords in a row lock the account for 15 minutes; on top of that each IP gets 10 sign-ups and 30 sign-ins a minute. An email that already has an account, Google and Apple included, can't register again. "Forgot password?" emails a 6-digit code (`LOOPI_SMTP_ADDR`, Mailpit locally): one email a minute per account, a new request replaces the old code, and a code works for 15 minutes and 5 tries. Only an HMAC of it is stored. Unknown emails get the same answer. Setting the new password signs the rider in, ends the account's other sessions and lifts a lock. 
+**Email and password:** passwords are 8 to 128 characters and stored as argon2id hashes (19 MiB, 2 passes, 1 thread; the parameters live in each hash, so they can be raised later). A wrong password and an unknown email get the same answer and take as long. 10 wrong passwords in a row lock the account for 15 minutes; on top of that each IP gets 10 sign-ups and 30 sign-ins a minute. An email that already has an account, Google and Apple included, can't register again. "Forgot password?" emails a 6-digit code (`LOOPI_SMTP_ADDR`, Mailpit locally): one email a minute per account, a new request replaces the old code, and a code works for 15 minutes and 5 tries. Only an HMAC of it is stored. Unknown emails get the same answer. Without a mail server it answers `mail_unavailable`, for every email. Setting the new password signs the rider in, ends the account's other sessions and lifts a lock. 
 
 **Google and Apple:** the app sends the provider's ID token; the server checks its signature against the provider's published keys, the issuer, the audience (the client IDs above), expiry, and for Apple the nonce. A verified email joins an existing account with that email; an unverified one gets its own account.
 
-**Sessions:** a 15-minute access token and a 30-day refresh token, stored as a SHA-256 hash. Each refresh replaces the token; presenting a used one revokes every token from that sign-in.
+**Sessions:** a 15-minute access token and a 30-day refresh token, stored as a SHA-256 hash. Each refresh replaces the token. A used one works again only when its answer got lost on the way (bad signal): within 24 hours, and only while nobody has used the token that was in that answer. Otherwise two have the session, and every token from that sign-in is revoked.
 
 `LOOPI_AUTH_SECRET` (32+ bytes) signs access tokens. Without it the API makes a random one at start-up, so sessions end on restart.
 

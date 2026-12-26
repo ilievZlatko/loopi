@@ -18,7 +18,7 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PATCH /v1/me`.
     /// - Remark: Generated from `#/paths//v1/me/patch(updateMe)`.
     func updateMe(_ input: Operations.UpdateMe.Input) async throws -> Operations.UpdateMe.Output
-    /// Deletes the account for good: sign-in methods, sessions, saved places, favourites and photo.
+    /// Deletes the account for good: sign-in methods, sessions, saved stops, lines and places, and photo.
     ///
     /// - Remark: HTTP `DELETE /v1/me`.
     /// - Remark: Generated from `#/paths//v1/me/delete(deleteMe)`.
@@ -38,51 +38,17 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/me/photo`.
     /// - Remark: Generated from `#/paths//v1/me/photo/delete(deletePhoto)`.
     func deletePhoto(_ input: Operations.DeletePhoto.Input) async throws -> Operations.DeletePhoto.Output
-    /// The rider's saved places: home, school and gym first, then their own.
+    /// The rider's saved lines, stops and places.
     ///
-    /// - Remark: HTTP `GET /v1/me/places`.
-    /// - Remark: Generated from `#/paths//v1/me/places/get(listSavedPlaces)`.
-    func listSavedPlaces(_ input: Operations.ListSavedPlaces.Input) async throws -> Operations.ListSavedPlaces.Output
-    /// Saves a place.
+    /// - Remark: HTTP `GET /v1/me/saved`.
+    /// - Remark: Generated from `#/paths//v1/me/saved/get(listSaved)`.
+    func listSaved(_ input: Operations.ListSaved.Input) async throws -> Operations.ListSaved.Output
+    /// Makes a phone's changes, all of them or none, and answers with everything
+    /// saved. The same request again changes nothing more.
     ///
-    /// - Remark: HTTP `POST /v1/me/places`.
-    /// - Remark: Generated from `#/paths//v1/me/places/post(createSavedPlace)`.
-    func createSavedPlace(_ input: Operations.CreateSavedPlace.Input) async throws -> Operations.CreateSavedPlace.Output
-    /// Changes a saved place.
-    ///
-    /// - Remark: HTTP `PATCH /v1/me/places/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/places/{id}/patch(updateSavedPlace)`.
-    func updateSavedPlace(_ input: Operations.UpdateSavedPlace.Input) async throws -> Operations.UpdateSavedPlace.Output
-    /// Deletes a saved place.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/places/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/places/{id}/delete(deleteSavedPlace)`.
-    func deleteSavedPlace(_ input: Operations.DeleteSavedPlace.Input) async throws -> Operations.DeleteSavedPlace.Output
-    /// The rider's favourite lines and stops.
-    ///
-    /// - Remark: HTTP `GET /v1/me/favourites`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/get(listFavourites)`.
-    func listFavourites(_ input: Operations.ListFavourites.Input) async throws -> Operations.ListFavourites.Output
-    /// Stars a line. Starring it again changes nothing. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `PUT /v1/me/favourites/lines/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/put(addFavouriteLine)`.
-    func addFavouriteLine(_ input: Operations.AddFavouriteLine.Input) async throws -> Operations.AddFavouriteLine.Output
-    /// Unstars a line. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/favourites/lines/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/delete(removeFavouriteLine)`.
-    func removeFavouriteLine(_ input: Operations.RemoveFavouriteLine.Input) async throws -> Operations.RemoveFavouriteLine.Output
-    /// Stars a stop. Starring it again changes nothing. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `PUT /v1/me/favourites/stops/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/put(addFavouriteStop)`.
-    func addFavouriteStop(_ input: Operations.AddFavouriteStop.Input) async throws -> Operations.AddFavouriteStop.Output
-    /// Unstars a stop. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/favourites/stops/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/delete(removeFavouriteStop)`.
-    func removeFavouriteStop(_ input: Operations.RemoveFavouriteStop.Input) async throws -> Operations.RemoveFavouriteStop.Output
+    /// - Remark: HTTP `POST /v1/me/saved`.
+    /// - Remark: Generated from `#/paths//v1/me/saved/post(changeSaved)`.
+    func changeSaved(_ input: Operations.ChangeSaved.Input) async throws -> Operations.ChangeSaved.Output
     /// List the sign-in methods this server has turned on.
     ///
     /// - Remark: HTTP `GET /v1/auth/providers`.
@@ -116,8 +82,9 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/auth/oauth/{provider}`.
     /// - Remark: Generated from `#/paths//v1/auth/oauth/{provider}/post(signInWithProvider)`.
     func signInWithProvider(_ input: Operations.SignInWithProvider.Input) async throws -> Operations.SignInWithProvider.Output
-    /// Swap a refresh token for a new session. Each token works once;
-    /// presenting a used one ends every session from the same sign-in.
+    /// Swap a refresh token for a new session. Each token works once. When the
+    /// answer got lost, ask again with the same token within a day; presenting a
+    /// used one otherwise ends the session.
     ///
     /// - Remark: HTTP `POST /v1/auth/refresh`.
     /// - Remark: Generated from `#/paths//v1/auth/refresh/post(refreshSession)`.
@@ -242,7 +209,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Deletes the account for good: sign-in methods, sessions, saved places, favourites and photo.
+    /// Deletes the account for good: sign-in methods, sessions, saved stops, lines and places, and photo.
     ///
     /// - Remark: HTTP `DELETE /v1/me`.
     /// - Remark: Generated from `#/paths//v1/me/delete(deleteMe)`.
@@ -276,111 +243,25 @@ extension APIProtocol {
     internal func deletePhoto(headers: Operations.DeletePhoto.Input.Headers = .init()) async throws -> Operations.DeletePhoto.Output {
         try await deletePhoto(Operations.DeletePhoto.Input(headers: headers))
     }
-    /// The rider's saved places: home, school and gym first, then their own.
+    /// The rider's saved lines, stops and places.
     ///
-    /// - Remark: HTTP `GET /v1/me/places`.
-    /// - Remark: Generated from `#/paths//v1/me/places/get(listSavedPlaces)`.
-    internal func listSavedPlaces(headers: Operations.ListSavedPlaces.Input.Headers = .init()) async throws -> Operations.ListSavedPlaces.Output {
-        try await listSavedPlaces(Operations.ListSavedPlaces.Input(headers: headers))
+    /// - Remark: HTTP `GET /v1/me/saved`.
+    /// - Remark: Generated from `#/paths//v1/me/saved/get(listSaved)`.
+    internal func listSaved(headers: Operations.ListSaved.Input.Headers = .init()) async throws -> Operations.ListSaved.Output {
+        try await listSaved(Operations.ListSaved.Input(headers: headers))
     }
-    /// Saves a place.
+    /// Makes a phone's changes, all of them or none, and answers with everything
+    /// saved. The same request again changes nothing more.
     ///
-    /// - Remark: HTTP `POST /v1/me/places`.
-    /// - Remark: Generated from `#/paths//v1/me/places/post(createSavedPlace)`.
-    internal func createSavedPlace(
-        headers: Operations.CreateSavedPlace.Input.Headers = .init(),
-        body: Operations.CreateSavedPlace.Input.Body
-    ) async throws -> Operations.CreateSavedPlace.Output {
-        try await createSavedPlace(Operations.CreateSavedPlace.Input(
+    /// - Remark: HTTP `POST /v1/me/saved`.
+    /// - Remark: Generated from `#/paths//v1/me/saved/post(changeSaved)`.
+    internal func changeSaved(
+        headers: Operations.ChangeSaved.Input.Headers = .init(),
+        body: Operations.ChangeSaved.Input.Body
+    ) async throws -> Operations.ChangeSaved.Output {
+        try await changeSaved(Operations.ChangeSaved.Input(
             headers: headers,
             body: body
-        ))
-    }
-    /// Changes a saved place.
-    ///
-    /// - Remark: HTTP `PATCH /v1/me/places/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/places/{id}/patch(updateSavedPlace)`.
-    internal func updateSavedPlace(
-        path: Operations.UpdateSavedPlace.Input.Path,
-        headers: Operations.UpdateSavedPlace.Input.Headers = .init(),
-        body: Operations.UpdateSavedPlace.Input.Body
-    ) async throws -> Operations.UpdateSavedPlace.Output {
-        try await updateSavedPlace(Operations.UpdateSavedPlace.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Deletes a saved place.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/places/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/places/{id}/delete(deleteSavedPlace)`.
-    internal func deleteSavedPlace(
-        path: Operations.DeleteSavedPlace.Input.Path,
-        headers: Operations.DeleteSavedPlace.Input.Headers = .init()
-    ) async throws -> Operations.DeleteSavedPlace.Output {
-        try await deleteSavedPlace(Operations.DeleteSavedPlace.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// The rider's favourite lines and stops.
-    ///
-    /// - Remark: HTTP `GET /v1/me/favourites`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/get(listFavourites)`.
-    internal func listFavourites(headers: Operations.ListFavourites.Input.Headers = .init()) async throws -> Operations.ListFavourites.Output {
-        try await listFavourites(Operations.ListFavourites.Input(headers: headers))
-    }
-    /// Stars a line. Starring it again changes nothing. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `PUT /v1/me/favourites/lines/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/put(addFavouriteLine)`.
-    internal func addFavouriteLine(
-        path: Operations.AddFavouriteLine.Input.Path,
-        headers: Operations.AddFavouriteLine.Input.Headers = .init()
-    ) async throws -> Operations.AddFavouriteLine.Output {
-        try await addFavouriteLine(Operations.AddFavouriteLine.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Unstars a line. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/favourites/lines/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/delete(removeFavouriteLine)`.
-    internal func removeFavouriteLine(
-        path: Operations.RemoveFavouriteLine.Input.Path,
-        headers: Operations.RemoveFavouriteLine.Input.Headers = .init()
-    ) async throws -> Operations.RemoveFavouriteLine.Output {
-        try await removeFavouriteLine(Operations.RemoveFavouriteLine.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Stars a stop. Starring it again changes nothing. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `PUT /v1/me/favourites/stops/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/put(addFavouriteStop)`.
-    internal func addFavouriteStop(
-        path: Operations.AddFavouriteStop.Input.Path,
-        headers: Operations.AddFavouriteStop.Input.Headers = .init()
-    ) async throws -> Operations.AddFavouriteStop.Output {
-        try await addFavouriteStop(Operations.AddFavouriteStop.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Unstars a stop. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/favourites/stops/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/delete(removeFavouriteStop)`.
-    internal func removeFavouriteStop(
-        path: Operations.RemoveFavouriteStop.Input.Path,
-        headers: Operations.RemoveFavouriteStop.Input.Headers = .init()
-    ) async throws -> Operations.RemoveFavouriteStop.Output {
-        try await removeFavouriteStop(Operations.RemoveFavouriteStop.Input(
-            path: path,
-            headers: headers
         ))
     }
     /// List the sign-in methods this server has turned on.
@@ -460,8 +341,9 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Swap a refresh token for a new session. Each token works once;
-    /// presenting a used one ends every session from the same sign-in.
+    /// Swap a refresh token for a new session. Each token works once. When the
+    /// answer got lost, ask again with the same token within a day; presenting a
+    /// used one otherwise ends the session.
     ///
     /// - Remark: HTTP `POST /v1/auth/refresh`.
     /// - Remark: Generated from `#/paths//v1/auth/refresh/post(refreshSession)`.
