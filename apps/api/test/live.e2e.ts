@@ -144,6 +144,37 @@ describeWithDatabase('live data', () => {
     ]);
   });
 
+  it('gives the stops of a line the real times', async () => {
+    const trip = (id: string, first: number) => ({
+      id: `sofia:${id}`,
+      pattern: 'out',
+      calls: [a, b, c].map((x, i) => ({ stopId: x.id, at: at(first + i * 4) })),
+    });
+    t.planner.trips.set('sofia:A72 2026-12-07', [
+      trip('late', -6),
+      trip('early', 2),
+      trip('waiting', 16),
+    ]);
+    const res = await http().get('/v1/lines/sofia:A72').expect(200);
+    const [first, second] = res.body.directions[0].stops;
+    expect(second.next).toEqual([
+      {
+        trip_id: 'sofia:late',
+        time: at(3).toISOString(),
+        scheduled_time: at(-2).toISOString(),
+        status: 'live',
+      },
+      {
+        trip_id: 'sofia:waiting',
+        time: at(25).toISOString(),
+        scheduled_time: at(20).toISOString(),
+        status: 'estimated',
+      },
+    ]);
+    // The other two have left the first stop.
+    expect(first.next.map((n: { trip_id: string }) => n.trip_id)).toEqual(['sofia:waiting']);
+  });
+
   it('shows a line’s real vehicles, and never a made-up one', async () => {
     const res = await http().get('/v1/lines/sofia:A72/vehicles?locale=en').expect(200);
     expect(res.body).toMatchObject({ live: 'full', timetable_estimated: false });

@@ -91,6 +91,67 @@ struct LoopiClientTests {
         #expect(vehicle.line == "27")
     }
 
+    @Test func readsTheStopsAheadOfAVehicle() async throws {
+        let ride = try await client(StubTransport(body: fixture("vehicle")))
+            .ride(of: "sofia:TM2341", in: .english)
+
+        #expect(ride.vehicle.direction == 0)
+        #expect(ride.calls.map(\.stop.name).prefix(2) == ["Bul. Vitosha", "Pl. Makedonia"])
+        #expect(ride.calls.first?.certainty == .live)
+    }
+
+    @Test func readsTheLinesOfACity() async throws {
+        let lines = try await client(StubTransport(body: fixture("lines")))
+            .lines(in: "sofia", names: .english)
+
+        #expect(lines.first?.name == "1")
+        #expect(lines.first?.from == "Zh.k. Zapaden park")
+        #expect(lines.first?.isLive == true)
+        #expect(lines.last { $0.mode == .metro }?.isLive == false)
+    }
+
+    @Test func readsALineToday() async throws {
+        let line = try await client(StubTransport(body: fixture("line")))
+            .line("sofia:TM27", in: .english)
+
+        #expect(line.directions.map(\.destination) == ["Zh.k. Ivan Vazov", "Zh.k. Zapaden park"])
+        let way = try #require(line.direction(0))
+        #expect(way.runs)
+        #expect(way.stops.count == 16)
+        #expect(way.stops[0].next.count == 2)
+        #expect(way.stops[0].first != nil)
+        // The streets end near the last stop, five kilometres on.
+        let end = try #require(way.route.points.last)
+        #expect(end.metres(to: way.stops[15].stop.location) < 60)
+        #expect((4000...8000).contains(way.route.length))
+    }
+
+    @Test func drawsALineWithoutItsStreetsFromStopToStop() async throws {
+        let text = try String(decoding: fixture("line"), as: UTF8.self)
+            .replacing(#/"shape": "[^\n]*",/#, with: "\"shape\": null,")
+        let line = try await client(StubTransport(body: Data(text.utf8)))
+            .line("sofia:TM27", in: .english)
+
+        #expect(line.direction(0)?.route.points.count == 16)
+    }
+
+    @Test func readsWhereALinesVehiclesAre() async throws {
+        let vehicles = try await client(StubTransport(body: fixture("line-vehicles")))
+            .vehicles(of: "sofia:TM27", direction: 0, in: .english)
+
+        #expect(vehicles.places.map(\.nextStopID) == ["sofia:TM0011"])
+        #expect(vehicles.live.map(\.line) == ["1"])
+    }
+
+    @Test func readsTheTimetableOfAStop() async throws {
+        let zone = try #require(TimeZone(identifier: "Europe/Sofia"))
+        let table = try await client(StubTransport(body: fixture("stop-departures")))
+            .timetable(of: "sofia:TM1165", on: ServiceDay(of: .now, in: zone), in: .english)
+
+        #expect(table.lines.map(\.name) == ["1", "8", "10"])
+        #expect(table.departures.map(\.line) == ["10", "10", "1", "8", "1", "1", "10"])
+    }
+
     @Test func knowsWhenAVehicleIsGone() async throws {
         let body = #"{ "error": { "code": "vehicle_not_found", "message": "No news." } }"#
         let client = try client(StubTransport(status: 404, body: Data(body.utf8)))

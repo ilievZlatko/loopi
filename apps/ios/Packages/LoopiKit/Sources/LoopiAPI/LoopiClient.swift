@@ -93,12 +93,63 @@ public struct LoopiClient: Sendable {
     /// One live vehicle, wherever it is now. Once it isn't live any more it
     /// throws an error that `isNoVehicle`.
     public func vehicle(_ id: Vehicle.ID, in language: Language) async throws -> Vehicle {
+        try await ride(of: id, in: language).vehicle
+    }
+
+    /// The same with the stops ahead of it, for following it.
+    public func ride(of id: Vehicle.ID, in language: Language) async throws -> VehicleRide {
         try await answer {
             let answer = try await client.getVehicle(
                 path: .init(id: id), query: .init(locale: language.rawValue)
             ).ok.body.json
-            guard let vehicle = Vehicle(answer.vehicle) else { throw LoopiError.unreadable }
-            return vehicle
+            guard let ride = VehicleRide(answer) else { throw LoopiError.unreadable }
+            return ride
+        }
+    }
+
+    /// A city's lines, in number order.
+    public func lines(in city: City.ID, names language: Language) async throws -> [Line] {
+        try await answer {
+            try await client.listLines(query: .init(city: city, locale: language.rawValue))
+                .ok.body.json.lines.map(Line.init)
+        }
+    }
+
+    /// A line on a day, or today with the next times at each stop.
+    public func line(_ id: Line.ID, on day: ServiceDay? = nil, in language: Language) async throws
+        -> LineDay
+    {
+        try await answer {
+            let askedAt = Date.now
+            return LineDay(
+                try await client.getLine(
+                    path: .init(id: id), query: .init(date: day?.text, locale: language.rawValue)
+                ).ok.body.json, askedAt: askedAt)
+        }
+    }
+
+    /// Where a line's vehicles are now, one way.
+    public func vehicles(
+        of line: Line.ID, direction: LineDirection.ID, in language: Language
+    ) async throws -> LineVehicles {
+        try await answer {
+            LineVehicles(
+                try await client.getLineVehicles(
+                    path: .init(id: line),
+                    query: .init(direction: Double(direction), locale: language.rawValue)
+                ).ok.body.json)
+        }
+    }
+
+    /// Everything that leaves a stop on a day.
+    public func timetable(of stop: Stop.ID, on day: ServiceDay, in language: Language)
+        async throws -> StopDay
+    {
+        try await answer {
+            StopDay(
+                try await client.listStopDepartures(
+                    path: .init(id: stop), query: .init(date: day.text, locale: language.rawValue)
+                ).ok.body.json)
         }
     }
 

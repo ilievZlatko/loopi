@@ -1749,6 +1749,47 @@ extension Components {
                 case lines
             }
         }
+        /// - Remark: Generated from `#/components/schemas/LineStopTimeDto`.
+        internal struct LineStopTimeDto: Codable, Hashable, Sendable {
+            /// The trip's ID.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LineStopTimeDto/trip_id`.
+            internal var tripId: Swift.String
+            /// When it leaves; at the last stop, when it arrives. `status` says how we know.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LineStopTimeDto/time`.
+            internal var time: Foundation.Date
+            /// The timetable's own time.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LineStopTimeDto/scheduled_time`.
+            internal var scheduledTime: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/LineStopTimeDto/status`.
+            internal var status: Swift.String
+            /// Creates a new `LineStopTimeDto`.
+            ///
+            /// - Parameters:
+            ///   - tripId: The trip's ID.
+            ///   - time: When it leaves; at the last stop, when it arrives. `status` says how we know.
+            ///   - scheduledTime: The timetable's own time.
+            ///   - status:
+            internal init(
+                tripId: Swift.String,
+                time: Foundation.Date,
+                scheduledTime: Foundation.Date,
+                status: Swift.String
+            ) {
+                self.tripId = tripId
+                self.time = time
+                self.scheduledTime = scheduledTime
+                self.status = status
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case tripId = "trip_id"
+                case time
+                case scheduledTime = "scheduled_time"
+                case status
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/LineStopDto`.
         internal struct LineStopDto: Codable, Hashable, Sendable {
             /// The stop's ID, which starts with its city.
@@ -1765,6 +1806,19 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/LineStopDto/minutes`.
             internal var minutes: Swift.Double?
+            /// The day's first time here. Null when nothing runs.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LineStopDto/first_at`.
+            internal var firstAt: Foundation.Date?
+            /// The day's last time here.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LineStopDto/last_at`.
+            internal var lastAt: Foundation.Date?
+            /// With today's day: the next two times here, the soonest first. Late in the
+            /// evening they can be tomorrow's. Empty for another day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LineStopDto/next`.
+            internal var next: [Components.Schemas.LineStopTimeDto]
             /// Creates a new `LineStopDto`.
             ///
             /// - Parameters:
@@ -1773,18 +1827,27 @@ extension Components {
             ///   - lat:
             ///   - lon:
             ///   - minutes: Minutes from the first stop on the day's first trip. Null when nothing runs that day.
+            ///   - firstAt: The day's first time here. Null when nothing runs.
+            ///   - lastAt: The day's last time here.
+            ///   - next: With today's day: the next two times here, the soonest first. Late in the
             internal init(
                 id: Swift.String,
                 name: Swift.String,
                 lat: Swift.Double,
                 lon: Swift.Double,
-                minutes: Swift.Double? = nil
+                minutes: Swift.Double? = nil,
+                firstAt: Foundation.Date? = nil,
+                lastAt: Foundation.Date? = nil,
+                next: [Components.Schemas.LineStopTimeDto]
             ) {
                 self.id = id
                 self.name = name
                 self.lat = lat
                 self.lon = lon
                 self.minutes = minutes
+                self.firstAt = firstAt
+                self.lastAt = lastAt
+                self.next = next
             }
             internal enum CodingKeys: String, CodingKey {
                 case id
@@ -1792,6 +1855,9 @@ extension Components {
                 case lat
                 case lon
                 case minutes
+                case firstAt = "first_at"
+                case lastAt = "last_at"
+                case next
             }
         }
         /// - Remark: Generated from `#/components/schemas/LineDirectionDto`.

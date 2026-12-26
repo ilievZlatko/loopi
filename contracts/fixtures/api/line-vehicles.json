@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T12:02:03.896Z",
+  "live": "full",
+  "timetable_estimated": false,
+  "vehicles": [
+    {
+      "line_id": "sofia:TM27",
+      "line": "1",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Zh.k. Ivan Vazov",
+      "id": "sofia:TM2047",
+      "status": "live",
+      "seen_at": "2026-12-26T12:01:59.000Z",
+      "trip_id": "sofia:TM27-TM1846-2-12-13066746630",
+      "lat": 42.67924,
+      "lon": 23.31083,
+      "heading": 213,
+      "next_stop": {
+        "id": "sofia:TM0011",
+        "name": "14-ti DKTS",
+        "lat": 42.6788406,
+        "lon": 23.3105507
+      },
+      "next_at": "2026-12-26T12:02:33.000Z",
+      "next_scheduled_at": "2026-12-26T11:59:00.000Z"
+    }
+  ]
+}

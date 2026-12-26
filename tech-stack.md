@@ -143,8 +143,8 @@ One local Swift package, so the app, widgets and Watch share code instead of cop
 | `LoopiAPI` | Generated client, errors, retries | |
 | `LoopiCore` | Models, the trip engine, best route, live or scheduled, clock | Nothing Apple-specific, no UI: plain, fast tests |
 | `LoopiStore` | The rider's city and theme; later saved items and offline copies | `LoopiCore` |
-| `LoopiMap` | `TransitMap` on iPhone: MapLibre, Loopi's map style, and the stops, vehicles and rider on it. Nothing outside it knows MapLibre | `LoopiCore`, `LoopiDesign` |
-| `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar, the vehicle in its ball, the markers of the map, the road of Now (`RoadLayout`) | `LoopiCore` (the kinds of vehicle) |
+| `LoopiMap` | `TransitMap` on iPhone: MapLibre, Loopi's map style, and the stops, vehicles, route and rider on it. Nothing outside it knows MapLibre | `LoopiCore`, `LoopiDesign` |
+| `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar, the bar beside a line's stops (`LineRail`), the vehicle in its ball, the markers of the map, the road of Now (`RoadLayout`) | `LoopiCore` (the kinds of vehicle) |
 
 The **trip engine** is a port of the tested logic in the Expo app (`apps/mobile/src/features/trip/` in the tag `expo-app-final`): steps, off route, weak GPS, missed ride. Its test cases are in `contracts/fixtures/trip/`, so Android can pass the same ones.
 
@@ -155,6 +155,8 @@ The generated types stay inside `LoopiAPI`: it answers with `LoopiCore`'s models
 **The map style** is one drawing, `design/map/style.json`, that `make generate` copies into `LoopiMap`. Words that start with `@` in it are filled in on the phone: the colours of the theme (`@map.land`), the names' language (`@name`) and the phone's text size (`@textScale`). Android can fill in the same words.
 
 **On the map** the markers are the SwiftUI views of `LoopiDesign`, drawn once as pictures: MapLibre moves pictures smoothly, not views. The app loads all stops of the city once and keeps them in memory. It asks for the vehicles of a part 1.5 times as wide as the screen every 15 seconds, and at once when the rider moves out of it. From far away there are no markers: one answer covers 5 km. Sofia gives one pole an id for each kind of vehicle that stops there; `StopPoles` makes one stop of them.
+
+A vehicle glides from its last position to the new one in 2 seconds (`VehicleGlide`); it jumps when it is more than 800 m away or motion is reduced. While the rider follows a vehicle or looks at a line, the map shows its route and only its vehicles. How far a vehicle is on its way is worked out on the phone, from its position and the line's path (`RoutePath`).
 
 **The Xcode project** is a plain one with folders that Xcode reads by itself, so a new file never changes `project.pbxproj`. Settings that differ per person or place are in `apps/ios/Config/`: `Local.xcconfig` (git-ignored) holds the signing team and, when wanted, another API address. The hosted address is never in the repository.
 
@@ -292,7 +294,7 @@ Base path `/v1`. Ids carry their city (`varna:…`).
 |---|---|
 | Cities | `GET /cities` |
 | Nearby | `POST /departures/nearby` (a POST so the position stays out of addresses and logs) |
-| Lines and stops | `GET /lines?city=` · `GET /lines/{id}` · `GET /lines/{id}/vehicles` · `GET /stops?city=` · `GET /stops/{id}/departures` (a whole day) · `GET /stops/{id}/departures/next` |
+| Lines and stops | `GET /lines?city=` · `GET /lines/{id}` (a day; at each stop its first and last time, and today the next two, live where there is news) · `GET /lines/{id}/vehicles` · `GET /stops?city=` · `GET /stops/{id}/departures` (a whole day) · `GET /stops/{id}/departures/next` |
 | Vehicles | `POST /vehicles/nearby` (live ones only; a POST for the same reason) · `GET /vehicles/{id}`, with the stops ahead |
 | Alerts | `GET /alerts?city=`. `available` is false when a city has none to read: the app must not say that all is as planned |
 | Places | `POST /places/search` · `POST /places/reverse` (POST for the same reason) |

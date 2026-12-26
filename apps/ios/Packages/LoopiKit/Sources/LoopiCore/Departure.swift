@@ -14,13 +14,16 @@ public struct Departure: Identifiable, Hashable, Codable, Sendable {
     public let certainty: Certainty
     /// When the vehicle was last heard from.
     public let seenAt: Date?
+    /// The vehicle to follow. Only with a live time.
+    public let vehicleID: Vehicle.ID?
 
     /// Stays the same when the time changes, so a row keeps its place.
     public var id: String { "\(tripID) \(scheduledTime.timeIntervalSince1970)" }
 
     public init(
         tripID: String, lineID: String, line: String, mode: VehicleMode, destination: String,
-        time: Date, scheduledTime: Date, certainty: Certainty, seenAt: Date?
+        time: Date, scheduledTime: Date, certainty: Certainty, seenAt: Date?,
+        vehicleID: Vehicle.ID? = nil
     ) {
         self.tripID = tripID
         self.lineID = lineID
@@ -31,6 +34,7 @@ public struct Departure: Identifiable, Hashable, Codable, Sendable {
         self.scheduledTime = scheduledTime
         self.certainty = certainty
         self.seenAt = seenAt
+        self.vehicleID = vehicleID
     }
 
     /// How many minutes are left, with fractions. Below zero it has left.

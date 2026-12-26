@@ -91,12 +91,18 @@ query Lines($city: String!) {
   }
 }`;
 
+// `stoptimesForDate` alone gives times on days the trip doesn't run, too.
 const LINE_TRIPS = `
-query LineTrips($id: String!, $date: String!) {
+query LineTrips($id: String!, $day: LocalDate!, $date: String!) {
   route(id: $id) {
     patterns {
       code
-      trips { gtfsId stoptimesForDate(serviceDate: $date) { scheduledDeparture serviceDay stop { gtfsId } } }
+      tripsOnServiceDate(serviceDate: $day) {
+        trip {
+          gtfsId
+          stoptimesForDate(serviceDate: $date) { scheduledDeparture serviceDay stop { gtfsId } }
+        }
+      }
     }
   }
 }`;
@@ -339,22 +345,31 @@ export class OtpTripPlanner extends TripPlanner {
       route: {
         patterns: {
           code: string;
-          trips: {
-            gtfsId: string;
-            stoptimesForDate: (OtpStopTime & { stop: { gtfsId: string } })[];
+          tripsOnServiceDate: {
+            trip: {
+              gtfsId: string;
+              stoptimesForDate: (OtpStopTime & { stop: { gtfsId: string } })[] | null;
+            } | null;
           }[];
         }[];
       } | null;
-    }>(LINE_TRIPS, { id: lineId, date: otpDate(date) });
+    }>(LINE_TRIPS, { id: lineId, day: date, date: otpDate(date) });
     if (!data.route) return undefined;
     return data.route.patterns.flatMap((p) =>
-      p.trips
-        .filter((t) => t.stoptimesForDate.length > 0)
-        .map((t) => ({
-          id: t.gtfsId,
-          pattern: p.code,
-          calls: t.stoptimesForDate.map((st) => ({ stopId: st.stop.gtfsId, at: at(st) })),
-        })),
+      p.tripsOnServiceDate.flatMap(({ trip }) =>
+        trip?.stoptimesForDate?.length
+          ? [
+              {
+                id: trip.gtfsId,
+                pattern: p.code,
+                calls: trip.stoptimesForDate.map((st) => ({
+                  stopId: st.stop.gtfsId,
+                  at: at(st),
+                })),
+              },
+            ]
+          : [],
+      ),
     );
   }
 

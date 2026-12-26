@@ -13,6 +13,9 @@
         /// bottom are the credit and the button.
         private static let margin = UIEdgeInsets(top: 40, left: 40, bottom: 100, right: 40)
 
+        /// The same for a route: the names under its stops need more room.
+        private static let routeMargin = UIEdgeInsets(top: 50, left: 80, bottom: 120, right: 80)
+
         private var shown: MapLibreMap
         private var layers: MarkerLayers?
         private var attempt = 1
@@ -20,6 +23,9 @@
         /// Whether the rider has moved the map since they chose a marker.
         private var hasLookedAway = false
         private var revealing: Task<Void, Never>?
+        private var showing: Task<Void, Never>?
+        private var glide = VehicleGlide()
+        private var driving: CADisplayLink?
 
         init(map: MapLibreMap) {
             shown = map
@@ -33,8 +39,11 @@
                 revealChosen(on: map)
                 tellSight(of: map, isRidersChoice: false)
             }
-            map.setCenter(
-                shown.focus.center.forMapLibre, zoomLevel: Self.streets, animated: false)
+            if let first = shown.focus.places.first {
+                map.setCenter(first.forMapLibre, zoomLevel: Self.streets, animated: false)
+            }
+            if shown.focus.places.count > 1 { go(to: shown.focus, on: map) }
+            glide.drive(to: shown.markers.vehicles, at: CACurrentMediaTime())
             let tap = UITapGestureRecognizer(target: self, action: #selector(tap(_:)))
             for own in map.gestureRecognizers ?? [] where own is UITapGestureRecognizer {
                 tap.require(toFail: own)
@@ -49,6 +58,7 @@
             guard layers == nil else { return }
             layers = MarkerLayers(in: style, look: shown.look)
             layers?.show(shown.markers)
+            layers?.put(glide.places(at: CACurrentMediaTime()))
         }
 
         func update(_ map: MarkerMapView, to latest: MapLibreMap) {
@@ -62,6 +72,7 @@
                 expectMap()
             }
             layers?.show(latest.markers)
+            if before.markers.vehicles != latest.markers.vehicles { drive() }
             if before.markers.chosen != latest.markers.chosen { placeLabel(on: map) }
 
             map.speech = latest.speech
@@ -75,6 +86,8 @@
                 if before.markers.chosen != latest.markers.chosen { hasLookedAway = false }
                 if before.markers.chosen != latest.markers.chosen
                     || before.covered != latest.covered
+                    // It has driven on.
+                    || before.markers.chosenPlace != latest.markers.chosenPlace
                 {
                     revealChosen(on: map)
                 }
@@ -82,11 +95,74 @@
         }
 
         private func go(to focus: MapFocus, on map: MarkerMapView) {
+            showing?.cancel()
+            showing = nil
+            guard focus.places.count == 1 else { return show(focus, on: map) }
             hasLookedAway = true
             let isGliding = focus.isGliding && !UIAccessibility.isReduceMotionEnabled
             map.setCenter(
-                focus.center.forMapLibre, zoomLevel: max(map.zoomLevel, Self.streets),
+                focus.places[0].forMapLibre, zoomLevel: max(map.zoomLevel, Self.streets),
                 animated: isGliding)
+        }
+
+        /// Brings several places on the part of the map that nothing covers. Waits
+        /// for the panel that comes with them, and for the map's first size.
+        private func show(_ focus: MapFocus, on map: MarkerMapView) {
+            guard let area = CoordinateBounds(around: focus.places) else { return }
+            hasLookedAway = false
+            revealing?.cancel()
+            showing = Task { [weak self, weak map] in
+                repeat {
+                    try? await Task.sleep(for: .milliseconds(200))
+                } while !Task.isCancelled && map?.bounds.isEmpty == true
+                guard !Task.isCancelled, let self, let map else { return }
+                showing = nil
+                fit(area, on: map)
+            }
+        }
+
+        private func fit(_ area: CoordinateBounds, on map: MarkerMapView) {
+            let open = openPart(of: map).inset(by: Self.routeMargin)
+            guard !open.isEmpty else { return }
+            map.setVisibleCoordinateBounds(
+                area.forMapLibre,
+                edgePadding: UIEdgeInsets(
+                    top: open.minY, left: open.minX, bottom: map.bounds.maxY - open.maxY,
+                    right: map.bounds.maxX - open.maxX),
+                animated: !UIAccessibility.isReduceMotionEnabled, completionHandler: nil)
+        }
+
+        /// Lets the vehicles drive to their new places.
+        private func drive() {
+            let now = CACurrentMediaTime()
+            glide.drive(
+                to: shown.markers.vehicles, at: now,
+                isStill: UIAccessibility.isReduceMotionEnabled)
+            layers?.put(glide.places(at: now))
+            guard glide.isDriving(at: now), driving == nil else { return }
+            let link = CADisplayLink(target: self, selector: #selector(driveOn))
+            // Slow enough for the battery: a bus moves a point or two each time.
+            link.preferredFrameRateRange = .init(minimum: 15, maximum: 30, preferred: 30)
+            link.add(to: .main, forMode: .common)
+            driving = link
+        }
+
+        @objc private func driveOn() {
+            let now = CACurrentMediaTime()
+            layers?.put(glide.places(at: now))
+            if !glide.isDriving(at: now) { park() }
+        }
+
+        private func park() {
+            driving?.invalidate()
+            driving = nil
+        }
+
+        func stop() {
+            stopExpecting()
+            showing?.cancel()
+            revealing?.cancel()
+            park()
         }
 
         /// Moves the map when the chosen marker stands under a panel. Waits a moment:
@@ -101,7 +177,9 @@
         }
 
         private func moveToChosen(on map: MarkerMapView) {
-            guard !hasLookedAway, let place = shown.markers.chosenPlace else { return }
+            guard !hasLookedAway, showing == nil, let place = shown.markers.chosenPlace else {
+                return
+            }
             let open = openPart(of: map).inset(by: Self.margin)
             let point = map.point(of: place)
             guard !open.isEmpty, !open.contains(point) else { return }
@@ -178,7 +256,7 @@
             }
         }
 
-        func stopExpecting() {
+        private func stopExpecting() {
             waiting?.cancel()
             waiting = nil
         }

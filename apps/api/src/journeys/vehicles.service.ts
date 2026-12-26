@@ -17,8 +17,7 @@ import {
 import { feedName } from './feed-names';
 import { lineColors } from './line-colors';
 import type { LineMode } from './lines.dto';
-import { localDate, utcOffsetMs } from './service-dates';
-import { type DayTrips, TimetableService } from './timetable.service';
+import { TimetableService } from './timetable.service';
 import { toStop } from './transit-dtos';
 import { type Run, TripTimesService } from './trip-times.service';
 import { headingAt, vehicleAt } from './vehicles';
@@ -29,18 +28,9 @@ import type {
   VehicleDto,
 } from './vehicles.dto';
 
-/** A line's trips are asked for again after this long, for scheduled positions. */
-const TRIPS_TTL_MS = 10 * 60_000;
-const DAY_MS = 24 * 60 * 60_000;
-/** Until this hour a trip of yesterday's service day can still be on the road. */
-const NIGHT_ENDS = 12;
-
 /** The vehicles on the road: real ones where a city shares them, else the timetable's. */
 @Injectable()
 export class VehiclesService {
-  /** Each line's trips around now, by its id. */
-  private readonly tripsCache = new Map<string, DayTrips & { day: string; fetchedAt: number }>();
-
   constructor(
     private readonly catalogue: CatalogueService,
     private readonly timetable: TimetableService,
@@ -204,53 +194,32 @@ export class VehiclesService {
     now: Date,
     locale: Locale,
   ): Promise<{ vehicles: VehicleDto[]; estimated: boolean }> {
-    const { trips, estimated } = await this.tripsNow(lineId, city);
-    const vehicles = trips.flatMap((trip): VehicleDto[] => {
-      const on = catalogue.patterns.get(trip.pattern);
-      const at = on && vehicleAt(trip, on.pattern, pathOf(catalogue, on.pattern), now);
-      if (!at) return [];
-      const due = trip.calls[at.nextStop]!.at;
-      return [
-        {
-          ...describe(on, locale),
-          id: trip.id,
-          status: estimated ? TimeStatus.Estimated : TimeStatus.Scheduled,
-          seen_at: null,
-          trip_id: trip.id,
-          lat: round(at.lat),
-          lon: round(at.lon),
-          heading: at.heading,
-          next_stop: toStop(on.pattern.stops[at.nextStop]!, locale),
-          next_at: due,
-          next_scheduled_at: due,
-        },
-      ];
-    });
+    const days = await this.timetable.tripsAround(lineId, city);
+    const estimated = days[0]!.estimated;
+    const vehicles = days
+      .flatMap((d) => d.trips)
+      .flatMap((trip): VehicleDto[] => {
+        const on = catalogue.patterns.get(trip.pattern);
+        const at = on && vehicleAt(trip, on.pattern, pathOf(catalogue, on.pattern), now);
+        if (!at) return [];
+        const due = trip.calls[at.nextStop]!.at;
+        return [
+          {
+            ...describe(on, locale),
+            id: trip.id,
+            status: estimated ? TimeStatus.Estimated : TimeStatus.Scheduled,
+            seen_at: null,
+            trip_id: trip.id,
+            lat: round(at.lat),
+            lon: round(at.lon),
+            heading: at.heading,
+            next_stop: toStop(on.pattern.stops[at.nextStop]!, locale),
+            next_at: due,
+            next_scheduled_at: due,
+          },
+        ];
+      });
     return { vehicles, estimated };
-  }
-
-  /**
-   * Today's trips, and at night yesterday's that run past midnight. Kept for a
-   * few minutes: the app asks for the vehicles every few seconds.
-   */
-  private async tripsNow(lineId: string, city: City): Promise<DayTrips> {
-    const now = this.clock.now();
-    const day = localDate(now, city.timeZone);
-    const kept = this.tripsCache.get(lineId);
-    if (kept?.day === day && now.getTime() - kept.fetchedAt < TRIPS_TTL_MS) return kept;
-
-    const days = [day];
-    const hour = new Date(now.getTime() + utcOffsetMs(now, city.timeZone)).getUTCHours();
-    if (hour < NIGHT_ENDS) days.push(localDate(new Date(now.getTime() - DAY_MS), city.timeZone));
-    const found = await Promise.all(days.map((d) => this.timetable.tripsOn(lineId, d, city)));
-    const value = {
-      trips: found.flatMap((f) => f.trips),
-      estimated: found[0]!.estimated,
-      day,
-      fetchedAt: now.getTime(),
-    };
-    this.tripsCache.set(lineId, value);
-    return value;
   }
 }
 

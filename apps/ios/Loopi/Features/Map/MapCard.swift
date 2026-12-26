@@ -2,10 +2,12 @@ import LoopiDesign
 import SwiftUI
 
 /// What stands above the menu about the marker the rider chose.
-struct MapCard<Title: View, Content: View>: View {
+struct MapCard<Title: View, Content: View, Footer: View>: View {
     let close: () -> Void
     @ViewBuilder let title: Title
     @ViewBuilder let content: Content
+    /// Always there, also when the content scrolls.
+    @ViewBuilder let footer: Footer
 
     @Environment(\.mapCardHeight) private var highest
 
@@ -23,6 +25,9 @@ struct MapCard<Title: View, Content: View>: View {
                 .accessibilityLabel(Text(.actionClose))
             }
             NoHigher(limit: highest) { content }
+                .padding(.trailing, Space.s)
+            footer
+                .padding(.top, Space.m)
                 .padding(.trailing, Space.s)
         }
         .foregroundStyle(.textInk)

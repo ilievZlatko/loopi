@@ -39,7 +39,8 @@ extension Departure {
             time: dto.time,
             scheduledTime: dto.scheduledTime,
             certainty: Certainty(named: dto.status),
-            seenAt: dto.seenAt
+            seenAt: dto.seenAt,
+            vehicleID: dto.vehicleId
         )
     }
 }

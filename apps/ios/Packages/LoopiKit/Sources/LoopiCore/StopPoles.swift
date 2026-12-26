@@ -5,6 +5,8 @@ public struct StopPoles: Hashable, Sendable {
     public let stops: [Stop]
     /// The other ids of a pole, by the id of its stop in `stops`.
     private let others: [Stop.ID: [Stop.ID]]
+    /// The place in `stops` of every id.
+    private let places: [Stop.ID: Int]
 
     private struct Place: Hashable {
         let name: String
@@ -15,21 +17,31 @@ public struct StopPoles: Hashable, Sendable {
         var firsts: [Place: Stop.ID] = [:]
         var stops: [Stop] = []
         var others: [Stop.ID: [Stop.ID]] = [:]
+        var places: [Stop.ID: Int] = [:]
         for stop in all {
             let place = Place(name: stop.name, location: stop.location)
             if let first = firsts[place] {
                 others[first, default: []].append(stop.id)
+                places[stop.id] = places[first]
             } else {
                 firsts[place] = stop.id
+                places[stop.id] = stops.count
                 stops.append(stop)
             }
         }
         self.stops = stops
         self.others = others
+        self.places = places
     }
 
-    /// Every id of the pole that `stop` stands for.
-    public func ids(of stop: Stop.ID) -> [Stop.ID] {
-        [stop] + (others[stop] ?? [])
+    /// The stop that stands for a pole, by any of the pole's ids.
+    public func stop(_ id: Stop.ID) -> Stop? {
+        places[id].map { stops[$0] }
+    }
+
+    /// Every id of a pole, by any of them.
+    public func ids(of id: Stop.ID) -> [Stop.ID] {
+        let first = stop(id)?.id ?? id
+        return [first] + (others[first] ?? [])
     }
 }

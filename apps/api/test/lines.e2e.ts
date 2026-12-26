@@ -125,6 +125,38 @@ describeWithDatabase('lines and stop departures', () => {
     expect(back.stops[2].minutes).toBe(10);
   });
 
+  it('gives each stop its next two times today, and its first and last', async () => {
+    const back = t.clock.now().getTime() - t0('08:12').getTime();
+    t.clock.advance(-back);
+    const res = await get(`/v1/lines/varna:TASRUD_5?date=${day}&locale=en`).expect(200);
+    const [out, way] = res.body.directions;
+    type Shown = { next: { time: string; status: string }[]; first_at: string; last_at: string };
+    const times = (stops: Shown[]) => stops.map((s) => s.next.map((n) => n.time));
+    const at = (hm: string) => t0(hm).toISOString();
+    // The short turn starts at the opera.
+    expect(times(out.stops)).toEqual([
+      [at('08:20')],
+      [at('08:14'), at('08:15')],
+      [at('08:18'), at('08:19')],
+    ]);
+    expect(times(way.stops)).toEqual([[], [], [at('08:15')]]);
+    expect(out.stops[1]).toMatchObject({ first_at: at('08:04'), last_at: at('08:24') });
+    expect(out.stops[1].next[0]).toEqual({
+      trip_id: 'varna:out-08:10',
+      time: at('08:14'),
+      scheduled_time: at('08:14'),
+      status: 'scheduled',
+    });
+    t.clock.advance(back);
+
+    const later = await get('/v1/lines/varna:TASRUD_5?date=2026-12-08').expect(200);
+    expect(later.body.directions[0].stops[0]).toMatchObject({
+      next: [],
+      first_at: null,
+      last_at: null,
+    });
+  });
+
   it('defaults to today, with no times on a day nothing runs', async () => {
     const today = await get('/v1/lines/varna:TASRUD_5').expect(200);
     expect(today.body.date).toBe(day);
@@ -302,5 +334,25 @@ describeWithDatabase('lines and stop departures', () => {
     });
     const uk = await get('/v1/lines?city=sofia&locale=uk').expect(200);
     expect(uk.body.lines[0]).toMatchObject({ from: 'Витоша', to: 'Обеля' });
+  });
+
+  it('shows tomorrow’s first when today’s are over, each time once', async () => {
+    t.planner.lineList = [nine];
+    const morning = trip('out', '05:30', ['varna:1', 'varna:2', 'varna:3']);
+    const tomorrow = morning.calls.map((c) => ({
+      ...c,
+      at: new Date(c.at.getTime() + 86_400_000),
+    }));
+    t.planner.trips.set(`${nine.id} 2026-12-08`, [
+      { ...morning, calls: tomorrow },
+      // A second bus in the same minute isn't another time.
+      { ...morning, id: 'varna:twin', calls: tomorrow },
+    ]);
+    t.clock.advance(t0('22:00').getTime() - t.clock.now().getTime());
+    const res = await get('/v1/lines/varna:TASRUD_5').expect(200);
+    expect(res.body.date).toBe(day);
+    expect(res.body.directions[0].stops[0].next).toMatchObject([
+      { time: '2026-12-08T03:30:00.000Z' },
+    ]);
   });
 });

@@ -23,6 +23,8 @@ public struct Vehicle: Identifiable, Hashable, Sendable {
     public let id: String
     public let tripID: String
     public let lineID: String
+    /// Which way of its line it goes: the id of a `LineDirection`.
+    public let direction: Int
     /// The number on the front of the vehicle, such as `17` or `M3`.
     public let line: String
     public let mode: VehicleMode
@@ -33,12 +35,14 @@ public struct Vehicle: Identifiable, Hashable, Sendable {
     public let next: Call?
 
     public init(
-        id: String, tripID: String, lineID: String, line: String, mode: VehicleMode,
+        id: String, tripID: String, lineID: String, direction: Int = 0, line: String,
+        mode: VehicleMode,
         destination: String, location: Coordinate, seenAt: Date, next: Call?
     ) {
         self.id = id
         self.tripID = tripID
         self.lineID = lineID
+        self.direction = direction
         self.line = line
         self.mode = mode
         self.destination = destination

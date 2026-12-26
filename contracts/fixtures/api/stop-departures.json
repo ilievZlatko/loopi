@@ -1,0 +1,149 @@
+{
+  "stop": {
+    "id": "sofia:TM1165",
+    "name": "10-ti DKTS",
+    "lat": 42.701149,
+    "lon": 23.2927132
+  },
+  "date": "2026-12-26",
+  "timetable_estimated": false,
+  "lines": [
+    {
+      "id": "sofia:TM27",
+      "name": "1",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "from": "Zh.k. Zapaden park",
+      "to": "Zh.k. Ivan Vazov",
+      "live": "full"
+    },
+    {
+      "id": "sofia:TM23",
+      "name": "8",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "from": "Zh.k. Lyulin-5",
+      "to": "Pl. Zhurnalist",
+      "live": "full"
+    },
+    {
+      "id": "sofia:TM24",
+      "name": "10",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "from": "Zh.k. Zapaden park",
+      "to": "Vitosha metro station",
+      "live": "full"
+    }
+  ],
+  "departures": [
+    {
+      "trip_id": "sofia:TM24-TM874-2-3-12332020650",
+      "line_id": "sofia:TM24",
+      "line": "10",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Vitosha metro station",
+      "time": "2026-12-26T03:16:00.000Z",
+      "scheduled_time": "2026-12-26T03:16:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    },
+    {
+      "trip_id": "sofia:TM24-TM874-3-5-12332020650",
+      "line_id": "sofia:TM24",
+      "line": "10",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Vitosha metro station",
+      "time": "2026-12-26T06:54:00.000Z",
+      "scheduled_time": "2026-12-26T06:54:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    },
+    {
+      "trip_id": "sofia:TM27-TM1846-1-10-13066746630",
+      "line_id": "sofia:TM27",
+      "line": "1",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Zh.k. Ivan Vazov",
+      "time": "2026-12-26T09:39:00.000Z",
+      "scheduled_time": "2026-12-26T09:39:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    },
+    {
+      "trip_id": "sofia:TM23-TM1864-4-11-11736422790",
+      "line_id": "sofia:TM23",
+      "line": "8",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Pl. Zhurnalist",
+      "time": "2026-12-26T12:33:00.000Z",
+      "scheduled_time": "2026-12-26T12:33:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    },
+    {
+      "trip_id": "sofia:TM27-TM1846-3-18-13066746630",
+      "line_id": "sofia:TM27",
+      "line": "1",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Zh.k. Ivan Vazov",
+      "time": "2026-12-26T15:19:00.000Z",
+      "scheduled_time": "2026-12-26T15:19:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    },
+    {
+      "trip_id": "sofia:TM27-TM1846-3-22-13066746630",
+      "line_id": "sofia:TM27",
+      "line": "1",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Zh.k. Ivan Vazov",
+      "time": "2026-12-26T18:05:00.000Z",
+      "scheduled_time": "2026-12-26T18:05:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    },
+    {
+      "trip_id": "sofia:TM24-TM874-1-21-12332020650",
+      "line_id": "sofia:TM24",
+      "line": "10",
+      "mode": "tram",
+      "color": "#F7941D",
+      "text_color": "#1F1B33",
+      "direction": 0,
+      "to": "Vitosha metro station",
+      "time": "2026-12-26T21:30:00.000Z",
+      "scheduled_time": "2026-12-26T21:30:00.000Z",
+      "status": "scheduled",
+      "vehicle_id": null,
+      "seen_at": null
+    }
+  ]
+}

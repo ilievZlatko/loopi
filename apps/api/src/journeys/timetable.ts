@@ -1,7 +1,7 @@
 import { distance } from '../common/geo';
 import { Locale } from '../users/user.dto';
 import { type FeedName, feedName } from './feed-names';
-import type { PlannerPattern, PlannerStop } from './trip-planner';
+import type { PlannerPattern, PlannerStop, PlannerTrip } from './trip-planner';
 
 /** A line's patterns that run the same way, led by the one most trips use. */
 export interface Direction {
@@ -71,6 +71,23 @@ export function namedEnds(longName: string): { from: FeedName; to: FeedName } | 
     from: { name: whole.map((parts) => parts[0]).join(' / ') },
     to: { name: whole.map((parts) => parts[parts.length - 1]).join(' / ') },
   };
+}
+
+/**
+ * When a trip is at each stop of a route, in the route's order. Undefined where
+ * it doesn't stop: a short turn starts later or ends sooner. A route that loops
+ * has a stop twice, so the trip's own order decides which one it is.
+ */
+export function timesAlong(stops: PlannerStop[], trip: PlannerTrip): (Date | undefined)[] {
+  const times: (Date | undefined)[] = stops.map(() => undefined);
+  let from = 0;
+  for (const call of trip.calls) {
+    const index = stops.findIndex((s, i) => i >= from && s.id === call.stopId);
+    if (index < 0) continue;
+    times[index] = call.at;
+    from = index + 1;
+  }
+  return times;
 }
 
 /** The usual minutes between departures (the median gap), or null for fewer than two. */

@@ -96,4 +96,46 @@ describe('OtpTripPlanner', () => {
     const planner = new OtpTripPlanner('http://planner', new FakeClock());
     await expect(planner.renewedOn()).resolves.toBe(day);
   });
+
+  it('asks only for the trips that run on the day', async () => {
+    const fetch = jest.spyOn(global, 'fetch').mockResolvedValue(
+      Response.json({
+        data: {
+          route: {
+            patterns: [
+              {
+                code: 'out',
+                tripsOnServiceDate: [
+                  {
+                    trip: {
+                      gtfsId: 'sofia:T1',
+                      stoptimesForDate: [
+                        {
+                          scheduledDeparture: 50640,
+                          serviceDay: 1798236000,
+                          stop: { gtfsId: 'sofia:A1' },
+                        },
+                      ],
+                    },
+                  },
+                  { trip: null },
+                ],
+              },
+            ],
+          },
+        },
+      }),
+    );
+    const planner = new OtpTripPlanner('http://planner', new FakeClock());
+    await expect(planner.lineTrips('sofia:TM27', '2026-12-26')).resolves.toEqual([
+      {
+        id: 'sofia:T1',
+        pattern: 'out',
+        calls: [{ stopId: 'sofia:A1', at: new Date('2026-12-26T12:04:00Z') }],
+      },
+    ]);
+    const { query, variables } = JSON.parse(String(fetch.mock.calls[0]![1]!.body));
+    expect(query).toContain('tripsOnServiceDate(serviceDate: $day)');
+    expect(variables).toEqual({ id: 'sofia:TM27', day: '2026-12-26', date: '20261226' });
+  });
 });

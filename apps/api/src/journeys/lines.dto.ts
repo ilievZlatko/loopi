@@ -118,9 +118,28 @@ export class LinesDto {
   lines: LineSummaryDto[];
 }
 
+export class LineStopTimeDto {
+  /** The trip's ID. @example varna:TASRUD_1_183518_1_1 */
+  trip_id: string;
+  /** When it leaves; at the last stop, when it arrives. `status` says how we know. */
+  time: Date;
+  /** The timetable's own time. */
+  scheduled_time: Date;
+  status: TimeStatus;
+}
+
 export class LineStopDto extends StopDto {
   /** Minutes from the first stop on the day's first trip. Null when nothing runs that day. */
   minutes: number | null;
+  /** The day's first time here. Null when nothing runs. */
+  first_at: Date | null;
+  /** The day's last time here. */
+  last_at: Date | null;
+  /**
+   * With today's day: the next two times here, the soonest first. Late in the
+   * evening they can be tomorrow's. Empty for another day.
+   */
+  next: LineStopTimeDto[];
 }
 
 export class LineDirectionDto {

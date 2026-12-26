@@ -35,7 +35,7 @@
         }
 
         static func dismantleUIView(_ map: MarkerMapView, coordinator: MapCoordinator) {
-            coordinator.stopExpecting()
+            coordinator.stop()
         }
 
         func updateUIView(_ map: MarkerMapView, context: Context) {
