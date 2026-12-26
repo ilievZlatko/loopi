@@ -1,16 +1,18 @@
 import LoopiCore
 import LoopiDesign
+import LoopiStore
 import SwiftUI
 
 /// Every line of the city, and a search for lines and stops.
 struct LinesView: View {
     let city: City
 
-    @State private var model = LinesModel(client: .ofTheApp)
     @State private var words = ""
     @State private var mode: VehicleMode?
     @State private var attempt = 0
+    @Environment(LinesModel.self) private var model
     @Environment(MapModel.self) private var map
+    @Environment(SavedStore.self) private var saved
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -53,14 +55,22 @@ struct LinesView: View {
         let search = LineSearch(words)
         let modes = VehicleMode.shown(in: all)
         let lines = search.lines(in: all, mode: mode)
+        let own = search.isEmpty ? lines.filter { saved.items.contains(line: $0.id) } : []
         let stops = mode == nil ? search.stops(in: map.poles.stops) : []
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.m) {
                 SearchField(words: $words, prompt: .linesSearch)
                 ModeChips(modes: modes, mode: $mode)
+                if let error = model.refreshError {
+                    RefreshNote(error: error, since: model.askedAt, city: city)
+                }
+                if !own.isEmpty {
+                    LinesHeading(text: .linesYours)
+                    rows(own, showsMode: modes.count > 1)
+                }
                 if !lines.isEmpty {
                     LinesHeading(text: search.isEmpty ? .linesAll : .tabLines)
-                    LineRows(lines: lines, city: city, showsMode: modes.count > 1)
+                    rows(lines, showsMode: modes.count > 1)
                 }
                 if !stops.isEmpty {
                     LinesHeading(text: .linesStops)
@@ -73,6 +83,10 @@ struct LinesView: View {
             .padding(.bottom, Space.xl)
         }
         .scrollDismissesKeyboard(.immediately)
+    }
+
+    private func rows(_ lines: [Line], showsMode: Bool) -> some View {
+        LineRows(lines: lines, city: city, showsMode: showsMode, news: model.news)
     }
 
     @ViewBuilder private var nothing: some View {

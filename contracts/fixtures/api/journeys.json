@@ -1,0 +1,208 @@
+{
+  "journeys": [
+    {
+      "departure_time": "2026-12-26T16:00:32.000Z",
+      "arrival_time": "2026-12-26T16:13:22.000Z",
+      "duration_seconds": 770,
+      "transfers": 0,
+      "walk_distance_meters": 371,
+      "walk_seconds": 350,
+      "best": true,
+      "legs": [
+        {
+          "mode": "walk",
+          "departure_time": "2026-12-26T16:00:32.000Z",
+          "arrival_time": "2026-12-26T16:04:00.000Z",
+          "duration_seconds": 208,
+          "distance_meters": 223,
+          "from": {
+            "stop_id": null,
+            "name": null,
+            "lat": 43.205,
+            "lon": 27.912
+          },
+          "to": {
+            "stop_id": "varna:1305",
+            "name": "Katedralata",
+            "lat": 43.20593,
+            "lon": 27.91078
+          },
+          "stops": [],
+          "geometry": "onufGipjiDGEBHd@lBLd@H\\cATOBqABcALAC"
+        },
+        {
+          "mode": "bus",
+          "departure_time": "2026-12-26T16:04:00.000Z",
+          "arrival_time": "2026-12-26T16:11:00.000Z",
+          "status": "scheduled",
+          "scheduled_departure_time": "2026-12-26T16:04:00.000Z",
+          "scheduled_arrival_time": "2026-12-26T16:11:00.000Z",
+          "duration_seconds": 420,
+          "distance_meters": 1645,
+          "from": {
+            "stop_id": "varna:1305",
+            "name": "Katedralata",
+            "lat": 43.20593,
+            "lon": 27.91078
+          },
+          "to": {
+            "stop_id": "varna:1178",
+            "name": "Bus Station",
+            "lat": 43.21548,
+            "lon": 27.89705
+          },
+          "line": {
+            "id": "varna:TASRUD_23",
+            "name": "148",
+            "color": "#B52F00",
+            "text_color": "#FFFFFF"
+          },
+          "trip_id": "varna:TASRUD_2_135538_4_12",
+          "headsign": "Bl. 407 Vladislavovo",
+          "stops": [
+            {
+              "stop_id": "varna:1303",
+              "name": "Trakia",
+              "lat": 43.21174,
+              "lon": 27.90704
+            },
+            {
+              "stop_id": "varna:969",
+              "name": "Patriarh Evtimiy",
+              "lat": 43.21357,
+              "lon": 27.90131
+            }
+          ],
+          "geometry": "}sufGmhjiDM@c@Fc@Dc@F_@Pa@P_@Ra@Ra@P_@Pa@R_@Ra@R_@Pa@R_@Ra@R_@Ra@R_@P_@Ra@R_@Ra@R_@Ra@R_@R_@Ra@T]T_@V_@V[\\[\\Yb@Ud@ELMZMj@Oj@Ol@Mj@Ml@Ml@Kl@Oj@Ml@Ml@Mj@Ml@Mj@Ml@Kl@Ml@Kl@Ml@Kl@Ol@Mj@Ol@Mj@Qh@K^EJQh@Sh@Qh@Qh@Sh@Qh@Sh@Qh@Qh@Sh@Qh@Sh@Sf@Wb@_@Ra@JWb@Cl@Fn@Cn@Oj@?B"
+        },
+        {
+          "mode": "walk",
+          "departure_time": "2026-12-26T16:11:00.000Z",
+          "arrival_time": "2026-12-26T16:13:22.000Z",
+          "duration_seconds": 142,
+          "distance_meters": 148,
+          "from": {
+            "stop_id": "varna:1178",
+            "name": "Bus Station",
+            "lat": 43.21548,
+            "lon": 27.89705
+          },
+          "to": {
+            "stop_id": null,
+            "name": null,
+            "lat": 43.2163,
+            "lon": 27.8956
+          },
+          "stops": [],
+          "geometry": "wowfGqsgiDECCJM`@Sd@CJGJ_AtCELQf@"
+        }
+      ]
+    },
+    {
+      "departure_time": "2026-12-26T16:03:01.000Z",
+      "arrival_time": "2026-12-26T16:16:22.000Z",
+      "duration_seconds": 801,
+      "transfers": 0,
+      "walk_distance_meters": 511,
+      "walk_seconds": 441,
+      "best": false,
+      "legs": [
+        {
+          "mode": "walk",
+          "departure_time": "2026-12-26T16:03:01.000Z",
+          "arrival_time": "2026-12-26T16:08:00.000Z",
+          "duration_seconds": 299,
+          "distance_meters": 363,
+          "from": {
+            "stop_id": null,
+            "name": null,
+            "lat": 43.205,
+            "lon": 27.912
+          },
+          "to": {
+            "stop_id": "varna:992",
+            "name": "Dimcho Debelyanov",
+            "lat": 43.2041,
+            "lon": 27.90851
+          },
+          "stops": [],
+          "geometry": "onufGipjiDB@D@l@~AFE\\nALANMNt@PP~@~@@NGTHF@R?PAPEVETEL?@@RBDNNL^B|@_AFBhA"
+        },
+        {
+          "mode": "bus",
+          "departure_time": "2026-12-26T16:08:00.000Z",
+          "arrival_time": "2026-12-26T16:14:00.000Z",
+          "status": "scheduled",
+          "scheduled_departure_time": "2026-12-26T16:08:00.000Z",
+          "scheduled_arrival_time": "2026-12-26T16:14:00.000Z",
+          "duration_seconds": 360,
+          "distance_meters": 1960,
+          "from": {
+            "stop_id": "varna:992",
+            "name": "Dimcho Debelyanov",
+            "lat": 43.2041,
+            "lon": 27.90851
+          },
+          "to": {
+            "stop_id": "varna:1178",
+            "name": "Bus Station",
+            "lat": 43.21548,
+            "lon": 27.89705
+          },
+          "line": {
+            "id": "varna:TASRUD_17",
+            "name": "41",
+            "color": "#B80E6A",
+            "text_color": "#FFFFFF"
+          },
+          "trip_id": "varna:TASRUD_2_169651_3_14",
+          "headsign": "Bl. 407 Vladislavovo",
+          "stops": [
+            {
+              "stop_id": "varna:1016",
+              "name": "Tsentralna poshta",
+              "lat": 43.20592,
+              "lon": 27.90951
+            },
+            {
+              "stop_id": "varna:1303",
+              "name": "Trakia",
+              "lat": 43.21174,
+              "lon": 27.90704
+            },
+            {
+              "stop_id": "varna:969",
+              "name": "Patriarh Evtimiy",
+              "lat": 43.21357,
+              "lon": 27.90131
+            }
+          ],
+          "geometry": "uhufGiziiDAAc@@a@La@Jc@Ja@Lc@Da@A]YOk@Ok@Ok@Qk@Qi@K]EKQi@Si@Qi@Qk@U]a@N_@Pa@R_@Ra@Pa@P_@Ra@R_@Ra@P_@Ra@R_@Ra@R_@R_@Ra@R_@Ra@R_@Ra@R_@R_@Ra@R_@R_@T_@T_@V[\\]\\W`@Wd@ITIPOj@Oj@Ml@Mj@Ml@Ml@Ml@Mj@Ml@Ml@Mj@Ol@Mj@Kl@Kn@Ml@Kj@Ml@Ml@Ml@Oj@Ml@Oj@Oh@Qf@ABQh@Qh@Qh@Qh@Sh@Qh@Sh@Qh@Qh@Sh@Qj@Qf@Uh@Ud@YVa@B[^Oh@Fl@Dl@Ml@IV"
+        },
+        {
+          "mode": "walk",
+          "departure_time": "2026-12-26T16:14:00.000Z",
+          "arrival_time": "2026-12-26T16:16:22.000Z",
+          "duration_seconds": 142,
+          "distance_meters": 148,
+          "from": {
+            "stop_id": "varna:1178",
+            "name": "Bus Station",
+            "lat": 43.21548,
+            "lon": 27.89705
+          },
+          "to": {
+            "stop_id": null,
+            "name": null,
+            "lat": 43.2163,
+            "lon": 27.8956
+          },
+          "stops": [],
+          "geometry": "wowfGqsgiDECCJM`@Sd@CJGJ_AtCELQf@"
+        }
+      ]
+    }
+  ],
+  "next_page": "MnxORVhUX1BBR0V8MjAyNi0xMi0yNlQxNjoxODozMVp8fDQwbXxTVFJFRVRfQU5EX0FSUklWQUxfVElNRXxmYWxzZXwyMDI2LTEyLTI2VDE2OjE2OjMyWnwyMDI2LTEyLTI2VDE2OjI5OjIyWnwwfDIyODB8NDQ1OXw=",
+  "timetable_estimated": false
+}

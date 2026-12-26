@@ -1,12 +1,13 @@
 import LoopiCore
 import LoopiDesign
+import LoopiStore
 import SwiftUI
 
 /// A line, one way: its stops with their next times, and where its vehicles are.
 struct LineView: View {
     let page: LinePage
 
-    @State private var model = LineModel(client: .ofTheApp)
+    @State private var model = LineModel(client: .ofTheApp, copies: .ofTheApp)
     @State private var day: ServiceDay?
     @State private var direction: LineDirection.ID?
     @State private var attempt = 0
@@ -15,6 +16,7 @@ struct LineView: View {
     @Environment(MapModel.self) private var map
     @Environment(AlertsModel.self) private var alerts
     @Environment(Navigator.self) private var navigator
+    @Environment(SavedStore.self) private var saved
 
     init(page: LinePage) {
         self.page = page
@@ -39,9 +41,17 @@ struct LineView: View {
                 .controlSize(.large)
             }
         }
+        .toolbar {
+            // A saved line that is gone from the timetable can still be forgotten.
+            if let line = model.latest?.line ?? savedLine {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SaveButton(isSaved: savedLine != nil) { saved.change { $0.toggle(line) } }
+                }
+            }
+        }
         .followingRider()
         .task(id: Work(question: question, isActive: scenePhase == .active, attempt: attempt)) {
-            if scenePhase == .active { await model.keepUpdating(question) }
+            if scenePhase == .active { await model.keepUpdating(question, in: page.city) }
         }
         .task(id: scenePhase) {
             if scenePhase == .active { await alerts.keepUpdating(page.city) }
@@ -51,6 +61,8 @@ struct LineView: View {
             if let shown, shown.id != direction { direction = shown.id }
         }
     }
+
+    private var savedLine: Line? { saved.items.lines.first { $0.id == page.lineID } }
 
     private var question: LineModel.Question {
         .init(line: page.lineID, day: day, direction: direction)
@@ -121,11 +133,8 @@ struct LineView: View {
     }
 
     @ViewBuilder private func notes(on line: LineDay) -> some View {
-        if day == nil, let error = model.refreshError {
-            let since = line.askedAt.clockTime(in: page.city.timeZone)
-            NoteView(
-                icon: error == .offline ? .wifiSlash : .warningFill,
-                text: Text(error == .offline ? .nowDataOffline(since) : .nowDataStuck(since)))
+        if let error = model.refreshError {
+            RefreshNote(error: error, since: line.askedAt, city: page.city)
         }
         if line.isFromEndedTimetable {
             NoteView(icon: .clock, text: Text(.nowDataEnded))

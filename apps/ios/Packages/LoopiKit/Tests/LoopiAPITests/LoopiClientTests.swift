@@ -205,6 +205,41 @@ struct LoopiClientTests {
         #expect(!LoopiError.offline.isOutsideServiceArea)
     }
 
+    @Test func readsPlaces() async throws {
+        let places = try await client(StubTransport(body: fixture("places")))
+            .places(matching: "Sea Gard", in: "varna", near: somewhere, names: .english)
+        let garden = try #require(places.first)
+        #expect(garden.name == "Sea Garden")
+        #expect(garden.address.isEmpty)
+        #expect(garden.location == Coordinate(latitude: 43.2072646, longitude: 27.9294773))
+    }
+
+    @Test func saysWhenTheBestJourneyArrives() async throws {
+        let arrival = try await client(StubTransport(body: fixture("journeys")))
+            .arrival(from: somewhere, to: somewhere)
+        #expect(arrival == Date(timeIntervalSince1970: 1_798_301_602))
+
+        let none = Data(#"{ "journeys": [], "timetable_estimated": false }"#.utf8)
+        #expect(
+            try await client(StubTransport(body: none)).arrival(from: somewhere, to: somewhere)
+                == nil)
+    }
+
+    @Test func asksEveryIdOfAPole() async throws {
+        let answer = StubTransport(body: try fixture("next-departures"))
+        let one = try await client(answer).departures(from: ["sofia:A1"], in: .english)
+        let both = try await client(answer).departures(
+            from: ["sofia:A1", "sofia:TB1"], in: .english)
+        #expect(both.departures.count == 2 * one.departures.count)
+
+        let gone = Data(#"{ "error": { "code": "stop_not_found", "message": "" } }"#.utf8)
+        let error = await #expect(throws: LoopiError.self) {
+            try await client(StubTransport(status: 404, body: gone))
+                .departures(from: ["sofia:A1", "sofia:TB1"], in: .english)
+        }
+        #expect(error?.isNotInTimetable == true)
+    }
+
     @Test func givesTheCodeOfARefusal() async {
         let body = #"{ "error": { "code": "timetable_unavailable", "message": "Try later." } }"#
         await #expect(

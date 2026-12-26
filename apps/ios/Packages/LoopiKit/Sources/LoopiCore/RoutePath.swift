@@ -1,5 +1,5 @@
 /// The streets a line drives through, from its first stop to its last.
-public struct RoutePath: Hashable, Sendable {
+public struct RoutePath: Hashable, Codable, Sendable {
     public let points: [Coordinate]
     /// How far each point is from the start, in metres.
     private let lengths: [Double]

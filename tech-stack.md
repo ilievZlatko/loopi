@@ -126,7 +126,7 @@ The repository is public since 24 Dec 2026, so GitHub's standard runners, macOS 
 | Widgets, complications | WidgetKit with App Intents | |
 | Location | Core Location | "While using" plus a running trip; "always" only if the test ride shows it's needed |
 | Phone and Watch | WatchConnectivity | The trip and saved items. The Watch can also call the API itself |
-| On-device data | Codable files in an App Group | Read by the app, widgets and the Live Activity. Public timetable data and saved items. The city and theme are in `UserDefaults`; they move to the App Group with the first widget |
+| On-device data | Codable files | Saved items (`saved.json`, in the phone's backup) and copies of public timetable data (`copies/`, not in the backup, days older than two weeks removed). Never what leaves near the rider: its distances tell where they were. The city and theme are in `UserDefaults`. All of it moves to an App Group with the first widget, so that widgets and the Live Activity can read it |
 | Language | iOS keeps it for each app | Settings links to Loopi's page in iOS Settings, so the system's questions, widgets and the Live Activity follow it too |
 | Subscription | StoreKit 2 | |
 | Strings | String Catalogs | Bulgarian, English, Ukrainian, German |
@@ -142,7 +142,7 @@ One local Swift package, so the app, widgets and Watch share code instead of cop
 |---|---|---|
 | `LoopiAPI` | Generated client, errors, retries | |
 | `LoopiCore` | Models, the trip engine, best route, live or scheduled, clock | Nothing Apple-specific, no UI: plain, fast tests |
-| `LoopiStore` | The rider's city and theme; later saved items and offline copies | `LoopiCore` |
+| `LoopiStore` | The rider's city and theme, saved items (`SavedStore`), offline copies (`OfflineCopies`) | `LoopiCore` |
 | `LoopiMap` | `TransitMap` on iPhone: MapLibre, Loopi's map style, and the stops, vehicles, route and rider on it. Nothing outside it knows MapLibre | `LoopiCore`, `LoopiDesign` |
 | `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar, the bar beside a line's stops (`LineRail`), the vehicle in its ball, the markers of the map, the road of Now (`RoadLayout`) | `LoopiCore` (the kinds of vehicle) |
 

@@ -1,0 +1,25 @@
+{
+    "places": [
+        {
+            "id": "W:1177490208",
+            "name": "Sea Garden",
+            "address": "",
+            "lat": 43.2072646,
+            "lon": 27.9294773
+        },
+        {
+            "id": "N:13909224905",
+            "name": "SEA GARDEN RESTAURANT",
+            "address": "Knyaz Boris I blvd. 111, Chaika, Варна",
+            "lat": 43.2098564,
+            "lon": 27.9288965
+        },
+        {
+            "id": "W:250822433",
+            "name": "Sea Garden Home",
+            "address": "Kraybrezhna aleya, Chaika",
+            "lat": 43.2115187,
+            "lon": 27.9410503
+        }
+    ]
+}

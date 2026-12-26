@@ -17,6 +17,20 @@ struct LineDayTests {
         #expect(later.map(\.time) == [now + 360])
     }
 
+    @Test func knowsWhetherAnythingIsStillToCome() {
+        let stop = LineStop(
+            stop: Stop(id: "a", name: "A", location: .metres(0, 0)), first: nil, last: nil,
+            next: [time(9, scheduledIn: 9, .scheduled)])
+        let direction = LineDirection(
+            id: 0, destination: "", stops: [stop], route: RoutePath([]), runs: true)
+        let line = LineDay(
+            line: Line(id: "varna:17", name: "17", mode: .bus, from: "", to: "", isLive: false),
+            isFromEndedTimetable: false, directions: [direction], askedAt: .sampleNow)
+
+        #expect(line.hasNext(at: .sampleNow, on: direction))
+        #expect(!line.hasNext(at: .sampleNow + 3600, on: direction))
+    }
+
     @Test func findsTheRidersStop() {
         let direction = LineDirection(
             id: 1, destination: "C",

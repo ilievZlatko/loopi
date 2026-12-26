@@ -1,5 +1,6 @@
 import LoopiCore
 import LoopiDesign
+import LoopiStore
 import SwiftUI
 
 /// Everything that leaves a stop on a day, by the timetable, line by line.
@@ -12,11 +13,12 @@ struct TimetableView: View {
         case line(Line.ID)
     }
 
-    @State private var model = TimetableModel(client: .ofTheApp)
+    @State private var model = TimetableModel(client: .ofTheApp, copies: .ofTheApp)
     @State private var day: ServiceDay?
     /// `nil` until the rider picks one.
     @State private var filter: Filter?
     @State private var attempt = 0
+    @Environment(SavedStore.self) private var saved
 
     init(page: TimetablePage) {
         self.page = page
@@ -38,11 +40,21 @@ struct TimetableView: View {
             case .failed(let error):
                 LoadFailedView(error: error) { attempt += 1 }
             case .loaded(let timetable):
+                if let error = model.refreshError {
+                    RefreshNote(error: error, since: model.askedAt, city: page.city)
+                }
                 TimelineView(.everyMinute) { timeline in
                     loaded(timetable, at: timeline.date)
                 }
             }
         } footer: {
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                SaveButton(isSaved: saved.items.contains(stop: page.ids)) {
+                    saved.change { $0.toggle(page.stop, ids: page.ids) }
+                }
+            }
         }
         .task(id: Work(day: day, attempt: attempt)) { await model.load(page.ids, on: shownDay) }
     }

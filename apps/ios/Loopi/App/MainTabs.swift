@@ -27,13 +27,14 @@ struct MainTabs: View {
             }
         }
         .environment(navigator)
+        .keepingSavedItems(of: city)
         .tint(AuraColor.textInk.color(in: scheme))
     }
 
     @ViewBuilder private func content(of tab: AppTab) -> some View {
         switch tab {
         case .now: NowView(city: city)
-        case .saved: SavedView()
+        case .saved: SavedView(city: city)
         case .map: MapView(city: city)
         case .lines: LinesView(city: city)
         }

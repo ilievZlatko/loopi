@@ -1,6 +1,7 @@
 import LoopiAPI
 import LoopiCore
 import LoopiDesign
+import LoopiStore
 import SwiftUI
 
 /// A stop on the map: its name, how far it is, and what leaves it next.
@@ -13,21 +14,32 @@ struct StopCard: View {
     let follow: (MapChoice.Ride) -> Void
     let close: () -> Void
 
-    @State private var model = StopModel(client: .ofTheApp)
+    @State private var model = StopModel(client: .ofTheApp, copies: .ofTheApp)
     @State private var attempt = 0
+    @Environment(SavedStore.self) private var saved
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         MapCard(close: close) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(stop.name)
-                    .textStyle(.headingBold)
-                    .lineLimit(3)
-                    .accessibilityAddTraits(.isHeader)
-                if let rider, city.contains(rider) {
-                    StopDistance(walkingMinutes: stop.walkingMinutes(from: rider))
+            HStack(alignment: .top, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(stop.name)
+                        .textStyle(.headingBold)
+                        .lineLimit(3)
+                        .accessibilityAddTraits(.isHeader)
+                    if let rider, city.contains(rider) {
+                        StopDistance(walkingMinutes: stop.walkingMinutes(from: rider))
+                    }
                 }
+                .frame(maxWidth: .infinity, minHeight: Size.tap, alignment: .leading)
+                SaveButton(isSaved: saved.items.contains(stop: ids)) {
+                    saved.change { $0.toggle(stop, ids: ids) }
+                }
+                .labelStyle(.namedIcon)
+                .frame(minWidth: Size.tap, minHeight: Size.tap)
+                .contentShape(.rect)
+                .buttonStyle(.plain)
             }
         } content: {
             TimelineView(.periodic(from: .now, by: 5)) { timeline in
@@ -44,7 +56,7 @@ struct StopCard: View {
             .buttonStyle(.quiet(on: .sheet))
         }
         .task(id: Work(isActive: scenePhase == .active, attempt: attempt)) {
-            if scenePhase == .active { await model.keepUpdating(ids) }
+            if scenePhase == .active { await model.keepUpdating(ids, in: city) }
         }
     }
 
@@ -78,7 +90,7 @@ struct StopCard: View {
                 }
             }
             if let refreshError = model.refreshError {
-                let since = answer.at.clockTime(in: city.timeZone)
+                let since = answer.at.pastTime(in: city.zone)
                 Text(refreshError == .offline ? .nowDataOffline(since) : .nowDataStuck(since))
                     .textStyle(.captionSemiBold)
                     .foregroundStyle(.textSub)
@@ -113,10 +125,8 @@ struct StopCard: View {
     }
 
     private func failed(_ error: LoopiError) -> some View {
-        let isOffline = error == .offline
-        return NoteView(
-            icon: isOffline ? .wifiSlash : .warningFill,
-            text: Text(isOffline ? .errorOfflineTitle : .errorUnavailableTitle),
+        NoteView(
+            icon: error.icon, text: Text(error.title),
             action: (
                 .actionRetry,
                 {

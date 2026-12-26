@@ -1,6 +1,7 @@
 import Foundation
 import LoopiAPI
 import LoopiCore
+import LoopiStore
 import Observation
 
 /// A line on the day the rider looks at, and where its vehicles are now.
@@ -33,10 +34,15 @@ final class LineModel {
     private static let pause = Duration.seconds(15)
 
     private let client: LoopiClient
+    private let copies: OfflineCopies
     private var shown: Question?
+    /// The day we have written down. Once is enough: its next times change all
+    /// the time, but nobody needs them later.
+    private var keptDay: ServiceDay?
 
-    init(client: LoopiClient) {
+    init(client: LoopiClient, copies: OfflineCopies) {
         self.client = client
+        self.copies = copies
     }
 
     func startOver() {
@@ -45,22 +51,44 @@ final class LineModel {
 
     /// Asks again and again for today, and once for another day, until the task
     /// is cancelled.
-    func keepUpdating(_ question: Question) async {
-        if shown?.day != question.day { phase = .loading }
+    func keepUpdating(_ question: Question, in city: City) async {
+        if shown?.day != question.day {
+            phase = .loading
+            refreshError = nil
+        }
         if shown?.direction != question.direction || question.day != nil { vehicles = nil }
         shown = question
+        if case .loading = phase, let copy = await copies.kept(key(of: question, in: city)),
+            !Task.isCancelled
+        {
+            phase = .loaded(copy.value)
+        }
         while !Task.isCancelled {
             do {
                 try await load(question)
                 refreshError = nil
+                await keep(question, in: city)
                 if question.day != nil { return }
             } catch let error as LoopiError {
+                guard !Task.isCancelled else { return }
                 if case .loaded = phase { refreshError = error } else { phase = .failed(error) }
             } catch {
                 return
             }
             try? await Task.sleep(for: Self.pause)
         }
+    }
+
+    private func keep(_ question: Question, in city: City) async {
+        let day = question.day ?? ServiceDay(of: .now, in: city.zone)
+        guard day != keptDay, case .loaded(let line) = phase else { return }
+        keptDay = day
+        await copies.keep(line, as: key(of: question, in: city))
+    }
+
+    private func key(of question: Question, in city: City) -> CopyKey<LineDay> {
+        .line(
+            question.line, on: question.day ?? ServiceDay(of: .now, in: city.zone), in: .ofTheApp)
     }
 
     private func load(_ question: Question) async throws {

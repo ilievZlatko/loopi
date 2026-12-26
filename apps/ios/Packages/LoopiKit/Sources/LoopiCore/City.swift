@@ -36,3 +36,10 @@ public struct City: Identifiable, Hashable, Codable, Sendable {
         names[language] ?? names[.english] ?? id
     }
 }
+
+extension City {
+    /// The city that a line, stop or trip belongs to: its id starts with it.
+    public static func id(of something: String) -> String {
+        String(something.prefix { $0 != ":" })
+    }
+}

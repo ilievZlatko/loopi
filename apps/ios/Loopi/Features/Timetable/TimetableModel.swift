@@ -1,5 +1,7 @@
+import Foundation
 import LoopiAPI
 import LoopiCore
+import LoopiStore
 import Observation
 
 /// A day's timetable of one stop, under all the ids its pole has.
@@ -12,30 +14,44 @@ final class TimetableModel {
     }
 
     private(set) var phase = Phase.loading
+    /// When we got the timetable.
+    private(set) var askedAt = Date.distantPast
+    /// Why a kept copy couldn't be renewed.
+    private(set) var refreshError: LoopiError?
+
+    private static let pause = Duration.seconds(15)
 
     private let client: LoopiClient
+    private let copies: OfflineCopies
 
-    init(client: LoopiClient) {
+    init(client: LoopiClient, copies: OfflineCopies) {
         self.client = client
+        self.copies = copies
     }
 
+    /// Asks once, and again and again when that fails.
     func load(_ pole: [Stop.ID], on day: ServiceDay) async {
         phase = .loading
-        do {
-            let parts = try await withThrowingTaskGroup(of: StopDay.self) { [client] group in
-                for id in pole {
-                    group.addTask { try await client.timetable(of: id, on: day, in: .ofTheApp) }
-                }
-                var parts: [StopDay] = []
-                for try await part in group { parts.append(part) }
-                return parts
+        refreshError = nil
+        let key = CopyKey.stop(pole, on: day, in: .ofTheApp)
+        if let copy = await copies.kept(key), !Task.isCancelled {
+            phase = .loaded(copy.value)
+            askedAt = copy.at
+        }
+        while !Task.isCancelled {
+            do {
+                let timetable = try await client.timetable(of: pole, on: day, in: .ofTheApp)
+                try Task.checkCancellation()
+                refreshError = nil
+                phase = .loaded(timetable)
+                return await copies.keep(timetable, as: key)
+            } catch let error as LoopiError {
+                guard !Task.isCancelled else { return }
+                if case .loaded = phase { refreshError = error } else { phase = .failed(error) }
+            } catch {
+                return
             }
-            try Task.checkCancellation()
-            phase = StopDay(merging: parts).map(Phase.loaded) ?? .failed(.unreadable)
-        } catch let error as LoopiError {
-            phase = .failed(error)
-        } catch {
-            return
+            try? await Task.sleep(for: Self.pause)
         }
     }
 }

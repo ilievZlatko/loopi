@@ -1,4 +1,5 @@
 import Foundation
+import LoopiCore
 
 extension Locale {
     /// Whether the clock needs AM and PM.
@@ -13,6 +14,17 @@ extension Date {
             .hour(.defaultDigits(amPM: isShort ? .omitted : .abbreviated))
             .minute()
         style.timeZone = TimeZone(identifier: timeZone) ?? .current
+        return formatted(style)
+    }
+
+    /// The same for a moment that can be days ago: then with its date, such as
+    /// `25 Dec, 8:52`.
+    func pastTime(in timeZone: TimeZone, seenAt now: Date = .now) -> String {
+        guard ServiceDay(of: self, in: timeZone) != ServiceDay(of: now, in: timeZone) else {
+            return clockTime(in: timeZone.identifier)
+        }
+        var style = Date.FormatStyle.dateTime.day().month(.abbreviated).hour().minute()
+        style.timeZone = timeZone
         return formatted(style)
     }
 

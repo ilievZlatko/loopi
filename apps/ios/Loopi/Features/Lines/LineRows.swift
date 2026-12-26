@@ -8,6 +8,7 @@ struct LineRows: View {
     let city: City
     /// Whether to say what runs on each: Sofia has a tram 1 and a trolleybus 1.
     let showsMode: Bool
+    var news = LinesNews.known
 
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -43,9 +44,7 @@ struct LineRows: View {
                     Text(.linesEnds(line.from, line.to))
                         .textStyle(.bodyBold)
                     HStack(spacing: Space.m) {
-                        StatusLabel(
-                            line.isLive ? .live : .timetable,
-                            Text(line.isLive ? .statusLive : .cityTimetable))
+                        status(of: line)
                         if showsMode {
                             Text(line.mode.name)
                                 .textStyle(.captionSemiBold)
@@ -60,5 +59,18 @@ struct LineRows: View {
         }
         .padding(.vertical, Space.m)
         .accessibilityElement(children: .combine)
+    }
+
+    private func status(of line: Line) -> some View {
+        // "Timetable only" is for a line that is never live.
+        let words: LocalizedStringResource =
+            switch news {
+            case .missing: .statusTimetable
+            case .known, .checking: line.isLive ? .statusLive : .cityTimetable
+            }
+        return StatusLabel(line.isLive && news == .known ? .live : .timetable, Text(words))
+            // Its place stays free while we ask, so nothing jumps.
+            .opacity(news == .checking ? 0 : 1)
+            .accessibilityHidden(news == .checking)
     }
 }

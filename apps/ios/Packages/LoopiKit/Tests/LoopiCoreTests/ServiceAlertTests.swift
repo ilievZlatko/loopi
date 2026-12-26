@@ -16,6 +16,20 @@ struct ServiceAlertTests {
         #expect(alerts.about("sofia:trolleybus-3").isEmpty)
     }
 
+    @Test func putsTheRidersOwnLinesApart() {
+        let alerts = CityAlerts(
+            isAvailable: true,
+            alerts: [
+                alert("a", lines: [line("3", .tram), line("4", .tram)]),
+                alert("b", lines: [line("78", .bus)]), alert("c"),
+            ], askedAt: now)
+
+        let split = alerts.split(by: ["sofia:tram-4"])
+        #expect(split.own.map(\.id) == ["a"])
+        #expect(split.others.map(\.id) == ["b", "c"])
+        #expect(alerts.split(by: []).own.isEmpty)
+    }
+
     @Test func groupsItsLinesByKind() {
         let groups = alert(
             "a", lines: [line("3", .tram), line("3", .trolleybus), line("4", .tram)]

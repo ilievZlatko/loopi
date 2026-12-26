@@ -23,6 +23,17 @@ public struct StopDepartures: Hashable, Sendable {
             departures: parts.flatMap(\.departures).sorted { $0.time < $1.time })
     }
 
+    /// The same by the timetable alone, for when the API can't be asked: every
+    /// time of the days we kept.
+    /// - Parameter keptAt: When we got them.
+    public init?(timetable days: [StopDay], keptAt: Date) {
+        guard !days.isEmpty else { return nil }
+        self.init(
+            at: keptAt, isFromEndedTimetable: days.contains(where: \.isFromEndedTimetable),
+            // Two days can both have the trips around midnight.
+            departures: Set(days.flatMap(\.departures)).sorted { $0.time < $1.time })
+    }
+
     /// As we know it now: without what has left, and without live times that are too old.
     public func current(at now: Date) -> StopDepartures {
         StopDepartures(

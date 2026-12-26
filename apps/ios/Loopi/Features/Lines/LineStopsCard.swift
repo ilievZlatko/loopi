@@ -20,24 +20,26 @@ struct LineStopsCard: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 5)) { timeline in
+            // Late at night, or hours without a connection, no next one is left.
+            let areNext = isToday && line.hasNext(at: timeline.date, on: direction)
             VStack(alignment: .leading, spacing: Space.s) {
-                header(at: timeline.date)
-                stops(at: timeline.date)
+                header(at: timeline.date, areNext: areNext)
+                stops(at: timeline.date, areNext: areNext)
             }
         }
         .padding(18)
         .glassCard()
     }
 
-    private func header(at now: Date) -> some View {
+    private func header(at now: Date, areNext: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            if isToday, hasNews(at: now) {
+            if areNext, hasNews(at: now) {
                 StatusLabel(.live, Text(.statusLive))
             } else {
                 StatusLabel(.timetable, Text(.statusTimetable))
             }
             Spacer()
-            Text(isToday ? .lineNext : .lineEnds)
+            Text(areNext ? .lineNext : .lineEnds)
                 .textStyle(.captionSemiBold)
                 .foregroundStyle(.textSub)
                 .multilineTextAlignment(.trailing)
@@ -50,7 +52,7 @@ struct LineStopsCard: View {
         }
     }
 
-    private func stops(at now: Date) -> some View {
+    private func stops(at now: Date, areNext: Bool) -> some View {
         let boarding = rider.flatMap(direction.stop(near:)).flatMap(direction.stops.firstIndex(of:))
         let marks = marks(at: now)
         return VStack(alignment: .leading, spacing: 0) {
@@ -58,7 +60,8 @@ struct LineStopsCard: View {
                 let stop = direction.stops[index]
                 NavigationLink(value: timetable(of: stop.stop)) {
                     LineStopRow(
-                        stop: stop, times: times(at: stop, now: now), areNext: isToday,
+                        stop: stop, times: times(at: stop, now: now, areNext: areNext),
+                        areNext: areNext,
                         walk: index == boarding
                             ? rider.map(stop.stop.walkingMinutes(from:)) : nil,
                         isNextStop: marks.contains { $0.next == index },
@@ -101,8 +104,8 @@ struct LineStopsCard: View {
         boarding.flatMap { boarding in marks.last { $0.next <= boarding } }
     }
 
-    private func times(at stop: LineStop, now: Date) -> [LineStop.Time] {
-        guard !isToday else { return stop.next(at: now, askedAt: line.askedAt) }
+    private func times(at stop: LineStop, now: Date, areNext: Bool) -> [LineStop.Time] {
+        guard !areNext else { return stop.next(at: now, askedAt: line.askedAt) }
         return [stop.first, stop.last].compactMap(\.self).map {
             .init(tripID: "", time: $0, scheduledTime: $0, certainty: .scheduled)
         }

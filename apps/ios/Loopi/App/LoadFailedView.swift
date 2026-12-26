@@ -10,20 +10,22 @@ struct LoadFailedView: View {
     let retry: () -> Void
 
     var body: some View {
-        let isOffline = error == .offline
         VStack(spacing: Space.l) {
-            IconView(isOffline ? .wifiSlash : .warningFill, size: 40, growsLike: .title)
+            IconView(error.icon, size: 40, growsLike: .title)
             VStack(spacing: Space.s) {
-                Text(isOffline ? .errorOfflineTitle : .errorUnavailableTitle)
+                Text(error.title)
                     .textStyle(.headingBold)
                     .accessibilityAddTraits(.isHeader)
-                Text(isOffline ? .errorOfflineText : .errorUnavailableText)
+                Text(error.text)
                     .textStyle(.bodyText)
                     .foregroundStyle(.textSub)
             }
             .multilineTextAlignment(.center)
-            Button(.actionRetry, action: retry)
-                .buttonStyle(.main)
+            // Asking again doesn't bring back what the city has taken away.
+            if !error.isNotInTimetable {
+                Button(.actionRetry, action: retry)
+                    .buttonStyle(.main)
+            }
         }
         .padding(Space.xl)
         .frame(maxWidth: .infinity)

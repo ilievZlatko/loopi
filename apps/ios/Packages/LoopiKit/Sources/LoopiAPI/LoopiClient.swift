@@ -163,6 +163,34 @@ public struct LoopiClient: Sendable {
         }
     }
 
+    /// Addresses and places in a city, by what the rider types.
+    /// - Parameter position: Places near it come first.
+    public func places(
+        matching words: String, in city: City.ID, near position: Coordinate?,
+        names language: Language
+    ) async throws -> [Place] {
+        try await answer {
+            try await client.searchPlaces(
+                body: .json(
+                    .init(
+                        q: words, city: city,
+                        near: position.map { .init(value1: .init($0)) },
+                        locale: language.rawValue))
+            ).ok.body.json.places.map(Place.init)
+        }
+    }
+
+    /// When the rider is at a place if they go now, by the best journey. `nil`
+    /// when there is no way.
+    public func arrival(from start: Coordinate, to end: Coordinate) async throws -> Date? {
+        try await answer {
+            let journeys = try await client.planJourneys(
+                body: .json(.init(from: .init(start), to: .init(end)))
+            ).ok.body.json.journeys
+            return (journeys.first(where: \.best) ?? journeys.first)?.arrivalTime
+        }
+    }
+
     /// Turns the generated client's errors into ours. A cancelled task stays cancelled.
     private func answer<Value>(_ call: () async throws -> Value) async throws -> Value {
         do {

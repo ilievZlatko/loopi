@@ -1,7 +1,7 @@
 import Foundation
 
 /// Everything that leaves a stop on one day, by the timetable.
-public struct StopDay: Hashable, Sendable {
+public struct StopDay: Hashable, Codable, Sendable {
     /// One line in one direction, with its times.
     public struct Table: Identifiable, Hashable, Sendable {
         public struct ID: Hashable, Sendable {

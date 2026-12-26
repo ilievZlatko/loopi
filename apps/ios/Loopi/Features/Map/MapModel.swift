@@ -2,6 +2,7 @@ import Foundation
 import LoopiAPI
 import LoopiCore
 import LoopiMap
+import LoopiStore
 import Observation
 
 /// The stops of the rider's city, the live vehicles on the screen, and what the
@@ -34,12 +35,16 @@ final class MapModel {
     private static let pause: TimeInterval = 15
 
     private let client: LoopiClient
+    private let copies: OfflineCopies
     private var cityID: City.ID?
+    /// Whether the stops are today's, and not a copy.
+    private var hasFreshStops = false
     /// Where we last looked for vehicles, and when.
     private var looked: (area: MapArea, at: Date)?
 
-    init(client: LoopiClient) {
+    init(client: LoopiClient, copies: OfflineCopies) {
         self.client = client
+        self.copies = copies
     }
 
     func choose(_ choice: MapChoice?) {
@@ -54,6 +59,7 @@ final class MapModel {
         if cityID != nil { choose(nil) }
         cityID = city.id
         poles = StopPoles()
+        hasFreshStops = false
         stopsError = nil
         vehicles = []
         news = .unknown
@@ -61,14 +67,22 @@ final class MapModel {
     }
 
     /// Asks until it has the stops. They change only with a new timetable.
+    /// Until then the copy from last time shows them.
     func loadStops(of city: City) async {
-        while poles.stops.isEmpty, !Task.isCancelled {
+        let key = CopyKey.stops(in: city.id, names: .ofTheApp)
+        if poles.stops.isEmpty, let copy = await copies.kept(key), !Task.isCancelled {
+            poles = StopPoles(copy.value)
+        }
+        while !hasFreshStops, !Task.isCancelled {
             do {
                 let answer = try await client.stops(in: city.id, names: .ofTheApp)
                 try Task.checkCancellation()
-                poles = StopPoles(answer)
+                let latest = StopPoles(answer)
+                // The map draws them all again when they change.
+                if latest != poles { poles = latest }
+                hasFreshStops = true
                 stopsError = nil
-                if answer.isEmpty { return }
+                if !answer.isEmpty { await copies.keep(answer, as: key) }
             } catch let error as LoopiError {
                 stopsError = error
                 try? await Task.sleep(for: .seconds(Self.pause))
