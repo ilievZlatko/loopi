@@ -6,18 +6,20 @@ struct SettingsRow: View {
     private let icon: Icon
     private let title: LocalizedStringResource
     private let value: Text?
-    private let leadsOut: Bool
+    private let sign: Icon?
 
     @Environment(\.dynamicTypeSize) private var textSize
 
-    /// - Parameter leadsOut: the row opens another app.
+    /// - Parameter sign: Where the row leads: to a page, out of the app, or
+    ///   nowhere (`nil`) when it does something at once.
     init(
-        _ icon: Icon, _ title: LocalizedStringResource, value: Text? = nil, leadsOut: Bool = false
+        _ icon: Icon, _ title: LocalizedStringResource, value: Text? = nil,
+        sign: Icon? = .caretRight
     ) {
         self.icon = icon
         self.title = title
         self.value = value
-        self.leadsOut = leadsOut
+        self.sign = sign
     }
 
     var body: some View {
@@ -37,8 +39,10 @@ struct SettingsRow: View {
                     .foregroundStyle(.textSub)
             }
             .multilineTextAlignment(.leading)
-            IconView(leadsOut ? .arrowSquareOut : .caretRight, size: 18)
-                .padding(.leading, -Space.s)
+            if let sign {
+                IconView(sign, size: 18)
+                    .padding(.leading, -Space.s)
+            }
         }
         .padding(.vertical, 17)
         .accessibilityElement(children: .combine)

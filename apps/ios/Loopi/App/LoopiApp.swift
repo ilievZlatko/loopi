@@ -6,7 +6,8 @@ import SwiftUI
 @main
 struct LoopiApp: App {
     @State private var preferences = Preferences()
-    @State private var saved = SavedStore()
+    @State private var saved: SavedStore
+    @State private var account: AccountModel
     @State private var cities = CitiesModel(client: .ofTheApp)
     @State private var now = NowModel(client: .ofTheApp)
     @State private var map = MapModel(client: .ofTheApp, copies: .ofTheApp)
@@ -14,11 +15,18 @@ struct LoopiApp: App {
     @State private var alerts = AlertsModel(client: .ofTheApp)
     @State private var location = RiderLocation()
 
+    init() {
+        let saved = SavedStore()
+        _saved = State(initialValue: saved)
+        _account = State(initialValue: AccountModel(keeping: saved))
+    }
+
     var body: some Scene {
         WindowGroup {
             firstScreen
                 .environment(preferences)
                 .environment(saved)
+                .environment(account)
                 .environment(cities)
                 .environment(now)
                 .environment(map)

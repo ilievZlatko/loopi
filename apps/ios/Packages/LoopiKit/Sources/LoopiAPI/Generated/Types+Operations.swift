@@ -548,7 +548,7 @@ internal enum Operations {
             }
         }
     }
-    /// Deletes the account for good: sign-in methods, sessions, saved places, favourites and photo.
+    /// Deletes the account for good: sign-in methods, sessions, saved stops, lines and places, and photo.
     ///
     /// - Remark: HTTP `DELETE /v1/me`.
     /// - Remark: Generated from `#/paths//v1/me/delete(deleteMe)`.
@@ -1367,44 +1367,44 @@ internal enum Operations {
             }
         }
     }
-    /// The rider's saved places: home, school and gym first, then their own.
+    /// The rider's saved lines, stops and places.
     ///
-    /// - Remark: HTTP `GET /v1/me/places`.
-    /// - Remark: Generated from `#/paths//v1/me/places/get(listSavedPlaces)`.
-    internal enum ListSavedPlaces {
-        internal static let id: Swift.String = "listSavedPlaces"
+    /// - Remark: HTTP `GET /v1/me/saved`.
+    /// - Remark: Generated from `#/paths//v1/me/saved/get(listSaved)`.
+    internal enum ListSaved {
+        internal static let id: Swift.String = "listSaved"
         internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/places/GET/header`.
+            /// - Remark: Generated from `#/paths/v1/me/saved/GET/header`.
             internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSavedPlaces.AcceptableContentType>]
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSaved.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSavedPlaces.AcceptableContentType>] = .defaultValues()) {
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSaved.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            internal var headers: Operations.ListSavedPlaces.Input.Headers
+            internal var headers: Operations.ListSaved.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
-            internal init(headers: Operations.ListSavedPlaces.Input.Headers = .init()) {
+            internal init(headers: Operations.ListSaved.Input.Headers = .init()) {
                 self.headers = headers
             }
         }
         internal enum Output: Sendable, Hashable {
             internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/v1/me/saved/GET/responses/200/content`.
                 internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/GET/responses/200/content/application\/json`.
-                    case json([Components.Schemas.SavedPlaceDto])
+                    /// - Remark: Generated from `#/paths/v1/me/saved/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SavedDto)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    internal var json: [Components.Schemas.SavedPlaceDto] {
+                    internal var json: Components.Schemas.SavedDto {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -1414,26 +1414,26 @@ internal enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                internal var body: Operations.ListSavedPlaces.Output.Ok.Body
+                internal var body: Operations.ListSaved.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                internal init(body: Operations.ListSavedPlaces.Output.Ok.Body) {
+                internal init(body: Operations.ListSaved.Output.Ok.Body) {
                     self.body = body
                 }
             }
             ///
             ///
-            /// - Remark: Generated from `#/paths//v1/me/places/get(listSavedPlaces)/responses/200`.
+            /// - Remark: Generated from `#/paths//v1/me/saved/get(listSaved)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.ListSavedPlaces.Output.Ok)
+            case ok(Operations.ListSaved.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            internal var ok: Operations.ListSavedPlaces.Output.Ok {
+            internal var ok: Operations.ListSaved.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -1447,9 +1447,9 @@ internal enum Operations {
                 }
             }
             internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/GET/responses/401/content`.
+                /// - Remark: Generated from `#/paths/v1/me/saved/GET/responses/401/content`.
                 internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/GET/responses/401/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/v1/me/saved/GET/responses/401/content/application\/json`.
                     case json(Components.Schemas.ErrorDto)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1465,26 +1465,26 @@ internal enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                internal var body: Operations.ListSavedPlaces.Output.Unauthorized.Body
+                internal var body: Operations.ListSaved.Output.Unauthorized.Body
                 /// Creates a new `Unauthorized`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                internal init(body: Operations.ListSavedPlaces.Output.Unauthorized.Body) {
+                internal init(body: Operations.ListSaved.Output.Unauthorized.Body) {
                     self.body = body
                 }
             }
             /// `unauthorized`: sign in again.
             ///
-            /// - Remark: Generated from `#/paths//v1/me/places/get(listSavedPlaces)/responses/401`.
+            /// - Remark: Generated from `#/paths//v1/me/saved/get(listSaved)/responses/401`.
             ///
             /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.ListSavedPlaces.Output.Unauthorized)
+            case unauthorized(Operations.ListSaved.Output.Unauthorized)
             /// The associated value of the enum case if `self` is `.unauthorized`.
             ///
             /// - Throws: An error if `self` is not `.unauthorized`.
             /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.ListSavedPlaces.Output.Unauthorized {
+            internal var unauthorized: Operations.ListSaved.Output.Unauthorized {
                 get throws {
                     switch self {
                     case let .unauthorized(response):
@@ -1528,55 +1528,56 @@ internal enum Operations {
             }
         }
     }
-    /// Saves a place.
+    /// Makes a phone's changes, all of them or none, and answers with everything
+    /// saved. The same request again changes nothing more.
     ///
-    /// - Remark: HTTP `POST /v1/me/places`.
-    /// - Remark: Generated from `#/paths//v1/me/places/post(createSavedPlace)`.
-    internal enum CreateSavedPlace {
-        internal static let id: Swift.String = "createSavedPlace"
+    /// - Remark: HTTP `POST /v1/me/saved`.
+    /// - Remark: Generated from `#/paths//v1/me/saved/post(changeSaved)`.
+    internal enum ChangeSaved {
+        internal static let id: Swift.String = "changeSaved"
         internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/places/POST/header`.
+            /// - Remark: Generated from `#/paths/v1/me/saved/POST/header`.
             internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateSavedPlace.AcceptableContentType>]
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ChangeSaved.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateSavedPlace.AcceptableContentType>] = .defaultValues()) {
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ChangeSaved.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            internal var headers: Operations.CreateSavedPlace.Input.Headers
-            /// - Remark: Generated from `#/paths/v1/me/places/POST/requestBody`.
+            internal var headers: Operations.ChangeSaved.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/me/saved/POST/requestBody`.
             internal enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/POST/requestBody/content/application\/json`.
-                case json(Components.Schemas.CreateSavedPlaceDto)
+                /// - Remark: Generated from `#/paths/v1/me/saved/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.ChangeSavedDto)
             }
-            internal var body: Operations.CreateSavedPlace.Input.Body
+            internal var body: Operations.ChangeSaved.Input.Body
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
             ///   - body:
             internal init(
-                headers: Operations.CreateSavedPlace.Input.Headers = .init(),
-                body: Operations.CreateSavedPlace.Input.Body
+                headers: Operations.ChangeSaved.Input.Headers = .init(),
+                body: Operations.ChangeSaved.Input.Body
             ) {
                 self.headers = headers
                 self.body = body
             }
         }
         internal enum Output: Sendable, Hashable {
-            internal struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/POST/responses/201/content`.
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/saved/POST/responses/200/content`.
                 internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/POST/responses/201/content/application\/json`.
-                    case json(Components.Schemas.SavedPlaceDto)
+                    /// - Remark: Generated from `#/paths/v1/me/saved/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SavedDto)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.SavedPlaceDto {
+                    internal var json: Components.Schemas.SavedDto {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -1586,42 +1587,42 @@ internal enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                internal var body: Operations.CreateSavedPlace.Output.Created.Body
-                /// Creates a new `Created`.
+                internal var body: Operations.ChangeSaved.Output.Ok.Body
+                /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                internal init(body: Operations.CreateSavedPlace.Output.Created.Body) {
+                internal init(body: Operations.ChangeSaved.Output.Ok.Body) {
                     self.body = body
                 }
             }
             ///
             ///
-            /// - Remark: Generated from `#/paths//v1/me/places/post(createSavedPlace)/responses/201`.
+            /// - Remark: Generated from `#/paths//v1/me/saved/post(changeSaved)/responses/200`.
             ///
-            /// HTTP response code: `201 created`.
-            case created(Operations.CreateSavedPlace.Output.Created)
-            /// The associated value of the enum case if `self` is `.created`.
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ChangeSaved.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
             ///
-            /// - Throws: An error if `self` is not `.created`.
-            /// - SeeAlso: `.created`.
-            internal var created: Operations.CreateSavedPlace.Output.Created {
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.ChangeSaved.Output.Ok {
                 get throws {
                     switch self {
-                    case let .created(response):
+                    case let .ok(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "created",
+                            expectedStatus: "ok",
                             response: self
                         )
                     }
                 }
             }
             internal struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/POST/responses/400/content`.
+                /// - Remark: Generated from `#/paths/v1/me/saved/POST/responses/400/content`.
                 internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/POST/responses/400/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/v1/me/saved/POST/responses/400/content/application\/json`.
                     case json(Components.Schemas.ErrorDto)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1637,26 +1638,26 @@ internal enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                internal var body: Operations.CreateSavedPlace.Output.BadRequest.Body
+                internal var body: Operations.ChangeSaved.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                internal init(body: Operations.CreateSavedPlace.Output.BadRequest.Body) {
+                internal init(body: Operations.ChangeSaved.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// `invalid_request`
             ///
-            /// - Remark: Generated from `#/paths//v1/me/places/post(createSavedPlace)/responses/400`.
+            /// - Remark: Generated from `#/paths//v1/me/saved/post(changeSaved)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.CreateSavedPlace.Output.BadRequest)
+            case badRequest(Operations.ChangeSaved.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            internal var badRequest: Operations.CreateSavedPlace.Output.BadRequest {
+            internal var badRequest: Operations.ChangeSaved.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -1670,9 +1671,9 @@ internal enum Operations {
                 }
             }
             internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/POST/responses/401/content`.
+                /// - Remark: Generated from `#/paths/v1/me/saved/POST/responses/401/content`.
                 internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/POST/responses/401/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/v1/me/saved/POST/responses/401/content/application\/json`.
                     case json(Components.Schemas.ErrorDto)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1688,26 +1689,26 @@ internal enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                internal var body: Operations.CreateSavedPlace.Output.Unauthorized.Body
+                internal var body: Operations.ChangeSaved.Output.Unauthorized.Body
                 /// Creates a new `Unauthorized`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                internal init(body: Operations.CreateSavedPlace.Output.Unauthorized.Body) {
+                internal init(body: Operations.ChangeSaved.Output.Unauthorized.Body) {
                     self.body = body
                 }
             }
             /// `unauthorized`: sign in again.
             ///
-            /// - Remark: Generated from `#/paths//v1/me/places/post(createSavedPlace)/responses/401`.
+            /// - Remark: Generated from `#/paths//v1/me/saved/post(changeSaved)/responses/401`.
             ///
             /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.CreateSavedPlace.Output.Unauthorized)
+            case unauthorized(Operations.ChangeSaved.Output.Unauthorized)
             /// The associated value of the enum case if `self` is `.unauthorized`.
             ///
             /// - Throws: An error if `self` is not `.unauthorized`.
             /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.CreateSavedPlace.Output.Unauthorized {
+            internal var unauthorized: Operations.ChangeSaved.Output.Unauthorized {
                 get throws {
                     switch self {
                     case let .unauthorized(response):
@@ -1721,9 +1722,9 @@ internal enum Operations {
                 }
             }
             internal struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/v1/me/saved/POST/responses/409/content`.
                 internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/v1/me/saved/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorDto)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1739,26 +1740,26 @@ internal enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                internal var body: Operations.CreateSavedPlace.Output.Conflict.Body
+                internal var body: Operations.ChangeSaved.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                internal init(body: Operations.CreateSavedPlace.Output.Conflict.Body) {
+                internal init(body: Operations.ChangeSaved.Output.Conflict.Body) {
                     self.body = body
                 }
             }
-            /// `place_kind_taken`: home, school or gym is already saved. `too_many_places`.
+            /// `too_many_saved`
             ///
-            /// - Remark: Generated from `#/paths//v1/me/places/post(createSavedPlace)/responses/409`.
+            /// - Remark: Generated from `#/paths//v1/me/saved/post(changeSaved)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.CreateSavedPlace.Output.Conflict)
+            case conflict(Operations.ChangeSaved.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            internal var conflict: Operations.CreateSavedPlace.Output.Conflict {
+            internal var conflict: Operations.ChangeSaved.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -1766,1744 +1767,6 @@ internal enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "conflict",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// Changes a saved place.
-    ///
-    /// - Remark: HTTP `PATCH /v1/me/places/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/places/{id}/patch(updateSavedPlace)`.
-    internal enum UpdateSavedPlace {
-        internal static let id: Swift.String = "updateSavedPlace"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/path`.
-            internal struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/path/id`.
-                internal var id: Swift.String
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                internal init(id: Swift.String) {
-                    self.id = id
-                }
-            }
-            internal var path: Operations.UpdateSavedPlace.Input.Path
-            /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateSavedPlace.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateSavedPlace.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.UpdateSavedPlace.Input.Headers
-            /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/requestBody`.
-            internal enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/requestBody/content/application\/json`.
-                case json(Components.Schemas.UpdateSavedPlaceDto)
-            }
-            internal var body: Operations.UpdateSavedPlace.Input.Body
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            ///   - body:
-            internal init(
-                path: Operations.UpdateSavedPlace.Input.Path,
-                headers: Operations.UpdateSavedPlace.Input.Headers = .init(),
-                body: Operations.UpdateSavedPlace.Input.Body
-            ) {
-                self.path = path
-                self.headers = headers
-                self.body = body
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/200/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/200/content/application\/json`.
-                    case json(Components.Schemas.SavedPlaceDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.SavedPlaceDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.UpdateSavedPlace.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.UpdateSavedPlace.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            ///
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/patch(updateSavedPlace)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.UpdateSavedPlace.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            internal var ok: Operations.UpdateSavedPlace.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/400/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/400/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.UpdateSavedPlace.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.UpdateSavedPlace.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// `invalid_request`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/patch(updateSavedPlace)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.UpdateSavedPlace.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            internal var badRequest: Operations.UpdateSavedPlace.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/401/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/401/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.UpdateSavedPlace.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.UpdateSavedPlace.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// `unauthorized`: sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/patch(updateSavedPlace)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.UpdateSavedPlace.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.UpdateSavedPlace.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/404/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/404/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.UpdateSavedPlace.Output.NotFound.Body
-                /// Creates a new `NotFound`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.UpdateSavedPlace.Output.NotFound.Body) {
-                    self.body = body
-                }
-            }
-            /// `place_not_found`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/patch(updateSavedPlace)/responses/404`.
-            ///
-            /// HTTP response code: `404 notFound`.
-            case notFound(Operations.UpdateSavedPlace.Output.NotFound)
-            /// The associated value of the enum case if `self` is `.notFound`.
-            ///
-            /// - Throws: An error if `self` is not `.notFound`.
-            /// - SeeAlso: `.notFound`.
-            internal var notFound: Operations.UpdateSavedPlace.Output.NotFound {
-                get throws {
-                    switch self {
-                    case let .notFound(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/409/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/{id}/PATCH/responses/409/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.UpdateSavedPlace.Output.Conflict.Body
-                /// Creates a new `Conflict`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.UpdateSavedPlace.Output.Conflict.Body) {
-                    self.body = body
-                }
-            }
-            /// `place_kind_taken`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/patch(updateSavedPlace)/responses/409`.
-            ///
-            /// HTTP response code: `409 conflict`.
-            case conflict(Operations.UpdateSavedPlace.Output.Conflict)
-            /// The associated value of the enum case if `self` is `.conflict`.
-            ///
-            /// - Throws: An error if `self` is not `.conflict`.
-            /// - SeeAlso: `.conflict`.
-            internal var conflict: Operations.UpdateSavedPlace.Output.Conflict {
-                get throws {
-                    switch self {
-                    case let .conflict(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "conflict",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// Deletes a saved place.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/places/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/places/{id}/delete(deleteSavedPlace)`.
-    internal enum DeleteSavedPlace {
-        internal static let id: Swift.String = "deleteSavedPlace"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/places/{id}/DELETE/path`.
-            internal struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/DELETE/path/id`.
-                internal var id: Swift.String
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                internal init(id: Swift.String) {
-                    self.id = id
-                }
-            }
-            internal var path: Operations.DeleteSavedPlace.Input.Path
-            /// - Remark: Generated from `#/paths/v1/me/places/{id}/DELETE/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteSavedPlace.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteSavedPlace.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.DeleteSavedPlace.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            internal init(
-                path: Operations.DeleteSavedPlace.Input.Path,
-                headers: Operations.DeleteSavedPlace.Input.Headers = .init()
-            ) {
-                self.path = path
-                self.headers = headers
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct NoContent: Sendable, Hashable {
-                /// Creates a new `NoContent`.
-                internal init() {}
-            }
-            /// Deleted.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/delete(deleteSavedPlace)/responses/204`.
-            ///
-            /// HTTP response code: `204 noContent`.
-            case noContent(Operations.DeleteSavedPlace.Output.NoContent)
-            /// Deleted.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/delete(deleteSavedPlace)/responses/204`.
-            ///
-            /// HTTP response code: `204 noContent`.
-            internal static var noContent: Self {
-                .noContent(.init())
-            }
-            /// The associated value of the enum case if `self` is `.noContent`.
-            ///
-            /// - Throws: An error if `self` is not `.noContent`.
-            /// - SeeAlso: `.noContent`.
-            internal var noContent: Operations.DeleteSavedPlace.Output.NoContent {
-                get throws {
-                    switch self {
-                    case let .noContent(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "noContent",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/DELETE/responses/401/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/{id}/DELETE/responses/401/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.DeleteSavedPlace.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.DeleteSavedPlace.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// `unauthorized`: sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/delete(deleteSavedPlace)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.DeleteSavedPlace.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.DeleteSavedPlace.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/places/{id}/DELETE/responses/404/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/places/{id}/DELETE/responses/404/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.DeleteSavedPlace.Output.NotFound.Body
-                /// Creates a new `NotFound`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.DeleteSavedPlace.Output.NotFound.Body) {
-                    self.body = body
-                }
-            }
-            /// `place_not_found`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/places/{id}/delete(deleteSavedPlace)/responses/404`.
-            ///
-            /// HTTP response code: `404 notFound`.
-            case notFound(Operations.DeleteSavedPlace.Output.NotFound)
-            /// The associated value of the enum case if `self` is `.notFound`.
-            ///
-            /// - Throws: An error if `self` is not `.notFound`.
-            /// - SeeAlso: `.notFound`.
-            internal var notFound: Operations.DeleteSavedPlace.Output.NotFound {
-                get throws {
-                    switch self {
-                    case let .notFound(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// The rider's favourite lines and stops.
-    ///
-    /// - Remark: HTTP `GET /v1/me/favourites`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/get(listFavourites)`.
-    internal enum ListFavourites {
-        internal static let id: Swift.String = "listFavourites"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/favourites/GET/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListFavourites.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListFavourites.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.ListFavourites.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - headers:
-            internal init(headers: Operations.ListFavourites.Input.Headers = .init()) {
-                self.headers = headers
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/GET/responses/200/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/GET/responses/200/content/application\/json`.
-                    case json(Components.Schemas.FavouritesDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.FavouritesDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.ListFavourites.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.ListFavourites.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            ///
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/get(listFavourites)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.ListFavourites.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            internal var ok: Operations.ListFavourites.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/GET/responses/401/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/GET/responses/401/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.ListFavourites.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.ListFavourites.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// `unauthorized`: sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/get(listFavourites)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.ListFavourites.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.ListFavourites.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// Stars a line. Starring it again changes nothing. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `PUT /v1/me/favourites/lines/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/put(addFavouriteLine)`.
-    internal enum AddFavouriteLine {
-        internal static let id: Swift.String = "addFavouriteLine"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/path`.
-            internal struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/path/id`.
-                internal var id: Swift.String
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                internal init(id: Swift.String) {
-                    self.id = id
-                }
-            }
-            internal var path: Operations.AddFavouriteLine.Input.Path
-            /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddFavouriteLine.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddFavouriteLine.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.AddFavouriteLine.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            internal init(
-                path: Operations.AddFavouriteLine.Input.Path,
-                headers: Operations.AddFavouriteLine.Input.Headers = .init()
-            ) {
-                self.path = path
-                self.headers = headers
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/responses/200/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/responses/200/content/application\/json`.
-                    case json(Components.Schemas.FavouritesDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.FavouritesDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.AddFavouriteLine.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.AddFavouriteLine.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            ///
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/put(addFavouriteLine)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.AddFavouriteLine.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            internal var ok: Operations.AddFavouriteLine.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/responses/400/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/responses/400/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.AddFavouriteLine.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.AddFavouriteLine.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// `invalid_request`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/put(addFavouriteLine)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.AddFavouriteLine.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            internal var badRequest: Operations.AddFavouriteLine.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/responses/401/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/responses/401/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.AddFavouriteLine.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.AddFavouriteLine.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// `unauthorized`: sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/put(addFavouriteLine)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.AddFavouriteLine.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.AddFavouriteLine.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/responses/409/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/PUT/responses/409/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.AddFavouriteLine.Output.Conflict.Body
-                /// Creates a new `Conflict`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.AddFavouriteLine.Output.Conflict.Body) {
-                    self.body = body
-                }
-            }
-            /// `too_many_favourites`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/put(addFavouriteLine)/responses/409`.
-            ///
-            /// HTTP response code: `409 conflict`.
-            case conflict(Operations.AddFavouriteLine.Output.Conflict)
-            /// The associated value of the enum case if `self` is `.conflict`.
-            ///
-            /// - Throws: An error if `self` is not `.conflict`.
-            /// - SeeAlso: `.conflict`.
-            internal var conflict: Operations.AddFavouriteLine.Output.Conflict {
-                get throws {
-                    switch self {
-                    case let .conflict(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "conflict",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// Unstars a line. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/favourites/lines/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/delete(removeFavouriteLine)`.
-    internal enum RemoveFavouriteLine {
-        internal static let id: Swift.String = "removeFavouriteLine"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/path`.
-            internal struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/path/id`.
-                internal var id: Swift.String
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                internal init(id: Swift.String) {
-                    self.id = id
-                }
-            }
-            internal var path: Operations.RemoveFavouriteLine.Input.Path
-            /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemoveFavouriteLine.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemoveFavouriteLine.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.RemoveFavouriteLine.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            internal init(
-                path: Operations.RemoveFavouriteLine.Input.Path,
-                headers: Operations.RemoveFavouriteLine.Input.Headers = .init()
-            ) {
-                self.path = path
-                self.headers = headers
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/responses/200/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/responses/200/content/application\/json`.
-                    case json(Components.Schemas.FavouritesDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.FavouritesDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.RemoveFavouriteLine.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.RemoveFavouriteLine.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            ///
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/delete(removeFavouriteLine)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.RemoveFavouriteLine.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            internal var ok: Operations.RemoveFavouriteLine.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/responses/400/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/responses/400/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.RemoveFavouriteLine.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.RemoveFavouriteLine.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// `invalid_request`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/delete(removeFavouriteLine)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.RemoveFavouriteLine.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            internal var badRequest: Operations.RemoveFavouriteLine.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/responses/401/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/lines/{id}/DELETE/responses/401/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.RemoveFavouriteLine.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.RemoveFavouriteLine.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// `unauthorized`: sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/lines/{id}/delete(removeFavouriteLine)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.RemoveFavouriteLine.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.RemoveFavouriteLine.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// Stars a stop. Starring it again changes nothing. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `PUT /v1/me/favourites/stops/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/put(addFavouriteStop)`.
-    internal enum AddFavouriteStop {
-        internal static let id: Swift.String = "addFavouriteStop"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/path`.
-            internal struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/path/id`.
-                internal var id: Swift.String
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                internal init(id: Swift.String) {
-                    self.id = id
-                }
-            }
-            internal var path: Operations.AddFavouriteStop.Input.Path
-            /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddFavouriteStop.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddFavouriteStop.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.AddFavouriteStop.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            internal init(
-                path: Operations.AddFavouriteStop.Input.Path,
-                headers: Operations.AddFavouriteStop.Input.Headers = .init()
-            ) {
-                self.path = path
-                self.headers = headers
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/responses/200/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/responses/200/content/application\/json`.
-                    case json(Components.Schemas.FavouritesDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.FavouritesDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.AddFavouriteStop.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.AddFavouriteStop.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            ///
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/put(addFavouriteStop)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.AddFavouriteStop.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            internal var ok: Operations.AddFavouriteStop.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/responses/400/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/responses/400/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.AddFavouriteStop.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.AddFavouriteStop.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// `invalid_request`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/put(addFavouriteStop)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.AddFavouriteStop.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            internal var badRequest: Operations.AddFavouriteStop.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/responses/401/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/responses/401/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.AddFavouriteStop.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.AddFavouriteStop.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// `unauthorized`: sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/put(addFavouriteStop)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.AddFavouriteStop.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.AddFavouriteStop.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/responses/409/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/PUT/responses/409/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.AddFavouriteStop.Output.Conflict.Body
-                /// Creates a new `Conflict`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.AddFavouriteStop.Output.Conflict.Body) {
-                    self.body = body
-                }
-            }
-            /// `too_many_favourites`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/put(addFavouriteStop)/responses/409`.
-            ///
-            /// HTTP response code: `409 conflict`.
-            case conflict(Operations.AddFavouriteStop.Output.Conflict)
-            /// The associated value of the enum case if `self` is `.conflict`.
-            ///
-            /// - Throws: An error if `self` is not `.conflict`.
-            /// - SeeAlso: `.conflict`.
-            internal var conflict: Operations.AddFavouriteStop.Output.Conflict {
-                get throws {
-                    switch self {
-                    case let .conflict(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "conflict",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        internal enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            internal init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            internal var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            internal static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// Unstars a stop. Answers with all favourites.
-    ///
-    /// - Remark: HTTP `DELETE /v1/me/favourites/stops/{id}`.
-    /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/delete(removeFavouriteStop)`.
-    internal enum RemoveFavouriteStop {
-        internal static let id: Swift.String = "removeFavouriteStop"
-        internal struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/path`.
-            internal struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/path/id`.
-                internal var id: Swift.String
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                internal init(id: Swift.String) {
-                    self.id = id
-                }
-            }
-            internal var path: Operations.RemoveFavouriteStop.Input.Path
-            /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/header`.
-            internal struct Headers: Sendable, Hashable {
-                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemoveFavouriteStop.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemoveFavouriteStop.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            internal var headers: Operations.RemoveFavouriteStop.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            internal init(
-                path: Operations.RemoveFavouriteStop.Input.Path,
-                headers: Operations.RemoveFavouriteStop.Input.Headers = .init()
-            ) {
-                self.path = path
-                self.headers = headers
-            }
-        }
-        internal enum Output: Sendable, Hashable {
-            internal struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/responses/200/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/responses/200/content/application\/json`.
-                    case json(Components.Schemas.FavouritesDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.FavouritesDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.RemoveFavouriteStop.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.RemoveFavouriteStop.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            ///
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/delete(removeFavouriteStop)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.RemoveFavouriteStop.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            internal var ok: Operations.RemoveFavouriteStop.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/responses/400/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/responses/400/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.RemoveFavouriteStop.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.RemoveFavouriteStop.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// `invalid_request`
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/delete(removeFavouriteStop)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.RemoveFavouriteStop.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            internal var badRequest: Operations.RemoveFavouriteStop.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            internal struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/responses/401/content`.
-                internal enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/me/favourites/stops/{id}/DELETE/responses/401/content/application\/json`.
-                    case json(Components.Schemas.ErrorDto)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    internal var json: Components.Schemas.ErrorDto {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                internal var body: Operations.RemoveFavouriteStop.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                internal init(body: Operations.RemoveFavouriteStop.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// `unauthorized`: sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/me/favourites/stops/{id}/delete(removeFavouriteStop)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.RemoveFavouriteStop.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            internal var unauthorized: Operations.RemoveFavouriteStop.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
                             response: self
                         )
                     }
@@ -4440,6 +2703,57 @@ internal enum Operations {
                     }
                 }
             }
+            internal struct ServiceUnavailable: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/password/forgot/POST/responses/503/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/password/forgot/POST/responses/503/content/application\/json`.
+                    case json(Components.Schemas.ErrorDto)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Components.Schemas.ErrorDto {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.ForgotPassword.Output.ServiceUnavailable.Body
+                /// Creates a new `ServiceUnavailable`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.ForgotPassword.Output.ServiceUnavailable.Body) {
+                    self.body = body
+                }
+            }
+            /// `mail_unavailable`: this server sends no emails.
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/password/forgot/post(forgotPassword)/responses/503`.
+            ///
+            /// HTTP response code: `503 serviceUnavailable`.
+            case serviceUnavailable(Operations.ForgotPassword.Output.ServiceUnavailable)
+            /// The associated value of the enum case if `self` is `.serviceUnavailable`.
+            ///
+            /// - Throws: An error if `self` is not `.serviceUnavailable`.
+            /// - SeeAlso: `.serviceUnavailable`.
+            internal var serviceUnavailable: Operations.ForgotPassword.Output.ServiceUnavailable {
+                get throws {
+                    switch self {
+                    case let .serviceUnavailable(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "serviceUnavailable",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Undocumented response.
             ///
             /// A response with a code that is not documented in the OpenAPI document.
@@ -5077,8 +3391,9 @@ internal enum Operations {
             }
         }
     }
-    /// Swap a refresh token for a new session. Each token works once;
-    /// presenting a used one ends every session from the same sign-in.
+    /// Swap a refresh token for a new session. Each token works once. When the
+    /// answer got lost, ask again with the same token within a day; presenting a
+    /// used one otherwise ends the session.
     ///
     /// - Remark: HTTP `POST /v1/auth/refresh`.
     /// - Remark: Generated from `#/paths//v1/auth/refresh/post(refreshSession)`.

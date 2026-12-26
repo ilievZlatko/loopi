@@ -147,7 +147,7 @@
             "bearer": []
           }
         ],
-        "summary": "Deletes the account for good: sign-in methods, sessions, saved places, favourites and photo.",
+        "summary": "Deletes the account for good: sign-in methods, sessions, saved stops, lines and places, and photo.",
         "tags": [
           "me"
         ]
@@ -307,9 +307,9 @@
         ]
       }
     },
-    "/v1/me/places": {
+    "/v1/me/saved": {
       "get": {
-        "operationId": "listSavedPlaces",
+        "operationId": "listSaved",
         "parameters": [],
         "responses": {
           "200": {
@@ -317,10 +317,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SavedPlaceDto"
-                  }
+                  "$ref": "#/components/schemas/SavedDto"
                 }
               }
             }
@@ -341,31 +338,31 @@
             "bearer": []
           }
         ],
-        "summary": "The rider's saved places: home, school and gym first, then their own.",
+        "summary": "The rider's saved lines, stops and places.",
         "tags": [
           "me"
         ]
       },
       "post": {
-        "operationId": "createSavedPlace",
+        "operationId": "changeSaved",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateSavedPlaceDto"
+                "$ref": "#/components/schemas/ChangeSavedDto"
               }
             }
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SavedPlaceDto"
+                  "$ref": "#/components/schemas/SavedDto"
                 }
               }
             }
@@ -391,7 +388,7 @@
             }
           },
           "409": {
-            "description": "`place_kind_taken`: home, school or gym is already saved. `too_many_places`.",
+            "description": "`too_many_saved`",
             "content": {
               "application/json": {
                 "schema": {
@@ -406,417 +403,7 @@
             "bearer": []
           }
         ],
-        "summary": "Saves a place.",
-        "tags": [
-          "me"
-        ]
-      }
-    },
-    "/v1/me/places/{id}": {
-      "patch": {
-        "operationId": "updateSavedPlace",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSavedPlaceDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SavedPlaceDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`invalid_request`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`unauthorized`: sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`place_not_found`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`place_kind_taken`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Changes a saved place.",
-        "tags": [
-          "me"
-        ]
-      },
-      "delete": {
-        "operationId": "deleteSavedPlace",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted."
-          },
-          "401": {
-            "description": "`unauthorized`: sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`place_not_found`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Deletes a saved place.",
-        "tags": [
-          "me"
-        ]
-      }
-    },
-    "/v1/me/favourites": {
-      "get": {
-        "operationId": "listFavourites",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FavouritesDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`unauthorized`: sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The rider's favourite lines and stops.",
-        "tags": [
-          "me"
-        ]
-      }
-    },
-    "/v1/me/favourites/lines/{id}": {
-      "put": {
-        "operationId": "addFavouriteLine",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FavouritesDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`invalid_request`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`unauthorized`: sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`too_many_favourites`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Stars a line. Starring it again changes nothing. Answers with all favourites.",
-        "tags": [
-          "me"
-        ]
-      },
-      "delete": {
-        "operationId": "removeFavouriteLine",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FavouritesDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`invalid_request`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`unauthorized`: sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Unstars a line. Answers with all favourites.",
-        "tags": [
-          "me"
-        ]
-      }
-    },
-    "/v1/me/favourites/stops/{id}": {
-      "put": {
-        "operationId": "addFavouriteStop",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FavouritesDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`invalid_request`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`unauthorized`: sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`too_many_favourites`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Stars a stop. Starring it again changes nothing. Answers with all favourites.",
-        "tags": [
-          "me"
-        ]
-      },
-      "delete": {
-        "operationId": "removeFavouriteStop",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FavouritesDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`invalid_request`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`unauthorized`: sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Unstars a stop. Answers with all favourites.",
+        "summary": "Makes a phone's changes, all of them or none, and answers with everything\nsaved. The same request again changes nothing more.",
         "tags": [
           "me"
         ]
@@ -1029,6 +616,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "`mail_unavailable`: this server sends no emails.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
           }
         },
         "summary": "Email a 6-digit code for a new password. Unknown emails get the same\nanswer; at most one email a minute per account.",
@@ -1232,7 +829,7 @@
             }
           }
         },
-        "summary": "Swap a refresh token for a new session. Each token works once;\npresenting a used one ends every session from the same sign-in.",
+        "summary": "Swap a refresh token for a new session. Each token works once. When the\nanswer got lost, ask again with the same token within a day; presenting a\nused one otherwise ends the session.",
         "tags": [
           "auth"
         ]
@@ -2493,14 +2090,14 @@
             "example": "01938a5e-7c2b-7d1e-9f3a-2b4c6d8e0f12"
           },
           "kind": {
+            "type": "string",
             "enum": [
               "home",
               "work",
               "school",
               "gym",
               "other"
-            ],
-            "type": "string"
+            ]
           },
           "name": {
             "type": "string",
@@ -2508,7 +2105,95 @@
           },
           "address": {
             "type": "string",
-            "description": "Street and area."
+            "description": "Street and area. Can be empty."
+          },
+          "lat": {
+            "type": "number",
+            "example": 43.2047
+          },
+          "lon": {
+            "type": "number",
+            "example": 27.9105
+          },
+          "city": {
+            "type": "string",
+            "description": "The city it is in, or the nearest one.",
+            "example": "varna"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "address",
+          "lat",
+          "lon",
+          "city"
+        ]
+      },
+      "SavedDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "example": [
+              "varna:TASRUD_2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stops": {
+            "example": [
+              "varna:1000"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedPlaceDto"
+            }
+          }
+        },
+        "required": [
+          "lines",
+          "stops",
+          "places"
+        ]
+      },
+      "PutSavedPlaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Chosen by the app, so that asking again changes nothing.",
+            "example": "01938a5e-7c2b-7d1e-9f3a-2b4c6d8e0f12",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "school",
+              "gym",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "The rider's label. For home, work, school and gym the app shows its own word.",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "address": {
+            "type": "string",
+            "description": "Street and area.",
+            "maxLength": 300
           },
           "lat": {
             "type": "number",
@@ -2523,106 +2208,60 @@
           "id",
           "kind",
           "name",
-          "address",
           "lat",
           "lon"
         ]
       },
-      "CreateSavedPlaceDto": {
+      "ChangeSavedDto": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "home",
-              "work",
-              "school",
-              "gym",
-              "other"
-            ]
+          "add_lines": {
+            "description": "Line ids, as `GET /lines` gives them.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
-          "name": {
-            "type": "string",
-            "description": "1 to 60 characters.",
-            "minLength": 1,
-            "maxLength": 60
+          "remove_lines": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
-          "address": {
-            "type": "string",
-            "maxLength": 200
+          "add_stops": {
+            "description": "Stop ids, as `GET /stops` gives them.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
-          "lat": {
-            "type": "number"
+          "remove_stops": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
-          "lon": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "kind",
-          "name",
-          "lat",
-          "lon"
-        ]
-      },
-      "UpdateSavedPlaceDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "home",
-              "work",
-              "school",
-              "gym",
-              "other"
-            ]
+          "put_places": {
+            "description": "New places, and changed ones as they are now. A new home takes the place of the old one.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PutSavedPlaceDto"
+            }
           },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          },
-          "address": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "lat": {
-            "type": "number"
-          },
-          "lon": {
-            "type": "number"
+          "remove_places": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
-      },
-      "FavouritesDto": {
-        "type": "object",
-        "properties": {
-          "lines": {
-            "description": "Line ids, as `GET /lines` gives them.",
-            "example": [
-              "varna:TASRUD_2"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "stops": {
-            "description": "Stop ids, as `GET /stops` gives them.",
-            "example": [
-              "varna:1000"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "lines",
-          "stops"
-        ]
       },
       "AuthProvidersDto": {
         "type": "object",

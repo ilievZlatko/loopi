@@ -54,8 +54,9 @@ describeWithDatabase('the rider’s account', () => {
   it('deletes the account and everything of the rider’s', async () => {
     const sender = await register('gone@example.com', 'Gone');
     await http()
-      .put('/v1/me/favourites/stops/varna:1000')
+      .post('/v1/me/saved')
       .set(auth(sender.access_token))
+      .send({ add_stops: ['varna:1000'] })
       .expect(200);
 
     await http().delete('/v1/me').set(auth(sender.access_token)).expect(204);

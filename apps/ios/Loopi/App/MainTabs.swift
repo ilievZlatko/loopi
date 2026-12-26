@@ -28,6 +28,7 @@ struct MainTabs: View {
         }
         .environment(navigator)
         .keepingSavedItems(of: city)
+        .keepingAccount()
         .tint(AuraColor.textInk.color(in: scheme))
     }
 

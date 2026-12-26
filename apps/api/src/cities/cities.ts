@@ -99,3 +99,11 @@ export function cityAt(point: { lat: number; lon: number }): City | undefined {
     );
   });
 }
+
+/** The city a point is in, or the one whose middle is nearest. */
+export function nearestCity(point: { lat: number; lon: number }): City {
+  const away = ({ center }: City) =>
+    (center.lat - point.lat) ** 2 +
+    ((center.lon - point.lon) * Math.cos((point.lat * Math.PI) / 180)) ** 2;
+  return cityAt(point) ?? CITIES.reduce((a, b) => (away(b) < away(a) ? b : a));
+}

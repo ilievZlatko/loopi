@@ -63,7 +63,7 @@ export class MeController {
     return UsersService.toDto(user);
   }
 
-  /** Deletes the account for good: sign-in methods, sessions, saved places, favourites and photo. */
+  /** Deletes the account for good: sign-in methods, sessions, saved stops, lines and places, and photo. */
   @Delete()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse({ description: 'Deleted. The tokens no longer work.' })

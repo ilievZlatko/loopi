@@ -13,7 +13,7 @@ struct LanguageLink: View {
             openURL(page)
         } label: {
             SettingsRow(
-                .globe, .settingsLanguage, value: Text(.languageName), leadsOut: true)
+                .globe, .settingsLanguage, value: Text(.languageName), sign: .arrowSquareOut)
         }
         .accessibilityHint(Text(.settingsLanguageHint))
     }

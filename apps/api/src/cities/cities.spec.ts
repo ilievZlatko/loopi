@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GRAPH_DAYS_BACK } from '../journeys/otp-planner';
-import { CITIES, cityAt, cityOfId } from './cities';
+import { CITIES, cityAt, cityOfId, nearestCity } from './cities';
 
 const root = join(__dirname, '../../../..');
 
@@ -26,6 +26,12 @@ describe('cities', () => {
       ];
       for (const corner of corners) expect(cityAt(corner)).toBe(c);
     }
+  });
+
+  it('finds the nearest city for a point outside all of them', () => {
+    expect(nearestCity({ lat: 43.23, lon: 27.95 }).id).toBe('varna');
+    expect(nearestCity({ lat: 42.7, lon: 27.7 }).id).toBe('burgas');
+    expect(nearestCity({ lat: 42.2, lon: 24.33 }).id).toBe('plovdiv');
   });
 
   it('reads the city from an id', () => {

@@ -10,6 +10,10 @@ struct TabScreen<Content: View>: View {
     @Binding var path: NavigationPath
     @ViewBuilder let content: Content
 
+    @Environment(AccountModel.self) private var account
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.legibilityWeight) private var legibilityWeight
+
     var body: some View {
         NavigationStack(path: $path) {
             content
@@ -32,11 +36,7 @@ struct TabScreen<Content: View>: View {
                         Button {
                             path = NavigationPath([SettingsPage.settings])
                         } label: {
-                            Label {
-                                Text(.settingsTitle)
-                            } icon: {
-                                Image(icon: .user)
-                            }
+                            profileLabel
                         }
                     }
                 }
@@ -47,6 +47,20 @@ struct TabScreen<Content: View>: View {
                 .navigationDestination(for: AlertsPage.self) { AlertsView(page: $0) }
                 .navigationDestination(for: AlertPage.self) { AlertView(page: $0) }
         }
+    }
+
+    private var profileLabel: some View {
+        Label {
+            Text(.settingsTitle)
+        } icon: {
+            profileImage
+        }
+    }
+
+    private var profileImage: Image {
+        account.rider?.initial
+            .flatMap { Image(letter: $0, scale: displayScale, weight: legibilityWeight) }
+            ?? Image(icon: .user)
     }
 
     @ToolbarContentBuilder private var bellItem: some ToolbarContent {

@@ -11,19 +11,28 @@ public struct WrapLayout: Layout {
     public func sizeThatFits(
         proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
     ) -> CGSize {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        return Self.arrange(sizes, width: proposal.width ?? .infinity, spacing: spacing).size
+        let width = proposal.width ?? .infinity
+        return Self.arrange(sizes(of: subviews, in: width), width: width, spacing: spacing).size
     }
 
     public func placeSubviews(
         in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
     ) {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let sizes = sizes(of: subviews, in: bounds.width)
         let frames = Self.arrange(sizes, width: bounds.width, spacing: spacing).frames
         for (subview, frame) in zip(subviews, frames) {
             subview.place(
                 at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.midY),
                 anchor: .leading, proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    /// A text wider than the whole row gets more lines, not an ellipsis.
+    private func sizes(of subviews: Subviews, in width: CGFloat) -> [CGSize] {
+        subviews.map { subview in
+            let size = subview.sizeThatFits(.unspecified)
+            guard size.width > width else { return size }
+            return subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
         }
     }
 
@@ -44,7 +53,8 @@ public struct WrapLayout: Layout {
         }
 
         for size in sizes {
-            if x > 0, x + size.width > width {
+            // Its own width comes back rounded to the screen's pixels.
+            if x > 0, x + size.width > width + 0.5 {
                 endRow()
                 rowStart = frames.count
                 x = 0

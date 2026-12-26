@@ -2,7 +2,7 @@
 
 Email and password sign-in works out of the box. Google and Apple stay off until the steps below are done: the API reports them as off.
 
-The API's settings go in your local `.env`. None of these IDs are secret, but keep them out of commits anyway, so the repository stays free of personal account details. The apps' side is added here when the Xcode project exists.
+The API's settings go in your local `.env`. None of these IDs are secret, but keep them out of commits anyway, so the repository stays free of personal account details. The iPhone app has no buttons for them yet: they come with the first provider that is on.
 
 ## Google (free)
 

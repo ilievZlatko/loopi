@@ -18,6 +18,23 @@ public enum LoopiError: Error, Equatable, Sendable {
         return code == "stop_not_found" || code == "line_not_found"
     }
 
+    /// The rider has to log in again.
+    public var isSessionOver: Bool {
+        guard case .refused(401, let code, _) = self else { return false }
+        return code == "unauthorized" || code == "token_invalid"
+    }
+
+    /// Whether the same call can work a little later.
+    public var isTemporary: Bool {
+        guard case .refused(let status, _, _) = self else { return true }
+        return status >= 500 || status == 429
+    }
+
+    /// What the API calls the reason it said no.
+    public var code: String? {
+        if case .refused(_, let code, _) = self { code } else { nil }
+    }
+
     /// A vehicle that hasn't told where it is for too long.
     public var isNoVehicle: Bool {
         if case .refused(_, "vehicle_not_found", _) = self { true } else { false }

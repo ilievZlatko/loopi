@@ -54,7 +54,8 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () =>
 export const savedPlaces = pgTable(
   'saved_places',
   {
-    id: id(),
+    /** The app's own: after a rider changes accounts, two of them can have the same one. */
+    id: uuid('id').notNull(),
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
@@ -70,8 +71,8 @@ export const savedPlaces = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
     check('saved_places_kind_check', sql`${t.kind} in ('home', 'work', 'school', 'gym', 'other')`),
-    index('saved_places_user_idx').on(t.userId),
     uniqueIndex('saved_places_one_of_each_idx')
       .on(t.userId, t.kind)
       .where(sql`${t.kind} <> 'other'`),
@@ -164,6 +165,8 @@ export const refreshTokens = pgTable(
     tokenHash: text('token_hash').notNull().unique(),
     createdAt: createdAt(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** When it was swapped for a new one. */
+    usedAt: timestamp('used_at', { withTimezone: true }),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
   },
   (t) => [

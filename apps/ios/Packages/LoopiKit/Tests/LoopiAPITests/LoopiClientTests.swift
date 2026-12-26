@@ -284,11 +284,4 @@ struct LoopiClientTests {
     private func client(_ transport: StubTransport) throws -> LoopiClient {
         LoopiClient(address: try #require(URL(string: "http://api.test")), transport: transport)
     }
-
-    /// The samples every platform tests with, in `contracts/fixtures/api`.
-    private func fixture(_ name: String) throws -> Data {
-        var root = URL(filePath: #filePath)
-        for _ in 1...7 { root.deleteLastPathComponent() }
-        return try Data(contentsOf: root.appending(path: "contracts/fixtures/api/\(name).json"))
-    }
 }

@@ -181,7 +181,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/SavedPlaceDto/name`.
             internal var name: Swift.String
-            /// Street and area.
+            /// Street and area. Can be empty.
             ///
             /// - Remark: Generated from `#/components/schemas/SavedPlaceDto/address`.
             internal var address: Swift.String
@@ -189,10 +189,100 @@ extension Components {
             internal var lat: Swift.Double
             /// - Remark: Generated from `#/components/schemas/SavedPlaceDto/lon`.
             internal var lon: Swift.Double
+            /// The city it is in, or the nearest one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SavedPlaceDto/city`.
+            internal var city: Swift.String
             /// Creates a new `SavedPlaceDto`.
             ///
             /// - Parameters:
             ///   - id:
+            ///   - kind:
+            ///   - name: The rider's label. For home, work, school and gym the app shows its own word.
+            ///   - address: Street and area. Can be empty.
+            ///   - lat:
+            ///   - lon:
+            ///   - city: The city it is in, or the nearest one.
+            internal init(
+                id: Swift.String,
+                kind: Swift.String,
+                name: Swift.String,
+                address: Swift.String,
+                lat: Swift.Double,
+                lon: Swift.Double,
+                city: Swift.String
+            ) {
+                self.id = id
+                self.kind = kind
+                self.name = name
+                self.address = address
+                self.lat = lat
+                self.lon = lon
+                self.city = city
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case id
+                case kind
+                case name
+                case address
+                case lat
+                case lon
+                case city
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SavedDto`.
+        internal struct SavedDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SavedDto/lines`.
+            internal var lines: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/SavedDto/stops`.
+            internal var stops: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/SavedDto/places`.
+            internal var places: [Components.Schemas.SavedPlaceDto]
+            /// Creates a new `SavedDto`.
+            ///
+            /// - Parameters:
+            ///   - lines:
+            ///   - stops:
+            ///   - places:
+            internal init(
+                lines: [Swift.String],
+                stops: [Swift.String],
+                places: [Components.Schemas.SavedPlaceDto]
+            ) {
+                self.lines = lines
+                self.stops = stops
+                self.places = places
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case lines
+                case stops
+                case places
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PutSavedPlaceDto`.
+        internal struct PutSavedPlaceDto: Codable, Hashable, Sendable {
+            /// Chosen by the app, so that asking again changes nothing.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PutSavedPlaceDto/id`.
+            internal var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PutSavedPlaceDto/kind`.
+            internal var kind: Swift.String
+            /// The rider's label. For home, work, school and gym the app shows its own word.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PutSavedPlaceDto/name`.
+            internal var name: Swift.String
+            /// Street and area.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PutSavedPlaceDto/address`.
+            internal var address: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/PutSavedPlaceDto/lat`.
+            internal var lat: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/PutSavedPlaceDto/lon`.
+            internal var lon: Swift.Double
+            /// Creates a new `PutSavedPlaceDto`.
+            ///
+            /// - Parameters:
+            ///   - id: Chosen by the app, so that asking again changes nothing.
             ///   - kind:
             ///   - name: The rider's label. For home, work, school and gym the app shows its own word.
             ///   - address: Street and area.
@@ -202,7 +292,7 @@ extension Components {
                 id: Swift.String,
                 kind: Swift.String,
                 name: Swift.String,
-                address: Swift.String,
+                address: Swift.String? = nil,
                 lat: Swift.Double,
                 lon: Swift.Double
             ) {
@@ -222,115 +312,57 @@ extension Components {
                 case lon
             }
         }
-        /// - Remark: Generated from `#/components/schemas/CreateSavedPlaceDto`.
-        internal struct CreateSavedPlaceDto: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/CreateSavedPlaceDto/kind`.
-            internal var kind: Swift.String
-            /// 1 to 60 characters.
-            ///
-            /// - Remark: Generated from `#/components/schemas/CreateSavedPlaceDto/name`.
-            internal var name: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CreateSavedPlaceDto/address`.
-            internal var address: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/CreateSavedPlaceDto/lat`.
-            internal var lat: Swift.Double
-            /// - Remark: Generated from `#/components/schemas/CreateSavedPlaceDto/lon`.
-            internal var lon: Swift.Double
-            /// Creates a new `CreateSavedPlaceDto`.
-            ///
-            /// - Parameters:
-            ///   - kind:
-            ///   - name: 1 to 60 characters.
-            ///   - address:
-            ///   - lat:
-            ///   - lon:
-            internal init(
-                kind: Swift.String,
-                name: Swift.String,
-                address: Swift.String? = nil,
-                lat: Swift.Double,
-                lon: Swift.Double
-            ) {
-                self.kind = kind
-                self.name = name
-                self.address = address
-                self.lat = lat
-                self.lon = lon
-            }
-            internal enum CodingKeys: String, CodingKey {
-                case kind
-                case name
-                case address
-                case lat
-                case lon
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/UpdateSavedPlaceDto`.
-        internal struct UpdateSavedPlaceDto: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/UpdateSavedPlaceDto/kind`.
-            internal var kind: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/UpdateSavedPlaceDto/name`.
-            internal var name: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/UpdateSavedPlaceDto/address`.
-            internal var address: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/UpdateSavedPlaceDto/lat`.
-            internal var lat: Swift.Double?
-            /// - Remark: Generated from `#/components/schemas/UpdateSavedPlaceDto/lon`.
-            internal var lon: Swift.Double?
-            /// Creates a new `UpdateSavedPlaceDto`.
-            ///
-            /// - Parameters:
-            ///   - kind:
-            ///   - name:
-            ///   - address:
-            ///   - lat:
-            ///   - lon:
-            internal init(
-                kind: Swift.String? = nil,
-                name: Swift.String? = nil,
-                address: Swift.String? = nil,
-                lat: Swift.Double? = nil,
-                lon: Swift.Double? = nil
-            ) {
-                self.kind = kind
-                self.name = name
-                self.address = address
-                self.lat = lat
-                self.lon = lon
-            }
-            internal enum CodingKeys: String, CodingKey {
-                case kind
-                case name
-                case address
-                case lat
-                case lon
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/FavouritesDto`.
-        internal struct FavouritesDto: Codable, Hashable, Sendable {
+        /// - Remark: Generated from `#/components/schemas/ChangeSavedDto`.
+        internal struct ChangeSavedDto: Codable, Hashable, Sendable {
             /// Line ids, as `GET /lines` gives them.
             ///
-            /// - Remark: Generated from `#/components/schemas/FavouritesDto/lines`.
-            internal var lines: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/ChangeSavedDto/add_lines`.
+            internal var addLines: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/ChangeSavedDto/remove_lines`.
+            internal var removeLines: [Swift.String]?
             /// Stop ids, as `GET /stops` gives them.
             ///
-            /// - Remark: Generated from `#/components/schemas/FavouritesDto/stops`.
-            internal var stops: [Swift.String]
-            /// Creates a new `FavouritesDto`.
+            /// - Remark: Generated from `#/components/schemas/ChangeSavedDto/add_stops`.
+            internal var addStops: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/ChangeSavedDto/remove_stops`.
+            internal var removeStops: [Swift.String]?
+            /// New places, and changed ones as they are now. A new home takes the place of the old one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ChangeSavedDto/put_places`.
+            internal var putPlaces: [Components.Schemas.PutSavedPlaceDto]?
+            /// - Remark: Generated from `#/components/schemas/ChangeSavedDto/remove_places`.
+            internal var removePlaces: [Swift.String]?
+            /// Creates a new `ChangeSavedDto`.
             ///
             /// - Parameters:
-            ///   - lines: Line ids, as `GET /lines` gives them.
-            ///   - stops: Stop ids, as `GET /stops` gives them.
+            ///   - addLines: Line ids, as `GET /lines` gives them.
+            ///   - removeLines:
+            ///   - addStops: Stop ids, as `GET /stops` gives them.
+            ///   - removeStops:
+            ///   - putPlaces: New places, and changed ones as they are now. A new home takes the place of the old one.
+            ///   - removePlaces:
             internal init(
-                lines: [Swift.String],
-                stops: [Swift.String]
+                addLines: [Swift.String]? = nil,
+                removeLines: [Swift.String]? = nil,
+                addStops: [Swift.String]? = nil,
+                removeStops: [Swift.String]? = nil,
+                putPlaces: [Components.Schemas.PutSavedPlaceDto]? = nil,
+                removePlaces: [Swift.String]? = nil
             ) {
-                self.lines = lines
-                self.stops = stops
+                self.addLines = addLines
+                self.removeLines = removeLines
+                self.addStops = addStops
+                self.removeStops = removeStops
+                self.putPlaces = putPlaces
+                self.removePlaces = removePlaces
             }
             internal enum CodingKeys: String, CodingKey {
-                case lines
-                case stops
+                case addLines = "add_lines"
+                case removeLines = "remove_lines"
+                case addStops = "add_stops"
+                case removeStops = "remove_stops"
+                case putPlaces = "put_places"
+                case removePlaces = "remove_places"
             }
         }
         /// - Remark: Generated from `#/components/schemas/AuthProvidersDto`.

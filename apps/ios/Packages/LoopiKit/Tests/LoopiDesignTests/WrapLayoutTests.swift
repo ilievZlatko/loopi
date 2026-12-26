@@ -31,6 +31,13 @@ struct WrapLayoutTests {
         #expect(size.width == 100)
     }
 
+    @Test func fitsInItsOwnRoundedWidth() {
+        let (frames, _) = WrapLayout.arrange(
+            [40.2, 40.1].map { CGSize(width: $0, height: 20) }, width: 90, spacing: 10)
+
+        #expect(frames.map(\.minY) == [0, 0])
+    }
+
     @Test func takesNoRoomWhenEmpty() {
         #expect(WrapLayout.arrange([], width: 100, spacing: 8).size == .zero)
     }
