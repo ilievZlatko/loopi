@@ -13,6 +13,7 @@ struct LineView: View {
     @Environment(RiderLocation.self) private var location
     @Environment(\.scenePhase) private var scenePhase
     @Environment(MapModel.self) private var map
+    @Environment(AlertsModel.self) private var alerts
     @Environment(Navigator.self) private var navigator
 
     init(page: LinePage) {
@@ -41,6 +42,9 @@ struct LineView: View {
         .followingRider()
         .task(id: Work(question: question, isActive: scenePhase == .active, attempt: attempt)) {
             if scenePhase == .active { await model.keepUpdating(question) }
+        }
+        .task(id: scenePhase) {
+            if scenePhase == .active { await alerts.keepUpdating(page.city) }
         }
         .onChange(of: model.phase) {
             // Which ways there are is known now.
@@ -71,6 +75,7 @@ struct LineView: View {
                 line: latest.line.name, destination: shown.destination,
                 turn: latest.opposite(of: shown.id).map { other in { direction = other.id } })
             days
+            changes
         }
         switch model.phase {
         case .loading:
@@ -91,6 +96,23 @@ struct LineView: View {
                 NothingRunsCard(
                     title: day == nil ? .lineNoneToday : .lineNone, text: .lineNoneText)
             }
+        }
+    }
+
+    /// Says that the city changed something on this line, and leads to it.
+    private var changes: some View {
+        ForEach(alerts.alerts(about: page.lineID, in: page.city)) { alert in
+            let effect = String(localized: alert.effect.title)
+            NoteView(
+                icon: alert.effect.icon,
+                text: alert.startName(in: page.city).map { Text(.alertsEffectFrom(effect, $0)) }
+                    ?? Text(verbatim: effect),
+                action: (
+                    .alertsRead,
+                    {
+                        navigator[navigator.tab].append(AlertPage(alert: alert, city: page.city))
+                    }
+                ))
         }
     }
 

@@ -153,6 +153,16 @@ public struct LoopiClient: Sendable {
         }
     }
 
+    /// A city's notices about changes to its lines.
+    public func alerts(in city: City.ID, language: Language) async throws -> CityAlerts {
+        try await answer {
+            let askedAt = Date.now
+            return CityAlerts(
+                try await client.listAlerts(query: .init(city: city, locale: language.rawValue))
+                    .ok.body.json, askedAt: askedAt)
+        }
+    }
+
     /// Turns the generated client's errors into ours. A cancelled task stays cancelled.
     private func answer<Value>(_ call: () async throws -> Value) async throws -> Value {
         do {

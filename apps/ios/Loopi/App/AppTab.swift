@@ -17,6 +17,9 @@ enum AppTab: CaseIterable {
     /// names would run into a title.
     var hasTitle: Bool { self != .now && self != .map }
 
+    /// Whether the bell stands beside the profile circle.
+    var hasBell: Bool { self == .now || self == .lines }
+
     /// Filled for the chosen tab only: the system's own mark, a slightly darker
     /// glass, is hard to see.
     func icon(isSelected: Bool) -> Icon {

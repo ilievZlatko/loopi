@@ -158,13 +158,14 @@ Each step is one pull request, in this order:
 Screens #1–4, #11–15, #17–19
 
 - [x] Now, with live and timetable departures: the time line, the stops around the rider, their position, and every state (loading, offline, timetable only, ended timetable, nothing leaving, no location, another city, outside the cities). Very large text and low screens get a plain list
-  - Waiting for what they open: "Where to?" and Home (phase 4), the bell (alerts, below), "Catch the 17" (phase 5), "Wake me" (with the notifications)
+  - Waiting for what they open: "Where to?" and Home (phase 4), "Catch the 17" (phase 5), "Wake me" (with the notifications)
   - [ ] On a real iPhone, outdoors: the nearest stop is the right one, and it changes on the way
 - [x] The map with stops, live buses and the rider's position. A tap on a bus shows its line and next stop, a tap on a stop what leaves there next. The button at the bottom goes to the rider. Still to check on a real iPhone: that it stays smooth with 200 vehicles
 - [x] Stop, vehicle and line screens; vehicles gliding on the map. Following a bus shows its way, the rider's stop and the ride bar; a line shows its stops with their next two times and where its vehicles are
-  - Waiting for what they open: "Catch this bus" (phase 5), "Go here" (phase 4), bookmarks (saved items, below), the bell (alerts)
+  - Waiting for what they open: "Catch this bus" (phase 5), "Go here" (phase 4), bookmarks (saved items, below)
 - [x] The Lines tab with search, and any day's timetable of a line and of a stop. Plovdiv's feed has no weekend trips, so there the app says that the timetable has no times, not that nothing runs
-- [ ] Alerts
+- [x] Alerts: the bell on Now and Lines, the city's notices with their lines, each in full on a page of its own, and a note on the page of a line it names. Only Sofia shares them, in Bulgarian and English; in the other cities the app says that it has no data, not that all is as planned
+  - Waiting for saved lines (below): "Your lines" above the city's
 - [ ] Saved stops, lines and places; offline copies
 - [ ] Optional account: join, log in, forgotten password, account and delete; saved items follow it. Sign in with Apple needs the Apple Developer Program, Google needs client IDs ([guide](docs/sign-in-providers.md))
 

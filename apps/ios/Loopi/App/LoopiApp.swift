@@ -9,6 +9,7 @@ struct LoopiApp: App {
     @State private var cities = CitiesModel(client: .ofTheApp)
     @State private var now = NowModel(client: .ofTheApp)
     @State private var map = MapModel(client: .ofTheApp)
+    @State private var alerts = AlertsModel(client: .ofTheApp)
     @State private var location = RiderLocation()
 
     var body: some Scene {
@@ -18,6 +19,7 @@ struct LoopiApp: App {
                 .environment(cities)
                 .environment(now)
                 .environment(map)
+                .environment(alerts)
                 .environment(location)
                 .foregroundStyle(.textInk)
                 // Twice the usual size. The layouts are made for text up to there.

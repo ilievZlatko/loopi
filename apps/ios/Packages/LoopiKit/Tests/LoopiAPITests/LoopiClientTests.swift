@@ -40,6 +40,40 @@ struct LoopiClientTests {
         #expect(answer.stops[0].departures[1].certainty == .scheduled)
     }
 
+    @Test func readsTheNoticesOfACity() async throws {
+        let answer = try await client(StubTransport(body: fixture("alerts")))
+            .alerts(in: "sofia", language: .english)
+
+        #expect(answer.isAvailable)
+        #expect(answer.alerts.map(\.effect) == [.stopMoved, .stopMoved, .detour])
+        let moved = try #require(answer.alerts.first)
+        #expect(moved.lines.map(\.name) == ["72", "75", "213"])
+        #expect(moved.text.contains("110 metres forward"))
+        #expect(moved.language == "en")
+        #expect(moved.start == Date(timeIntervalSince1970: 1_796_688_000))
+        #expect(moved.address?.host() == "sofiatraffic.bg")
+    }
+
+    @Test func readsANoticeOfAKindItDoesNotKnow() async throws {
+        let text = try String(decoding: fixture("alerts"), as: UTF8.self)
+            .replacing("\"stop_moved\"", with: "\"lift_broken\"")
+            .replacing("https://sofiatraffic.bg/en", with: "tel:112")
+        let answer = try await client(StubTransport(body: Data(text.utf8)))
+            .alerts(in: "sofia", language: .english)
+
+        #expect(answer.alerts.first?.effect == .other)
+        #expect(answer.alerts.first?.address == nil)
+    }
+
+    @Test func readsACityWithoutNotices() async throws {
+        let body = Data(#"{"city":"varna","available":false,"alerts":[]}"#.utf8)
+        let answer = try await client(StubTransport(body: body))
+            .alerts(in: "varna", language: .bulgarian)
+
+        #expect(!answer.isAvailable)
+        #expect(answer.alerts.isEmpty)
+    }
+
     @Test func readsTheStopsOfACity() async throws {
         let stops = try await client(StubTransport(body: fixture("stops")))
             .stops(in: "sofia", names: .english)

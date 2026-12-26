@@ -132,6 +132,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - What stands on the map goes in as `MapMarkers`, and its texts for VoiceOver as `MapSpeech`. Markers are views in `LoopiDesign` that `MarkerImages` draws as pictures. Get a stop's ids from `StopPoles.ids(of:)`: in Sofia a pole has several. Panels over a map are `.glassCard(.sheet)` and stand in a safe area inset, so the map knows what they cover.
 - What the rider picked on the map is a `MapChoice` (stop, vehicle or line) in `MapModel`. From another tab: `map.choose(…)`, then `navigator.openMap()`. Each tab's open pages are in `Navigator`.
 - A page about a line or stop goes inside `CityScreen`, its days are `DayChips` (`nil` is today). When a day has no times, say that the timetable has none, never that nothing runs: a feed can have gaps.
+- Alerts come from the one `AlertsModel` in the environment. Show the city's text as it is, and only the start from the data: Sofia's end dates and lists of lines are often wrong. When `isAvailable` is false we know nothing: never say that all is as planned.
 - A line's vehicles stand on `LineRail`, coral only up to the live one that comes for the rider. Positions older than `isFresh` allows aren't shown.
 - A label with only an icon uses `.labelStyle(.namedIcon)`: with the system's `.iconOnly` an `IconView` button has no name in VoiceOver.
 - Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.

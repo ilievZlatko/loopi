@@ -23,8 +23,8 @@ struct NowView: View {
             width = $0
         }
         .toolbar {
-            // What the profile circle leaves.
-            NowTitle(stop: shownStop, width: max(0, width - 2 * Space.l - Size.button)) {
+            // What the bell and the profile circle leave.
+            NowTitle(stop: shownStop, width: max(0, width - 2 * Space.l - 2 * Size.button)) {
                 isChoosingStop = true
             }
         }

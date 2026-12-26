@@ -1,0 +1,112 @@
+{
+  "city": "sofia",
+  "available": true,
+  "alerts": [
+    {
+      "id": "sofia:cd0780c55c032a56",
+      "effect": "stop_moved",
+      "text": "From 04:30 on December 8, 2026 until and including June 7, 2027, stop No. 0440 “Voenna Akademiya” on Evlogi i Hristo Georgievi Blvd., serving bus lines 72, 75 and 213, will be temporarily relocated 110 metres forward towards Oborishte St. The new stop location will be marked with a sign mounted on a street lighting pole.",
+      "language": "en",
+      "lines": [
+        {
+          "id": "sofia:A1",
+          "name": "72",
+          "mode": "bus",
+          "color": "#BE1E2D",
+          "text_color": "#FFFFFF",
+          "from": "Zh.k. Zapaden park",
+          "to": "Hotel Pliska",
+          "live": "full"
+        },
+        {
+          "id": "sofia:A80",
+          "name": "75",
+          "mode": "bus",
+          "color": "#BE1E2D",
+          "text_color": "#FFFFFF",
+          "from": "Orlov most Sq",
+          "to": "Avtostantsia Geo Milev",
+          "live": "none"
+        },
+        {
+          "id": "sofia:A85",
+          "name": "213",
+          "mode": "bus",
+          "color": "#BE1E2D",
+          "text_color": "#FFFFFF",
+          "from": "Central Railway Station",
+          "to": "Bl. 480 zh.k. Mladost-4",
+          "live": "full"
+        }
+      ],
+      "stops": [],
+      "starts_at": "2026-12-08T00:00:00.000Z",
+      "ends_at": "2027-03-09T07:40:00.000Z",
+      "url": "https://sofiatraffic.bg/en"
+    },
+    {
+      "id": "sofia:7b985a9b451aa690",
+      "effect": "stop_moved",
+      "text": "From 04:30 on October 1, 2026, until and including January 9, 2027, stop No. 2616 “Sportna zala Armeets”, served by bus lines 123, 181, 185, 186 and 288 and trolleybus lines 4 and 11, will be relocated 85 m backward, in the direction of Shipchenski Prohod Blvd.",
+      "language": "en",
+      "lines": [
+        {
+          "id": "sofia:A269",
+          "name": "181",
+          "mode": "bus",
+          "color": "#BE1E2D",
+          "text_color": "#FFFFFF",
+          "from": "Selo Kokalyane",
+          "to": "Avtostantsia Geo Milev",
+          "live": "full"
+        },
+        {
+          "id": "sofia:A234",
+          "name": "185",
+          "mode": "bus",
+          "color": "#BE1E2D",
+          "text_color": "#FFFFFF",
+          "from": "Selo Dolni Lozen",
+          "to": "Avtostantsia Geo Milev",
+          "live": "full"
+        }
+      ],
+      "stops": [],
+      "starts_at": "2026-10-01T00:00:00.000Z",
+      "ends_at": "2026-12-31T07:40:00.000Z",
+      "url": "https://sofiatraffic.bg/en"
+    },
+    {
+      "id": "sofia:f9c20c0dcf349a19",
+      "effect": "detour",
+      "text": "From 04:30 on December 4, 2026 until 24:00 on March 23, 2027, the routes of bus lines 21 and 22 will be shortened to Hristo Botev Blvd. as follows: from the villages of Voynegovtsi and Podgumer along the regular routes to the intersection of Slivnitsa Blvd. and Hristo Botev Blvd., make a U-turn at the intersection and continue along Slivnitsa Blvd. to stop No. 0385 “Bul. Hristo Botev”, which will serve as both the terminal and starting stop, then continue along Slivnitsa Blvd. and the regular routes to the villages of Voynegovtsi and Podgumer.\nThe buses will not serve stops No. 1998 and 1999 “Knyaz Boris I” in either direction.\nThe following stops will be temporarily closed for these bus lines:\n• stop No. 0382 “Bul. Hristo Botev”;\n• stop No. 2081 “Ul. Opalchenska”;\n• stop No. 2101 “Ul. Ohrid”;\n• stop No. 0323 “Bul. Knyaginya Maria Luiza”;\n• stop No. 2079 “Ul. Opalchenska”;\n• stop No. 6841 “Bul. Knyaginya Maria Luiza” – temporary terminal stop;\n• stop No. 1328 “Tsentralna Gara”.",
+      "language": "en",
+      "lines": [
+        {
+          "id": "sofia:A42",
+          "name": "21",
+          "mode": "bus",
+          "color": "#BE1E2D",
+          "text_color": "#FFFFFF",
+          "from": "Selo Voynegovtsi",
+          "to": "Central Railway Station",
+          "live": "full"
+        },
+        {
+          "id": "sofia:A43",
+          "name": "22",
+          "mode": "bus",
+          "color": "#BE1E2D",
+          "text_color": "#FFFFFF",
+          "from": "Selo Podgumer",
+          "to": "Central Railway Station",
+          "live": "full"
+        }
+      ],
+      "stops": [],
+      "starts_at": "2026-12-04T00:00:00.000Z",
+      "ends_at": "2027-03-05T07:40:00.000Z",
+      "url": "https://sofiatraffic.bg/en"
+    }
+  ]
+}
