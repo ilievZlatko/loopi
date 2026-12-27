@@ -23,7 +23,8 @@
                 tripID: "sample:\(line)", lineID: "sample:\(line)", line: line, mode: mode,
                 destination: "", from: stop, to: stop, between: [], start: minute(start),
                 end: minute(end), scheduledStart: minute(start), scheduledEnd: minute(end),
-                certainty: certainty, seenAt: nil, vehicleID: nil, path: RoutePath([]))
+                certainty: certainty, seenAt: nil, vehicleID: nil, metres: 0,
+                path: RoutePath([]))
         }
 
         private static func minute(_ minute: Double) -> Date {

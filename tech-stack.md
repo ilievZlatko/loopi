@@ -47,7 +47,8 @@ loopi/
     site/                    # Next.js website, pnpm
     ios/                     # Xcode project
       Loopi/                 # iPhone app
-      LoopiWidgets/          # widgets and the Live Activity
+      LoopiWidgets/          # the Live Activity, later widgets
+      Shared/                # what the app and LoopiWidgets both compile: texts, the activity's data
       LoopiWatch/            # Watch app
       LoopiWatchWidgets/     # complications, Smart Stack
       Packages/LoopiKit/     # shared Swift package (section 3.1)
@@ -124,9 +125,9 @@ The repository is public since 24 Dec 2026, so GitHub's standard runners, macOS 
 | Map, Watch | Apple MapKit | MapLibre's package doesn't cover watchOS |
 | Live trip outside the app | ActivityKit and WidgetKit | Compact, minimal, expanded, Lock Screen and a small layout for the Watch |
 | Widgets, complications | WidgetKit with App Intents | |
-| Location | Core Location | "While using" plus a running trip; "always" only if the test ride shows it's needed |
+| Location | Core Location | "While using" plus a running trip, which starts with the app open; "always" only if the test ride shows it's needed |
 | Phone and Watch | WatchConnectivity | The trip and saved items. The Watch can also call the API itself |
-| On-device data | Codable files | Saved items (`saved.json`) and what the account had last (`account.json`), both in the phone's backup, and copies of public timetable data (`copies/`, not in the backup, days older than two weeks removed). Never what leaves near the rider: its distances tell where they were. The city and theme are in `UserDefaults`. All of it moves to an App Group with the first widget, so that widgets and the Live Activity can read it |
+| On-device data | Codable files | Saved items (`saved.json`) and what the account had last (`account.json`), both in the phone's backup, the running trip (`trip.json`, without the rider's position, deleted when it ends) and copies of public timetable data (`copies/`, not in the backup, days older than two weeks removed). Never what leaves near the rider: its distances tell where they were. The city and theme are in `UserDefaults`. All of it moves to an App Group with the first widget. The Live Activity doesn't need one: the app sends it everything it shows |
 | Language | iOS keeps it for each app | Settings links to Loopi's page in iOS Settings, so the system's questions, widgets and the Live Activity follow it too |
 | Subscription | StoreKit 2 | |
 | Strings | String Catalogs | Bulgarian, English, Ukrainian, German |
@@ -142,11 +143,11 @@ One local Swift package, so the app, widgets and Watch share code instead of cop
 |---|---|---|
 | `LoopiAPI` | Generated client, errors, retries, the account and its session (`AccountClient`) | |
 | `LoopiCore` | Models, the trip engine, best route, live or scheduled, clock | Nothing Apple-specific, no UI: plain, fast tests |
-| `LoopiStore` | The rider's city and theme, saved items (`SavedStore`) and what the account knows of them, the session in the Keychain, offline copies (`OfflineCopies`) | `LoopiCore` |
+| `LoopiStore` | The rider's city and theme, saved items (`SavedStore`) and what the account knows of them, the session in the Keychain, offline copies (`OfflineCopies`), the running trip (`LiveTripStore`) | `LoopiCore` |
 | `LoopiMap` | `TransitMap` on iPhone: MapLibre, Loopi's map style, and the stops, vehicles, route and rider on it. Nothing outside it knows MapLibre | `LoopiCore`, `LoopiDesign` |
 | `LoopiDesign` | Colours, texts, icons, glass, background, buttons, chips, line number, status, ride bar, the bar beside a line's stops (`LineRail`), the vehicle in its ball, the markers of the map, the road of Now (`RoadLayout`) | `LoopiCore` (the kinds of vehicle) |
 
-The **trip engine** is a port of the tested logic in the Expo app (`apps/mobile/src/features/trip/` in the tag `expo-app-final`): steps, off route, weak GPS, missed ride. Its test cases are in `contracts/fixtures/trip/`, so Android can pass the same ones.
+The **trip engine** is a port of the tested logic in the Expo app (`apps/mobile/src/features/trip/` in the tag `expo-app-final`): steps, off route, weak GPS, missed ride. `LiveTrip` is the trip, `TripMoment` where it stands at a moment, `TripGlance` the little that the Dynamic Island and the Lock Screen show. Its test cases are in `contracts/fixtures/trip/`, so Android can pass the same ones.
 
 The generated types stay inside `LoopiAPI`: it answers with `LoopiCore`'s models and one `LoopiError` (offline, refused with the API's code, unreadable). A module is added when the first screen needs it.
 
@@ -165,8 +166,9 @@ A vehicle glides from its last position to the new one in 2 seconds (`VehicleGli
 1. **Start trip** starts the Live Activity while the app is open, as iOS requires.
 2. The app keeps getting the rider's location in the background, moves the trip engine on and updates the activity. The activity itself can't use the network or location.
 3. The app reads live vehicle data from our API every 15 seconds while the trip runs.
-4. If iOS stops the app, or the rider doesn't share location, the server sends updates through Apple's push service, using the activity's push token. Pushes have an hourly budget, so only real changes are sent: a new delay, the next step, get off.
-5. Every update has a time after which it counts as stale. The activity then says so.
+4. The app also plans its alerts as local notifications, at the times it knows now, so they come even when iOS has stopped it. Opened again, the app goes on with the trip.
+5. Not built yet (needs the paid Apple Developer account): if iOS stops the app, or the rider doesn't share location, the server sends updates through Apple's push service, using the activity's push token. Pushes have an hourly budget, so only real changes are sent: a new delay, the next step, get off.
+6. Every update counts as stale after 2 minutes. The activity then says so and shows clock times instead of minutes.
 
 Limits to design for: 4 KB of data in an activity, about 160 points of height on the Lock Screen, 8 hours running.
 

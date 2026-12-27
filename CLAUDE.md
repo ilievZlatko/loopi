@@ -4,7 +4,7 @@
 
 **The concept changed on 24 Dec 2026** (`project-scope.md`). Loopi has no tickets, payments or QR codes. The apps are native: Swift for iPhone and Apple Watch first, then Kotlin for Android and Wear OS. The NestJS API stays.
 
-**Today the repository holds the API, the website (both online as a preview on Railway since 24 Dec 2026) and the start of the iPhone app.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. Its trip logic (`apps/mobile/src/features/trip/` in that tag) is the reference for the Swift trip engine, and its test cases are in `contracts/fixtures/trip/`.
+**Today the repository holds the API, the website (both online as a preview on Railway since 24 Dec 2026) and the start of the iPhone app.** The old Expo ticket app is the git tag `expo-app-final`; don't bring its code back. The trip engine's test cases, shared by every platform, are in `contracts/fixtures/trip/`.
 
 **Loopi is meant to become a real app.** Don't use a transport operator's name, logo or branding without its written permission, except as the data credit a licence asks for.
 
@@ -25,7 +25,7 @@ One repository for every language: pnpm is only for the API and the website, Xco
 ```
 apps/api/        NestJS API: src/<module>/, drizzle/ (migrations)
 apps/site/       Next.js website: landing, support and privacy pages in four languages
-apps/ios/        Xcode project: iPhone app, Packages/LoopiKit (shared Swift); later widgets and the Watch app
+apps/ios/        Xcode project: iPhone app, LoopiWidgets (Live Activity), Shared (both compile it), Packages/LoopiKit (shared Swift); later the Watch app
 apps/android/    phase 8: Gradle project
 contracts/       openapi.json (generated) and fixtures shared by every platform
 design/          tokens.json (from Figma), icons/, logo/, map/ (the map style)
@@ -125,9 +125,13 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - A tab's screen goes inside `TabScreen` (title and profile circle), a page of Settings inside `SettingsScreen`. Rows to pick one from are a `ChoiceCard`. Show a setting only when it does something.
 - A new Swift package or font needs its licence in Settings (`Licence`).
 - `.textSub` goes on the background, a card or a sheet, never on clear glass (too weak at night).
+- A sheet or a cover doesn't take over the app's limit for the text size: give its content `.limitedTextSize()`. Buttons that stand over a page that scrolls are `.quiet(on: .sheet)`, not clear glass.
 - No `scaleEffect` around text, not even at 1: SwiftUI then cuts words at some positions ("Faste…").
 - A debug build started with `-DesignGallery YES` shows every component; `-Greyscale YES` without colour, `-GetOff YES` on the warm background. Add a new component there and compare it with Figma.
-- The Live Activity can't use the network or location: the app or the server updates it. Keep its data under 4 KB, and always set when it becomes stale.
+- The running trip is the one `TripModel` (environment): start one with `.startingTrip($request)` or `.catching($ride)`, never beside them. The rules are in `LoopiCore` (`LiveTrip` gives a `TripMoment` for a time and a position), with the numbers in `TripRules`; change them only together with `contracts/fixtures/trip/`.
+- The Live Activity can't use the network or location: the app or the server updates it. It shows a `TripGlance` and nothing else. Keep its data under 4 KB, and always set when it becomes stale. Its views are in `LoopiWidgets`; what the app needs too, and every text, is in `Shared`.
+- An alert of a trip is told once, by the island or by a notification (`TripNotifier`). Never call `UNUserNotificationCenter` on the main thread: some of its calls wait, and the app froze.
+- A debug build started with `-PlayTrip YES` shows 1×, 5× and 20× on a running trip and plays it instead of making it.
 - The rider's position comes from `RiderLocation` (in the environment), only while a screen follows it. It stays in memory: never store or log it.
 - Show departures only as `NearbyDepartures.current(at:)` gives them: it drops what has left and stops calling an old time live. When everything we knew has left (`hasRunOut`), we don't know what comes next: never say that nothing leaves.
 - The map sits behind our own `TransitMap` view (`LoopiMap`: MapLibre on iPhone, later MapKit on the Watch). Only `LoopiMap` imports MapLibre. Its style is `design/map/style.json`; `@` words in it are filled in by `MapStyle`. A screen with a map shows `MapCredit` (the licences ask for it) and no `AuraBackground`.
@@ -147,7 +151,7 @@ Use the Context7 MCP server (`.mcp.json`) to look up current docs for packages a
 - What a journey looks like on the map is a `MapRoute`; its number, start and flag are markers of their own. Names of stops may hide when they would cover each other.
 - What a screen shows offline comes from `OfflineCopies.ofTheApp`, under a `CopyKey`: show the copy first, then ask. Keep only public timetable data there, never `NearbyDepartures` (its distances tell where the rider was). A page with old data says so with a `RefreshNote`; a line's "Live" from a copy is not news (`LinesNews`).
 - Texts and icons for a failed request come from `LoopiError+Words`. `isNotInTimetable` means the city has taken the stop or line away: then there is no "Try again".
-- Strings live in String Catalogs, in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.
+- Strings live in String Catalogs (`apps/ios/Shared/Localizable.xcstrings`), in Bulgarian, English, Ukrainian and German, with keys such as `error.offline.title` (`Text(.errorOfflineTitle)`) and a comment for the translator.
 - Sample answers for tests are in `contracts/fixtures/api/`, recorded from the real API.
 
 ## Architecture rules

@@ -1,7 +1,7 @@
 import Foundation
 
 /// One way to get somewhere: walks, and rides if there are any.
-public struct Journey: Identifiable, Hashable, Sendable {
+public struct Journey: Identifiable, Hashable, Codable, Sendable {
     public let legs: [JourneyLeg]
     /// Whether the API finds it the best of its answer.
     public let isBest: Bool

@@ -5,7 +5,7 @@ import SwiftUI
 
 @main
 struct LoopiApp: App {
-    @State private var preferences = Preferences()
+    @State private var preferences: Preferences
     @State private var saved: SavedStore
     @State private var recent = RecentStore()
     @State private var account: AccountModel
@@ -15,8 +15,12 @@ struct LoopiApp: App {
     @State private var lines = LinesModel(client: .ofTheApp, copies: .ofTheApp)
     @State private var alerts = AlertsModel(client: .ofTheApp)
     @State private var location = RiderLocation()
+    @State private var trips: TripModel
 
     init() {
+        let preferences = Preferences()
+        _preferences = State(initialValue: preferences)
+        _trips = State(initialValue: TripModel(client: .ofTheApp, preferences: preferences))
         let saved = SavedStore()
         _saved = State(initialValue: saved)
         _account = State(initialValue: AccountModel(keeping: saved))
@@ -35,9 +39,10 @@ struct LoopiApp: App {
                 .environment(lines)
                 .environment(alerts)
                 .environment(location)
+                .environment(trips)
+                .onOpenURL { if $0 == TripLink.url { trips.open() } }
                 .foregroundStyle(.textInk)
-                // Twice the usual size. The layouts are made for text up to there.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .limitedTextSize()
         }
     }
 

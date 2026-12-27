@@ -40,9 +40,11 @@ struct RoutesView: View {
             .toolbarVisibility(.hidden, for: .tabBar)
             .fullScreenCover(item: $editing) { field in
                 PlanView(city: city, trip: trip, field: field) { trip = $0 }
+                    .limitedTextSize()
             }
             .sheet(isPresented: $isPickingTime) {
                 TripTimeSheet(time: trip.time, city: city) { trip.time = $0 }
+                    .limitedTextSize()
             }
             .followingRider()
             .onChange(of: trip, initial: true) { old, new in

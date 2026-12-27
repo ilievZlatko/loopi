@@ -23,7 +23,7 @@ tasks:
     command: 'bash ../../scripts/swift-format.sh --check'
     toolchain: 'system'
     inputs:
-      - 'Loopi/**/*.swift'
+      - '{Loopi,LoopiWidgets,Shared}/**/*.swift'
       - 'Packages/LoopiKit/{Package.swift,Sources/**/*.swift,Tests/**/*.swift}'
       - 'Tools/Package.swift'
       - '.swift-format'
@@ -37,7 +37,7 @@ tasks:
     toolchain: 'system'
     inputs:
       - '@group(kit)'
-      - 'Loopi/**/*'
+      - '{Loopi,LoopiWidgets,Shared}/**/*'
       - 'Config/**/*'
       - 'Loopi.xcodeproj/project.pbxproj'
       - 'Loopi.xcodeproj/xcshareddata/**/*'

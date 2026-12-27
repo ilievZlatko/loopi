@@ -24,6 +24,26 @@ public struct LineDay: Hashable, Codable, Sendable {
         directions.first { $0.id == id } ?? directions.first
     }
 
+    /// The ids that the line uses for a pole. In Sofia one can have several.
+    public func poleIDs(of stop: Stop) -> [Stop.ID] {
+        directions.flatMap(\.stops).map(\.stop)
+            .filter { $0.name == stop.name && $0.location.metres(to: stop.location) < 10 }
+            .map(\.id)
+    }
+
+    /// The way that a vehicle leaving the rider's stop goes.
+    /// - Parameter pole: Every id of that stop.
+    public func direction(of departure: Departure, at pole: [Stop.ID]) -> LineDirection? {
+        let passing = directions.filter { way in
+            way.stops.contains { pole.contains($0.stop.id) }
+        }
+        return passing.first { way in
+            way.stops.contains { stop in
+                stop.next.contains { $0.tripID == departure.tripID }
+            }
+        } ?? passing.first { $0.destination == departure.destination } ?? passing.first
+    }
+
     /// Whether the line still has a next time anywhere. Hours after the answer
     /// it has none left.
     public func hasNext(at now: Date, on direction: LineDirection) -> Bool {

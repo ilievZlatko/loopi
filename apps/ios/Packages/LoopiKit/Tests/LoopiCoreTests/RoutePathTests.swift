@@ -46,8 +46,8 @@ struct RoutePathTests {
 extension Coordinate {
     /// So many metres east and north of a corner in Varna.
     static func metres(_ east: Double, _ north: Double) -> Coordinate {
-        let latitude = 43.2 + north / 111_195
+        let latitude = 43.2 + north / 111_320
         return Coordinate(
-            latitude: latitude, longitude: 27.9 + east / (111_195 * 0.728_969))
+            latitude: latitude, longitude: 27.9 + east / (111_320 * 0.728_969))
     }
 }

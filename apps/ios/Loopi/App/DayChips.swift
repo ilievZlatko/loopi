@@ -46,6 +46,7 @@ struct DayChips: View {
                 day: day ?? today, days: today...today.adding(days: Self.farthest),
                 timeZone: timeZone
             ) { day = $0 == today ? nil : $0 }
+            .limitedTextSize()
         }
     }
 }

@@ -1,8 +1,8 @@
 import Foundation
 
 /// What the rider asks for: from where, to where and when.
-public struct Trip: Hashable, Sendable {
-    public enum End: Hashable, Sendable {
+public struct Trip: Hashable, Codable, Sendable {
+    public enum End: Hashable, Codable, Sendable {
         /// Wherever the rider is. Only the app knows it, and never keeps it.
         case rider
         case place(TripPlace)
@@ -12,7 +12,7 @@ public struct Trip: Hashable, Sendable {
         }
     }
 
-    public enum Time: Hashable, Sendable {
+    public enum Time: Hashable, Codable, Sendable {
         case now
         case leave(Date)
         case arrive(Date)

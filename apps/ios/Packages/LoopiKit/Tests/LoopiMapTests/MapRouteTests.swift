@@ -17,7 +17,7 @@ struct MapRouteTests {
                 tripID: line, lineID: line, line: line, mode: .bus, destination: "", from: from,
                 to: to, between: between, start: .now, end: .now, scheduledStart: .now,
                 scheduledEnd: .now, certainty: .scheduled, seenAt: nil, vehicleID: nil,
-                path: RoutePath([from.location, to.location])))
+                metres: 0, path: RoutePath([from.location, to.location])))
     }
 
     @Test func `shows a whole journey and names a stop to change at once`() {
@@ -41,8 +41,27 @@ struct MapRouteTests {
         #expect(route.numbers.map(\.line) == ["17", "9"])
         #expect(abs(route.numbers[0].place.longitude - 27.91) < 0.0001)
         #expect(route.start == home)
-        #expect(route.end == d.location)
+        // Where the last ride ends stands its stop.
+        #expect(route.end == nil)
         #expect(route.walks.count == 1)
         #expect(MapRoute(journey, startsAtRider: true).start == nil)
+    }
+    @Test func `starts at the stop, says when to get off and ends with a flag`() {
+        let a = stop("Cathedral", "1", east: 27.90)
+        let b = stop("Market", "2", east: 27.92)
+        let platform = Coordinate(latitude: 43.2001, longitude: 27.9001)
+        let home = Coordinate(latitude: 43.2, longitude: 27.923)
+        let toPlatform = JourneyLeg.walk(
+            JourneyWalk(
+                start: .now, end: .now, metres: 15, path: RoutePath([platform, a.location])))
+        let toHome = JourneyLeg.walk(
+            JourneyWalk(
+                start: .now, end: .now, metres: 240, path: RoutePath([b.location, home])))
+        let journey = Journey(legs: [toPlatform, ride("17", a, b), toHome], isBest: true)
+
+        let route = MapRoute(journey, startsAtRider: false, notes: ["2": "Get off 9:02"])
+        #expect(route.start == nil)
+        #expect(route.end == home)
+        #expect(route.named.map(\.name) == ["Cathedral", "Market\nGet off 9:02"])
     }
 }

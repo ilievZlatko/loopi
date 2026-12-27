@@ -137,7 +137,7 @@ One Live Activity, for the live trip. The rider starts it with **Start trip**, o
 
 | Where | Shows |
 |---|---|
-| Compact island | Line badge on the left; minutes to the next step on the right |
+| Compact island | The vehicle and its line on the left; minutes to the next step on the right |
 | Minimal (another app's activity is running too) | Minutes as a plain number |
 | Expanded (touch and hold) | Current step, next stop, stops left, a progress bar, arrival time |
 | Lock Screen | The same as expanded, plus where to get off |
@@ -145,7 +145,7 @@ One Live Activity, for the live trip. The rider starts it with **Start trip**, o
 | Ended | Arrival time, gone after a minute |
 
 - It works on iPhones without a Dynamic Island through the Lock Screen.
-- Times say Live or Scheduled here too. When updates stop, it says so and never shows an old time as current.
+- Times say Live or Timetable here too. When updates stop, it says so and never shows an old time as current.
 - iOS lets an activity run for up to 8 hours and starts one only from the open app or a button the rider presses. Both suit a trip.
 
 ### 5.2 Apple Watch
@@ -191,19 +191,21 @@ The same product, designed for its platform, not a copy of the iPhone app: Andro
 ### 6.2 Live trip
 
 - Steps move on by themselves: walk, wait, ride, change, arrive.
-- **Off route:** more than 150 m away for over 60 seconds offers **New route** and **Keep going**.
+- **Off route:** more than 150 m away for over 60 seconds, once the trip should have begun, offers **New route** and **Keep going**.
 - **Weak GPS:** a position less sure than 75 m or older than 30 seconds doesn't place the rider. Progress is estimated and marked so.
 - **Missed it:** plans again from the stop, least waiting and walking first.
+- A trip starts from a journey that begins within 90 minutes, or by catching one vehicle at a stop and saying where to get off. One trip runs at a time.
+- Leaving the trip screen doesn't end the trip: a small card above the menu leads back to it.
 - Tracking goes on with the screen locked and stops when the trip ends.
 - **Simulated trip** (developer builds only): replays a route at 1×, 5× or 20×.
 
 ### 6.3 Notifications
 
-Time to leave, get off next, arrived, disruption on a saved line. Each can be switched off.
+Time to leave, get off next, arrived, disruption on a saved line. Each can be switched off. The first three exist and come only during a trip.
 
 ### 6.4 Privacy
 
-- Location is used while the app is open or a trip runs. The rider's position during a trip stays on their devices.
+- Location is used while the app is open or a trip runs. The rider's position during a trip stays on their devices, in memory: the running trip is kept in a file without it, and the file goes when the trip ends.
 - Nearby and planning requests send a position to our API. It is not stored and not logged.
 - For updates while the app is closed, the server keeps a push token and the trip's vehicles, never the rider's position, and deletes both when the trip ends.
 - No advertising or tracking SDKs.

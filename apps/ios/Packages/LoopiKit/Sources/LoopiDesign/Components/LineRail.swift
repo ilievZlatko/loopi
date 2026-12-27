@@ -79,7 +79,7 @@ public struct LineRail: View {
         let isOnCoral = vehicle.isLive && (coming.map { vehicle.next <= $0.next } ?? false)
         return BusFace(
             body: isOnCoral ? .rideOn : .textInk, face: isOnCoral ? .rideFill : .mapLand,
-            isAwake: vehicle.isLive)
+            mood: vehicle.isLive ? .awake : .asleep)
     }
 
     @ViewBuilder private func travelled(isLive: Bool) -> some View {

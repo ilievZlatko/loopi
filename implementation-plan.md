@@ -191,12 +191,13 @@ Screens #5–8
 
 Screens #9, #10; scope, section 5.1
 
-- [ ] Trip engine in Swift, passing the saved test cases; simulated trip
-- [ ] Location with the phone locked; weak GPS, off route, missed ride
-- [ ] Live Activity: compact, minimal, expanded, Lock Screen and the small Watch layout
-- [ ] Follow a single vehicle
-- [ ] Server updates through Apple's push service when the app isn't running
-- [ ] Time to leave, get off next and arrived
+- [x] Trip engine in Swift, passing the saved test cases; simulated trip
+- [x] Location with the phone locked; weak GPS, off route, missed ride
+- [x] Live Activity: compact, minimal, expanded, Lock Screen and the small Watch layout
+- [x] Follow a single vehicle
+- [ ] Server updates through Apple's push service when the app isn't running: needs the paid Apple Developer account
+- [x] Time to leave, get off next and arrived
+- [ ] A real ride with the phone locked, with the battery use measured
 
 **Done when:** on a real ride with the phone locked and another app open, the Dynamic Island shows the right step the whole way, the get-off alert comes in time, and battery use is measured.
 

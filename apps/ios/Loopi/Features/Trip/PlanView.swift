@@ -80,6 +80,7 @@ struct PlanView: View {
         .foregroundStyle(.textInk)
         .sheet(isPresented: $isPickingTime) {
             TripTimeSheet(time: time, city: city) { time = $0 }
+                .limitedTextSize()
         }
         .followingRider()
         .onChange(of: field) { words = "" }

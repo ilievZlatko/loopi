@@ -14,6 +14,7 @@
         @State private var filter = 0
         @State private var progress = 0.64
         @State private var theme = Theme.automatic
+        @State private var page = "Map"
 
         var body: some View {
             ScrollView {
@@ -22,6 +23,7 @@
                     texts
                     rides
                     journeys
+                    liveTrip
                     vehicles
                     markers
                     statuses
@@ -49,6 +51,23 @@
                 Text(verbatim: "Наступна зупинка: Приморський парк. Straßenbahn über Möhringen.")
                     .textStyle(.bodyText)
                     .foregroundStyle(.textSub)
+            }
+        }
+
+        /// What only a running trip shows.
+        private var liveTrip: some View {
+            VStack(alignment: .leading, spacing: Space.m) {
+                PillSwitch(["Map", "Stops"], chosen: $page, on: .clear) { Text(verbatim: $0) }
+                HStack(spacing: Space.l) {
+                    HappyBus(diameter: 52)
+                    VehicleBall(.bus, isLive: true, diameter: 36)
+                    VehicleBall(.tram, isLive: false, diameter: 36)
+                    TripRail(.bus, isLive: true, bottom: 112, stops: [150, 200])
+                        .frame(height: 240)
+                    TripRail(.tram, isLive: false, bottom: 112, stops: [150, 200])
+                        .frame(height: 240)
+                }
+                BusOrb(diameter: 160, isHappy: true)
             }
         }
 

@@ -12,6 +12,7 @@ struct SettingsPageView: View {
         case .settings: SettingsView()
         case .city: SettingsScreen(title: Text(.cityTitle)) { CityChoice() }
         case .theme: ThemeView()
+        case .notifications: NotificationsView()
         case .sources: SourcesView()
         case .account: AccountView()
         case .name: NameView(name: account.rider?.name ?? "")

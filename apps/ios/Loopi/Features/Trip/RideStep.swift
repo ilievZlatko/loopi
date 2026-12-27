@@ -30,9 +30,16 @@ struct RideStep: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 line
                 if !ride.between.isEmpty { stops }
-                Text(.routeGetOff(ride.to.name))
-                    .textStyle(.rowBold)
-                    .padding(.top, Space.l)
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(.routeGetOff(ride.to.name)).textStyle(.rowBold)
+                    HStack(spacing: Space.xs) {
+                        IconView(.bellFill, size: 16, growsLike: .footnote)
+                        Text(.routeBell).textStyle(.captionSemiBold)
+                    }
+                    .foregroundStyle(.textSub)
+                }
+                .padding(.top, Space.l)
+                .accessibilityElement(children: .combine)
             }
         }
         .coordinateSpace(.named(Self.space))
