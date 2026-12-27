@@ -37,18 +37,23 @@ struct SavedView: View {
     private var list: some View {
         let stops = saved.items.stops(in: city.id)
         let lines = savedLines
+        let trips = saved.items.trips(in: city.id)
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.m) {
                 HStack {
                     LinesHeading(text: .planPlaces)
                     Spacer(minLength: Space.s)
-                    if !saved.items.places(in: city.id).isEmpty {
+                    if !saved.items.places(in: city.id).isEmpty || !trips.isEmpty {
                         SmallLink(title: isChanging ? .savedChangeDone : .savedChange) {
                             isChanging.toggle()
                         }
                     }
                 }
                 PlaceTiles(city: city, isChanging: isChanging)
+                if !trips.isEmpty {
+                    LinesHeading(text: .savedTrips)
+                    SavedTripRows(trips: trips, city: city, isChanging: isChanging)
+                }
                 if !stops.isEmpty {
                     LinesHeading(text: .linesStops)
                     ForEach(stops) { SavedStopCard(saved: $0, city: city) }

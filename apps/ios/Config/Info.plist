@@ -9,7 +9,14 @@
 	<true/>
 	<!-- Translated in Loopi/Resources/InfoPlist.xcstrings. -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Loopi shows what leaves near you and how far the stop is. Your location is never stored.</string>
+	<string>Loopi shows what leaves near you, how far the stop is and, on a trip, when to get off. Your location is never stored.</string>
+	<!-- A trip goes on with the phone locked. Only while one runs. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

@@ -7,6 +7,8 @@ struct JourneyView: View {
     let page: JourneyPage
 
     @State private var model: JourneyModel
+    @State private var request: TripRequest?
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(AlertsModel.self) private var alerts
     @Environment(Navigator.self) private var navigator
     @Environment(\.scenePhase) private var scenePhase
@@ -28,10 +30,49 @@ struct JourneyView: View {
                 }
             }
         } footer: {
+            TimelineView(.periodic(from: .now, by: 30)) { timeline in
+                if let journey = model.journey(at: timeline.date) {
+                    buttons(for: journey, at: timeline.date)
+                }
+            }
+        }
+        .startingTrip($request)
+        .task(id: scenePhase) {
+            if scenePhase == .active { await model.keepUpdating() }
+        }
+        .task(id: scenePhase) {
+            if scenePhase == .active { await alerts.keepUpdating(page.city) }
+        }
+    }
+
+    @ViewBuilder private func buttons(for journey: Journey, at now: Date) -> some View {
+        if TripRequest.canStart(journey, at: now) {
+            let row =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: Space.s))
+                : AnyLayout(HStackLayout(spacing: Space.s))
+            row {
+                Button {
+                    openMap(journey)
+                } label: {
+                    HStack(spacing: Space.s) {
+                        IconView(.mapTrifoldFill, size: 22)
+                        Text(.tabMap)
+                    }
+                }
+                .buttonStyle(.quiet(on: .sheet))
+                .frame(maxWidth: textSize.isAccessibilitySize ? nil : 140)
+                Button(.tripStart) {
+                    request = TripRequest(
+                        journey: journey, trip: page.trip, city: page.city,
+                        isFromEndedTimetable: model.known.isFromEndedTimetable)
+                }
+                .buttonStyle(.main)
+            }
+            .controlSize(.large)
+        } else {
             Button {
-                guard let journey = model.journey(at: .now) else { return }
-                navigator[navigator.tab].append(
-                    JourneyMapPage(journey: journey, trip: page.trip, city: page.city))
+                openMap(journey)
             } label: {
                 HStack(spacing: Space.s) {
                     IconView(.mapTrifoldFill, size: 22)
@@ -41,12 +82,11 @@ struct JourneyView: View {
             .buttonStyle(.main)
             .controlSize(.large)
         }
-        .task(id: scenePhase) {
-            if scenePhase == .active { await model.keepUpdating() }
-        }
-        .task(id: scenePhase) {
-            if scenePhase == .active { await alerts.keepUpdating(page.city) }
-        }
+    }
+
+    private func openMap(_ journey: Journey) {
+        navigator[navigator.tab].append(
+            JourneyMapPage(journey: journey, trip: page.trip, city: page.city))
     }
 
     private func header(_ journey: Journey, at now: Date) -> some View {

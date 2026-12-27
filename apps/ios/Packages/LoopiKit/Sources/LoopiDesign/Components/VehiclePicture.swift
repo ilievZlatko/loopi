@@ -13,7 +13,7 @@ struct VehiclePicture: View {
     var body: some View {
         switch mode {
         case .bus, .other:
-            BusFace(body: ink, face: face, isAwake: isAwake)
+            BusFace(body: ink, face: face, mood: isAwake ? .awake : .asleep)
                 .padding(diameter * 0.19)
         case .trolleybus: plain(.trolleybusFill)
         case .tram: plain(.tramFill)

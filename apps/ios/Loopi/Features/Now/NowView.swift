@@ -32,7 +32,9 @@ struct NowView: View {
             if case .loaded(let answer, let place) = model.phase {
                 StopChoice(
                     stops: answer.stops, isNearRider: place == .nearRider, chosen: model.stopID,
-                    choose: model.pick)
+                    choose: model.pick
+                )
+                .limitedTextSize()
             }
         }
         .followingRider()

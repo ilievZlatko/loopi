@@ -1,7 +1,7 @@
 import Foundation
 
 /// A part of a journey on foot.
-public struct JourneyWalk: Hashable, Sendable {
+public struct JourneyWalk: Hashable, Codable, Sendable {
     public let start: Date
     public let end: Date
     public let metres: Double
@@ -19,6 +19,10 @@ public struct JourneyWalk: Hashable, Sendable {
 
     func moved(toStart start: Date) -> JourneyWalk {
         JourneyWalk(start: start, end: start + seconds, metres: metres, path: path)
+    }
+
+    func with(path: RoutePath) -> JourneyWalk {
+        JourneyWalk(start: start, end: end, metres: metres, path: path)
     }
 
     func moved(toEnd end: Date) -> JourneyWalk {

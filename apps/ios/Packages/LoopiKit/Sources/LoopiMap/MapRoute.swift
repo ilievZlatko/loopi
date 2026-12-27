@@ -20,7 +20,7 @@ public struct MapRoute: Equatable, Sendable {
     /// The other stops.
     let dots: [Stop]
     let numbers: [Number]
-    /// Where the journey starts, unless that is where the rider stands: they
+    /// Where a journey starts on foot, unless that is where the rider stands: they
     /// have a marker of their own.
     let start: Coordinate?
     let end: Coordinate?
@@ -46,22 +46,35 @@ public struct MapRoute: Equatable, Sendable {
     }
 
     /// The way of a journey.
-    /// - Parameter startsAtRider: Whether it starts where the rider is.
-    public init(_ journey: Journey, startsAtRider: Bool) {
+    /// - Parameters:
+    ///   - startsAtRider: Whether it starts where the rider is.
+    ///   - notes: What stands under the name of a stop, such as "Get off 9:02".
+    public init(_ journey: Journey, startsAtRider: Bool, notes: [Stop.ID: String] = [:]) {
         let rides = journey.rides
         self.rides = rides.map(\.path)
         walks = journey.legs.filter { $0.ride == nil }.map(\.path)
         var named: [NamedStop] = []
         // A stop to change at has one name for both its poles.
         for stop in rides.flatMap({ [$0.from, $0.to] }) where named.last?.stop != stop {
+            let name = named.last?.stop.name == stop.name ? "" : stop.name
             named.append(
-                NamedStop(stop: stop, name: named.last?.stop.name == stop.name ? "" : stop.name))
+                NamedStop(
+                    stop: stop,
+                    name: [name, notes[stop.id] ?? ""].filter { !$0.isEmpty }
+                        .joined(separator: "\n")))
         }
         self.named = named
         dots = rides.flatMap(\.between)
         numbers = rides.map { Number(line: $0.line, place: $0.path.place(at: $0.path.length / 2)) }
-        start = startsAtRider ? nil : journey.legs.first?.path.points.first
-        end = journey.legs.last?.path.points.last
+        // Where a ride starts or ends stands its stop.
+        let first = journey.legs.first.flatMap { $0.ride == nil ? $0.path : nil }
+        let last = journey.legs.last.flatMap { $0.ride == nil ? $0.path : nil }
+        // A walk to the platform only starts at the stop.
+        let isAtStop = first?.points.first.map { place in
+            rides.first.map { $0.from.location.metres(to: place) < 50 } ?? false
+        }
+        start = startsAtRider || isAtStop == true ? nil : first?.points.first
+        end = last?.points.last
     }
 
     /// Everything that has to be on the screen to see all of it.

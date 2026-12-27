@@ -1,15 +1,28 @@
 import SwiftUI
 
-/// Loopi's bus, from the logo. Asleep, it only says what the timetable says.
+/// Loopi's bus, from the logo. Asleep, it only says what the timetable says; happy,
+/// the rider is there.
 struct BusFace: View {
+    enum Mood {
+        case awake, asleep, happy
+
+        var icon: Icon {
+            switch self {
+            case .awake: .busFace
+            case .asleep: .busFaceAsleep
+            case .happy: .busFaceHappy
+            }
+        }
+    }
+
     private let bodyColor: AuraColor
     private let faceColor: AuraColor
-    private let isAwake: Bool
+    private let mood: Mood
 
-    init(body: AuraColor, face: AuraColor, isAwake: Bool = true) {
+    init(body: AuraColor, face: AuraColor, mood: Mood = .awake) {
         bodyColor = body
         faceColor = face
-        self.isAwake = isAwake
+        self.mood = mood
     }
 
     var body: some View {
@@ -17,7 +30,7 @@ struct BusFace: View {
             Image(icon: .busBody)
                 .resizable()
                 .foregroundStyle(bodyColor)
-            Image(icon: isAwake ? .busFace : .busFaceAsleep)
+            Image(icon: mood.icon)
                 .resizable()
                 .foregroundStyle(faceColor)
         }

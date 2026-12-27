@@ -21,6 +21,10 @@ struct SettingsView: View {
                 NavigationLink(value: SettingsPage.theme) {
                     SettingsRow(.moon, .settingsTheme, value: Text(preferences.theme.title))
                 }
+                SettingsLine()
+                NavigationLink(value: SettingsPage.notifications) {
+                    SettingsRow(.bell, .notifyTitle)
+                }
             }
             SettingsCard {
                 NavigationLink(value: SettingsPage.sources) {

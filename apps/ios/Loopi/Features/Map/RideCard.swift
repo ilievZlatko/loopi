@@ -11,6 +11,8 @@ struct RideCard: View {
     let rider: Coordinate?
     let close: () -> Void
 
+    @State private var catching: CatchRide?
+
     var body: some View {
         MapCard(close: close) {
             LineHeading(line: ride.line, destination: ride.destination)
@@ -19,8 +21,23 @@ struct RideCard: View {
                 content(at: timeline.date)
             }
         } footer: {
-            WholeLineLink(id: ride.lineID, direction: route.direction?.id, city: city)
+            VStack(spacing: Space.s) {
+                if let caught {
+                    Button(.tripCatch(ride.line)) { catching = caught }
+                        .buttonStyle(.main)
+                }
+                WholeLineLink(id: ride.lineID, direction: route.direction?.id, city: city)
+            }
         }
+        .catching($catching)
+    }
+
+    /// The vehicle at the rider's stop, while it is still ahead of it.
+    private var caught: CatchRide? {
+        guard !route.isGone, let latest = route.ride,
+            let call = latest.boarding(at: ride.pole, near: rider), call != latest.calls.last
+        else { return nil }
+        return CatchRide(latest.vehicle, at: call, in: city)
     }
 
     @ViewBuilder private func content(at now: Date) -> some View {

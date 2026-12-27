@@ -12,15 +12,45 @@
 		4C4F4F504900000000000016 /* LoopiDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000017 /* LoopiDesign */; };
 		4C4F4F504900000000000018 /* LoopiStore in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000019 /* LoopiStore */; };
 		4C4F4F504900000000000020 /* LoopiMap in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000021 /* LoopiMap */; };
+		4C4F4F504900000000000030 /* LoopiCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000031 /* LoopiCore */; };
+		4C4F4F504900000000000032 /* LoopiDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4F4F504900000000000033 /* LoopiDesign */; };
+		4C4F4F504900000000000034 /* LoopiWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4C4F4F504900000000000035 /* LoopiWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4C4F4F504900000000000036 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4C4F4F50490000000000000F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4C4F4F504900000000000037;
+			remoteInfo = LoopiWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4C4F4F504900000000000038 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4C4F4F504900000000000034 /* LoopiWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		4C4F4F504900000000000005 /* Loopi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Loopi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C4F4F504900000000000035 /* LoopiWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LoopiWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4C4F4F504900000000000006 /* Loopi */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Loopi; sourceTree = "<group>"; };
 		4C4F4F504900000000000007 /* Config */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Config; sourceTree = "<group>"; };
+		4C4F4F504900000000000039 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		4C4F4F50490000000000003A /* LoopiWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; path = LoopiWidgets; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -36,6 +66,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4C4F4F50490000000000003B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C4F4F504900000000000030 /* LoopiCore in Frameworks */,
+				4C4F4F504900000000000032 /* LoopiDesign in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -43,6 +82,8 @@
 			isa = PBXGroup;
 			children = (
 				4C4F4F504900000000000006 /* Loopi */,
+				4C4F4F50490000000000003A /* LoopiWidgets */,
+				4C4F4F504900000000000039 /* Shared */,
 				4C4F4F504900000000000007 /* Config */,
 				4C4F4F50490000000000000A /* Products */,
 			);
@@ -52,6 +93,7 @@
 			isa = PBXGroup;
 			children = (
 				4C4F4F504900000000000005 /* Loopi.app */,
+				4C4F4F504900000000000035 /* LoopiWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -66,13 +108,16 @@
 				4C4F4F50490000000000000D /* Sources */,
 				4C4F4F504900000000000008 /* Frameworks */,
 				4C4F4F50490000000000000E /* Resources */,
+				4C4F4F504900000000000038 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4C4F4F50490000000000003C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4C4F4F504900000000000006 /* Loopi */,
+				4C4F4F504900000000000039 /* Shared */,
 			);
 			name = Loopi;
 			packageProductDependencies = (
@@ -85,6 +130,31 @@
 			productName = Loopi;
 			productReference = 4C4F4F504900000000000005 /* Loopi.app */;
 			productType = "com.apple.product-type.application";
+		};
+		4C4F4F504900000000000037 /* LoopiWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4C4F4F50490000000000003D /* Build configuration list for PBXNativeTarget "LoopiWidgets" */;
+			buildPhases = (
+				4C4F4F50490000000000003E /* Sources */,
+				4C4F4F50490000000000003B /* Frameworks */,
+				4C4F4F50490000000000003F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4C4F4F504900000000000039 /* Shared */,
+				4C4F4F50490000000000003A /* LoopiWidgets */,
+			);
+			name = LoopiWidgets;
+			packageProductDependencies = (
+				4C4F4F504900000000000031 /* LoopiCore */,
+				4C4F4F504900000000000033 /* LoopiDesign */,
+			);
+			productName = LoopiWidgets;
+			productReference = 4C4F4F504900000000000035 /* LoopiWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -117,12 +187,20 @@
 			projectRoot = "";
 			targets = (
 				4C4F4F50490000000000000B /* Loopi */,
+				4C4F4F504900000000000037 /* LoopiWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		4C4F4F50490000000000000E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C4F4F50490000000000003F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -139,7 +217,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4C4F4F50490000000000003E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4C4F4F50490000000000003C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4C4F4F504900000000000037 /* LoopiWidgets */;
+			targetProxy = 4C4F4F504900000000000036 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		4C4F4F504900000000000012 /* Debug */ = {
@@ -244,6 +337,38 @@
 			};
 			name = Release;
 		};
+		4C4F4F504900000000000040 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Loopi;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.loopi.loopi.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4C4F4F504900000000000041 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Loopi;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.loopi.loopi.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -261,6 +386,15 @@
 			buildConfigurations = (
 				4C4F4F504900000000000012 /* Debug */,
 				4C4F4F504900000000000013 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4C4F4F50490000000000003D /* Build configuration list for PBXNativeTarget "LoopiWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C4F4F504900000000000040 /* Debug */,
+				4C4F4F504900000000000041 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -294,6 +428,14 @@
 		4C4F4F504900000000000021 /* LoopiMap */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LoopiMap;
+		};
+		4C4F4F504900000000000031 /* LoopiCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LoopiCore;
+		};
+		4C4F4F504900000000000033 /* LoopiDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LoopiDesign;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

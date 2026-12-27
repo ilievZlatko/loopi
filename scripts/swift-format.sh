@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../apps/ios"
 
 files=()
 while IFS= read -r file; do files+=("$file"); done < <(
-  find Loopi Packages Tools -name '*.swift' -not -path '*/.build/*' -not -path '*/Generated/*'
+  find Loopi LoopiWidgets Shared Packages Tools -name '*.swift' -not -path '*/.build/*' -not -path '*/Generated/*'
 )
 
 if [[ ${1:-} == --check ]]; then

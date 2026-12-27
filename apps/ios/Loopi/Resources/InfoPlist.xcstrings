@@ -8,25 +8,25 @@
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loopi показва какво тръгва близо до вас и колко е до спирката. Местоположението ви не се съхранява."
+            "value": "Loopi показва какво тръгва близо до вас, колко е до спирката и кога да слезете по време на пътуване. Местоположението ви не се съхранява."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loopi zeigt, was in deiner Nähe abfährt und wie weit es zur Haltestelle ist. Dein Standort wird nicht gespeichert."
+            "value": "Loopi zeigt, was in deiner Nähe abfährt, wie weit es zur Haltestelle ist und wann du auf einer Fahrt aussteigst. Dein Standort wird nicht gespeichert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loopi shows what leaves near you and how far the stop is. Your location is never stored."
+            "value": "Loopi shows what leaves near you, how far the stop is and, on a trip, when to get off. Your location is never stored."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loopi показує, що відправляється поруч і як далеко до зупинки. Ваша геопозиція не зберігається."
+            "value": "Loopi показує, що відправляється поруч, як далеко до зупинки і коли виходити під час поїздки. Ваша геопозиція не зберігається."
           }
         }
       }

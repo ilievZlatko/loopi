@@ -18,6 +18,7 @@ struct TabScreen<Content: View>: View {
         NavigationStack(path: $path) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .withTripDock()
                 .background {
                     // No glows behind a map.
                     if tab == .map {

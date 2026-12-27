@@ -49,6 +49,7 @@ extension JourneyLeg {
                 certainty: dto.status.map(Certainty.init(named:)) ?? .scheduled,
                 seenAt: dto.seenAt,
                 vehicleID: dto.vehicleId,
+                metres: dto.distanceMeters,
                 path: path))
     }
 }

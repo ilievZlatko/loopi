@@ -1,10 +1,21 @@
-/// The lines, stops and places the rider saved, in every city. The oldest first.
+/// The lines, stops, places and trips the rider saved, in every city. The oldest first.
 public struct SavedItems: Equatable, Codable, Sendable {
     public private(set) var lines: [Line] = []
     public private(set) var stops: [SavedStop] = []
     public private(set) var places: [SavedPlace] = []
+    /// Only on this phone: they aren't part of the account.
+    public private(set) var trips: [SavedTrip] = []
 
     public init() {}
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        lines = try values.decode([Line].self, forKey: .lines)
+        stops = try values.decode([SavedStop].self, forKey: .stops)
+        places = try values.decode([SavedPlace].self, forKey: .places)
+        // An older version of the app didn't write any.
+        trips = try values.decodeIfPresent([SavedTrip].self, forKey: .trips) ?? []
+    }
 
     // MARK: What is there
 
@@ -32,6 +43,14 @@ public struct SavedItems: Equatable, Codable, Sendable {
         }
     }
 
+    public func trips(in city: City.ID) -> [SavedTrip] {
+        trips.filter { $0.cityID == city }
+    }
+
+    public func contains(_ trip: SavedTrip) -> Bool {
+        trips.contains { $0.isSame(as: trip) }
+    }
+
     /// The rider's home, for example. `nil` for places there can be many of.
     public func onlyPlace(_ kind: SavedPlace.Kind) -> SavedPlace? {
         kind.isOnlyOne ? places.first { $0.kind == kind } : nil
@@ -44,7 +63,7 @@ public struct SavedItems: Equatable, Codable, Sendable {
     /// The cities something is saved in.
     public var cities: Set<City.ID> {
         Set(lines.map { City.id(of: $0.id) } + stops.map { City.id(of: $0.id) })
-            .union(places.map(\.cityID))
+            .union(places.map(\.cityID) + trips.map(\.cityID))
     }
 
     // MARK: What the rider does
@@ -65,6 +84,15 @@ public struct SavedItems: Equatable, Codable, Sendable {
             stops.removeAll { $0.isAt(ids) }
         } else {
             stops.append(SavedStop(stop: stop, ids: ids))
+        }
+    }
+
+    /// Saves a trip, or forgets it.
+    public mutating func toggle(_ trip: SavedTrip) {
+        if contains(trip) {
+            trips.removeAll { $0.isSame(as: trip) }
+        } else {
+            trips.append(trip)
         }
     }
 

@@ -13,7 +13,14 @@ public final class Preferences {
         didSet { defaults.set(theme.rawValue, forKey: Key.theme) }
     }
 
+    /// What a trip tells the rider with a sound. All of it until they switch
+    /// something off.
+    private var silentAlerts: Set<TripAlert.Kind> {
+        didSet { defaults.set(silentAlerts.map(\.rawValue), forKey: Key.silentAlerts) }
+    }
+
     private enum Key {
+        static let silentAlerts = "silentTripAlerts"
         static let city = "city"
         static let theme = "theme"
     }
@@ -27,6 +34,15 @@ public final class Preferences {
             try? JSONDecoder().decode(City.self, from: $0)
         }
         theme = defaults.string(forKey: Key.theme).flatMap(Theme.init) ?? .automatic
+        silentAlerts = Set(
+            (defaults.stringArray(forKey: Key.silentAlerts) ?? [])
+                .compactMap(TripAlert.Kind.init))
+    }
+
+    public func wants(_ alert: TripAlert.Kind) -> Bool { !silentAlerts.contains(alert) }
+
+    public func set(_ alerts: [TripAlert.Kind], isOn: Bool) {
+        if isOn { silentAlerts.subtract(alerts) } else { silentAlerts.formUnion(alerts) }
     }
 
     public func choose(_ city: City) {

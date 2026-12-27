@@ -63,7 +63,7 @@ struct AccountView: View {
                 .disabled(isLeaving)
             }
         }
-        .sheet(isPresented: $asksToDelete) { DeleteAccountView() }
+        .sheet(isPresented: $asksToDelete) { DeleteAccountView().limitedTextSize() }
         // Logged out, here or on another phone: there is nothing to show.
         .onChange(of: account.rider == nil) { if account.rider == nil { dismiss() } }
         .task(id: isLeaving) {

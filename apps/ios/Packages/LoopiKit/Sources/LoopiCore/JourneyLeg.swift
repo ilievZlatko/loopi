@@ -1,7 +1,7 @@
 import Foundation
 
 /// One part of a journey.
-public enum JourneyLeg: Hashable, Sendable {
+public enum JourneyLeg: Hashable, Codable, Sendable {
     case walk(JourneyWalk)
     case ride(JourneyRide)
 

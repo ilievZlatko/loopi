@@ -24,7 +24,7 @@ struct JourneyTests {
                 to: stop, between: [], start: .sampleNow + (from + late) * 60,
                 end: .sampleNow + (to + late) * 60, scheduledStart: .sampleNow + from * 60,
                 scheduledEnd: .sampleNow + to * 60, certainty: certainty, seenAt: seenAt,
-                vehicleID: nil, path: RoutePath([here, here])))
+                vehicleID: nil, metres: 2000, path: RoutePath([here, here])))
     }
 
     private func journeys(_ legs: [JourneyLeg]...) -> Journeys {

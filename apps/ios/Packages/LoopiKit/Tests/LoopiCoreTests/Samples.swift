@@ -35,3 +35,11 @@ extension NearbyDepartures {
             stops: [.sample("a", metres: 100, departures)])
     }
 }
+
+extension City {
+    static let sample = City(
+        id: "varna", names: [.english: "Varna"],
+        center: Coordinate(latitude: 43.2, longitude: 27.9), area: nil,
+        timeZone: "Europe/Sofia", isLive: true,
+        credit: DataCredit(name: "Source", address: nil))
+}

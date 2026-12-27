@@ -2,9 +2,10 @@
 public struct RoutePath: Hashable, Codable, Sendable {
     public let points: [Coordinate]
     /// How far each point is from the start, in metres.
-    private let lengths: [Double]
+    let lengths: [Double]
 
-    public init(_ points: [Coordinate]) {
+    public init(_ points: some Sequence<Coordinate>) {
+        let points = Array(points)
         self.points = points
         var lengths: [Double] = []
         for (index, point) in points.enumerated() {
@@ -45,12 +46,21 @@ public struct RoutePath: Hashable, Codable, Sendable {
 
     public var length: Double { lengths.last ?? 0 }
 
-    /// How far along the route a place is, in metres. A route can come through the
-    /// same street twice: `after` and `before` say between which places to look.
-    public func distance(
+    /// The point of the route that is nearest to a place, in metres.
+    public struct Nearest: Hashable, Sendable {
+        /// How far the place is from it.
+        public let away: Double
+        /// How far it is from the route's start.
+        public let along: Double
+    }
+
+    /// Where a place is nearest to the route. The same street can be on it twice:
+    /// `after` and `before` say between which places to look. `nil` when there is
+    /// nothing between them.
+    public func nearest(
         to place: Coordinate, after: Double = 0, before: Double = .infinity
-    ) -> Double {
-        var best: (away: Double, along: Double)?
+    ) -> Nearest? {
+        var best: Nearest?
         for index in points.indices.dropFirst()
         where lengths[index] >= after && lengths[index - 1] <= before {
             let start = points[index - 1]
@@ -64,10 +74,17 @@ public struct RoutePath: Hashable, Codable, Sendable {
             if best.map({ away < $0.away - 25 || (away < $0.away && along - $0.along < 200) })
                 ?? true
             {
-                best = (away, along)
+                best = Nearest(away: away, along: along)
             }
         }
-        return best?.along ?? min(max(0, after), before)
+        return best
+    }
+
+    /// How far along the route a place is, in metres.
+    public func distance(
+        to place: Coordinate, after: Double = 0, before: Double = .infinity
+    ) -> Double {
+        nearest(to: place, after: after, before: before)?.along ?? min(max(0, after), before)
     }
 
     /// How far along the route its stops are, given in their order.
